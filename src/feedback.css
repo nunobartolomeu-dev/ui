@@ -1,0 +1,71 @@
+/* ---------- alert / toast ---------- */
+.bv-alert {
+  --_c: var(--bv-blue);
+  display: flex; gap: .75rem; align-items: flex-start; padding: .8rem 1rem;
+  background: color-mix(in oklab, var(--_c) 24%, var(--bv-panel)); color: var(--bv-ink);
+  border: var(--bv-border); border-inline-start: 8px solid var(--_c); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow-sm);
+}
+.bv-alert > svg { flex: none; inline-size: 1.3rem; block-size: 1.3rem; margin-block-start: .15rem; }
+.bv-alert__title { font-weight: 800; display: block; }
+.bv-alert--success { --_c: var(--bv-green); }
+.bv-alert--warning { --_c: var(--bv-yellow); }
+.bv-alert--danger { --_c: var(--bv-red); }
+.bv-toasts { position: fixed; inset-block-end: var(--bv-space-3); inset-inline: var(--bv-space-3); display: grid; justify-items: end; gap: var(--bv-space-2); pointer-events: none; z-index: 100; }
+.bv-toast { pointer-events: auto; max-inline-size: 26rem; box-shadow: var(--bv-shadow); animation: bv-toast-in var(--bv-med) var(--bv-ease-spring); }
+@keyframes bv-toast-in { from { opacity: 0; translate: 0 1rem; scale: .96; } }
+
+/* ---------- dialog ---------- */
+.bv-dialog {
+  inline-size: min(32rem, calc(100vw - 2rem)); max-block-size: calc(100dvh - 2rem); padding: 0;
+  margin: auto; color: var(--bv-ink); background: var(--bv-panel);
+  border: var(--bv-border); border-radius: var(--bv-radius-lg); box-shadow: var(--bv-shadow-lg);
+  overflow: hidden;
+  opacity: 0; translate: 0 1rem; scale: .97;
+  transition: opacity var(--bv-med) var(--bv-ease), translate var(--bv-med) var(--bv-ease), scale var(--bv-med) var(--bv-ease),
+    overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete;
+}
+.bv-dialog[open] { opacity: 1; translate: 0; scale: 1; }
+@starting-style { .bv-dialog[open] { opacity: 0; translate: 0 1rem; scale: .97; } }
+.bv-dialog::backdrop { background: color-mix(in oklch, var(--bv-line) 60%, transparent); backdrop-filter: blur(3px); opacity: 0; transition: opacity var(--bv-med), overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete; }
+.bv-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .bv-dialog[open]::backdrop { opacity: 0; } }
+.bv-dialog__head { padding: .8rem 1.1rem; background: var(--bv-orange); color: var(--bv-on-accent); border-block-end: var(--bv-border); font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.bv-dialog__body { padding: var(--bv-space-4); overflow: auto; }
+.bv-dialog__foot { padding: .8rem var(--bv-space-4) var(--bv-space-4); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--bv-space-2); }
+
+/* ---------- tooltip (CSS only) ---------- */
+[data-bv-tip] { position: relative; }
+[data-bv-tip]::after {
+  content: attr(data-bv-tip); position: absolute; inset-block-end: calc(100% + 8px); inset-inline-start: 50%;
+  translate: -50% 4px; inline-size: max-content; max-inline-size: 16rem; padding: .35em .7em;
+  font: 600 var(--bv-text-sm)/1.4 var(--bv-font); text-align: center; white-space: normal; text-decoration: none;
+  color: var(--bv-panel); background: var(--bv-ink); border-radius: .5rem; box-shadow: var(--bv-shadow-sm);
+  opacity: 0; pointer-events: none; z-index: 50;
+  transition: opacity var(--bv-fast) var(--bv-ease), translate var(--bv-fast) var(--bv-ease);
+}
+[data-bv-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; transition-delay: 250ms; }
+[data-bv-tip-pos="bottom"]::after { inset-block-end: auto; inset-block-start: calc(100% + 8px); translate: -50% -4px; }
+[data-bv-tip-pos="bottom"]:is(:hover, :focus-visible)::after { translate: -50% 0; }
+
+/* ---------- progress / spinner ---------- */
+.bv-progress, :where(progress) {
+  appearance: none; display: block; inline-size: 100%; block-size: 1.1rem; overflow: hidden;
+  background: var(--bv-sunken); border: var(--bv-border); border-radius: var(--bv-radius-pill); accent-color: var(--bv-orange);
+}
+:where(progress)::-webkit-progress-bar { background: transparent; }
+:where(progress)::-webkit-progress-value { background: var(--bv-orange); border-inline-end: var(--bv-border); border-radius: var(--bv-radius-pill); transition: inline-size var(--bv-med) var(--bv-ease); }
+:where(progress)::-moz-progress-bar { background: var(--bv-orange); border-radius: var(--bv-radius-pill); }
+:where(progress):indeterminate { background: repeating-linear-gradient(-45deg, var(--bv-orange) 0 12px, var(--bv-yellow) 12px 24px) 0 0 / 34px 100%; animation: bv-stripes .8s linear infinite; }
+@keyframes bv-stripes { to { background-position: 34px 0; } }
+.bv-spinner {
+  display: inline-block; inline-size: 1.6rem; block-size: 1.6rem; vertical-align: middle;
+  border: 3px solid var(--bv-soft-line); border-block-start-color: var(--bv-orange); border-radius: 50%;
+  animation: bv-spin .75s linear infinite;
+}
+.bv-spinner--lg { inline-size: 2.6rem; block-size: 2.6rem; border-width: 4px; }
+.bv-skeleton { background: linear-gradient(90deg, var(--bv-sunken) 25%, var(--bv-hover) 50%, var(--bv-sunken) 75%) 0 0 / 200% 100%; border-radius: var(--bv-radius-sm); animation: bv-shimmer 1.4s linear infinite; min-block-size: 1em; }
+@keyframes bv-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bv-spinner, .bv-skeleton, .bv-badge--live::before, :where(progress):indeterminate, .bv-btn[aria-busy="true"]::after { animation-duration: 3s; }
+  .bv-toast { animation: none; }
+}

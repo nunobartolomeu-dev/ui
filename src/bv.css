@@ -1,0 +1,13 @@
+/* Bona Vulpes UI. Plain CSS, layered: reset < tokens < base < components < utilities. */
+@layer reset, tokens, base, components, utilities;
+@import "../node_modules/open-props/sizes.min.css" layer(tokens);
+@import "../node_modules/open-props/easings.min.css" layer(tokens);
+@import "../node_modules/open-props/borders.min.css" layer(tokens);
+@import "./reset.css" layer(reset);
+@import "./tokens.css" layer(tokens);
+@import "./base.css" layer(base);
+@import "./controls.css" layer(components);
+@import "./surfaces.css" layer(components);
+@import "./feedback.css" layer(components);
+@import "./layout.css" layer(components);
+@import "./utilities.css" layer(utilities);

@@ -17,3 +17,6 @@ and flow the change with `~/personal/kit/scripts/update.sh`, don't fork them her
   (a hook appends the commit list at session end).
 - Decisions worth remembering: `docs/decisions/NNNN-title.md`, a few lines each.
 - Keep this file short: pointers, not histories.
+
+## Design system (2026-11-23)
+`src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
