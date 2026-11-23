@@ -25,7 +25,7 @@
   --bv-green-soft: color-mix(in oklab, var(--bv-green) 24%, var(--bv-panel));
   --bv-red-soft: color-mix(in oklab, var(--bv-red) 24%, var(--bv-panel));
   --bv-blue-soft: color-mix(in oklab, var(--bv-blue) 24%, var(--bv-panel));
-  --bv-yellow-soft: color-mix(in oklab, var(--bv-yellow) 28%, var(--bv-panel));
+  --bv-yellow-soft: light-dark(color-mix(in oklab, var(--bv-yellow) 28%, var(--bv-panel)), color-mix(in oklab, #ffb000 30%, var(--bv-panel)));
   --bv-focus: light-dark(#0b5bd3, #9ec9ff);
 
   /* shape, scales from Open Props */
