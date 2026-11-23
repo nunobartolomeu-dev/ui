@@ -1,0 +1,11 @@
+# Managed by copier (the kit). Do not edit by hand; `scripts/update` flows go through ~/personal/kit/scripts/update.sh.
+_commit: v0.3.0
+_src_path: /home/nuno.bartolomeu/personal/kit
+database: none
+description: ''
+kind: static
+languages: en,pt
+name: ui
+server: none
+subdomain: ui
+title: ui

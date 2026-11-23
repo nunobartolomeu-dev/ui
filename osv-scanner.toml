@@ -1,0 +1,16 @@
+# Known-CVE exceptions for scripts/qa.sh (osv-scanner). Only for dev-tool-only or unfixable findings, always with a reason:
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-01
+# reason = "dev tool only; no fixed release yet"
+
+# Known dev-tool-only findings carried by the kit's pinned toolchain (no fixed release in range yet); revisit on updates.
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-02-03
+reason = "minimatch via eslint/workbox build tooling: dev only, only sees our own glob patterns"
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-02-03
+reason = "glob via workbox-build (vite-plugin-pwa): build time only, no untrusted input"

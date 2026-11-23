@@ -1,0 +1,2 @@
+# SC1091: sourced files (project.env, .env) are not followed
+disable=SC1091

@@ -1,0 +1,6 @@
+# Default gitleaks rules; the local .env (gitignored, holds the project's own deploy token / DB URLs) is not a leak.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''(^|/)\.env$''']

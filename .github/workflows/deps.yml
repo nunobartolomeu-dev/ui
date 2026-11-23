@@ -1,0 +1,9 @@
+# Weekly CVE scan; the logic lives in the kit (nunobartolomeu-dev/kit, moving tag v0).
+name: deps
+on:
+  schedule: [{ cron: "17 6 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  deps:
+    uses: nunobartolomeu-dev/kit/.github/workflows/project-deps.yml@v0
