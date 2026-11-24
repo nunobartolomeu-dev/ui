@@ -2,10 +2,10 @@ html { overflow-x: clip; background: var(--bv-bg); transition: background-color 
 body {
   background: var(--bv-bg);
   color: var(--bv-ink);
-  font: 400 var(--bv-text)/1.6 var(--bv-font);
+  font: 400 var(--bv-text)/1.6 var(--bv-font-body);
   accent-color: var(--bv-orange);
 }
-:where(h1, h2, h3, h4) { line-height: 1.2; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+:where(h1, h2, h3, h4) { font-family: var(--bv-font-display); line-height: 1.2; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
 :where(h1) { font-size: clamp(1.9rem, 1.4rem + 2.4vw, 2.75rem); }
 :where(h2) { font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.9rem); }
 :where(h3) { font-size: 1.25rem; }
@@ -29,7 +29,7 @@ body {
 :where(code, kbd, samp, pre) { font-family: var(--bv-mono); font-size: .9em; }
 :where(code, kbd) { background: var(--bv-sunken); border: 1px solid var(--bv-soft-line); border-radius: .35rem; padding: .1em .4em; }
 :where(kbd) { border-bottom-width: 2px; }
-:where(pre) { background: var(--bv-sunken); border: var(--bv-border); border-radius: var(--bv-radius); padding: var(--bv-space-3); overflow-x: auto; line-height: 1.5; }
+:where(pre) { background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: var(--bv-radius); padding: var(--bv-space-3); overflow-x: auto; line-height: 1.5; }
 :where(pre code) { background: none; border: 0; padding: 0; font-size: inherit; }
 :where(blockquote) { border-inline-start: 4px solid var(--bv-orange); padding-inline-start: var(--bv-space-3); color: var(--bv-muted); }
 :where(mark) { background: var(--bv-yellow); color: var(--bv-on-accent); border-radius: .25rem; padding: 0 .2em; }

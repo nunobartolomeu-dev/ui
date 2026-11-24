@@ -1,0 +1,4 @@
+/* Self-hosted fonts go here, e.g.:
+   @font-face { font-family: "BV Display"; src: url("./fonts/bv-display.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+   then set --bv-font-display: "BV Display", var(--bv-font-body) in tokens.css (or per app, after bv.css).
+   Empty on purpose: the default display font is the system stack. */
