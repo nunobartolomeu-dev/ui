@@ -6,3 +6,8 @@ cd "$(dirname "$0")/.."
 scripts/node.sh npx lightningcss --bundle --minify --targets '>= 0.5%, last 2 versions, Chrome >= 111, Firefox >= 121, Safari >= 16.4' src/bv.css -o site/v1/bv.css
 scripts/node.sh node scripts/prune-props.mjs site/v1/bv.css
 printf 'bv.css: %s bytes, %s gzip\n' "$(wc -c < site/v1/bv.css)" "$(gzip -9c site/v1/bv.css | wc -c)"
+# Cache-bust the demo pages: stamp a content hash on bv.css/bv.js links (Cloudflare tells browsers to cache /v1/* for hours).
+for f in bv.css bv.js; do
+  h=$(sha256sum "site/v1/$f" | cut -c1-8)
+  sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html
+done

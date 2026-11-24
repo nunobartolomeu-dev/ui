@@ -2,6 +2,7 @@
    Theme: [data-bv-theme-toggle] cycles system -> light -> dark.
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
+   Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -34,7 +35,7 @@
       else b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
     }
     const box = e.target.closest?.(".bv-close")?.closest(".bv-banner, .bv-alert, .bv-toast");
-    if (box?.classList.contains("bv-toast")) dismissToast(box);
+    if (box?.matches(".bv-toast, .bv-banner--float")) dismissToast(box);
     else if (box) box.hidden = true;
   });
 
@@ -63,6 +64,27 @@
     const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
     x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
     t.append(ico, body, x); box.append(t);
+    if (timeout) setTimeout(() => dismissToast(t), timeout);
+    return t;
+  };
+  const bannerTop = () => { const h = document.querySelector(".bv-header"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
+  const placeBanners = () => { const b = document.querySelector(".bv-banners"); if (b) b.style.top = `${bannerTop()}px`; };
+  addEventListener("scroll", placeBanners, { passive: true });
+  addEventListener("resize", placeBanners);
+  window.bvBanner = (message, { title = "", type = "info", timeout = 0 } = {}) => {
+    let box = document.querySelector(".bv-banners");
+    if (!box) { box = document.createElement("div"); box.className = "bv-banners"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
+    placeBanners();
+    const t = document.createElement("div");
+    t.className = `bv-banner bv-banner--float${type === "info" ? "" : ` bv-banner--${type}`}`;
+    t.setAttribute("role", type === "danger" ? "alert" : "status");
+    const text = document.createElement("span"); text.className = "bv-banner__text";
+    if (title) { const b = document.createElement("b"); b.textContent = `${title} `; text.append(b); }
+    text.append(message);
+    t.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${ICONS[type] || ICONS.info}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
+    x.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    t.append(text, x); box.append(t);
     if (timeout) setTimeout(() => dismissToast(t), timeout);
     return t;
   };

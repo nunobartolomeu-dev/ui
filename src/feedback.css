@@ -45,6 +45,12 @@
 .bv-banner--success { --_c: var(--bv-green); }
 .bv-banner--warning { --_c: var(--bv-yellow); }
 .bv-banner--danger { --_c: var(--bv-red); }
+/* floating banner (bvBanner): full width, slides down from under the .bv-header, stacks */
+.bv-banners { position: fixed; inset-inline: 0; top: 0; display: flex; flex-direction: column; z-index: 999; pointer-events: none; }
+.bv-banner--float { pointer-events: auto; border-radius: 0; border-width: 0 0 2px; border-color: var(--bv-line); box-shadow: 0 4px 0 var(--bv-shadow-color, var(--bv-line)); padding-inline: max(1rem, calc((100% - 68rem) / 2)); animation: bv-banner-in var(--bv-med) var(--bv-ease-spring); }
+.bv-banner--float[data-leaving] { animation: bv-banner-out var(--bv-med) var(--bv-ease) forwards; }
+@keyframes bv-banner-in { from { translate: 0 -100%; opacity: 0; } }
+@keyframes bv-banner-out { to { translate: 0 -100%; opacity: 0; } }
 .bv-banner--page { border-radius: 0; border-width: 0 0 2px; border-color: var(--bv-line); padding-inline: max(1rem, calc((100% - 68rem) / 2)); }
 
 /* ---------- dialog ---------- */
@@ -100,5 +106,5 @@
 @keyframes bv-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .bv-spinner, .bv-skeleton, .bv-badge--live::before, :where(progress):indeterminate, .bv-btn[aria-busy="true"]::after { animation-duration: 3s; }
-  .bv-toast, .bv-toast[data-leaving] { animation: none; }
+  .bv-toast, .bv-toast[data-leaving], .bv-banner--float, .bv-banner--float[data-leaving] { animation: none; }
 }
