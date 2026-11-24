@@ -12,7 +12,7 @@ screens NOT restyled: user said "not yet"). Before/after page: https://claude.ai
 (source in the session scratchpad; rebuild per app from `scripts/shots.sh` PNGs). Patterns: extension popups =
 SoundBooster/ColorPicker; behaviour-heavy apps get a Playwright test BEFORE the restyle (MineSweeper `scripts/game-test.mjs`);
 themed games use the theme contract (Sumo Duel: black buttons + orange hard shadow, Zen Maru Gothic for Japanese).
-- [ ] Rato (`~/personal/rato`, WXT extension, local only): popup onto the kit, extension-popup pattern, before/after shots.
+- [x] Rato 0.6.1 (local only): popup on the kit + new sleepy-rat-mouse logo (user design), on the before/after page.
 - [ ] Moni (`~/personal/Moni/RealBudget/frontend`, React+Tailwind+Radix): already token-based (CSS vars in tailwind.config)
   + ~29 components in `src/components/ui/`; map its vars to `--bv-*`, restyle those components with bv-* classes, toolbars
   icon-only + tooltips; Playwright smoke test first; shots of all 11 pages light/dark.
