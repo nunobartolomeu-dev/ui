@@ -58,7 +58,7 @@
 
 /* ---------- text fields ---------- */
 .bv-input,
-:where(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"],
+:where(.bv-input, input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"],
   input[type="password"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea, select) {
   inline-size: 100%; min-block-size: var(--bv-control);
   padding: .5em .8em;

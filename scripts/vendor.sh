@@ -4,6 +4,6 @@ set -eu
 [ $# -eq 1 ] || { echo "usage: $0 <dest-dir>"; exit 1; }
 src="$(dirname "$0")/../site/v1"
 mkdir -p "$1/fonts"
-cp "$src/bv.css" "$src/bv-tokens.css" "$src/bv.js" "$1/"
+cp "$src/bv.css" "$src/bv-tokens.css" "$src/bv-scoped.css" "$src/bv.js" "$1/"
 cp "$src"/fonts/* "$1/fonts/"
-echo "vendored bv.css + bv-tokens.css + bv.js + fonts ($(cat "$(dirname "$0")/../VERSION")) into $1"
+echo "vendored bv.css + bv-tokens.css + bv-scoped.css + bv.js + fonts ($(cat "$(dirname "$0")/../VERSION")) into $1"
