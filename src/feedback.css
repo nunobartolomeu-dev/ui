@@ -35,7 +35,7 @@
 .bv-banner {
   --_c: var(--bv-info);
   display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem;
-  color: var(--bv-on-accent); background: var(--_c); font-weight: 600;
+  color: var(--bv-on-status); background: var(--_c); font-weight: 600;
   border: var(--bv-border-width-soft) solid color-mix(in srgb, var(--bv-line) 60%, transparent); border-radius: var(--bv-radius);
 }
 .bv-banner > svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; }

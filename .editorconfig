@@ -10,3 +10,12 @@ trim_trailing_whitespace = true
 
 [Makefile]
 indent_style = tab
+
+[*.{kt,kts}]
+# Compose convention: @Composable functions are PascalCase.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+[compose/src/com/bonavulpes/ui/BvTokens.kt]
+# Generated from src/tokens.css by scripts/gen-compose-tokens.mjs; never hand-edited.
+ktlint = disabled
+ktlint_standard = disabled
