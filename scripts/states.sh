@@ -1,10 +1,10 @@
 #!/bin/sh
 # Interactive-state review: drives site/index.html in headless Chromium (Playwright, Docker), light AND dark, and saves
 # element-level crops (hover, click, focus, open select, toast, banner...) plus assertions. Usage: scripts/states.sh [out-dir]
-# Default out: ~/.cache/review/ui4. PORT picks the static server port (default 8791).
+# Default out: ~/.cache/review/ui5. PORT picks the static server port (default 8791).
 set -eu
 cd "$(dirname "$0")/.."
-OUT="${1:-$HOME/.cache/review/ui4}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); PORT="${PORT:-8791}"
+OUT="${1:-$HOME/.cache/review/ui5}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); PORT="${PORT:-8791}"
 docker run --rm --network host -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$OUT:/out" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
   -e BASE="http://localhost:$PORT/" mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
   mkdir -p /tmp/pw && cd /tmp/pw && npm i -s playwright@1.64.1 >/dev/null 2>&1

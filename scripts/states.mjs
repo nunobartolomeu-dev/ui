@@ -103,11 +103,15 @@ for (const scheme of ["light", "dark"]) {
   await page.locator("#banners .bv-close").first().click(); await page.waitForTimeout(100);
   check(!(await page.locator("#banners .bv-banner").first().isVisible()), `${scheme}: inline banner dismisses`);
   await page.locator("#banners-reset").click();
-  await page.locator("#page-banner-btn").click(); await page.waitForTimeout(300);
-  check(await page.locator("#page-banner").isVisible(), `${scheme}: page banner shows`);
-  await page.screenshot({ path: `${OUT}/${scheme}-08b-banner-page.png`, clip: { x: 0, y: 0, width: 1200, height: 200 } });
-  await page.locator("#page-banner .bv-close").click();
-  check(!(await page.locator("#page-banner").isVisible()), `${scheme}: page banner dismisses`);
+  await page.locator('[data-banner="info"]').click(); await page.locator('[data-banner="warning"]').click(); await page.waitForTimeout(400);
+  check(await page.locator(".bv-banners .bv-banner").count() === 2, `${scheme}: floating banners stack`);
+  const hb = (await page.locator(".bv-header").boundingBox()).y + (await page.locator(".bv-header").boundingBox()).height;
+  const fb = (await page.locator(".bv-banners .bv-banner").first().boundingBox()).y;
+  check(Math.abs(fb - Math.max(0, hb)) < 3, `${scheme}: floating banner sits right under the navbar`);
+  await page.screenshot({ path: `${OUT}/${scheme}-08b-banner-page.png`, clip: { x: 0, y: 0, width: 1200, height: 220 } });
+  await page.locator(".bv-banners .bv-close").first().click(); await page.waitForTimeout(400);
+  check(await page.locator(".bv-banners .bv-banner").count() === 1, `${scheme}: floating banner dismisses`);
+  await page.locator(".bv-banners .bv-close").first().click(); await page.waitForTimeout(400);
 
   // lists + menu + bare html
   const lm = page.locator("#data .doc-demo").nth(1);
@@ -116,6 +120,82 @@ for (const scheme of ["light", "dark"]) {
   await snap(lm, "09b-list-menu-hover");
   await snap(page.locator("#layout .doc-demo--panel"), "09c-bare-lists");
 
+  await ctx.close();
+}
+
+// ---- Theming: every preset must change the representative elements, and nothing may stay orange / Fredoka ----
+for (const scheme of ["light", "dark"]) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => check(false, `theming ${scheme} page error: ${e.message}`));
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready);
+  const probe = () => page.evaluate(() => {
+    const cs = (el, pe) => getComputedStyle(el, pe);
+    const pick = (sel) => document.querySelector(sel);
+    const snapEl = (el, pe) => { const c = cs(el, pe); return { bg: c.backgroundColor, color: c.color, bw: c.borderTopWidth, bc: c.borderTopColor, bl: c.borderLeftColor, r: c.borderTopLeftRadius, sh: c.boxShadow, ff: c.fontFamily, ol: c.outlineColor }; };
+    const out = {};
+    out.primary = snapEl(pick(".bv-btn--primary"));
+    out.checkbox = snapEl([...document.querySelectorAll('input[type=checkbox]')].find((e) => e.checked && !e.classList.contains("bv-switch")));
+    out.tab = snapEl(pick('.bv-tab[aria-selected="true"]'));
+    out.marker = { color: cs(pick("#layout li"), "::marker").color };
+    out.slider = { fill: cs(pick('input[type=range]')).getPropertyValue("--_c"), c: cs(pick('input[type=range]'), "::-webkit-slider-thumb").backgroundColor };
+    out.banner = snapEl(pick("#banners .bv-banner"));
+    out.h1 = snapEl(pick("h1"));
+    out.card = snapEl(pick(".bv-card"));
+    out.window = snapEl(pick(".bv-window"));
+    out.switchOn = snapEl(pick(".bv-switch"));
+    return out;
+  });
+  const focusProbe = async () => { await page.locator("#f1").click(); await page.waitForTimeout(400);
+    const r = await page.locator("#f1").evaluate((el) => { const c = getComputedStyle(el); return { sh: c.boxShadow, bc: c.borderTopColor }; });
+    await page.mouse.click(2, 2); return r; };
+  const toastProbe = async () => { await page.evaluate(() => bvToast("probe", { title: "probe", type: "info" })); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".bv-toast")); return { bg: c.backgroundColor, bw: c.borderTopWidth, r: c.borderTopLeftRadius, sh: c.boxShadow, bl: c.borderLeftColor }; });
+    await page.evaluate(() => { for (const t of document.querySelectorAll(".bv-toast")) t.remove(); }); return r; };
+  const orangeScan = () => page.evaluate(() => {
+    const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgb = (v) => { if (!v || v === "none" || v === "transparent") return null; cv.clearRect(0, 0, 1, 1); cv.fillStyle = "#000"; cv.fillStyle = v; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return d[3] < 200 ? null : d; };
+    const near = (d) => d && Math.hypot(d[0] - 255, d[1] - 166, d[2] - 73) < 45;
+    const bad = []; let fred = 0; const fredEls = [];
+    for (const el of document.querySelectorAll("body *")) {
+      const c = getComputedStyle(el); if (c.display === "none") continue;
+      for (const p of ["backgroundColor", "color", "borderTopColor", "borderLeftColor", "borderBottomColor", "outlineColor", "fill"]) if (near(rgb(c[p]))) bad.push(`${el.tagName.toLowerCase()}.${(el.className.baseVal ?? el.className) || el.id}:${p}`);
+      if (c.fontFamily.includes("Fredoka") && el.textContent.trim()) { fred++; fredEls.push(`${el.tagName.toLowerCase()}.${el.className}`); }
+    }
+    return { bad: [...new Set(bad)].slice(0, 12), fred, fredEls: [...new Set(fredEls)].slice(0, 6) };
+  });
+  const shots = { showcase: ".doc-showcase", theming: "#theming", buttons: "#buttons", forms: "#forms", surfaces: "#surfaces", data: "#data" };
+  const base = {};
+  for (const preset of ["", "olive", "mono"]) {
+    const name = preset || "default";
+    await page.locator(`#presets [data-preset="${preset}"]`).click(); await page.mouse.move(2, 2); await page.waitForTimeout(700);
+    check((await page.evaluate(() => document.documentElement.dataset.preset || "")) === preset, `${scheme}/${name}: preset applied`);
+    const r = { ...(await probe()), focus: await focusProbe(), toast: await toastProbe() };
+    for (const [k, sel] of Object.entries(shots)) { const loc = page.locator(sel).first(); await loc.evaluate((el) => el.scrollIntoView({ block: "start" })); await page.waitForTimeout(300); await loc.screenshot({ path: `${OUT}/theme-${scheme}-${name}-${k}.png` }); }
+    if (!preset) {
+      Object.assign(base, r);
+      const o = await orangeScan(); console.log(`     ${scheme}/default fredoka elements: ${o.fred}, orange hits (detector sanity, must be > 0): ${o.bad.length}`);
+      continue;
+    }
+    const chg = (k, props) => props.filter((p) => r[k][p] !== base[k][p]);
+    check(chg("primary", ["bg"]).length === 1, `${scheme}/${name}: primary button background changes`);
+    check(chg("focus", ["sh"]).length === 1 || chg("focus", ["bc"]).length === 1, `${scheme}/${name}: focus ring changes`);
+    check(chg("checkbox", ["bg"]).length === 1, `${scheme}/${name}: checked checkbox changes`);
+    check(chg("tab", ["bg"]).length === 1, `${scheme}/${name}: selected tab changes`);
+    check(r.marker.color !== base.marker.color, `${scheme}/${name}: list marker changes`);
+    check(r.slider.fill !== base.slider.fill, `${scheme}/${name}: slider fill changes`);
+    check(chg("banner", ["bw", "r", "sh", "ff"]).length > 0 || r.banner.bg !== base.banner.bg, `${scheme}/${name}: banner changes`);
+    check(chg("toast", ["bg", "bw", "r", "sh"]).length > 0, `${scheme}/${name}: toast changes`);
+    check(r.h1.ff !== base.h1.ff && !/Fredoka/.test(r.h1.ff), `${scheme}/${name}: h1 font-family changes (${r.h1.ff.split(",")[0]})`);
+    check(r.window.r !== base.window.r || r.card.r !== base.card.r, `${scheme}/${name}: radius changes (${base.card.r} -> ${r.card.r})`);
+    check(r.card.sh !== base.card.sh || r.window.sh !== base.window.sh, `${scheme}/${name}: shadow changes`);
+    if (preset === "mono") check(r.primary.bw === "1px" && r.window.bw === "1px", `${scheme}/mono: border width is thin (${r.primary.bw})`);
+    const o = await orangeScan();
+    check(o.bad.length === 0, `${scheme}/${name}: nothing stays orange ${o.bad.join(" ")}`);
+    check(o.fred === 0, `${scheme}/${name}: no Fredoka left ${o.fredEls.join(" ")}`);
+  }
   await ctx.close();
 }
 await browser.close();

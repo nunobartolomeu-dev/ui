@@ -19,7 +19,7 @@ and flow the change with `~/personal/kit/scripts/update.sh`, don't fork them her
 - Keep this file short: pointers, not histories.
 
 ## Design system (2026-11-23)
-`scripts/states.sh` drives the demo (hover/click/focus/select/toast/banner, light+dark) into ~/.cache/review/ui4. `src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
+`scripts/states.sh` drives the demo (hover/click/focus/select/toast/banner, light+dark) into ~/.cache/review/ui5. `src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
 
 ## Design rules (user feedback, 2026-11-24; follow these)
 - Display font: **Fredoka** (self-hosted woff2). Body stays system.
@@ -33,3 +33,8 @@ and flow the change with `~/personal/kit/scripts/update.sh`, don't fork them her
 - No native-looking widgets: style the select's open list too (`appearance: base-select` where supported).
 - Feedback = toasts **and** banners (inline/page-top, dismissible), both must actually work in the demo.
 - Verify interactive states (hover, click, focus, open select, toast/banner) in the browser, not only static shots.
+- Everything is themable per app (user, 2026-11-24): colours, fonts, radius, borders, shadows are public tokens; no
+  literal colours outside `src/tokens.css`. Never deploy without `scripts/check.sh` (it runs the browser state tests).
+
+## Theming (2026-11-24)
+All colours/styles are public tokens (contract in `src/tokens.css` + README "Theming"), overridable per app on `:root`. No literal colours outside `src/tokens.css` (check.sh greps). New component styles must use tokens (accent/status/radius-base/border-width/shadow-offset), never orange/green/px radii. `states.mjs` applies each demo preset (default/olive/mono) and asserts computed changes + no orange/Fredoka left.

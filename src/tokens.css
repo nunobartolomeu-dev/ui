@@ -1,53 +1,92 @@
 :root {
   color-scheme: light dark;
 
-  /* palette: light-dark(day, night) */
-  /* dark = neutral very dark greys (never blue-tinted), black outlines and hard shadows. Panel is lighter than bg so the shadow reads. */
+  /* ============ THEME CONTRACT ============
+     Public tokens an app overrides on :root AFTER bv.css (see README "Theming"). Colours take one value (both
+     themes) or light-dark(day, night). Everything else (hover, soft tints, shadows, radii...) derives from these,
+     so overriding just --bv-accent (+ --bv-on-accent) already re-colours the whole kit. */
+
+  /* surfaces + text: dark = neutral very dark greys (never blue-tinted), black outlines and hard shadows */
   --bv-bg: light-dark(#fff1d6, #17171a);
   --bv-panel: light-dark(#fffaf0, #26272b);
-  --bv-raised: light-dark(#fffaf0, #303136); /* menus, popovers, neutral highlights */
   --bv-ink: light-dark(#1d1a16, #f1f0ec);
   --bv-muted: light-dark(#5b5348, #a6a7ad);
-  --bv-line: light-dark(#1d1a16, #000); /* outlines on accent fills, text on accents */
-  --bv-edge: light-dark(#1d1a16, #000); /* strong outline on neutral surfaces: pressable things */
-  --bv-shadow-color: light-dark(#1d1a16, #000);
-  --bv-link: light-dark(#8a3d00, #ffc47a);
+  --bv-line: light-dark(#1d1a16, #000); /* outlines, text-on-accent borders */
+  --bv-raised: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel))); /* menus, popovers */
+  --bv-sunken: color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel)); /* wells, code, inactive segments */
 
-  /* accents (same in both themes) and the text that sits on them (AA on all) */
+  /* accent: the brand colour. Override --bv-accent and --bv-on-accent (text on it, needs AA contrast) */
+  --bv-accent: var(--bv-orange);
+  --bv-on-accent: #1d1a16;
+
+  /* status colours (same in both themes) and the text that sits on them */
+  --bv-success: var(--bv-green);
+  --bv-warning: var(--bv-yellow);
+  --bv-danger: var(--bv-red);
+  --bv-info: var(--bv-blue);
+  --bv-on-status: #1d1a16;
+
+  /* shape: outline width, hard-shadow offset (0 = flat), one radius knob */
+  --bv-border-width: 2px; /* chunky outline on pressable things; 1px for a thin look */
+  --bv-border-width-soft: 1.5px; /* passive things (cards, inputs, tables) */
+  --bv-shadow-offset: 3px;
+  --bv-radius-base: .75rem;
+  --bv-radius-pill: 999px; /* pills: badges, switches, header nav; set to var(--bv-radius) for no pills */
+
+  /* type */
+  --bv-font-body: ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bv-font-display: "Fredoka", var(--bv-font-body); /* headings, titles, big numbers; self-hosted in fonts/ */
+  --bv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ============ brand palette (constants; the defaults of the tokens above) ============ */
   --bv-orange: #ffa649;
   --bv-yellow: #ffe44a;
   --bv-green: #73da8c;
   --bv-red: #ff7a70;
   --bv-blue: #7ab8ff;
-  --bv-on-accent: #1d1a16;
-  --bv-cream: #fff1d6; /* the white-ish partner of orange (stripes etc.), never yellow */
 
-  /* derived tints and states */
-  --bv-sunken: color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel));
+  /* ============ derived (recompute when the contract tokens are overridden on :root) ============ */
+  --bv-edge: var(--bv-line); /* strong outline on neutral surfaces: pressable things */
+  --bv-shadow-color: var(--bv-line);
+  --bv-soft-line: color-mix(in oklab, var(--bv-ink) 24%, transparent);
   --bv-hover: color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel));
   --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
-  --bv-soft-line: color-mix(in oklab, var(--bv-ink) 24%, transparent);
-  /* soft tints: in dark, orange/yellow tints would turn brown, so they are neutral (the accent shows as a bar/stripe instead) */
-  --bv-orange-soft: light-dark(#ffe3bd, var(--bv-raised));
-  --bv-yellow-soft: light-dark(#fff2a8, var(--bv-raised));
-  --bv-green-soft: light-dark(#d6f2da, #1d3a2a);
-  --bv-red-soft: light-dark(#ffdcd8, #3e2427);
-  --bv-blue-soft: light-dark(#d9eaff, #1f3047);
-  --bv-focus: light-dark(#e06a00, #ffa649); /* orange, always */
-  --bv-disabled: light-dark(#bdb3a3, #4a4b50); /* neutral grey thumbs/fills, never brown */
+  --bv-disabled: color-mix(in oklab, var(--bv-ink) 22%, var(--bv-panel)); /* neutral grey, never accent-tinted */
+  --bv-link: light-dark(color-mix(in oklab, var(--bv-accent) 38%, var(--bv-ink)), color-mix(in oklab, var(--bv-accent) 55%, var(--bv-ink)));
 
-  /* shape, scales from Open Props */
-  /* hierarchy: thick outline + hard shadow = pressable (buttons, windows, dialogs, toasts, interactive cards);
-     thin soft outline, no shadow = passive (cards, panels, tables, inputs at rest) */
-  --bv-border: 2px solid var(--bv-edge);
-  --bv-border-soft: 1.5px solid var(--bv-soft-line);
-  --bv-radius-sm: .5rem;
-  --bv-radius: .75rem;
-  --bv-radius-lg: 1.125rem;
-  --bv-radius-pill: 999px;
-  --bv-shadow-sm: 2px 2px 0 var(--bv-shadow-color);
-  --bv-shadow: 3px 3px 0 var(--bv-shadow-color);
-  --bv-shadow-lg: 6px 6px 0 var(--bv-shadow-color);
+  --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, white);
+  --bv-accent-pressed: color-mix(in oklab, var(--bv-accent) 82%, var(--bv-line));
+  --bv-focus: light-dark(color-mix(in oklab, var(--bv-accent) 65%, var(--bv-line)), var(--bv-accent)); /* focus ring: always the accent */
+  --bv-cream: color-mix(in oklab, var(--bv-accent) 14%, white); /* the white-ish partner of the accent (stripes) */
+  /* soft tints: in dark, accent/warning tints would turn brown, so they are neutral (the colour shows as a bar/stripe) */
+  --bv-accent-soft: light-dark(color-mix(in oklab, var(--bv-accent) 30%, var(--bv-panel)), var(--bv-raised));
+  --bv-warning-soft: light-dark(color-mix(in oklab, var(--bv-warning) 35%, var(--bv-panel)), var(--bv-raised));
+  --bv-success-soft: color-mix(in oklab, var(--bv-success) 24%, var(--bv-panel));
+  --bv-danger-soft: color-mix(in oklab, var(--bv-danger) 24%, var(--bv-panel));
+  --bv-info-soft: color-mix(in oklab, var(--bv-info) 24%, var(--bv-panel));
+  /* readable status text on panels (AA) */
+  --bv-success-ink: light-dark(color-mix(in oklab, var(--bv-success) 50%, var(--bv-ink)), var(--bv-success));
+  --bv-danger-ink: light-dark(color-mix(in oklab, var(--bv-danger) 50%, var(--bv-ink)), var(--bv-danger));
+  /* switch */
+  --bv-switch-track: light-dark(var(--bv-sunken), color-mix(in oklab, var(--bv-ink) 14%, var(--bv-panel)));
+  --bv-switch-track-hover: light-dark(var(--bv-hover-strong), color-mix(in oklab, var(--bv-ink) 20%, var(--bv-panel)));
+  --bv-switch-on: var(--bv-success);
+  --bv-switch-knob: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 85%, var(--bv-panel)));
+  --bv-switch-knob-on: light-dark(var(--bv-panel), var(--bv-ink));
+
+  /* shape scale */
+  --bv-border: var(--bv-border-width) solid var(--bv-edge);
+  --bv-border-soft: var(--bv-border-width-soft) solid var(--bv-soft-line);
+  --bv-radius-xs: calc(var(--bv-radius-base) * .4);
+  --bv-radius-sm: calc(var(--bv-radius-base) * .67);
+  --bv-radius: var(--bv-radius-base);
+  --bv-radius-lg: calc(var(--bv-radius-base) * 1.5);
+  --bv-shadow-sm: calc(var(--bv-shadow-offset) * .67) calc(var(--bv-shadow-offset) * .67) 0 var(--bv-shadow-color);
+  --bv-shadow: var(--bv-shadow-offset) var(--bv-shadow-offset) 0 var(--bv-shadow-color);
+  --bv-shadow-lg: calc(var(--bv-shadow-offset) * 2) calc(var(--bv-shadow-offset) * 2) 0 var(--bv-shadow-color);
+  --bv-shadow-hover: calc(var(--bv-shadow-offset) + 1px) calc(var(--bv-shadow-offset) + 1px) 0 var(--bv-shadow-color);
+  --bv-lift: calc(var(--bv-shadow-offset) * -.34); /* hover nudge */
+  --bv-press: var(--bv-shadow-offset); /* pressed: sinks into the shadow */
   --bv-space-1: var(--size-1);
   --bv-space-2: var(--size-2);
   --bv-space-3: var(--size-3);
@@ -56,15 +95,17 @@
   --bv-control-sm: 2rem;
   --bv-control: 2.5rem;
   --bv-control-lg: 3.125rem;
-
-  /* type */
-  --bv-font-body: ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --bv-font-display: "Fredoka", var(--bv-font-body); /* headings, titles, big numbers; self-hosted in fonts/ */
   --bv-font: var(--bv-font-body); /* alias, kept for existing apps */
-  --bv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --bv-text-sm: .875rem;
   --bv-text: 1rem;
   --bv-text-lg: 1.125rem;
+
+  /* aliases kept for apps that used the old names */
+  --bv-orange-soft: var(--bv-accent-soft);
+  --bv-yellow-soft: var(--bv-warning-soft);
+  --bv-green-soft: var(--bv-success-soft);
+  --bv-red-soft: var(--bv-danger-soft);
+  --bv-blue-soft: var(--bv-info-soft);
 
   /* motion */
   --bv-ease: var(--ease-out-3);
