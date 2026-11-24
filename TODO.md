@@ -13,7 +13,7 @@ screens NOT restyled: user said "not yet"). Before/after page: https://claude.ai
 SoundBooster/ColorPicker; behaviour-heavy apps get a Playwright test BEFORE the restyle (MineSweeper `scripts/game-test.mjs`);
 themed games use the theme contract (Sumo Duel: black buttons + orange hard shadow, Zen Maru Gothic for Japanese).
 - [x] Rato 0.6.1 (local only): popup on the kit + new sleepy-rat-mouse logo (user design), on the before/after page.
-- [ ] Moni (`~/personal/Moni/RealBudget/frontend`, React+Tailwind+Radix): already token-based (CSS vars in tailwind.config)
+- [x] Moni RealBudget 0.2.0: on the kit, gemstone themes drive kit tokens; on the before/after page. Open: default theme Amber vs Amethyst (user).
   + ~29 components in `src/components/ui/`; map its vars to `--bv-*`, restyle those components with bv-* classes, toolbars
   icon-only + tooltips; Playwright smoke test first; shots of all 11 pages light/dark.
 - [ ] Later: Receitas (needs the user's palette via the theme contract), image_compare (rebuilt earlier, unpushed).
