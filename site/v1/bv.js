@@ -1,4 +1,8 @@
-/* Bona Vulpes UI: theme toggle + range fill (--val). system -> light -> dark. Load in <head> to avoid a flash. */
+/* Bona Vulpes UI: theme toggle, range fill (--val), toggle groups, dismissible banners/alerts, toasts. Load in <head> to avoid a flash.
+   Theme: [data-bv-theme-toggle] cycles system -> light -> dark.
+   Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
+   Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
+   Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
   const root = document.documentElement;
@@ -22,4 +26,44 @@
   document.addEventListener("input", (e) => { if (e.target.matches?.('input[type="range"]')) fill(e.target); });
   document.addEventListener("DOMContentLoaded", fillAll);
   window.bvTheme = { get, set };
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
+    if (b && !b.disabled) {
+      if (b.parentElement.hasAttribute("data-bv-single")) for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
+      else b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    }
+    const box = e.target.closest?.(".bv-close")?.closest(".bv-banner, .bv-alert, .bv-toast");
+    if (box?.classList.contains("bv-toast")) dismissToast(box);
+    else if (box) box.hidden = true;
+  });
+
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function dismissToast(t) {
+    if (t.dataset.leaving) return;
+    t.dataset.leaving = "1";
+    setTimeout(() => t.remove(), reduce() ? 0 : 220);
+  }
+  const ICONS = { info: "M12 11v6M12 7.5v.1", success: "M5 12.5l5 5L19.5 7", warning: "M12 8v5M12 16.5v.1", danger: "M7 7l10 10M17 7L7 17" };
+  window.bvToast = (message, { title = "", type = "info", timeout = 4000 } = {}) => {
+    let box = document.querySelector(".bv-toasts");
+    if (!box) { box = document.createElement("div"); box.className = "bv-toasts"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
+    const t = document.createElement("div");
+    t.className = `bv-alert bv-toast${type === "info" ? "" : ` bv-alert--${type}`}`;
+    t.setAttribute("role", type === "danger" ? "alert" : "status");
+    const ns = "http://www.w3.org/2000/svg";
+    const ico = document.createElementNS(ns, "svg");
+    const path = document.createElementNS(ns, "path");
+    ico.setAttribute("viewBox", "0 0 24 24"); ico.setAttribute("aria-hidden", "true");
+    for (const [k, v] of Object.entries({ d: ICONS[type] || ICONS.info, fill: "none", stroke: "currentColor", "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
+    ico.append(path);
+    const body = document.createElement("div"); body.className = "bv-alert__body";
+    if (title) { const h = document.createElement("span"); h.className = "bv-alert__title"; h.textContent = title; body.append(h); }
+    body.append(message);
+    const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    t.append(ico, body, x); box.append(t);
+    if (timeout) setTimeout(() => dismissToast(t), timeout);
+    return t;
+  };
 })();

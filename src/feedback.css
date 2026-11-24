@@ -10,9 +10,42 @@
 .bv-alert--success { --_c: var(--bv-green); --_soft: var(--bv-green-soft); }
 .bv-alert--warning { --_c: var(--bv-yellow); --_soft: var(--bv-yellow-soft); }
 .bv-alert--danger { --_c: var(--bv-red); --_soft: var(--bv-red-soft); }
-.bv-toasts { position: fixed; inset-block-end: var(--bv-space-3); inset-inline: var(--bv-space-3); display: grid; justify-items: end; gap: var(--bv-space-2); pointer-events: none; z-index: 100; }
-.bv-toast { border: var(--bv-border); border-inline-start-width: 8px; pointer-events: auto; max-inline-size: 26rem; box-shadow: var(--bv-shadow); animation: bv-toast-in var(--bv-med) var(--bv-ease-spring); }
+.bv-alert__body { flex: 1; min-inline-size: 0; }
+.bv-alert > .bv-close { margin-inline-start: auto; }
+/* close (x) button used by alerts, toasts and banners */
+.bv-close {
+  flex: none; inline-size: 1.7rem; block-size: 1.7rem; display: grid; place-items: center; margin-block: -.15rem; margin-inline-start: auto;
+  color: inherit; border: 1.5px solid transparent; border-radius: .5rem; transition: background-color var(--bv-fast), border-color var(--bv-fast);
+}
+.bv-close:hover { background: color-mix(in srgb, currentColor 16%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.bv-close:active { background: color-mix(in srgb, currentColor 28%, transparent); }
+.bv-close svg { inline-size: .85rem; block-size: .85rem; }
+
+/* toast: stacked bottom-right (full width on phones), pressable look (thick outline + hard shadow), auto-dismiss via bv.js: bvToast() */
+.bv-toasts { position: fixed; inset-block-end: var(--bv-space-3); inset-inline: var(--bv-space-3); display: flex; flex-direction: column; align-items: flex-end; gap: var(--bv-space-2); pointer-events: none; z-index: 1000; }
+.bv-toast { border: var(--bv-border); border-inline-start-width: 8px; pointer-events: auto; inline-size: min(26rem, 100%); background: var(--bv-raised); box-shadow: var(--bv-shadow); animation: bv-toast-in var(--bv-med) var(--bv-ease-spring); }
+.bv-toast.bv-alert--success { background: var(--bv-green-soft); }
+.bv-toast.bv-alert--danger { background: var(--bv-red-soft); }
+.bv-toast.bv-alert:not(.bv-alert--success, .bv-alert--danger, .bv-alert--warning) { background: var(--bv-blue-soft); }
+.bv-toast[data-leaving] { animation: bv-toast-out var(--bv-med) var(--bv-ease) forwards; }
 @keyframes bv-toast-in { from { opacity: 0; translate: 0 1rem; scale: .96; } }
+@keyframes bv-toast-out { to { opacity: 0; translate: 0 .5rem; scale: .96; } }
+
+/* banner: solid accent bar with dark text. --page = full width at the top of the page; default = inline, rounded. Dismiss with a .bv-close (bv.js) */
+.bv-banner {
+  --_c: var(--bv-blue);
+  display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem;
+  color: var(--bv-on-accent); background: var(--_c); font-weight: 600;
+  border: 1.5px solid color-mix(in srgb, var(--bv-line) 60%, transparent); border-radius: var(--bv-radius);
+}
+.bv-banner > svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
+.bv-banner__text { flex: 1; min-inline-size: 0; }
+.bv-banner__text b { font-weight: 800; }
+.bv-banner a { color: inherit; font-weight: 800; }
+.bv-banner--success { --_c: var(--bv-green); }
+.bv-banner--warning { --_c: var(--bv-yellow); }
+.bv-banner--danger { --_c: var(--bv-red); }
+.bv-banner--page { border-radius: 0; border-width: 0 0 2px; border-color: var(--bv-line); padding-inline: max(1rem, calc((100% - 68rem) / 2)); }
 
 /* ---------- dialog ---------- */
 .bv-dialog {
@@ -55,7 +88,7 @@
 :where(progress)::-webkit-progress-bar { background: transparent; }
 :where(progress)::-webkit-progress-value { background: var(--bv-orange); border-inline-end: 1.5px solid var(--bv-soft-line); border-radius: var(--bv-radius-pill); transition: inline-size var(--bv-med) var(--bv-ease); }
 :where(progress)::-moz-progress-bar { background: var(--bv-orange); border-radius: var(--bv-radius-pill); }
-:where(progress):indeterminate { background: repeating-linear-gradient(-45deg, var(--bv-orange) 0 12px, var(--bv-yellow) 12px 24px) 0 0 / 34px 100%; animation: bv-stripes .8s linear infinite; }
+:where(progress):indeterminate { background: repeating-linear-gradient(-45deg, var(--bv-orange) 0 12px, var(--bv-cream) 12px 24px) 0 0 / 34px 100%; animation: bv-stripes .8s linear infinite; }
 @keyframes bv-stripes { to { background-position: 34px 0; } }
 .bv-spinner {
   display: inline-block; inline-size: 1.6rem; block-size: 1.6rem; vertical-align: middle;
@@ -67,5 +100,5 @@
 @keyframes bv-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .bv-spinner, .bv-skeleton, .bv-badge--live::before, :where(progress):indeterminate, .bv-btn[aria-busy="true"]::after { animation-duration: 3s; }
-  .bv-toast { animation: none; }
+  .bv-toast, .bv-toast[data-leaving] { animation: none; }
 }

@@ -2,13 +2,15 @@
   color-scheme: light dark;
 
   /* palette: light-dark(day, night) */
-  --bv-bg: light-dark(#fff1d6, #0c1428);
-  --bv-panel: light-dark(#fffaf0, #1d2b50);
-  --bv-ink: light-dark(#1d1a16, #f3efe6);
-  --bv-muted: light-dark(#5b5348, #b9c2d8);
-  --bv-line: light-dark(#1d1a16, #05080f); /* ink-dark: outlines on accent fills, text on accents */
-  --bv-edge: light-dark(#1d1a16, #8fa2d6); /* strong outline on neutral surfaces: pressable things */
-  --bv-shadow-color: light-dark(#1d1a16, #3d5190);
+  /* dark = neutral very dark greys (never blue-tinted), black outlines and hard shadows. Panel is lighter than bg so the shadow reads. */
+  --bv-bg: light-dark(#fff1d6, #17171a);
+  --bv-panel: light-dark(#fffaf0, #26272b);
+  --bv-raised: light-dark(#fffaf0, #303136); /* menus, popovers, neutral highlights */
+  --bv-ink: light-dark(#1d1a16, #f1f0ec);
+  --bv-muted: light-dark(#5b5348, #a6a7ad);
+  --bv-line: light-dark(#1d1a16, #000); /* outlines on accent fills, text on accents */
+  --bv-edge: light-dark(#1d1a16, #000); /* strong outline on neutral surfaces: pressable things */
+  --bv-shadow-color: light-dark(#1d1a16, #000);
   --bv-link: light-dark(#8a3d00, #ffc47a);
 
   /* accents (same in both themes) and the text that sits on them (AA on all) */
@@ -18,17 +20,21 @@
   --bv-red: #ff7a70;
   --bv-blue: #7ab8ff;
   --bv-on-accent: #1d1a16;
+  --bv-cream: #fff1d6; /* the white-ish partner of orange (stripes etc.), never yellow */
 
   /* derived tints and states */
   --bv-sunken: color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel));
   --bv-hover: color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel));
+  --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
   --bv-soft-line: color-mix(in oklab, var(--bv-ink) 24%, transparent);
-  --bv-orange-soft: light-dark(#ffe3bd, #44352f);
-  --bv-green-soft: light-dark(#d6f2da, #1f4339);
-  --bv-red-soft: light-dark(#ffdcd8, #4b2b3b);
-  --bv-blue-soft: light-dark(#d9eaff, #243d73);
-  --bv-yellow-soft: light-dark(#fff2a8, #494326);
-  --bv-focus: light-dark(#0b5bd3, #9ec9ff);
+  /* soft tints: in dark, orange/yellow tints would turn brown, so they are neutral (the accent shows as a bar/stripe instead) */
+  --bv-orange-soft: light-dark(#ffe3bd, var(--bv-raised));
+  --bv-yellow-soft: light-dark(#fff2a8, var(--bv-raised));
+  --bv-green-soft: light-dark(#d6f2da, #1d3a2a);
+  --bv-red-soft: light-dark(#ffdcd8, #3e2427);
+  --bv-blue-soft: light-dark(#d9eaff, #1f3047);
+  --bv-focus: light-dark(#e06a00, #ffa649); /* orange, always */
+  --bv-disabled: light-dark(#bdb3a3, #4a4b50); /* neutral grey thumbs/fills, never brown */
 
   /* shape, scales from Open Props */
   /* hierarchy: thick outline + hard shadow = pressable (buttons, windows, dialogs, toasts, interactive cards);
@@ -53,7 +59,7 @@
 
   /* type */
   --bv-font-body: ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --bv-font-display: var(--bv-font-body); /* headings, titles, big numbers; swap via src/fonts.css */
+  --bv-font-display: "Fredoka", var(--bv-font-body); /* headings, titles, big numbers; self-hosted in fonts/ */
   --bv-font: var(--bv-font-body); /* alias, kept for existing apps */
   --bv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --bv-text-sm: .875rem;

@@ -19,4 +19,17 @@ and flow the change with `~/personal/kit/scripts/update.sh`, don't fork them her
 - Keep this file short: pointers, not histories.
 
 ## Design system (2026-11-23)
-`src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
+`scripts/states.sh` drives the demo (hover/click/focus/select/toast/banner, light+dark) into ~/.cache/review/ui4. `src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
+
+## Design rules (user feedback, 2026-11-24; follow these)
+- Display font: **Fredoka** (self-hosted woff2). Body stays system.
+- Accent is **orange**; focus rings, selected states, markers (list bullets/numbers), slider fills are orange, never
+  blue (blue = info only). Don't pair orange with yellow (stripes etc.); orange + white/cream instead.
+- Dark mode: **black** outlines and hard shadows (no light-blue edges/blue shadows); surfaces **neutral very dark
+  grey**, not navy-blue tinted. Never mix orange into dark surfaces (it turns brown): selected/active = solid orange
+  with dark text, or a neutral highlight + orange bar.
+- Every interactive state must be visible: hover, pressed/selected (`aria-pressed`, `aria-selected`), focus. Inactive
+  tabs/segments still look clickable (1px outline).
+- No native-looking widgets: style the select's open list too (`appearance: base-select` where supported).
+- Feedback = toasts **and** banners (inline/page-top, dismissible), both must actually work in the demo.
+- Verify interactive states (hover, click, focus, open select, toast/banner) in the browser, not only static shots.
