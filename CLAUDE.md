@@ -21,6 +21,9 @@ and flow the change with `~/personal/kit/scripts/update.sh`, don't fork them her
 ## Design system (2026-11-23)
 `scripts/states.sh` drives the demo (hover/click/focus/select/toast/banner, light+dark) into ~/.cache/review/ui5. `src/*.css` -> `scripts/build.sh` -> `site/v1/bv.css` (commit the output). `scripts/vendor.sh <dir>` copies it elsewhere. See README.
 
+## Compose twin (2026-11-24)
+`compose/` = Compose Multiplatform kit (package `com.bonavulpes.ui`: `BvTheme`, `BvButton/Card/Switch/Slider/Badge`). `BvTokens.kt` is generated from `src/tokens.css` by `scripts/gen-compose-tokens.mjs` (run by `build.sh`, commit it; never edit by hand). `scripts/vendor-compose.sh <dest> [fonts-dir]` copies it into an app; `scripts/compose-preview.sh` renders light+dark PNGs (Docker, JVM).
+
 ## Design rules (user feedback, 2026-11-24; follow these)
 - Display font: **Fredoka** (self-hosted woff2). Body stays system.
 - Accent is **orange**; focus rings, selected states, markers (list bullets/numbers), slider fills are orange, never

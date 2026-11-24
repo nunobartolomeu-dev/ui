@@ -16,3 +16,5 @@ for f in bv.css bv.js; do
   h=$(sha256sum "site/v1/$f" | cut -c1-8)
   sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html
 done
+# Compose twin: tokens.css -> compose/src/com/bonavulpes/ui/BvTokens.kt (commit the output)
+scripts/node.sh node scripts/gen-compose-tokens.mjs
