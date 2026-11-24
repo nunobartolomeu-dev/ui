@@ -9,6 +9,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
 ```
+Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
 - `bv.js` also does toggle groups (`data-bv-toggle` / `data-bv-single`), dismissible banners/alerts (`.bv-close`) and `bvToast(msg, {title, type, timeout})`.
 

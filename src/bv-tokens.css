@@ -1,0 +1,8 @@
+/* Bona Vulpes UI, tokens only: Open Props scales + Fredoka + the --bv-* theme contract. No reset, base or components:
+   for apps that keep their own components but share the palette/type (e.g. the bonavulpes.com fox OS). */
+@layer tokens;
+@import "../node_modules/open-props/sizes.min.css" layer(tokens);
+@import "../node_modules/open-props/easings.min.css" layer(tokens);
+@import "../node_modules/open-props/borders.min.css" layer(tokens);
+@import "./fonts.css" layer(tokens);
+@import "./tokens.css" layer(tokens);
