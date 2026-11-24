@@ -14,8 +14,6 @@ SoundBooster/ColorPicker; behaviour-heavy apps get a Playwright test BEFORE the 
 themed games use the theme contract (Sumo Duel: black buttons + orange hard shadow, Zen Maru Gothic for Japanese).
 - [x] Rato 0.6.1 (local only): popup on the kit + new sleepy-rat-mouse logo (user design), on the before/after page.
 - [x] Moni RealBudget 0.2.0: on the kit, gemstone themes drive kit tokens; on the before/after page. Open: default theme Amber vs Amethyst (user).
-  + ~29 components in `src/components/ui/`; map its vars to `--bv-*`, restyle those components with bv-* classes, toolbars
-  icon-only + tooltips; Playwright smoke test first; shots of all 11 pages light/dark.
 - [ ] Later: Receitas (needs the user's palette via the theme contract), image_compare (rebuilt earlier, unpushed).
 - [ ] Waiting on the user: Sumo Duel account screens checked live; MineSweeper tried in Brave.
 - Never: F1Lights (genuine-F1 look on purpose).
