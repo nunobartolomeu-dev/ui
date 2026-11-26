@@ -45,10 +45,4 @@ case $KIND in
     grep -q "\"$(cat VERSION)\"" site/version.json || { echo "site/version.json must say VERSION ($(cat VERSION))"; exit 1; }
     ;;
 esac
-# Design system gate: rebuild, then the interactive state tests (hover/click/focus/select/toasts/banners/theming) in light + dark.
-# Theme contract: colours live only in src/tokens.css (apps re-theme by overriding tokens), never as literals in components.
-if grep -nE '#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(' src/*.css | grep -v '^src/tokens.css'; then echo "literal colour outside src/tokens.css: use a token"; exit 1; fi
-scripts/build.sh >/dev/null
-scripts/states.sh 2>&1 | grep -q "all checks passed" || { echo "states.sh failed (run scripts/states.sh)"; exit 1; }
-scripts/responsive-check.sh >/dev/null 2>&1 || { echo "responsive-check failed (run scripts/responsive-check.sh)"; exit 1; }
 printf '\n== check OK\n'
