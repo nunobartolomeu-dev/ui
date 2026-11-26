@@ -45,4 +45,12 @@ case $KIND in
     grep -q "\"$(cat VERSION)\"" site/version.json || { echo "site/version.json must say VERSION ($(cat VERSION))"; exit 1; }
     ;;
 esac
+# project-owned extra checks (not touched by kit updates)
+if [ -f scripts/check-local.sh ]; then step "check-local"; scripts/check-local.sh; fi
+case $KIND in
+  web | static)
+    # optional: pages listed in responsive.conf are tested at phone/tablet/desktop (skips cleanly when there is none)
+    if [ -f responsive.conf ]; then step "responsive"; scripts/responsive-check.sh >/dev/null 2>&1 || { echo "responsive-check failed (run scripts/responsive-check.sh)"; exit 1; }; fi
+    ;;
+esac
 printf '\n== check OK\n'

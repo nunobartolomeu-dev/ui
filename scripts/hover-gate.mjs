@@ -8,8 +8,9 @@ import parser from "postcss-selector-parser";
 const FN = new Set([":is", ":where", ":not", ":has", ":matches"]);
 const insideFn = (n) => { for (let p = n.parent; p; p = p.parent) if (p.type === "pseudo" && FN.has(p.value)) return true; return false; };
 const info = (sel) => {
-  let top = false, nested = false;
-  parser((r) => r.walkPseudos((p) => { if (p.value === ":hover") (insideFn(p) ? (nested = true) : (top = true)); })).processSync(sel);
+  let top = false;
+  let nested = false;
+  parser((r) => r.walkPseudos((p) => { if (p.value === ":hover") { if (insideFn(p)) nested = true; else top = true; } })).processSync(sel);
   return { top, nested };
 };
 // the selector without its nested :hover alternatives, or null when that would leave an empty :is()/:not()
