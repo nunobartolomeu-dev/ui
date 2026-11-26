@@ -4,6 +4,7 @@
 .bv-stack > * { margin-block: 0; }
 .bv-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-gap, var(--bv-space-2)); }
 .bv-grid { display: grid; gap: var(--bv-gap, var(--bv-space-3)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bv-grid-min, var(--bv-min, 16rem))), 1fr)); }
+@media (max-width: 40rem) { .bv-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } } /* phones: a lone last tile spans the row (2-column case; harmless in 1 column) */
 .bv-split { display: flex; flex-wrap: wrap; gap: var(--bv-gap, var(--bv-space-3)); align-items: center; justify-content: space-between; }
 .bv-center { display: grid; place-items: center; min-block-size: 100dvh; }
 /* grid/flex children may shrink below their content width, otherwise one long word or wide table stretches the page */
