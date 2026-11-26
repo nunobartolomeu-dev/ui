@@ -18,6 +18,22 @@ Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <des
 - Cascade layers `reset, tokens, base, components, utilities`: your unlayered CSS always wins. Override tokens on `:root` or any container.
 - Needs modern browsers (light-dark, color-mix, container queries, @starting-style: Chrome/Edge 123+, Firefox 120+, Safari 17.5+).
 
+## Responsive: desktop + phone
+One markup, two screens. Breakpoints: phone < 768, tablet 768-1023 (icon rail), desktop >= 1024; touch is detected by `(pointer: coarse)` / `(hover: none)`, not by width. Components adapt to their container (`@container`, intrinsic flex), only the app shell, dialogs and hide helpers use viewport media. Live: `ui.bonavulpes.com/layouts.html` (phone and desktop side by side), example page `shell.html`.
+- **Shell:** `.bv-app` > `.bv-app__nav` (`__brand`, `__nav-item`, `__nav-more` wrapper for overflow items, `__more-btn[data-bv-more]`, `__nav-footer`) + `.bv-app__body` > `.bv-app__top` (`__back`, `__title`, `__actions`) + `.bv-app__main` (`--contained`, `--bv-main-max`). Sticky sidebar / icon rail / fixed bottom tab bar (4 items + More sheet). The page scrolls, not `__main`.
+- **Layout:** `bv-stack`, `bv-cluster`, `bv-grid` (`--bv-grid-min`), `bv-switcher` (`--bv-switch-at`), `bv-split--aside` (`--bv-aside`), `bv-scroll-x`, `bv-actionbar`, `bv-hide-phone|tablet|desktop`, `bv-only-touch|mouse`.
+- **Reflow:** `bv-table--stack` (+ `data-label`, inside `bv-table-wrap`), dialog = bottom sheet on phones (`bv-dialog--center` opts out), `bv-card--bleed`, tabs / `bv-toolbar--scroll` / `bv-group--scroll` scroll + fade, tabs snap.
+- **Free in the base:** 16px fields on touch (no iOS zoom), 44px controls on coarse pointers (`--bv-control*` tokens), hover only under `(hover: hover)` (`scripts/hover-gate.mjs` in the build), `min-width: 0` in kit layouts, `overflow-wrap: anywhere`, media `max-inline-size: 100%`, no `100vw`, `text-size-adjust`, no tap highlight, `touch-action: manipulation`, `overscroll-behavior: contain`, `scrollbar-gutter: stable` (desktop), safe-area insets, `100dvh`, tab bar hides while typing, reduced motion.
+- Viewport meta for apps: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">`.
+
+### Port a desktop page to phone in 5 minutes
+1. Put the page inside `.bv-app` (nav, top bar, main) and set the viewport meta above.
+2. List nav items in order; the first 4 stay in the tab bar, put the rest inside `.bv-app__nav-more` and add the `data-bv-more` button (needs `bv.js`).
+3. Replace fixed columns with `bv-grid` / `bv-switcher` / `bv-split--aside`.
+4. Tables: wrap in `bv-table-wrap`, add `bv-table--stack` and `data-label` on every cell.
+5. Wide toolbars/tab rows get `--scroll`; dialogs need nothing.
+6. Run `scripts/responsive-check.sh` (390x844, 768x1024, 1440x900, light+dark; fails on any overflow) and look at the shots in `~/.cache/review/ui-responsive/`.
+
 ## Compose Multiplatform
 `compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`. `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
 

@@ -118,3 +118,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --bv-fast: 0ms; --bv-med: 0ms; }
 }
+/* touch: every control is at least 44px tall (override these tokens after bv.css to opt out) */
+@media (pointer: coarse) {
+  :root { --bv-control-sm: 2.75rem; --bv-control: 2.75rem; --bv-control-lg: 3.25rem; }
+}

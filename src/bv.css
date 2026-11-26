@@ -11,4 +11,5 @@
 @import "./surfaces.css" layer(components);
 @import "./feedback.css" layer(components);
 @import "./layout.css" layer(components);
+@import "./responsive.css" layer(components);
 @import "./utilities.css" layer(utilities);

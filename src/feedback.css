@@ -55,7 +55,7 @@
 
 /* ---------- dialog ---------- */
 .bv-dialog {
-  inline-size: min(32rem, calc(100vw - 2rem)); max-block-size: calc(100dvh - 2rem); padding: 0;
+  inline-size: min(32rem, calc(100% - 2rem)); max-block-size: calc(100dvh - 2rem); padding: 0;
   margin: auto; color: var(--bv-ink); background: var(--bv-panel);
   border: var(--bv-border); border-radius: var(--bv-radius-lg); box-shadow: var(--bv-shadow-lg);
   overflow: hidden;

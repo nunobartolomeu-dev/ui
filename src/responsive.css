@@ -1,0 +1,215 @@
+/* ---------- responsive layer ----------
+   Breakpoints (CSS cannot put variables in media queries, so these are literals; keep them in sync):
+     phone   < 768px     (max-width: 767px)
+     tablet  768-1023px  (min-width: 768px) and (max-width: 1023px)
+     desktop >= 1024px   (min-width: 1024px)
+   Viewport media queries only for the app shell, dialogs and the hide helpers. Components adapt to their container
+   (@container) or are intrinsic (flex-basis tricks), so they also work inside a panel or a sidebar.
+   Touch is detected by capability, not width: (pointer: coarse) / (hover: none). */
+
+:root {
+  --bv-gutter: clamp(1rem, .55rem + 2vw, 2rem); /* page side padding, fluid */
+  --bv-nav-w: 15rem; /* app sidebar width (desktop) */
+  --bv-rail-w: 4.75rem; /* app sidebar width (tablet icon rail) */
+  --bv-tabbar-h: 4rem; /* phone bottom bar, without the safe area */
+  --bv-topbar-h: 4rem;
+}
+@media (max-width: 767px) { :root { --bv-topbar-h: 3.25rem; } }
+
+/* ---------- app shell: sidebar (desktop) / icon rail (tablet) / bottom tab bar (phone) ----------
+   The page (body) scrolls, not .bv-app__main: it keeps iOS/Android toolbar collapse, pull-to-refresh, scroll restoration
+   and find-in-page working. The sidebar is sticky, the phone bars are fixed. */
+.bv-app { display: grid; grid-template-columns: var(--bv-nav-w) minmax(0, 1fr); min-block-size: 100dvh; }
+.bv-app__body { min-inline-size: 0; display: flex; flex-direction: column; }
+.bv-app__nav {
+  position: sticky; inset-block-start: 0; align-self: start; block-size: 100dvh; z-index: 30;
+  display: flex; flex-direction: column; gap: .25rem; padding: var(--bv-space-3) var(--bv-space-2);
+  padding-inline-start: max(var(--bv-space-2), env(safe-area-inset-left));
+  background: var(--bv-panel); border-inline-end: var(--bv-border-soft); overflow-y: auto; overscroll-behavior: contain;
+}
+.bv-app__brand { display: flex; align-items: center; gap: .6rem; padding: .35rem .75rem var(--bv-space-3); font-family: var(--bv-font-display); font-weight: 800; font-size: 1.15rem; color: inherit; text-decoration: none; }
+.bv-app__brand > :is(img, svg) { inline-size: 2rem; block-size: 2rem; flex: none; border-radius: var(--bv-radius-sm); }
+.bv-app__nav-item {
+  display: flex; align-items: center; gap: .75rem; min-block-size: var(--bv-control); padding: .4rem .85rem;
+  border-radius: var(--bv-radius-pill); font-weight: 700; color: var(--bv-muted); text-decoration: none; text-align: start;
+  transition: background-color var(--bv-fast), color var(--bv-fast);
+}
+.bv-app__nav-item > svg { inline-size: 1.4rem; block-size: 1.4rem; flex: none; }
+.bv-app__nav-item:hover { background: var(--bv-hover); color: var(--bv-ink); }
+.bv-app__nav-item[aria-current] { background: var(--bv-accent); color: var(--bv-on-accent); }
+.bv-app__nav-more { display: contents; } /* overflow items: part of the sidebar on wide screens, the "More" sheet on phones */
+.bv-app__more-btn { display: none; } /* the phone "More" tab */
+.bv-app__nav-footer { margin-block-start: auto; padding-block-start: var(--bv-space-2); border-block-start: var(--bv-border-soft); display: flex; align-items: center; gap: .6rem; min-inline-size: 0; }
+.bv-app__top {
+  position: sticky; inset-block-start: 0; z-index: 20; min-block-size: var(--bv-topbar-h);
+  display: flex; align-items: center; gap: var(--bv-space-3);
+  padding: env(safe-area-inset-top) max(var(--bv-gutter), env(safe-area-inset-right)) 0 var(--bv-gutter);
+  background: var(--bv-panel); border-block-end: var(--bv-border-soft);
+}
+.bv-app__title { flex: 1; min-inline-size: 0; font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bv-app__actions { display: flex; align-items: center; gap: var(--bv-space-2); flex: none; }
+.bv-app__back { display: none; }
+.bv-app__main { flex: 1; min-inline-size: 0; padding: var(--bv-space-4) max(var(--bv-gutter), env(safe-area-inset-right)) var(--bv-space-5) var(--bv-gutter); }
+.bv-app__main--contained { inline-size: 100%; max-inline-size: var(--bv-main-max, 72rem); margin-inline: auto; }
+
+/* tablet: icon rail */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .bv-app { grid-template-columns: var(--bv-rail-w) minmax(0, 1fr); }
+  .bv-app__nav { padding-inline: .6rem; align-items: stretch; }
+  .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .2rem; font-size: .7rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
+  .bv-app__brand { justify-content: center; padding-inline: 0; } .bv-app__brand > span { display: none; }
+  .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
+}
+
+/* phone: top bar + bottom tab bar + "More" sheet */
+@media (max-width: 767px) {
+  .bv-app { display: block; }
+  .bv-app__body { padding-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); } /* the bar never covers the last item */
+  .bv-app__nav {
+    position: fixed; inset: auto 0 0 0; block-size: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); flex-direction: row; align-items: stretch; gap: 0; z-index: 40;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-inline-end: 0; border-block-start: var(--bv-border-soft); overflow: visible;
+  }
+  .bv-app__brand, .bv-app__nav-footer { display: none; }
+  .bv-app__nav-item, .bv-app__more-btn {
+    flex: 1 1 0; min-inline-size: 0; min-block-size: 0; flex-direction: column; justify-content: center; gap: .2rem;
+    padding: .35rem .15rem; border-radius: 0; font-size: .72rem; line-height: 1.1; text-align: center; touch-action: manipulation;
+  }
+  .bv-app__nav-item > span, .bv-app__more-btn > span { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bv-app__nav-item[aria-current] { background: transparent; color: var(--bv-ink); box-shadow: inset 0 3px 0 var(--bv-accent); }
+  .bv-app__nav-item[aria-current] > svg { color: var(--bv-accent); }
+  .bv-app__more-btn { display: flex; align-items: center; color: var(--bv-muted); font-weight: 700; }
+  .bv-app__more-btn > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  .bv-app__more-btn[aria-expanded="true"] { color: var(--bv-ink); box-shadow: inset 0 3px 0 var(--bv-accent); }
+  /* bottom sheet, shown when the nav has [data-open] (bv.js toggles it from the More button) */
+  .bv-app__nav-more {
+    display: grid; gap: 2px; position: fixed; inset: auto 0 calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)) 0; z-index: 41;
+    max-block-size: 70dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 1.6rem var(--bv-space-2) var(--bv-space-3); background: var(--bv-raised);
+    border: var(--bv-border); border-block-end: 0; border-radius: var(--bv-radius-lg) var(--bv-radius-lg) 0 0;
+    visibility: hidden; translate: 0 1.5rem; opacity: 0; pointer-events: none;
+    transition: translate var(--bv-med) var(--bv-ease), opacity var(--bv-med), visibility 0s var(--bv-med);
+  }
+  .bv-app__nav-more::before { content: ""; position: absolute; inset-block-start: .55rem; inset-inline: 0; margin-inline: auto; inline-size: 2.5rem; block-size: .3rem; border-radius: 99px; background: var(--bv-soft-line); }
+  .bv-app__nav-more .bv-app__nav-item { flex: none; flex-direction: row; justify-content: flex-start; gap: .75rem; min-block-size: 3rem; padding: .4rem .85rem; border-radius: var(--bv-radius); font-size: var(--bv-text); text-align: start; }
+  .bv-app__nav-more .bv-app__nav-item[aria-current] { background: var(--bv-accent); color: var(--bv-on-accent); box-shadow: none; }
+  .bv-app__nav-more .bv-app__nav-item[aria-current] > svg { color: inherit; }
+  .bv-app__nav[data-open] .bv-app__nav-more { visibility: visible; translate: 0; opacity: 1; pointer-events: auto; transition-delay: 0s; }
+  .bv-app__nav[data-open]::before { content: ""; position: fixed; inset: 0 0 calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)) 0; z-index: -1; background: color-mix(in oklch, var(--bv-shadow-color) 55%, transparent); }
+  /* compact top bar with optional back button */
+  .bv-app__top { gap: var(--bv-space-2); padding-inline-start: max(var(--bv-space-2), env(safe-area-inset-left)); }
+  .bv-app__back { display: inline-flex; }
+  .bv-app__title { font-size: 1.15rem; }
+  .bv-app__main { padding-block: var(--bv-space-3) var(--bv-space-4); }
+  /* keyboard: with interactive-widget=resizes-content the fixed bar would sit on top of the keyboard, so hide it while typing */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-app__nav { display: none; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-app__body { padding-block-end: 0; }
+  /* toasts clear the tab bar */
+  body:has(.bv-app__nav) .bv-toasts { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom) + var(--bv-space-3)); }
+}
+
+/* sticky action bar at the bottom of a form (Save / Cancel); lifts above the home indicator, hides while typing on phones */
+.bv-actionbar {
+  position: sticky; inset-block-end: 0; z-index: 10; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--bv-space-2);
+  padding: var(--bv-space-3) var(--bv-gutter) calc(var(--bv-space-3) + env(safe-area-inset-bottom));
+  margin-inline: calc(var(--bv-gutter) * -1); background: var(--bv-panel); border-block-start: var(--bv-border-soft);
+}
+@media (max-width: 767px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea):focus) .bv-actionbar { position: static; }
+  .bv-app .bv-actionbar { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); padding-block-end: var(--bv-space-3); }
+}
+
+/* ---------- layout primitives (the base ones live in layout.css) ---------- */
+/* switcher: a row when every child fits at --bv-switch-at (default 30rem) of the container, otherwise a column. No media or
+   container query needed: the flex-basis flips to 0 or "huge" depending on the container width, so it also works in a narrow panel. */
+.bv-switcher { display: flex; flex-wrap: wrap; gap: var(--bv-gap, var(--bv-space-3)); }
+.bv-switcher > * { flex: 1 1 calc((var(--bv-switch-at, 30rem) - 100%) * 999); min-inline-size: 0; }
+/* split--aside: aside (first child) + main (last child); main takes the rest, wraps under the aside below ~50% */
+.bv-split--aside { align-items: flex-start; justify-content: flex-start; }
+.bv-split--aside > :first-child { flex: 1 1 var(--bv-aside, 16rem); }
+.bv-split--aside > :last-child { flex: 999 1 0; min-inline-size: 50%; }
+/* content that scrolls sideways (wide diagrams, code) without scrolling the page */
+.bv-scroll-x { overflow-x: auto; overscroll-behavior-x: contain; max-inline-size: 100%; }
+
+/* scroll fade: horizontal scrollers fade out at the side that still has content (scroll-driven animation; no JS, no effect where unsupported) */
+@property --bv-fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --bv-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes bv-scroll-fade {
+  0% { --bv-fade-l: 0px; --bv-fade-r: 1.75rem; }
+  6% { --bv-fade-l: 1.75rem; --bv-fade-r: 1.75rem; }
+  94% { --bv-fade-l: 1.75rem; --bv-fade-r: 1.75rem; }
+  100% { --bv-fade-l: 1.75rem; --bv-fade-r: 0px; }
+}
+.bv-scroll-fade, .bv-tabs, .bv-toolbar--scroll, .bv-group--scroll {
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.bv-scroll-fade::-webkit-scrollbar, .bv-tabs::-webkit-scrollbar, .bv-toolbar--scroll::-webkit-scrollbar, .bv-group--scroll::-webkit-scrollbar { display: none; }
+@supports (animation-timeline: scroll()) {
+  .bv-scroll-fade, .bv-tabs, .bv-toolbar--scroll, .bv-group--scroll {
+    animation: bv-scroll-fade linear both; animation-timeline: scroll(self inline);
+    mask-image: linear-gradient(90deg, transparent, black var(--bv-fade-l), black calc(100% - var(--bv-fade-r)), transparent);
+  }
+}
+.bv-toolbar--scroll { flex-wrap: nowrap; }
+.bv-toolbar--scroll > *, .bv-group--scroll > * { flex: none; }
+.bv-group--scroll { max-inline-size: 100%; }
+
+/* ---------- component reflows ---------- */
+/* tabs: scroll-snap */
+.bv-tabs { scroll-snap-type: x proximity; scroll-padding-inline: .35rem; }
+.bv-tab { scroll-snap-align: start; flex: none; }
+
+/* table--stack: labelled card rows when the table's wrapper is narrow (wrap the table in .bv-table-wrap, add data-label to each td) */
+.bv-table-wrap:has(> .bv-table--stack) { container-type: inline-size; }
+@container (max-width: 38rem) {
+  .bv-table-wrap:has(> .bv-table--stack) { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  .bv-table--stack, .bv-table--stack tbody, .bv-table--stack tr, .bv-table--stack td { display: block; }
+  .bv-table--stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } /* headers stay for screen readers */
+  .bv-table--stack tbody tr { margin-block-end: var(--bv-space-3); background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; }
+  .bv-table--stack tbody tr:last-child { margin-block-end: 0; }
+  .bv-table--stack td { display: grid; grid-template-columns: minmax(5rem, 40%) minmax(0, 1fr); gap: var(--bv-space-2); align-items: baseline; border-block-end: 1px solid var(--bv-soft-line); }
+  .bv-table--stack td:last-child { border-block-end: 0; }
+  .bv-table--stack td::before { content: attr(data-label); font-size: var(--bv-text-sm); font-weight: 800; color: var(--bv-muted); }
+  .bv-table--stack td:not([data-label])::before { content: none; }
+  .bv-table--stack td:not([data-label]) { display: block; }
+  .bv-table--stack .bv-num { text-align: start; }
+}
+
+/* dialog -> bottom sheet on phones (add .bv-dialog--center to keep the centred box) */
+@media (max-width: 767px) {
+  .bv-dialog:not(.bv-dialog--center) {
+    inline-size: 100%; max-inline-size: none; margin: auto 0 0; max-block-size: calc(100dvh - env(safe-area-inset-top) - 1rem);
+    border-inline-width: 0; border-block-end-width: 0; border-radius: var(--bv-radius-lg) var(--bv-radius-lg) 0 0; box-shadow: none;
+    translate: 0 100%; scale: 1;
+  }
+  .bv-dialog:not(.bv-dialog--center)[open] { translate: 0; display: flex; flex-direction: column; }
+  .bv-dialog:not(.bv-dialog--center) .bv-dialog__head { position: relative; padding-block-start: 1.35rem; }
+  .bv-dialog:not(.bv-dialog--center) .bv-dialog__head::before { content: ""; position: absolute; inset-block-start: .5rem; inset-inline: 0; margin-inline: auto; inline-size: 2.5rem; block-size: .3rem; border-radius: 99px; background: currentColor; opacity: .45; }
+  .bv-dialog:not(.bv-dialog--center) .bv-dialog__body { flex: 1; min-block-size: 0; }
+  .bv-dialog:not(.bv-dialog--center) .bv-dialog__foot { padding-block-end: calc(var(--bv-space-4) + env(safe-area-inset-bottom)); }
+  .bv-dialog:not(.bv-dialog--center) .bv-dialog__foot > .bv-btn { flex: 1 1 auto; }
+  @starting-style { .bv-dialog:not(.bv-dialog--center)[open] { translate: 0 100%; opacity: 1; } }
+
+  /* cards: full-bleed edge to edge inside a padded page */
+  .bv-card--bleed { margin-inline: calc(var(--bv-gutter) * -1); border-radius: 0; border-inline-width: 0; box-shadow: none; }
+}
+
+/* ---------- touch: what a finger needs (capability based, not width based) ---------- */
+@media (pointer: coarse) {
+  .bv-check, .bv-tab, .bv-list__item, .bv-header__nav a { min-block-size: 2.75rem; }
+  .bv-check { padding-block: .25rem; }
+  .bv-menu > :is(button, a) { min-block-size: 2.75rem; }
+  /* small visual controls get a bigger invisible hit area */
+  .bv-window__btn, .bv-close, :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch) { position: relative; }
+  .bv-window__btn::after, .bv-close::after, :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch)::before { content: ""; position: absolute; inset: -.65rem; }
+  .bv-switch { position: relative; } .bv-switch::before { content: ""; position: absolute; inset: -.5rem 0; }
+  /* iOS Safari zooms the page when a focused field has a font under 16px */
+  .bv-input, :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select) { font-size: max(1rem, 16px); }
+  .bv-btn, .bv-tab, .bv-check, .bv-tag, .bv-list__item, .bv-menu > *, .bv-window__btn, .bv-app__nav-item, .bv-app__more-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}
+/* desktop scrollers keep their scrollbar gutter so content does not jump when a scrollbar appears (dialog opens, list grows) */
+@media (hover: hover) and (pointer: fine) {
+  .bv-dialog__body, .bv-table-wrap, .bv-scroll-x, .bv-app__nav, :where(pre) { scrollbar-gutter: stable; }
+}
+/* nested scrollers never chain their scroll to the page behind them */
+.bv-dialog__body, .bv-menu, .bv-table-wrap, :where(pre) { overscroll-behavior: contain; }

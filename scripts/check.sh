@@ -50,4 +50,5 @@ esac
 if grep -nE '#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(' src/*.css | grep -v '^src/tokens.css'; then echo "literal colour outside src/tokens.css: use a token"; exit 1; fi
 scripts/build.sh >/dev/null
 scripts/states.sh 2>&1 | grep -q "all checks passed" || { echo "states.sh failed (run scripts/states.sh)"; exit 1; }
+scripts/responsive-check.sh >/dev/null 2>&1 || { echo "responsive-check failed (run scripts/responsive-check.sh)"; exit 1; }
 printf '\n== check OK\n'

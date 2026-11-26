@@ -7,3 +7,9 @@
 .bv-surface { background: var(--bv-panel); border: var(--bv-border); border-radius: var(--bv-radius); }
 .bv-shadow { box-shadow: var(--bv-shadow); }
 .bv-hard-shadow-none { box-shadow: none; }
+/* visibility helpers: phone < 768, tablet 768-1023, desktop >= 1024; touch = (hover: none) and (pointer: coarse) */
+@media (max-width: 767px) { .bv-hide-phone { display: none; } }
+@media (min-width: 768px) and (max-width: 1023px) { .bv-hide-tablet { display: none; } }
+@media (min-width: 1024px) { .bv-hide-desktop { display: none; } }
+.bv-only-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .bv-only-touch { display: revert-layer; } .bv-only-mouse { display: none; } }

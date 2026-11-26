@@ -1,8 +1,10 @@
-.bv-container { inline-size: min(100% - 2 * var(--bv-space-3), var(--bv-max, 68rem)); margin-inline: auto; }
+.bv-container { inline-size: min(100% - 2 * var(--bv-gutter, var(--bv-space-3)), var(--bv-max, 68rem)); margin-inline: auto; }
 .bv-container--narrow { --bv-max: 44rem; }
 .bv-stack { display: flex; flex-direction: column; gap: var(--bv-gap, var(--bv-space-3)); }
 .bv-stack > * { margin-block: 0; }
 .bv-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-gap, var(--bv-space-2)); }
-.bv-grid { display: grid; gap: var(--bv-gap, var(--bv-space-3)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bv-min, 16rem)), 1fr)); }
+.bv-grid { display: grid; gap: var(--bv-gap, var(--bv-space-3)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bv-grid-min, var(--bv-min, 16rem))), 1fr)); }
 .bv-split { display: flex; flex-wrap: wrap; gap: var(--bv-gap, var(--bv-space-3)); align-items: center; justify-content: space-between; }
 .bv-center { display: grid; place-items: center; min-block-size: 100dvh; }
+/* grid/flex children may shrink below their content width, otherwise one long word or wide table stretches the page */
+:is(.bv-stack, .bv-cluster, .bv-grid, .bv-split, .bv-switcher, .bv-container, .bv-card, .bv-window, .bv-list, .bv-list__item) > * { min-inline-size: 0; }

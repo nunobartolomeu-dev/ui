@@ -166,9 +166,9 @@ data class BvShape(
     val radiusSm: Dp = 8.04.dp,
     val radiusLg: Dp = 18.dp,
     val radiusPill: Dp = 999.dp,
-    val controlSm: Dp = 32.dp,
-    val control: Dp = 40.dp,
-    val controlLg: Dp = 50.dp,
+    val controlSm: Dp = 44.dp,
+    val control: Dp = 44.dp,
+    val controlLg: Dp = 52.dp,
 )
 
 /** Font roles as CSS declares them (first family is Fredoka for display); BvTheme maps them to bundled/system fonts. */

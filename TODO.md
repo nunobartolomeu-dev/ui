@@ -19,3 +19,4 @@ themed games use the theme contract (Sumo Duel: black buttons + orange hard shad
 - Never: F1Lights (genuine-F1 look on purpose).
 
 ## Ideas / later
+- [ ] Compose twin: window size classes (NavigationRail on expanded, NavigationBar on compact), mirroring `.bv-app`.

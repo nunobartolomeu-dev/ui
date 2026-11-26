@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 scripts/node.sh npx lightningcss --bundle --minify --targets '>= 0.5%, last 2 versions, Chrome >= 111, Firefox >= 121, Safari >= 16.4' src/bv.css -o site/v1/bv.css
 for n in bv bv-tokens; do
   [ $n = bv ] || scripts/node.sh npx lightningcss --bundle --minify --targets '>= 0.5%, last 2 versions, Chrome >= 111, Firefox >= 121, Safari >= 16.4' src/$n.css -o site/v1/$n.css
+  scripts/node.sh node scripts/hover-gate.mjs site/v1/$n.css
   scripts/node.sh node scripts/prune-props.mjs site/v1/$n.css
   printf '%s.css: %s bytes, %s gzip\n' $n "$(wc -c < site/v1/$n.css)" "$(gzip -9c site/v1/$n.css | wc -c)"
 done

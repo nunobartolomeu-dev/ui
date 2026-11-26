@@ -1,10 +1,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { min-height: 100dvh; -webkit-font-smoothing: antialiased; }
-img, picture, video, canvas, svg { display: block; max-width: 100%; }
+/* media never overflows its box; height:auto keeps the ratio when width/height attributes are set */
+img, picture, video, canvas, svg, iframe, embed, object { display: block; max-inline-size: 100%; }
+img, video { block-size: auto; }
 input, button, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
-p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
+/* long words and URLs wrap instead of stretching the page (table cells use break-word: "anywhere" would shrink their min width) */
+p, li, dd, dt, h1, h2, h3, h4, h5, h6, blockquote, figcaption, label, summary { overflow-wrap: anywhere; }
+td, th { overflow-wrap: break-word; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
+/* no 300ms tap delay or double-tap zoom on controls */
+a, button, input, select, textarea, label, summary, [role="button"], [role="tab"] { touch-action: manipulation; }
 table { border-collapse: collapse; border-spacing: 0; }
+/* iOS renders date/time inputs wider than their box */
+input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"] { min-inline-size: 0; max-inline-size: 100%; }
 [hidden] { display: none !important; }

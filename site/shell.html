@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>App shell example, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="v1/bv.js?v=44832ff9"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=864a8032">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" style="fill:var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 7M18 14c2.500.7 3.500 3 3.500 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.500 9.500a2.500 2.500 0 114 2c-.9.6-1.500 1-1.500 2.200M12 17v.1" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 119.500 4a7 7 0 0010.500 10.500z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="#"><svg><use href="#i-fox"/></svg><span>Foxbook</span></a>
+    <a class="bv-app__nav-item" href="#home" aria-current="page"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="bv-app__nav-item" href="#orders"><svg><use href="#i-box"/></svg><span>Orders</span></a>
+    <a class="bv-app__nav-item" href="#customers"><svg><use href="#i-users"/></svg><span>Customers</span></a>
+    <a class="bv-app__nav-item" href="#reports"><svg><use href="#i-chart"/></svg><span>Reports</span></a>
+    <div class="bv-app__nav-more">
+      <a class="bv-app__nav-item" href="#settings"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
+      <a class="bv-app__nav-item" href="#help"><svg><use href="#i-help"/></svg><span>Help</span></a>
+    </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <div class="bv-app__nav-footer"><span class="bv-badge bv-badge--orange">NB</span><span class="bv-list__main">Nuno<small class="bv-list__sub">Owner</small></span></div>
+  </nav>
+
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <button class="bv-btn bv-btn--ghost bv-btn--icon bv-app__back" type="button" aria-label="Back"><svg width="20" height="20"><use href="#i-back"/></svg></button>
+      <h1 class="bv-app__title" id="title">Home</h1>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+        <button class="bv-btn bv-btn--primary" type="button" id="dlg-btn"><svg width="18" height="18"><use href="#i-plus"/></svg><span class="bv-hide-phone">New order</span></button>
+      </div>
+    </header>
+
+    <main class="bv-app__main bv-app__main--contained bv-stack" style="--bv-gap: var(--bv-space-4)">
+      <div class="bv-grid" style="--bv-grid-min: 6.5rem">
+        <div class="bv-stat"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value">4 280</span><span class="bv-stat__delta">+12%</span></div>
+        <div class="bv-stat"><span class="bv-stat__label">Orders</span><span class="bv-stat__value">128</span><span class="bv-stat__delta bv-stat__delta--down">-3%</span></div>
+        <div class="bv-stat"><span class="bv-stat__label">Customers</span><span class="bv-stat__value">36</span><span class="bv-stat__delta">+4</span></div>
+      </div>
+
+      <div class="bv-switcher" style="--bv-switch-at: 44rem; align-items: start">
+        <section class="bv-card bv-card--bleed" style="flex-grow: 2">
+          <h2 class="bv-card__title">Recent orders</h2>
+          <div class="bv-table-wrap">
+            <table class="bv-table bv-table--stack">
+              <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="bv-num">Total</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Order">#1042</td><td data-label="Customer">Ana Oliveira</td><td data-label="Status"><span class="bv-badge">Paid</span></td><td data-label="Total" class="bv-num">24.50</td></tr>
+                <tr><td data-label="Order">#1041</td><td data-label="Customer">Constantin Papadopoulos-Whitmore</td><td data-label="Status"><span class="bv-badge bv-badge--yellow">Pending</span></td><td data-label="Total" class="bv-num">118.00</td></tr>
+                <tr><td data-label="Order">#1040</td><td data-label="Customer">Rui</td><td data-label="Status"><span class="bv-badge bv-badge--red">Refunded</span></td><td data-label="Total" class="bv-num">9.90</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="bv-card">
+          <h2 class="bv-card__title">Quick add</h2>
+          <form class="bv-stack" style="--bv-gap: var(--bv-space-2)" onsubmit="return false">
+            <label>Customer <input class="bv-input" type="text" placeholder="Name"></label>
+            <label>Email <input class="bv-input" type="email" placeholder="you@example.com"></label>
+            <label>Delivery <input class="bv-input" type="date"></label>
+            <label>Size <select class="bv-input"><option>Small</option><option>Medium</option><option>Large</option></select></label>
+          </form>
+        </section>
+      </div>
+
+      <section class="bv-stack" style="--bv-gap: var(--bv-space-2)">
+        <div role="tablist" class="bv-tabs" aria-label="Period">
+          <button class="bv-tab" role="tab" aria-selected="true">Today</button><button class="bv-tab" role="tab" aria-selected="false">Yesterday</button><button class="bv-tab" role="tab" aria-selected="false">This week</button><button class="bv-tab" role="tab" aria-selected="false">Last week</button><button class="bv-tab" role="tab" aria-selected="false">This month</button><button class="bv-tab" role="tab" aria-selected="false">Last month</button><button class="bv-tab" role="tab" aria-selected="false">This year</button>
+        </div>
+        <div class="bv-toolbar bv-toolbar--scroll" role="toolbar" aria-label="Actions">
+          <button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Duplicate</button><button class="bv-btn bv-btn--sm">Merge</button><button class="bv-btn bv-btn--sm bv-btn--danger">Delete</button>
+        </div>
+        <p class="bv-muted">Reference: https://example.com/a/very/long/url/that/would/normally/stretch/the/whole/page/sideways/unless/it/wraps?utm_source=newsletter&utm_campaign=spring</p>
+      </section>
+
+      <div class="bv-actionbar"><button class="bv-btn" type="button">Cancel</button><button class="bv-btn bv-btn--primary" type="button">Save</button></div>
+    </main>
+  </div>
+</div>
+
+<dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
+  <div class="bv-dialog__head"><span id="dlg-t">New order</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" onclick="this.closest('dialog').close()"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+  <div class="bv-dialog__body bv-stack"><label>Customer <input class="bv-input" type="text" placeholder="Name"></label><p class="bv-muted">On phones this dialog is a bottom sheet with a grabber; on desktop it stays centred.</p></div>
+  <div class="bv-dialog__foot"><button class="bv-btn" onclick="this.closest('dialog').close()">Cancel</button><button class="bv-btn bv-btn--primary" onclick="this.closest('dialog').close()">Create</button></div>
+</dialog>
+
+<script>
+  const nav = document.querySelector(".bv-app__nav");
+  nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a.bv-app__nav-item"); if (!a) return; e.preventDefault();
+    for (const x of nav.querySelectorAll("[aria-current]")) x.removeAttribute("aria-current");
+    a.setAttribute("aria-current", "page"); document.getElementById("title").textContent = a.textContent.trim();
+  });
+  document.getElementById("dlg-btn").onclick = () => document.getElementById("dlg").showModal();
+  const tabs = document.querySelector(".bv-tabs");
+  tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) for (const x of tabs.children) x.setAttribute("aria-selected", String(x === t)); });
+</script>
+</body>
+</html>

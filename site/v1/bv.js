@@ -3,6 +3,7 @@
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
+   App shell: [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -27,6 +28,21 @@
   document.addEventListener("input", (e) => { if (e.target.matches?.('input[type="range"]')) fill(e.target); });
   document.addEventListener("DOMContentLoaded", fillAll);
   window.bvTheme = { get, set };
+
+  // App shell "More" sheet (phones): <button class="bv-app__more-btn" data-bv-more aria-expanded="false"> toggles [data-open] on the .bv-app__nav.
+  // Closes on Escape, on a tap outside the sheet, on picking an item, and when the layout grows past the phone breakpoint.
+  const moreNav = (el) => el.closest?.(".bv-app__nav");
+  const setMore = (nav, open) => {
+    if (open) nav.setAttribute("data-open", ""); else nav.removeAttribute("data-open");
+    nav.querySelector("[data-bv-more]")?.setAttribute("aria-expanded", String(open));
+  };
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-bv-more]");
+    if (btn) { const nav = moreNav(btn); setMore(nav, !nav.hasAttribute("data-open")); return; }
+    for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) if (e.target === nav || e.target.closest?.(".bv-app__nav-more a, .bv-app__nav-more button") || !nav.contains(e.target)) setMore(nav, false);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) { setMore(nav, false); nav.querySelector("[data-bv-more]")?.focus(); } });
+  matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) setMore(nav, false); });
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.(".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
@@ -67,7 +83,7 @@
     if (timeout) setTimeout(() => dismissToast(t), timeout);
     return t;
   };
-  const bannerTop = () => { const h = document.querySelector(".bv-header"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
+  const bannerTop = () => { const h = document.querySelector(".bv-header, .bv-app__top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
   const placeBanners = () => { const b = document.querySelector(".bv-banners"); if (b) b.style.top = `${bannerTop()}px`; };
   addEventListener("scroll", placeBanners, { passive: true });
   addEventListener("resize", placeBanners);
