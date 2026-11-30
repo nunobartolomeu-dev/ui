@@ -7,7 +7,7 @@
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
-   App shell: [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
+   App shell: [data-bv-nav-toggle] button collapses the desktop sidebar to the icon rail (remembered). [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -165,6 +165,23 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) { setMore(nav, false); nav.querySelector("[data-bv-more]")?.focus(); } });
   matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) setMore(nav, false); });
+
+  // App shell sidebar -> icon rail (desktop): <button class="bv-app__collapse" data-bv-nav-toggle aria-label="Collapse menu"> flips
+  // html[data-bv-nav="rail"] (remembered in localStorage "bv-nav"; set before first paint, so no flash).
+  const NAV = "bv-nav";
+  const navSet = (rail) => {
+    if (rail) root.setAttribute("data-bv-nav", "rail"); else root.removeAttribute("data-bv-nav");
+    for (const b of document.querySelectorAll("[data-bv-nav-toggle]")) b.setAttribute("aria-expanded", String(!rail));
+  };
+  const navGet = () => { try { return localStorage.getItem(NAV) === "rail"; } catch { return false; } };
+  navSet(navGet());
+  document.addEventListener("DOMContentLoaded", () => navSet(navGet()));
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.("[data-bv-nav-toggle]")) return;
+    const rail = !root.hasAttribute("data-bv-nav");
+    try { rail ? localStorage.setItem(NAV, "rail") : localStorage.removeItem(NAV); } catch {}
+    navSet(rail);
+  });
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.(".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
