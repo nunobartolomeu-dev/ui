@@ -6,7 +6,9 @@
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   min-block-size: var(--_h);
   padding-inline: 1.1em;
-  font-weight: 700; font-size: var(--bv-text); line-height: 1; white-space: nowrap;
+  font-weight: 700; font-size: var(--bv-text); line-height: 1.15; text-align: center;
+  /* big text: a long label wraps (balanced) inside the screen instead of running past it */
+  max-inline-size: 100%; padding-block: .3em; text-wrap: balance; overflow-wrap: anywhere;
   text-decoration: none; user-select: none; -webkit-tap-highlight-color: transparent;
   color: var(--_fg); background: var(--_bg);
   border: var(--bv-border); border-radius: var(--bv-radius);
