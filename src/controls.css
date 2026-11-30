@@ -38,13 +38,15 @@
 .bv-btn--quiet:active, .bv-btn--quiet-danger:active { transform: scale(.97); box-shadow: none; }
 .bv-btn--quiet-danger { --_fg: var(--bv-danger-ink); --_bg: var(--bv-danger-soft); }
 .bv-btn--quiet-danger:hover { --_bg: color-mix(in oklab, var(--bv-danger) 38%, var(--bv-panel)); }
+/* enabled quiet buttons keep a solid soft outline, so they never read as the dashed, flat disabled look */
+.bv-btn--quiet:not(:disabled), .bv-btn--quiet-danger:not(:disabled) { border-color: var(--bv-soft-line); }
 .bv-btn--ghost:hover { --_bg: var(--bv-hover); transform: none; box-shadow: none; border-color: var(--bv-soft-line); filter: none; }
 .bv-btn--ghost:active { transform: scale(.97); }
 .bv-btn--lg { --_h: var(--bv-control-lg); padding-inline: 1.5em; font-size: var(--bv-text-lg); border-radius: var(--bv-radius-lg); font-family: var(--bv-font-display); }
 .bv-btn--icon { inline-size: var(--_h); padding-inline: 0; }
 .bv-btn svg { inline-size: 1.15em; block-size: 1.15em; flex: none; }
 /* disabled = neutral grey surface + muted text, flat (opacity over gold/orange reads as a broken brown) */
-.bv-btn:disabled, .bv-btn[aria-disabled="true"] { --_bg: var(--bv-disabled-surface); --_fg: var(--bv-muted); cursor: not-allowed; transform: none; box-shadow: none; filter: none; border-color: var(--bv-soft-line); }
+.bv-btn:disabled, .bv-btn[aria-disabled="true"] { --_bg: var(--bv-disabled-surface); --_fg: var(--bv-muted); cursor: not-allowed; transform: none; box-shadow: none; filter: none; border-color: var(--bv-soft-line); border-style: dashed; }
 .bv-btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
 .bv-btn[aria-busy="true"]::after {
   content: ""; position: absolute; inset: 0; margin: auto; inline-size: 1.1em; block-size: 1.1em;
