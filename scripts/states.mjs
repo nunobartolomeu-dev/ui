@@ -196,6 +196,23 @@ for (const scheme of ["light", "dark"]) {
     check(o.bad.length === 0, `${scheme}/${name}: nothing stays orange ${o.bad.join(" ")}`);
     check(o.fred === 0, `${scheme}/${name}: no Fredoka left ${o.fredEls.join(" ")}`);
   }
+  // extras: language picker (keyboard), theme switch (persist), stacked cards gap, footer year
+  await page.evaluate(() => document.documentElement.removeAttribute("data-preset"));
+  const lang = page.locator("#lang-demo");
+  await lang.scrollIntoViewIfNeeded();
+  await lang.locator(".bv-lang__btn").focus(); await page.keyboard.press("ArrowDown");
+  check(await lang.locator(".bv-lang__list").isVisible(), `${scheme}: language list opens with ArrowDown`);
+  check((await lang.locator(".bv-flag").count()) >= 8, `${scheme}: language flags rendered`);
+  await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+  check(!(await lang.locator(".bv-lang__list").isVisible()) && (await lang.locator(".bv-lang__name").textContent()) === "English", `${scheme}: language pick by keyboard`);
+  await page.locator('[data-bv-theme-switch] [data-value="dark"]').click();
+  check((await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("bv-theme")].join())) === "dark,dark", `${scheme}: theme switch dark persists`);
+  check((await page.locator('[data-bv-theme-switch] [data-value="dark"]').getAttribute("aria-checked")) === "true", `${scheme}: theme switch marks checked`);
+  await page.locator('[data-bv-theme-switch] [data-value="system"]').click();
+  check((await page.evaluate(() => [document.documentElement.dataset.theme ?? "", localStorage.getItem("bv-theme") ?? ""].join())) === ",", `${scheme}: theme switch system clears`);
+  const gap = await page.evaluate(() => { const c = document.querySelectorAll("#extras article.bv-card"); return c[1].getBoundingClientRect().top - c[0].getBoundingClientRect().bottom; });
+  check(gap >= 8, `${scheme}: stacked cards do not touch (gap ${gap}px)`);
+  check(/^\d{4}$/.test(await page.locator("[data-bv-year]").first().textContent()), `${scheme}: footer year filled`);
   await ctx.close();
 }
 await browser.close();

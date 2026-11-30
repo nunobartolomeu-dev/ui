@@ -28,7 +28,13 @@
 .bv-btn--danger { --_bg: var(--bv-danger); --_fg: var(--bv-on-status); }
 .bv-btn--secondary { --_bg: var(--bv-sunken); }
 .bv-btn--primary:is([aria-pressed="true"], .is-active) { --_bg: var(--bv-accent-pressed); }
-.bv-btn--ghost, .bv-btn--ghost.bv-btn--sm { --_bg: transparent; box-shadow: none; border-color: transparent; }
+.bv-btn--ghost, .bv-btn--ghost/* quiet: row actions ("Make admin", "Remove"): soft fill, no outline/shadow/nudge. Pair with --sm. */
+.bv-btn--quiet, .bv-btn--quiet-danger { --_bg: var(--bv-sunken); box-shadow: none; border-color: transparent; font-weight: 600; }
+.bv-btn--quiet:hover, .bv-btn--quiet-danger:hover { --_bg: var(--bv-hover-strong); transform: none; box-shadow: none; filter: none; }
+.bv-btn--quiet:active, .bv-btn--quiet-danger:active { transform: scale(.97); box-shadow: none; }
+.bv-btn--quiet-danger { --_fg: var(--bv-danger-ink); --_bg: var(--bv-danger-soft); }
+.bv-btn--quiet-danger:hover { --_bg: color-mix(in oklab, var(--bv-danger) 38%, var(--bv-panel)); }
+.bv-btn--sm { --_bg: transparent; box-shadow: none; border-color: transparent; }
 .bv-btn--ghost:hover { --_bg: var(--bv-hover); transform: none; box-shadow: none; border-color: var(--bv-soft-line); filter: none; }
 .bv-btn--ghost:active { transform: scale(.97); }
 .bv-btn--sm { --_h: var(--bv-control-sm); padding-inline: .8em; font-size: var(--bv-text-sm); border-radius: var(--bv-radius-sm); box-shadow: var(--bv-shadow-sm); }
@@ -112,6 +118,12 @@
 .bv-label, :where(label) { font-weight: 700; font-size: var(--bv-text-sm); }
 .bv-hint { font-size: var(--bv-text-sm); color: var(--bv-muted); }
 .bv-field--error .bv-hint { color: var(--bv-danger-ink); font-weight: 600; }
+/* form row: field(s) + button(s) on one line, wrapping cleanly (buttons drop below, never squash the input) */
+.bv-form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bv-space-2); }
+.bv-form-row > :is(.bv-input, .bv-field, input, select, textarea) { flex: 1 1 14rem; inline-size: auto; }
+.bv-form-row > :is(.bv-btn, button) { flex: none; }
+.bv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); }
+.bv-actions--end { justify-content: flex-end; }
 .bv-input-group { display: flex; }
 .bv-input-group > .bv-input { border-start-end-radius: 0; border-end-end-radius: 0; }
 .bv-input-group > .bv-btn { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: calc(var(--bv-border-width) * -1); box-shadow: none; }

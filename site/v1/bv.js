@@ -1,5 +1,9 @@
 /* Bona Vulpes UI: theme toggle, range fill (--val), toggle groups, dismissible banners/alerts, toasts. Load in <head> to avoid a flash.
-   Theme: [data-bv-theme-toggle] cycles system -> light -> dark.
+   Theme: [data-bv-theme-toggle] cycles system -> light -> dark. [data-bv-theme-switch] = segmented System/Light/Dark
+   (bvThemeSwitch(el, { label, labels: {system, light, dark}, iconsOnly }) or data-label / data-label-system|light|dark on an empty element).
+   Language picker: bvLangPicker(el, { label, value, options: [{ value, label, flag }] }) (or data-options JSON on [data-bv-lang]);
+   fires "bv-lang-change" (detail.value) on the element. Keep this script in <head>, synchronous: it sets data-theme before first paint.
+   Footer: [data-bv-year] gets the current year.
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
@@ -16,6 +20,10 @@
       b.dataset.bvTheme = t;
       b.setAttribute("aria-label", `Theme: ${t} (click to change)`);
     }
+    for (const g of document.querySelectorAll("[data-bv-theme-switch]")) for (const b of g.querySelectorAll("[data-value]")) {
+      const on = b.dataset.value === t;
+      b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+    }
   };
   const set = (t) => { try { t === "system" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, t); } catch {} apply(t); };
   apply(get());
@@ -28,6 +36,120 @@
   document.addEventListener("input", (e) => { if (e.target.matches?.('input[type="range"]')) fill(e.target); });
   document.addEventListener("DOMContentLoaded", fillAll);
   window.bvTheme = { get, set };
+  addEventListener("storage", (e) => { if (e.key === KEY) apply(get()); });
+
+  // ---- theme switch (segmented System / Light / Dark) ----
+  const SVG = "http://www.w3.org/2000/svg";
+  const icon = (d) => {
+    const s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    for (const x of d) { const p = document.createElementNS(SVG, x[0]); for (const [k, v] of Object.entries(x[1])) p.setAttribute(k, v); s.append(p); }
+    return s;
+  };
+  const THEME_ICONS = {
+    system: [["rect", { x: 7, y: 2.5, width: 10, height: 19, rx: 2.5 }], ["path", { d: "M10.5 18.5h3" }]],
+    light: [["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" }]],
+    dark: [["path", { d: "M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z" }]],
+  };
+  window.bvThemeSwitch = (el, { label = "Theme", labels = {}, iconsOnly = false } = {}) => {
+    const names = { system: "System", light: "Light", dark: "Dark", ...labels };
+    el.replaceChildren();
+    el.classList.add("bv-seg"); el.classList.toggle("bv-seg--icons", iconsOnly);
+    el.setAttribute("role", "radiogroup"); el.setAttribute("aria-label", label); el.setAttribute("data-bv-theme-switch", "");
+    for (const t of order) {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.value = t;
+      const l = document.createElement("span"); l.className = "bv-seg__label"; l.textContent = names[t];
+      b.append(icon(THEME_ICONS[t]), l);
+      if (iconsOnly) b.title = names[t];
+      el.append(b);
+    }
+    apply(get());
+  };
+  const autoSwitches = () => {
+    for (const el of document.querySelectorAll("[data-bv-theme-switch]:empty")) {
+      const d = el.dataset;
+      window.bvThemeSwitch(el, { label: d.label || "Theme", iconsOnly: "iconsOnly" in d, labels: { system: d.labelSystem, light: d.labelLight, dark: d.labelDark } });
+    }
+    apply(get());
+    for (const y of document.querySelectorAll("[data-bv-year]")) y.textContent = String(new Date().getFullYear());
+  };
+  document.addEventListener("DOMContentLoaded", autoSwitches);
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-bv-theme-switch] [data-value]"); if (b) set(b.dataset.value); });
+  document.addEventListener("keydown", (e) => {
+    const b = e.target.closest?.("[data-bv-theme-switch] [data-value]");
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!b || !d) return;
+    e.preventDefault();
+    const bs = [...b.parentElement.querySelectorAll("[data-value]")];
+    const n = bs[(bs.indexOf(b) + d + bs.length) % bs.length];
+    set(n.dataset.value); n.focus();
+  });
+
+  // ---- language picker (flag + name dropdown) ----
+  const langOpts = (el) => [...el.querySelectorAll('[role="option"]')];
+  const flagEl = (code) => { const f = document.createElement("span"); f.className = "bv-flag"; f.dataset.flag = code; f.setAttribute("aria-hidden", "true"); return f; };
+  const langShow = (el, open, focusBtn) => {
+    const btn = el.querySelector(".bv-lang__btn"); const list = el.querySelector(".bv-lang__list");
+    list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (!open && focusBtn) btn.focus();
+  };
+  const langFocus = (el, i) => { const o = langOpts(el); if (o.length) o[(i + o.length) % o.length].focus(); };
+  const langSync = (el) => {
+    const btn = el.querySelector(".bv-lang__btn"); const sel = langOpts(el).find((o) => o.getAttribute("aria-selected") === "true") || langOpts(el)[0];
+    if (!btn || !sel) return;
+    const name = sel.querySelector(".bv-lang__label")?.textContent ?? sel.textContent.trim();
+    const code = sel.querySelector(".bv-flag")?.dataset.flag;
+    const n = document.createElement("span"); n.className = "bv-lang__name"; n.textContent = name;
+    btn.replaceChildren(...(code ? [flagEl(code)] : []), n);
+    btn.setAttribute("aria-label", `${el.dataset.label || ""}${el.dataset.label ? ": " : ""}${name}`);
+  };
+  const langPick = (el, o) => {
+    for (const x of langOpts(el)) x.setAttribute("aria-selected", String(x === o));
+    langSync(el); langShow(el, false, true);
+    el.dispatchEvent(new CustomEvent("bv-lang-change", { bubbles: true, detail: { value: o.dataset.value } }));
+  };
+  window.bvLangPicker = (el, { label = "Language", value, options = [] } = {}) => {
+    el.replaceChildren(); el.classList.add("bv-lang"); el.setAttribute("data-bv-lang", ""); el.dataset.label = label;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bv-lang__btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    const list = document.createElement("ul"); list.className = "bv-lang__list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", label); list.hidden = true;
+    for (const o of options) {
+      const li = document.createElement("li"); li.setAttribute("role", "option"); li.tabIndex = -1; li.dataset.value = o.value;
+      li.setAttribute("aria-selected", String(o.value === (value ?? options[0]?.value)));
+      const n = document.createElement("span"); n.className = "bv-lang__label"; n.textContent = o.label;
+      li.append(flagEl(o.flag || o.value), n); list.append(li);
+    }
+    el.append(btn, list); langSync(el);
+  };
+  const autoLang = () => { for (const el of document.querySelectorAll("[data-bv-lang][data-options]:empty")) { try { window.bvLangPicker(el, { label: el.dataset.label || "Language", value: el.dataset.value, options: JSON.parse(el.dataset.options) }); } catch {} } };
+  document.addEventListener("DOMContentLoaded", autoLang);
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest?.("[data-bv-lang]");
+    for (const o of document.querySelectorAll("[data-bv-lang]")) if (o !== el && !o.querySelector(".bv-lang__list").hidden) langShow(o, false);
+    if (!el) return;
+    if (e.target.closest(".bv-lang__btn")) { const list = el.querySelector(".bv-lang__list"); langShow(el, list.hidden); if (!list.hidden) langFocus(el, Math.max(0, langOpts(el).findIndex((x) => x.getAttribute("aria-selected") === "true"))); return; }
+    const opt = e.target.closest('[role="option"]');
+    if (opt) langPick(el, opt);
+  });
+  document.addEventListener("keydown", (e) => {
+    const el = e.target.closest?.("[data-bv-lang]"); if (!el) return;
+    const opts = langOpts(el); const i = opts.indexOf(e.target);
+    if (e.target.closest(".bv-lang__btn")) {
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); langShow(el, true); const s = opts.findIndex((x) => x.getAttribute("aria-selected") === "true"); langFocus(el, e.key === "ArrowUp" ? opts.length - 1 : Math.max(0, s)); }
+      return;
+    }
+    if (i < 0) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); langFocus(el, i + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); langFocus(el, i - 1); }
+    else if (e.key === "Home") { e.preventDefault(); langFocus(el, 0); }
+    else if (e.key === "End") { e.preventDefault(); langFocus(el, -1); }
+    else if (e.key === "Enter" || e.key === " ") { if (!e.target.matches("a")) e.preventDefault(); langPick(el, e.target); }
+    else if (e.key === "Escape") { e.preventDefault(); langShow(el, false, true); }
+    else if (e.key === "Tab") langShow(el, false);
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+      const k = e.key.toLowerCase(); const n = [...opts.slice(i + 1), ...opts.slice(0, i + 1)].find((x) => x.textContent.trim().toLowerCase().startsWith(k));
+      if (n) n.focus();
+    }
+  });
 
   // App shell "More" sheet (phones): <button class="bv-app__more-btn" data-bv-more aria-expanded="false"> toggles [data-open] on the .bv-app__nav.
   // Closes on Escape, on a tap outside the sheet, on picking an item, and when the layout grows past the phone breakpoint.

@@ -25,6 +25,8 @@ import com.bonavulpes.ui.BvButton
 import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
 import com.bonavulpes.ui.BvFonts
+import com.bonavulpes.ui.BvLanguage
+import com.bonavulpes.ui.BvLanguagePicker
 import com.bonavulpes.ui.BvSlider
 import com.bonavulpes.ui.BvSwitch
 import com.bonavulpes.ui.BvTheme
@@ -60,6 +62,12 @@ private fun Gallery(
         BvSwitch(on, { on = it })
         BvSwitch(off, { off = it })
         BvSwitch(true, {}, enabled = false)
+        BvLanguagePicker(
+          listOf(BvLanguage("pt", "Português"), BvLanguage("en", "English", "gb"), BvLanguage("es", "Español")),
+          "pt",
+          {},
+          "Idioma",
+        )
         Column(Modifier.width(220.dp)) {
           var v by remember { mutableStateOf(.6f) }
           BvSlider(v, { v = it })
