@@ -2,6 +2,30 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.2.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.1.0...v0.2.0) (2026-11-30)
+
+
+### Features
+
+* 0.3 review fixes: Fredoka, toggle states, orange focus, styled select, banners, working toasts, neutral dark theme ([b2145bd](https://github.com/nunobartolomeu-dev/ui/commit/b2145bdc58df26ed656031c40133051ee929662d))
+* Bona Vulpes UI 0.1.0 (CSS design system, theme toggle, demo site) ([bbcfff2](https://github.com/nunobartolomeu-dev/ui/commit/bbcfff2ac32f85856de7f4a1214efdfa98f680bc))
+* bv-scoped.css (components scoped to bv- classes, no bare-element rules) for pages embedding foreign content; .bv-input gets the base input look ([b9fbf8d](https://github.com/nunobartolomeu-dev/ui/commit/b9fbf8d1f5b81cbe8d6cf75a3be82d5964dfd07e))
+* bv-tokens.css (tokens + Fredoka only) for apps with their own components ([95479c3](https://github.com/nunobartolomeu-dev/ui/commit/95479c341147e1a1e66585dd99fde90cc133f14c))
+* bvBanner() slides a full-width banner down under the navbar; cache-bust demo asset links ([6207dfa](https://github.com/nunobartolomeu-dev/ui/commit/6207dfac33110fa23b9dd24cac3f74ad87eeca18))
+* chunkiness hierarchy, readable dark mode, display font token, showcase demo, range fill ([b72e316](https://github.com/nunobartolomeu-dev/ui/commit/b72e316b2c50ae9cd21c99db182f19f117f72d22))
+* Compose Multiplatform twin (BvTheme, BvButton/Card/Switch/Slider/Badge) with tokens generated from tokens.css ([b7438c1](https://github.com/nunobartolomeu-dev/ui/commit/b7438c132ec184f51a3b274f63bd2142ec730081))
+* per-app theme contract (accent, surfaces, status, border width, shadow, radius, fonts) with live presets and tests ([d1cb6c0](https://github.com/nunobartolomeu-dev/ui/commit/d1cb6c0a56c9dad703a1d47a210e573fbda19df0))
+* quiet row buttons, form rows, stacked-surface spacing, language picker with flags, theme switch, footer ([57f40c8](https://github.com/nunobartolomeu-dev/ui/commit/57f40c89b7c156c820b511055e0751f567d5523d))
+* responsive app shell and phone reflow layer ([622cdb7](https://github.com/nunobartolomeu-dev/ui/commit/622cdb7dc6be85bdd54d9f7bd633f6f7e237b401))
+
+
+### Bug Fixes
+
+* banners use --bv-on-status for text (was on-accent, white on light-blue with a dark-on-light accent); lint green again (ktlint format, Compose naming rule, generated tokens excluded, biome fixes) ([b74ee27](https://github.com/nunobartolomeu-dev/ui/commit/b74ee27b278dffa1bdd18f7f5b59071271e3dec5))
+* form-row input min-width 0, segmented switch wraps at huge text; shellcheck find in vendor-flags ([9847134](https://github.com/nunobartolomeu-dev/ui/commit/9847134843148244e468bc40437b4e39280f29f8))
+* lone last grid tile spans the row on phones ([e066ed0](https://github.com/nunobartolomeu-dev/ui/commit/e066ed08a39595797170a64d64f5644fb0ef2459))
+* refresh bv.css cache-bust hash on demo pages ([0a25441](https://github.com/nunobartolomeu-dev/ui/commit/0a2544199b55b7bab9f31b0b8eebd91f67e47434))
+
 ## 0.1.0 (2026-11-23)
 
 - Initial release: tokens, reset/base, buttons, forms, cards, windows, tabs, toolbar, badges, alerts, dialog, tooltip, tables, progress, layout helpers; theme toggle (`bv.js`); demo site.
