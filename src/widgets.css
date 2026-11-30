@@ -5,9 +5,9 @@
 }
 
 /* ---------- language picker: flag + name dropdown ---------- */
-.bv-lang { position: relative; display: inline-block; }
+.bv-lang { position: relative; display: inline-block; max-inline-size: 100%; }
 .bv-lang__btn {
-  display: inline-flex; align-items: center; gap: .6em; min-block-size: var(--bv-control); padding: .4em .8em; font-weight: 600; text-align: start;
+  display: inline-flex; align-items: center; gap: .6em; min-block-size: var(--bv-control); padding: .4em .8em; font-weight: 600; text-align: start; max-inline-size: 100%;
   color: var(--bv-ink); background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius);
   transition: background-color var(--bv-fast), border-color var(--bv-fast), box-shadow var(--bv-fast);
 }
@@ -20,7 +20,7 @@
 .bv-lang__btn:focus-visible { outline: 2px solid transparent; border-color: var(--bv-focus); box-shadow: 0 0 0 3px var(--bv-focus); }
 .bv-lang__list {
   position: absolute; inset-block-start: calc(100% + .3rem); inset-inline-start: 0; z-index: 40; margin: 0; padding: .35rem; list-style: none;
-  display: grid; gap: 2px; min-inline-size: max(100%, 12rem); max-block-size: 60dvh; overflow-y: auto;
+  display: grid; gap: 2px; min-inline-size: min(max(100%, 12rem), calc(100vw - 2rem)); max-block-size: 60dvh; overflow-y: auto;
   background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow);
 }
 .bv-lang__list[hidden] { display: none; }
@@ -35,7 +35,7 @@
   content: ""; order: 2; margin-inline-start: auto; inline-size: .6em; block-size: .35em; border: solid var(--bv-accent); border-width: 0 0 3px 3px; rotate: -45deg; margin-block-end: .2em;
 }
 .bv-lang__list [role="option"][aria-selected="true"]:is(:hover, :focus-visible)::after { border-color: var(--bv-on-accent); }
-.bv-lang__name { white-space: nowrap; }
+.bv-lang__name { min-inline-size: 0; overflow-wrap: anywhere; } /* big text: wrap inside the button, never past the screen */
 
 /* ---------- segmented control (theme switch: System / Light / Dark) ---------- */
 .bv-seg {
