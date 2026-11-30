@@ -52,6 +52,7 @@
   --bv-hover: color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel));
   --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
   --bv-disabled: color-mix(in oklab, var(--bv-ink) 22%, var(--bv-panel)); /* neutral grey, never accent-tinted */
+  --bv-disabled-surface: color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel));
   --bv-link: light-dark(color-mix(in oklab, var(--bv-accent) 38%, var(--bv-ink)), color-mix(in oklab, var(--bv-accent) 55%, var(--bv-ink)));
 
   --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, white);

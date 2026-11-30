@@ -43,7 +43,8 @@
 .bv-btn--lg { --_h: var(--bv-control-lg); padding-inline: 1.5em; font-size: var(--bv-text-lg); border-radius: var(--bv-radius-lg); font-family: var(--bv-font-display); }
 .bv-btn--icon { inline-size: var(--_h); padding-inline: 0; }
 .bv-btn svg { inline-size: 1.15em; block-size: 1.15em; flex: none; }
-.bv-btn:disabled, .bv-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; box-shadow: var(--bv-shadow-sm); filter: grayscale(.4); }
+/* disabled = neutral grey surface + muted text, flat (opacity over gold/orange reads as a broken brown) */
+.bv-btn:disabled, .bv-btn[aria-disabled="true"] { --_bg: var(--bv-disabled-surface); --_fg: var(--bv-muted); cursor: not-allowed; transform: none; box-shadow: none; filter: none; border-color: var(--bv-soft-line); }
 .bv-btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
 .bv-btn[aria-busy="true"]::after {
   content: ""; position: absolute; inset: 0; margin: auto; inline-size: 1.1em; block-size: 1.1em;
