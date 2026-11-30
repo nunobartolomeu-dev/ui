@@ -40,7 +40,7 @@
 /* ---------- segmented control (theme switch: System / Light / Dark) ---------- */
 .bv-seg {
   --bv-seg-on: var(--bv-accent); --bv-seg-on-fg: var(--bv-on-accent);
-  display: inline-flex; gap: 2px; padding: 3px; max-inline-size: 100%;
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; max-inline-size: 100%;
   background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: calc(var(--bv-radius) + 3px);
 }
 .bv-seg > button {

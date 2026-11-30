@@ -120,7 +120,7 @@
 .bv-field--error .bv-hint { color: var(--bv-danger-ink); font-weight: 600; }
 /* form row: field(s) + button(s) on one line, wrapping cleanly (buttons drop below, never squash the input) */
 .bv-form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bv-space-2); }
-.bv-form-row > :is(.bv-input, .bv-field, input, select, textarea) { flex: 1 1 14rem; inline-size: auto; }
+.bv-form-row > :is(.bv-input, .bv-field, input, select, textarea) { flex: 1 1 14rem; inline-size: auto; min-inline-size: 0; }
 .bv-form-row > :is(.bv-btn, button) { flex: none; }
 .bv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); }
 .bv-actions--end { justify-content: flex-end; }
