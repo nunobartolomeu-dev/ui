@@ -30,16 +30,16 @@
 .bv-btn--danger { --_bg: var(--bv-danger); --_fg: var(--bv-on-status); }
 .bv-btn--secondary { --_bg: var(--bv-sunken); }
 .bv-btn--primary:is([aria-pressed="true"], .is-active) { --_bg: var(--bv-accent-pressed); }
-.bv-btn--ghost, .bv-btn--ghost/* quiet: row actions ("Make admin", "Remove"): soft fill, no outline/shadow/nudge. Pair with --sm. */
+.bv-btn--sm { --_h: var(--bv-control-sm); padding-inline: .8em; font-size: var(--bv-text-sm); border-radius: var(--bv-radius-sm); box-shadow: var(--bv-shadow-sm); }
+.bv-btn--ghost { --_bg: transparent; box-shadow: none; border-color: transparent; }
+/* quiet: row actions ("Make admin", "Remove"): soft fill, no outline/shadow/nudge. Pair with --sm. */
 .bv-btn--quiet, .bv-btn--quiet-danger { --_bg: var(--bv-sunken); box-shadow: none; border-color: transparent; font-weight: 600; }
 .bv-btn--quiet:hover, .bv-btn--quiet-danger:hover { --_bg: var(--bv-hover-strong); transform: none; box-shadow: none; filter: none; }
 .bv-btn--quiet:active, .bv-btn--quiet-danger:active { transform: scale(.97); box-shadow: none; }
 .bv-btn--quiet-danger { --_fg: var(--bv-danger-ink); --_bg: var(--bv-danger-soft); }
 .bv-btn--quiet-danger:hover { --_bg: color-mix(in oklab, var(--bv-danger) 38%, var(--bv-panel)); }
-.bv-btn--sm { --_bg: transparent; box-shadow: none; border-color: transparent; }
 .bv-btn--ghost:hover { --_bg: var(--bv-hover); transform: none; box-shadow: none; border-color: var(--bv-soft-line); filter: none; }
 .bv-btn--ghost:active { transform: scale(.97); }
-.bv-btn--sm { --_h: var(--bv-control-sm); padding-inline: .8em; font-size: var(--bv-text-sm); border-radius: var(--bv-radius-sm); box-shadow: var(--bv-shadow-sm); }
 .bv-btn--lg { --_h: var(--bv-control-lg); padding-inline: 1.5em; font-size: var(--bv-text-lg); border-radius: var(--bv-radius-lg); font-family: var(--bv-font-display); }
 .bv-btn--icon { inline-size: var(--_h); padding-inline: 0; }
 .bv-btn svg { inline-size: 1.15em; block-size: 1.15em; flex: none; }
