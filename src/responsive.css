@@ -61,21 +61,22 @@
   .bv-app { grid-template-columns: var(--bv-rail-w) minmax(0, 1fr); }
   .bv-app__nav { padding-inline: .3rem; align-items: stretch; }
   .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .05rem; font-size: .68rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
-  .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .2rem; inset-inline-end: .35rem; margin: 0; box-shadow: 0 0 0 2px var(--bv-panel); }
+  .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 2px var(--bv-panel); }
   .bv-app__brand { justify-content: center; padding-inline: 0; } .bv-app__brand > span { display: none; }
   .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
 }
 /* desktop: the same rail when the user collapsed the sidebar (button[data-bv-nav-toggle], bv.js) */
 @media (min-width: 1024px) {
-  .bv-app__collapse { display: flex; align-items: center; justify-content: center; min-block-size: 2.5rem; margin-block-start: auto; border-radius: var(--bv-radius); color: var(--bv-muted); }
+  /* a small round button on the sidebar's inner edge near the top (like Moni), not a bar at the bottom; the sidebar must not clip it */
+  .bv-app__nav { overflow: visible; }
+  .bv-app__collapse { position: absolute; inset-block-start: 1.5rem; inset-inline-end: -.875rem; z-index: 2; display: flex; align-items: center; justify-content: center; inline-size: 1.75rem; block-size: 1.75rem; padding: 0; border-radius: 50%; background: var(--bv-panel); color: var(--bv-muted); border: var(--bv-border-soft); cursor: pointer; }
   .bv-app__collapse:hover { background: var(--bv-hover); color: var(--bv-ink); }
-  .bv-app__collapse > svg { inline-size: 1.3rem; block-size: 1.3rem; }
-  .bv-app__collapse + .bv-app__nav-footer { margin-block-start: 0; }
+  .bv-app__collapse > svg { inline-size: 1rem; block-size: 1rem; }
   :root[data-bv-nav="rail"] .bv-app__collapse > svg { rotate: 180deg; }
   :root[data-bv-nav="rail"] .bv-app { grid-template-columns: var(--bv-rail-w) minmax(0, 1fr); }
   :root[data-bv-nav="rail"] .bv-app__nav { padding-inline: .3rem; align-items: stretch; }
   :root[data-bv-nav="rail"] .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .05rem; font-size: .68rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
-  :root[data-bv-nav="rail"] .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .2rem; inset-inline-end: .35rem; margin: 0; box-shadow: 0 0 0 2px var(--bv-panel); }
+  :root[data-bv-nav="rail"] .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 2px var(--bv-panel); }
   :root[data-bv-nav="rail"] .bv-app__brand { justify-content: center; padding-inline: 0; } :root[data-bv-nav="rail"] .bv-app__brand > span { display: none; }
   :root[data-bv-nav="rail"] .bv-app__nav-footer { justify-content: center; } :root[data-bv-nav="rail"] .bv-app__nav-footer > :not(:first-child) { display: none; }
 }
