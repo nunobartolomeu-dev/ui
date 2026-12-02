@@ -13,6 +13,7 @@
 @import "./flags.css" layer(components);
 @import "./widgets.css" layer(components);
 @import "./app.css" layer(components);
+@import "./pages.css" layer(components);
 @import "./layout.css" layer(components);
 @import "./responsive.css" layer(components);
 @import "./utilities.css" layer(utilities);
