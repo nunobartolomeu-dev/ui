@@ -2,6 +2,16 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.4.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* bv-sheet (side panel on wide, bottom sheet on phones), .bv-scrim + --bv-scrim, backdrop click closes dialogs/sheets, commandfor fallback, 44px controls and phone card padding at phone widths ([c0b7f4b](https://github.com/nunobartolomeu-dev/ui/commit/c0b7f4b8a4eed47b253ffa4e7955e4f4c52a29ec))
+* Compose twins BvSheet/BvSheetContent, BvAvatar, BvPageHead, BvEmpty, BvErrorText, BvDivider, BvSettingsGroup/BvSettingRow; README section for the new parts ([d838c7e](https://github.com/nunobartolomeu-dev/ui/commit/d838c7ed399cd7e9b057549e7949c176726dd6a9))
+* page header (bv-page-head), avatar (+sm/lg, stack), popover menu (native popover + bv.js placement/keys), empty state (bv-empty), error line (bv-error-text) ([8f30e22](https://github.com/nunobartolomeu-dev/ui/commit/8f30e22a1c88800785953de0d1c75683cda8b78d))
+* page templates (site/templates.html): bv-auth sign in/register/reset with bv-divider, bv-chat (day dividers, bv-msg theirs/mine, composer), bv-settings/bv-setting rows ([b81d0ac](https://github.com/nunobartolomeu-dev/ui/commit/b81d0ac09cd50ab838fbec98eb9b0603238eff2c))
+
 ## [0.3.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.2.0...v0.3.0) (2026-12-02)
 
 
