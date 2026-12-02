@@ -275,6 +275,57 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await ee.screenshot({ path: `${OUT}/add-${scheme}-${label}-empty-error.png` });
   const ec = await page.evaluate(() => getComputedStyle(document.querySelector("#err1-msg")).color !== getComputedStyle(document.body).color);
   check(ec, `${tag}: error line uses the danger colour`);
+  // 0.5: choice cards, rank/podium, stepper, combobox, disclosure, carousel, footer, print
+  const at = (sel) => page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await at(".bv-choices");
+  await page.locator(".bv-choice").nth(1).click(); await page.waitForTimeout(150);
+  const ch = await page.evaluate(() => [...document.querySelectorAll(".bv-choice")].map((l) => getComputedStyle(l).borderTopColor));
+  check(ch[1] !== ch[0] && ch[0] === ch[2], `${tag}: picked choice card gets the accent outline`);
+  await page.locator(".bv-choices").screenshot({ path: `${OUT}/add-${scheme}-${label}-choices.png` });
+  await at(".bv-podium");
+  const pod = await page.evaluate(() => [...document.querySelectorAll(".bv-podium > li")].map((li) => li.getBoundingClientRect().x));
+  check(pod[1] < pod[0] && pod[0] < pod[2], `${tag}: podium shows 2nd, 1st, 3rd`);
+  const cur = await page.evaluate(() => getComputedStyle(document.querySelector(".bv-rank > li[aria-current]")).boxShadow);
+  check(/inset/.test(cur), `${tag}: current rank row has the accent bar`);
+  await page.locator(".bv-podium").evaluate((el) => el.closest(".doc-demo")).then(() => page.locator(".bv-podium").locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-rank.png` }));
+  await at(".bv-stepper");
+  const plus = page.locator('.bv-stepper [data-bv-step="1"]');
+  for (let k = 0; k < 9; k++) if (!(await plus.isDisabled())) await plus.click();
+  check((await page.locator("#servings").inputValue()) === "12" && (await plus.isDisabled()), `${tag}: stepper stops at max and disables +`);
+  await page.locator('.bv-stepper [data-bv-step="-1"]').click();
+  check((await page.locator("#servings").inputValue()) === "11" && !(await plus.isDisabled()), `${tag}: stepper steps down`);
+  const cat = page.locator("#cat");
+  await at("#cat"); await cat.click(); await cat.fill("cafe"); await page.waitForTimeout(150);
+  const shown = await page.locator('#cat-list [role="option"]:not([hidden])').allTextContents();
+  check(shown.length === 1 && shown[0] === "Café and snacks", `${tag}: combobox filters ignoring accents (${shown})`);
+  { const b = await cat.boundingBox(); await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-combo-open.png`, clip: { x: Math.max(0, b.x - 10), y: b.y - 10, width: Math.min(b.width + 20, vw - Math.max(0, b.x - 10)), height: 260 } }); }
+  await cat.fill("a"); await page.waitForTimeout(100);
+  { const b = await cat.boundingBox(); await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-combo-many.png`, clip: { x: Math.max(0, b.x - 10), y: b.y - 10, width: Math.min(b.width + 20, vw - Math.max(0, b.x - 10)), height: 300 } }); }
+  await page.evaluate(() => { window.__combo = null; document.getElementById("combo-demo").addEventListener("bv-combo-change", (e) => { window.__combo = e.detail.value; }, { once: true }); });
+  await cat.fill(""); await cat.press("ArrowDown"); await cat.press("ArrowDown"); await cat.press("Enter");
+  check((await cat.inputValue()) === "Rent" && (await page.evaluate(() => window.__combo)) === "rent" && (await page.locator("#cat-list").isHidden()), `${tag}: combobox keyboard pick fires bv-combo-change`);
+  await cat.fill("zzz"); await page.waitForTimeout(100);
+  check(await page.locator("#cat-list .bv-combo__empty").isVisible(), `${tag}: combobox shows the empty message`);
+  await cat.press("Escape");
+  check(await page.locator("#cat-list").isHidden(), `${tag}: Esc closes the combobox`);
+  await at(".bv-disclosure");
+  const d2 = page.locator(".bv-disclosure").nth(1);
+  await d2.locator("summary").click(); await page.waitForTimeout(350);
+  check(await d2.evaluate((d) => d.open), `${tag}: disclosure opens`);
+  await d2.locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-disclosure.png` });
+  await at(".bv-carousel");
+  const dots = page.locator(".bv-carousel__dots > button");
+  check((await dots.count()) === 4, `${tag}: carousel has 4 dots`);
+  await dots.nth(2).click(); await page.waitForTimeout(700);
+  check((await dots.nth(2).getAttribute("aria-current")) === "true", `${tag}: carousel dot moves to slide 3`);
+  await page.locator(".bv-carousel").screenshot({ path: `${OUT}/add-${scheme}-${label}-carousel.png` });
+  if (label === "desk") {
+    const ft = await page.evaluate(() => { const f = document.querySelector("#extras .bv-footer"); const m = f.children[1].getBoundingClientRect(); const r = f.getBoundingClientRect(); return Math.abs((m.x + m.width / 2) - (r.x + r.width / 2)); });
+    check(ft < 3, `${tag}: footer middle part is centred (${ft}px off)`);
+    await page.emulateMedia({ media: "print" });
+    check(await page.locator(".bv-header").isHidden(), `${tag}: print hides the header`);
+    await page.emulateMedia({ media: "screen" });
+  }
   // touch sizes: phone-width layouts get 44px controls and phone card padding without any app override
   if (label === "phone") {
     const h = await page.evaluate(() => ["#buttons .bv-btn", "#f1", "#f3", "#data .bv-list__item"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)));
@@ -317,6 +368,8 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const mm = await page.locator("#msg-menu").boundingBox();
   check(mm && mm.x >= 0 && mm.x + mm.width <= vw, `${tag}: message menu opens inside the screen`);
   await page.keyboard.press("Escape");
+  const cl = await page.evaluate(() => { const l = document.querySelector(".bv-chat__list"); return l.scrollHeight - l.scrollTop - l.clientHeight; });
+  check(cl < 2, `${tag}: chat opens at the newest message (${cl}px from the end)`);
   // settings: switch on the same row as its label, inside the group
   const row = page.locator(".bv-settings .bv-setting").filter({ hasText: "New recipes" });
   const [rb, sw] = [await row.boundingBox(), await row.locator(".bv-switch").boundingBox()];

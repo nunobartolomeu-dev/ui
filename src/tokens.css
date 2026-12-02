@@ -44,6 +44,11 @@
   --bv-green: #73da8c;
   --bv-red: #ff7a70;
   --bv-blue: #7ab8ff;
+  /* medals (leaderboards / podium): fills under dark ink, same in light and dark */
+  --bv-gold: #ffd34d;
+  --bv-silver: #d3d8df;
+  --bv-bronze: #e0a272;
+  --bv-on-medal: #1d1a16;
 
   /* ============ derived (recompute when the contract tokens are overridden on :root) ============ */
   --bv-edge: var(--bv-line); /* strong outline on neutral surfaces: pressable things */

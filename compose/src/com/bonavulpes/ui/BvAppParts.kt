@@ -83,7 +83,7 @@ fun BvAvatar(
         initials.take(2).uppercase(),
         color = c.ink,
         fontFamily = Bv.fonts.display,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         fontSize = (size.size.value * .4f).sp,
         maxLines = 1,
       )
@@ -135,7 +135,7 @@ fun BvPageHead(
         title,
         color = Bv.colors.ink,
         fontFamily = Bv.fonts.display,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 28.sp,
         maxLines = 2,
@@ -173,7 +173,7 @@ fun BvEmpty(
       title,
       color = c.ink,
       fontFamily = Bv.fonts.display,
-      fontWeight = FontWeight.ExtraBold,
+      fontWeight = FontWeight.Bold,
       fontSize = 18.sp,
       textAlign = TextAlign.Center,
     )
@@ -225,7 +225,7 @@ fun BvSettingsGroup(
         title,
         color = c.muted,
         fontSize = 14.sp,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         modifier =
           Modifier
             .padding(
@@ -303,7 +303,7 @@ fun BvSheetContent(
         title,
         color = c.onAccent,
         fontFamily = Bv.fonts.display,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 12.dp).semantics { heading() },
       )

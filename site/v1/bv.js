@@ -12,6 +12,11 @@
    <button commandfor="id" command="show-modal|close"> works in browsers without native invoker commands.
    Menu: <button popovertarget="m" aria-haspopup="menu"> + <div class="bv-menu" id="m" popover role="menu"> (role="menuitem" items):
    placed under its button (flips up when there is no room), arrow keys/Home/End move, picking an item closes it.
+   Stepper: .bv-stepper button[data-bv-step="-1|1"] steps its number input (min/max respected, fires input + change).
+   Combobox: .bv-combo > input[role=combobox] + ul.bv-combo__list[role=listbox] > li[role=option][data-value]: filters while typing
+   (accents/case ignored), arrows + Enter/Esc, click; fires "bv-combo-change" (detail {value, label}) on the .bv-combo.
+   Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
+   message and stays pinned to the bottom when messages are added while you are there.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -245,6 +250,111 @@
   document.addEventListener("click", (e) => {
     const item = e.target.closest?.(".bv-menu[popover] > :is(button, a)");
     if (item && !item.disabled && !item.hasAttribute("data-bv-keep")) item.parentElement.hidePopover();
+  });
+
+  // ---- stepper ----
+  const stepSync = (wrap) => {
+    const i = wrap.querySelector("input"); if (!i) return;
+    for (const b of wrap.querySelectorAll("[data-bv-step]")) {
+      const up = Number(b.dataset.bvStep) > 0; const v = Number(i.value);
+      b.disabled = i.disabled || (up ? i.max !== "" && v >= Number(i.max) : i.min !== "" && v <= Number(i.min));
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".bv-stepper [data-bv-step]"); if (!b) return;
+    const wrap = b.closest(".bv-stepper"); const i = wrap.querySelector("input");
+    if (Number(b.dataset.bvStep) > 0) i.stepUp(); else i.stepDown();
+    i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  document.addEventListener("input", (e) => { const w = e.target.closest?.(".bv-stepper"); if (w) stepSync(w); });
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".bv-stepper").forEach(stepSync));
+
+  // ---- combobox ----
+  const norm = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  let comboN = 0;
+  const comboParts = (c) => ({ input: c.querySelector('[role="combobox"]'), list: c.querySelector('[role="listbox"]') });
+  const comboShown = (list) => [...list.querySelectorAll('[role="option"]:not([hidden])')];
+  const comboOpen = (c, open) => {
+    const { input, list } = comboParts(c); list.hidden = !open; input.setAttribute("aria-expanded", String(open));
+    if (!open) { input.removeAttribute("aria-activedescendant"); for (const o of list.querySelectorAll("[data-active]")) o.removeAttribute("data-active"); }
+  };
+  const comboActive = (c, o) => {
+    const { input, list } = comboParts(c);
+    for (const x of list.querySelectorAll("[data-active]")) x.removeAttribute("data-active");
+    if (!o) { input.removeAttribute("aria-activedescendant"); return; }
+    if (!o.id) o.id = `bv-opt-${++comboN}`;
+    o.setAttribute("data-active", ""); input.setAttribute("aria-activedescendant", o.id); o.scrollIntoView({ block: "nearest" });
+  };
+  const comboFilter = (c) => {
+    const { input, list } = comboParts(c); const q = norm(input.value.trim()); let n = 0;
+    for (const o of list.querySelectorAll('[role="option"]')) {
+      if (o.dataset.label === undefined) o.dataset.label = o.textContent.trim();
+      const label = o.dataset.label;
+      const hit = !q || norm(label).includes(q); o.hidden = !hit; if (hit) n++;
+    }
+    let empty = list.querySelector(".bv-combo__empty");
+    if (!n && c.dataset.empty) { if (!empty) { empty = document.createElement("li"); empty.className = "bv-combo__empty"; empty.setAttribute("role", "presentation"); list.append(empty); } empty.textContent = c.dataset.empty; empty.hidden = false; }
+    else if (empty) empty.hidden = true;
+    comboOpen(c, n > 0 || Boolean(c.dataset.empty)); comboActive(c, q ? comboShown(list)[0] : null);
+  };
+  const comboPick = (c, o) => {
+    const { input, list } = comboParts(c);
+    for (const x of list.querySelectorAll('[role="option"]')) x.setAttribute("aria-selected", String(x === o));
+    input.value = o.dataset.label ?? o.textContent.trim(); comboOpen(c, false);
+    c.dispatchEvent(new CustomEvent("bv-combo-change", { bubbles: true, detail: { value: o.dataset.value ?? input.value, label: input.value } }));
+  };
+  document.addEventListener("input", (e) => { const c = e.target.closest?.(".bv-combo"); if (c && e.target.matches('[role="combobox"]')) comboFilter(c); });
+  document.addEventListener("keydown", (e) => {
+    const c = e.target.closest?.(".bv-combo"); if (!c || !e.target.matches('[role="combobox"]')) return;
+    const { list } = comboParts(c); const cur = list.querySelector("[data-active]");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (list.hidden) comboFilter(c);
+      const s2 = comboShown(list); if (!s2.length) return;
+      const d = e.key === "ArrowDown" ? 1 : -1; const j = s2.indexOf(list.querySelector("[data-active]"));
+      comboActive(c, s2[j < 0 ? (d > 0 ? 0 : s2.length - 1) : (j + d + s2.length) % s2.length]);
+    } else if (e.key === "Enter" && !list.hidden && cur) { e.preventDefault(); comboPick(c, cur); }
+    else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); comboOpen(c, false); }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    const o = e.target.closest?.('.bv-combo [role="option"]');
+    if (o) { e.preventDefault(); comboPick(o.closest(".bv-combo"), o); return; }
+    for (const c of document.querySelectorAll(".bv-combo")) if (!c.contains(e.target)) comboOpen(c, false);
+  });
+  document.addEventListener("focusout", (e) => { const c = e.target.closest?.(".bv-combo"); if (c && !c.contains(e.relatedTarget)) comboOpen(c, false); });
+  document.addEventListener("click", (e) => { const c = e.target.closest?.(".bv-combo"); if (c && e.target.matches('[role="combobox"]') && comboParts(c).list.hidden) comboFilter(c); });
+
+  // ---- carousel dots ----
+  const carousel = (c) => {
+    const track = c.querySelector(".bv-carousel__track"); if (!track || c.querySelector(".bv-carousel__dots")) return;
+    const slides = [...track.children]; if (slides.length < 2) return;
+    const dots = document.createElement("div"); dots.className = "bv-carousel__dots";
+    const mark = (k) => [...dots.children].forEach((b, n) => b.setAttribute("aria-current", String(n === k)));
+    slides.forEach((sl, n) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `${c.dataset.labelSlide || "Slide"} ${n + 1}`);
+      b.onclick = () => { track.scrollTo({ left: sl.offsetLeft - slides[0].offsetLeft }); mark(n); setTimeout(() => { lock = false; }, 600); lock = true; };
+      dots.append(b);
+    });
+    c.append(dots);
+    // current = the slide nearest the start edge; the last one once scrolled to the end (several may be visible)
+    let lock = false;
+    const sync = () => {
+      if (lock) return;
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      const x = track.scrollLeft + slides[0].offsetLeft;
+      mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
+    };
+    track.addEventListener("scroll", sync, { passive: true }); sync();
+  };
+  // ---- chat: start at the newest message, stay pinned while at the bottom ----
+  const chat = (l) => {
+    l.scrollTop = l.scrollHeight;
+    let pinned = true;
+    l.addEventListener("scroll", () => { pinned = l.scrollHeight - l.scrollTop - l.clientHeight < 40; }, { passive: true });
+    new MutationObserver(() => { if (pinned) l.scrollTop = l.scrollHeight; }).observe(l, { childList: true, subtree: true });
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".bv-carousel[data-bv-carousel]").forEach(carousel);
+    document.querySelectorAll(".bv-chat__list").forEach(chat);
   });
 
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

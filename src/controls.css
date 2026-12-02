@@ -136,7 +136,7 @@
 
 /* ---------- checkbox / radio / switch ---------- */
 /* disabled = neutral grey (opacity over orange/green would go brown in dark) */
-.bv-check { display: inline-flex; align-items: center; gap: .6em; font-size: var(--bv-text); font-weight: 600; cursor: pointer; }
+.bv-check { display: inline-flex; flex-direction: row; justify-self: start; align-items: center; gap: .6em; font-size: var(--bv-text); font-weight: 600; cursor: pointer; }
 .bv-check:has(:disabled) { color: var(--bv-muted); cursor: not-allowed; }
 :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch) {
   appearance: none; flex: none; position: relative; margin: 0;

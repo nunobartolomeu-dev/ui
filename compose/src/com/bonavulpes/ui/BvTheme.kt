@@ -43,7 +43,9 @@ object Bv {
  * Bona Vulpes theme: provides the tokens (light/dark follow the system unless [dark] is given) and maps them onto
  * MaterialTheme so stock Material components pick up the look too.
  * Fonts: Fredoka is not bundled in the sources (compose resources belong to the app). Load `compose/fonts/Fredoka.ttf`
- * as a font resource and pass it in [fonts]; without it the system font is used.
+ * as a font resource and pass it in [fonts]; without it the system font is used. It is a variable font (300-700):
+ * register one Font per weight with `variationSettings = FontVariation.Settings(FontVariation.weight(600 or 700))`,
+ * or every weight renders at the default (thin) instance. Kit components use SemiBold/Bold only (700 is the max).
  */
 @Composable
 fun BvTheme(

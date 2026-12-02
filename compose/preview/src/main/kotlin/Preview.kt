@@ -26,6 +26,7 @@ import com.bonavulpes.ui.BvBadgeColor
 import com.bonavulpes.ui.BvButton
 import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
+import com.bonavulpes.ui.BvChoice
 import com.bonavulpes.ui.BvDivider
 import com.bonavulpes.ui.BvEmpty
 import com.bonavulpes.ui.BvErrorText
@@ -33,10 +34,14 @@ import com.bonavulpes.ui.BvFonts
 import com.bonavulpes.ui.BvLanguage
 import com.bonavulpes.ui.BvLanguagePicker
 import com.bonavulpes.ui.BvPageHead
+import com.bonavulpes.ui.BvPodium
+import com.bonavulpes.ui.BvPodiumEntry
+import com.bonavulpes.ui.BvRankRow
 import com.bonavulpes.ui.BvSettingRow
 import com.bonavulpes.ui.BvSettingsGroup
 import com.bonavulpes.ui.BvSheetContent
 import com.bonavulpes.ui.BvSlider
+import com.bonavulpes.ui.BvStepper
 import com.bonavulpes.ui.BvSwitch
 import com.bonavulpes.ui.BvTheme
 import org.jetbrains.skia.EncodedImageFormat
@@ -142,12 +147,60 @@ private fun Parts(
   }
 }
 
+@Composable
+private fun Games(
+  dark: Boolean,
+  fredoka: FontFamily,
+) {
+  BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
+    Row(Modifier.fillMaxSize().background(Bv.colors.bg).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+      Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BvChoice("Monthly", selected = false, onSelect = {}, hint = "Resets on the 1st")
+        BvChoice("Weekly", selected = true, onSelect = {}, hint = "Resets on Monday")
+        BvChoice("Once", selected = false, onSelect = {}, enabled = false)
+        BvStepper(4, {}, min = 1, max = 12)
+        BvStepper(1, {}, min = 1, max = 12)
+      }
+      Column(Modifier.width(380.dp)) {
+        BvPodium(
+          listOf(BvPodiumEntry("Rita", "1 240", "RO"), BvPodiumEntry("Nuno", "1 105", "NB"), BvPodiumEntry("Ana Maria", "980", "AM")),
+        )
+      }
+      BvCard(Modifier.width(380.dp)) {
+        BvRankRow(1, "Rita Oliveira", "1 240", avatar = { BvAvatar("RO", size = BvAvatarSize.Small) })
+        BvRankRow(2, "Nuno", "1 105")
+        BvRankRow(3, "Ana Maria", "980")
+        BvRankRow(4, "You", "912", current = true)
+        BvRankRow(5, "Tiago Silva", "870")
+      }
+    }
+  }
+}
+
 fun main(args: Array<String>) {
   val out = File(args[0]).apply { mkdirs() }
   val fredoka =
     FontFamily(
-      Font(File(args[1]), weight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-      Font(File(args[1]), weight = androidx.compose.ui.text.font.FontWeight.Bold),
+      Font(
+        File(args[1]),
+        weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        variationSettings =
+          androidx.compose.ui.text.font.FontVariation
+            .Settings(
+              androidx.compose.ui.text.font.FontVariation
+                .weight(600),
+            ),
+      ),
+      Font(
+        File(args[1]),
+        weight = androidx.compose.ui.text.font.FontWeight.Bold,
+        variationSettings =
+          androidx.compose.ui.text.font.FontVariation
+            .Settings(
+              androidx.compose.ui.text.font.FontVariation
+                .weight(700),
+            ),
+      ),
     )
   for (dark in listOf(false, true)) {
     val scene = ImageComposeScene(width = 1240, height = 640, density = Density(1.5f)) { Gallery(dark, fredoka) }
@@ -157,6 +210,9 @@ fun main(args: Array<String>) {
     val scene2 = ImageComposeScene(width = 1900, height = 840, density = Density(1.5f)) { Parts(dark, fredoka) }
     File(out, if (dark) "parts-dark.png" else "parts-light.png").writeBytes(scene2.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
     scene2.close()
+    val scene3 = ImageComposeScene(width = 1900, height = 760, density = Density(1.5f)) { Games(dark, fredoka) }
+    File(out, if (dark) "games-dark.png" else "games-light.png").writeBytes(scene3.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
+    scene3.close()
   }
   println("rendered to $out")
 }
