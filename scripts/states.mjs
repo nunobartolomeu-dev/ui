@@ -284,6 +284,46 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   }
   await ctx.close();
 }
+
+// ---- templates page: auth, chat, settings (desktop + phone, light + dark) ----
+for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
+  const page = await ctx.newPage();
+  const tag = `${scheme}/${label}/templates`;
+  page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
+  await page.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready);
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
+  const screens = page.locator(".doc-screen");
+  for (let i = 0; i < await screens.count(); i++) {
+    const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await page.waitForTimeout(150);
+    await sc.screenshot({ path: `${OUT}/tpl-${scheme}-${label}-${i}.png` });
+  }
+  // auth: card centred, primary + provider buttons full card width
+  const card = await page.locator("#auth .bv-auth__card").first().boundingBox();
+  const scr = await page.locator("#auth .doc-screen").first().boundingBox();
+  check(Math.abs((card.x + card.width / 2) - (scr.x + scr.width / 2)) < 3, `${tag}: auth card centred`);
+  const [prov, sub] = [await page.locator("#auth .bv-auth__card > .bv-btn").first().boundingBox(), await page.locator("#auth form .bv-btn--primary").first().boundingBox()];
+  check(Math.abs(prov.width - sub.width) < 2 && sub.width > card.width * .8, `${tag}: auth buttons span the card`);
+  // chat: theirs on the left, mine on the right, composer at the bottom of the screen
+  const chat = await page.locator(".doc-screen--chat").boundingBox();
+  const theirs = await page.locator(".bv-msg:not(.bv-msg--mine) .bv-msg__bubble").first().boundingBox();
+  const mine = await page.locator(".bv-msg--mine .bv-msg__bubble").first().boundingBox();
+  check(theirs.x < chat.x + chat.width / 3 && mine.x + mine.width > chat.x + chat.width * .8, `${tag}: chat bubbles: theirs left, mine right`);
+  const comp = await page.locator(".bv-chat__composer").boundingBox();
+  check(Math.abs(comp.y + comp.height - (chat.y + chat.height)) < 3, `${tag}: composer sits at the bottom`);
+  const mb = page.locator('[popovertarget="msg-menu"]'); await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await page.waitForTimeout(250);
+  const mm = await page.locator("#msg-menu").boundingBox();
+  check(mm && mm.x >= 0 && mm.x + mm.width <= vw, `${tag}: message menu opens inside the screen`);
+  await page.keyboard.press("Escape");
+  // settings: switch on the same row as its label, inside the group
+  const row = page.locator(".bv-settings .bv-setting").filter({ hasText: "New recipes" });
+  const [rb, sw] = [await row.boundingBox(), await row.locator(".bv-switch").boundingBox()];
+  check(sw.x + sw.width <= rb.x + rb.width && sw.x > rb.x + rb.width / 2 && sw.y > rb.y && sw.y + sw.height < rb.y + rb.height, `${tag}: setting switch sits at the row end`);
+  check(rb.height >= 44, `${tag}: setting row is touch-sized (${rb.height})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);
