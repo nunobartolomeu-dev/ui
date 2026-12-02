@@ -2,6 +2,29 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.3.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.2.0...v0.3.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* --quiet/--sm/--ghost rules were mangled (comment swallowed selector, sm shadow overrode quiet): stray bottom/right line ([39b17c5](https://github.com/nunobartolomeu-dev/ui/commit/39b17c587d8491dbc29bc831f16020a277702b5f))
+* app shell: desktop sidebar collapses to the icon rail (remembered); nav badge sits in the row, never over the label ([772b8fa](https://github.com/nunobartolomeu-dev/ui/commit/772b8faf2bca144f1cd1f0b1531f1463363199a9))
+* buttons wrap (balanced) and never run past their container at big text sizes ([8fb4ebc](https://github.com/nunobartolomeu-dev/ui/commit/8fb4ebc5fddd87355dc9077e264acfc346694183))
+* disabled .bv-btn is a flat neutral grey surface with muted text (no brown opacity) ([2d596cc](https://github.com/nunobartolomeu-dev/ui/commit/2d596cce9014ff60d7d640bef13514cd205fbaa6))
+* enabled quiet buttons keep a solid outline; disabled is dashed and lighter so the two never look alike ([a7302e2](https://github.com/nunobartolomeu-dev/ui/commit/a7302e2f353091f659a885c9a4b5309991e5e548))
+* language picker wraps at big text sizes instead of running past the screen ([1108184](https://github.com/nunobartolomeu-dev/ui/commit/1108184690dbc775c7bbef4e98d515a524270898))
+* rail is wider so Notificacoes fits; nav badge gets a panel-coloured ring on the active item ([dbc76b8](https://github.com/nunobartolomeu-dev/ui/commit/dbc76b8299f54910fff725924ede14b86f3c4eda))
+* rail labels fit (narrower rail padding); nav badge inverts on the active row ([95f54ac](https://github.com/nunobartolomeu-dev/ui/commit/95f54ac4d28fc5476c689a0f9ac85c03a54eaa12))
+* rebuild site/v1 for the quiet/sm/ghost button fix ([967a022](https://github.com/nunobartolomeu-dev/ui/commit/967a022147818753d3fb02ffa86b617b07e1e395))
+* sidebar brand is a header with a full-width divider; the collapse button sits on that line (like Moni's top bar) ([803b184](https://github.com/nunobartolomeu-dev/ui/commit/803b18496ef25f0ddcca5e6f9ce3d1e1c8ad4964))
+* sidebar collapse is a small round edge button near the top (not a bottom bar); rail badge sits in the corner, off the icon ([463e262](https://github.com/nunobartolomeu-dev/ui/commit/463e262e0005698fecc7679d0286c30990ce1590))
+* sidebar header divider only in sidebar layouts (it leaked into the phone top bar) ([fbaf5dc](https://github.com/nunobartolomeu-dev/ui/commit/fbaf5dcb2b69f81ececdf3a0eec1d204e0422825))
+
+
+### Documentation
+
+* app survey of hand-built UI the kit should provide ([61cb493](https://github.com/nunobartolomeu-dev/ui/commit/61cb493e6bd1ebc2f1bf651dc91350e08a44691d))
+
 ## [0.2.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
