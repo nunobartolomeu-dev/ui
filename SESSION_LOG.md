@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-02 (0.5 batch: everything left in the survey)
+- What: choice cards, leaderboard/podium (medal tokens), stepper, disclosure, combobox, carousel, print reset, 3-part footer, bv-check row, chat opens at newest; templates (Sonnet subagent in a worktree, `src/pages.css`): status/404/offline/loading, profile, notifications, list+detail, onboarding, game lobby, legal prose; Compose BvChoice/BvRankRow/BvPodium/BvStepper + variable-font weights fixed. House CLAUDE.md: one session per worktree.
+- Why: user said "do all" on the 19-item recommendation list.
+- Open: merging release PRs (0.4.0, then 0.5.0) was blocked by the permission classifier, so the user merges or allows it; list+detail pane switching on phones is app logic (no kit CSS).
+
 ## 2026-12-02 (survey additions: 0.3.0 release + app parts + templates)
 - What: released 0.3.0 (Release-As footer, merged release PR #2). Added `bv-sheet`, `.bv-scrim`/`--bv-scrim`, backdrop-click close + `commandfor` fallback (bv.js), 44px controls + phone card/stat padding at phone widths (not only coarse pointers), `bv-page-head`, `bv-avatar`(+stack), popover `bv-menu` (bv.js placement/keys), `bv-empty`, `bv-error-text`; templates page `templates.html` (`bv-auth`, `bv-divider`, `bv-settings`/`bv-setting`, `bv-chat`/`bv-msg`); Compose twins in `BvAppParts.kt`. All in `src/app.css` + states.mjs tests (desktop+phone, light+dark).
 - Why: user asked to build the survey's top items in order (docs/APP-SURVEY.md).

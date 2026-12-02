@@ -377,6 +377,59 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(rb.height >= 44, `${tag}: setting row is touch-sized (${rb.height})`);
   await ctx.close();
 }
+// ---- templates page 2: status, profile, notifications, list+detail, onboarding, lobby, prose ----
+for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
+  const page = await ctx.newPage();
+  const tag = `${scheme}/${label}/templates2`;
+  page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
+  await page.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready);
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
+  const ids = ["status", "profile", "notifications", "master-detail", "onboarding", "lobby", "legal"];
+  for (const id of ids) {
+    const screens = page.locator(`#${id} .doc-screen`);
+    for (let i = 0; i < await screens.count(); i++) {
+      const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await page.waitForTimeout(100);
+      await sc.screenshot({ path: `${OUT}/tpl2-${scheme}-${label}-${id}-${i}.png` });
+    }
+  }
+  const box = (q) => page.locator(q).first().boundingBox();
+  // status page: the empty block is centred in its frame, button reachable
+  const [sp, se, sf] = [await box("#status .bv-status-page"), await box("#status .bv-empty"), await box("#status .bv-empty .bv-btn")];
+  check(Math.abs((se.x + se.width / 2) - (sp.x + sp.width / 2)) < 3 && sf.height >= 40, `${tag}: status content centred`);
+  check(await page.locator("#status .bv-skeleton").first().evaluate((el) => el.getBoundingClientRect().width > 50), `${tag}: loading skeleton has width`);
+  // profile: avatar left of name on desktop, stats in one row
+  const [pa, pn] = [await box("#profile .bv-profile__head .bv-avatar"), await box("#profile .bv-profile__name")];
+  check(pa.x + pa.width <= pn.x + 1 && (label === "phone" || Math.abs((pa.y + pa.height / 2) - (pn.y + pn.height / 2)) < pa.height), `${tag}: profile avatar left of name`);
+  const st = await page.locator("#profile .bv-stat").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  check(new Set(st).size === 1, `${tag}: profile stats share one row`);
+  // notifications: unread dot visible + accent coloured, read dot hidden, highlight is not orange-tinted
+  const dot = await page.locator("#notifications [data-unread] .bv-notif__dot").first().evaluate((d) => { const r = d.getBoundingClientRect(); const c = getComputedStyle(d); const probe = document.createElement("i"); probe.style.color = "var(--bv-accent)"; document.body.append(probe); const a = getComputedStyle(probe).color; probe.remove(); return { w: r.width, vis: c.visibility, same: c.backgroundColor === a }; });
+  check(dot.w > 6 && dot.vis === "visible" && dot.same, `${tag}: unread dot visible in the accent`);
+  check(await page.locator("#notifications .bv-notif:not([data-unread]) .bv-notif__dot").first().evaluate((d) => getComputedStyle(d).visibility === "hidden"), `${tag}: read row has no dot`);
+  // list + detail: wide frame puts detail beside the list; phone screens exist (list only, detail with back)
+  const [ml, md] = [await box("#master-detail .bv-split .bv-list"), await box("#master-detail .bv-split .bv-detail")];
+  check(vw < 700 || md.x > ml.x + ml.width - 2, `${tag}: detail sits beside the list on wide screens`);
+  check(await page.locator("#master-detail .bv-list__item[aria-current]").count() === 1 && await page.locator("#master-detail .bv-page-head__back").count() === 1, `${tag}: current row marked, detail screen has back`);
+  // onboarding: dots, current one wider, buttons full width
+  const dots = await page.locator("#onboarding .bv-dots li").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().width));
+  check(dots[0] > dots[1] * 1.5, `${tag}: current onboarding dot is wider`);
+  const [ob, onx] = [await box("#onboarding .bv-onboard__foot .bv-btn--primary"), await box("#onboarding .bv-onboard__foot .bv-btn--ghost")];
+  check(ob.width > 200 && Math.abs(ob.width - onx.width) < 2, `${tag}: onboarding buttons share width`);
+  // lobby: code readable, seats wrap, nothing wider than the frame
+  const code = await page.locator("#lobby .bv-code__text").evaluate((e) => ({ fs: Number.parseFloat(getComputedStyle(e).fontSize), ff: getComputedStyle(e).fontFamily, w: e.getBoundingClientRect().width }));
+  check(code.fs >= 32 && /fredoka/i.test(code.ff), `${tag}: lobby code is big, display font (${code.fs}px)`);
+  const seatsX = await page.locator("#lobby .bv-seat").evaluateAll((l) => new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  check(label === "phone" ? seatsX >= 2 : seatsX >= 1, `${tag}: seats grid wraps (${seatsX} rows)`);
+  const lf = await box("#lobby .doc-screen");
+  check(await page.locator("#lobby .bv-seat, #lobby .bv-code").evaluateAll((l, r) => l.every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.x - 1 && b.right <= r.x + r.width + 1; }), lf), `${tag}: lobby stays inside its frame`);
+  // prose: line length
+  const ch = await page.locator("#legal .bv-prose p").first().evaluate((p) => { const m = document.createElement("span"); m.style.cssText = "position:absolute;visibility:hidden;width:100ch"; p.append(m); const w = m.getBoundingClientRect().width; m.remove(); return p.getBoundingClientRect().width / (w / 100); });
+  check(ch <= 75, `${tag}: prose line length <= 75ch (${ch.toFixed(0)})`);
+  await ctx.close();
+}
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);
