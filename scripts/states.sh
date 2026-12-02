@@ -8,6 +8,6 @@ OUT="${1:-$HOME/.cache/review/ui5}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); P
 docker run --rm --network host -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$OUT:/out" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
   -e BASE="http://localhost:$PORT/" mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
   mkdir -p /tmp/pw && cd /tmp/pw && npm i -s playwright@1.64.1 >/dev/null 2>&1
-  (python3 -m http.server '"$PORT"' --directory /w/site >/dev/null 2>&1 &) ; sleep 1
+  (python3 -m http.server '"$PORT"' --directory /w/site >/dev/null 2>&1 &) ; for i in $(seq 50); do python3 -c "import urllib.request as u; u.urlopen(\"http://localhost:'"$PORT"'/\")" 2>/dev/null && break; sleep .2; done
   cp /w/scripts/states.mjs . && node states.mjs'
 echo "shots in $OUT"

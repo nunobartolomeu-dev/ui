@@ -215,6 +215,42 @@ for (const scheme of ["light", "dark"]) {
   check(/^\d{4}$/.test(await page.locator("[data-bv-year]").first().textContent()), `${scheme}: footer year filled`);
   await ctx.close();
 }
+
+// ---- 0.3 additions (survey 2026-12-02): sheet, backdrop close, touch sizes; desktop + phone, light + dark ----
+for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
+  const page = await ctx.newPage();
+  const tag = `${scheme}/${label}`;
+  page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready);
+  const shot = (name) => page.screenshot({ path: `${OUT}/add-${scheme}-${label}-${name}.png` });
+  // sheet: opens via commandfor, side panel on desktop / bottom sheet on phone, closes on backdrop click
+  const sheet = page.locator("#sheet");
+  await page.locator('[commandfor="sheet"][command="show-modal"]').click(); await page.waitForTimeout(400);
+  check(await sheet.evaluate((d) => d.open), `${tag}: sheet opens via commandfor`);
+  const sb = await sheet.boundingBox(); const cw = await page.evaluate(() => document.documentElement.clientWidth);
+  if (label === "desk") check(sb.x + sb.width >= cw - 16 && sb.height >= vh - 2 && sb.width < vw / 2, `${tag}: sheet is a full-height side panel at the end edge`);
+  else check(Math.abs(sb.y + sb.height - vh) < 2 && sb.width >= vw - 1 && sb.y > 0, `${tag}: sheet is a bottom sheet`);
+  await shot("sheet-open");
+  await page.mouse.click(label === "desk" ? 50 : vw / 2, label === "desk" ? vh / 2 : 20); await page.waitForTimeout(400);
+  check(!(await sheet.evaluate((d) => d.open)), `${tag}: sheet closes on backdrop click`);
+  await page.locator("#dlg-btn").click(); await page.waitForTimeout(400);
+  const db = await page.locator("#dlg").boundingBox();
+  await page.mouse.move(db.x + 20, db.y + db.height - 10); await page.mouse.down(); await page.mouse.move(5, 5); await page.mouse.up();
+  check(await page.locator("#dlg").evaluate((d) => d.open), `${tag}: drag from inside the dialog to the backdrop keeps it open`);
+  await page.mouse.click(5, 5); await page.waitForTimeout(400);
+  check(!(await page.locator("#dlg").evaluate((d) => d.open)), `${tag}: dialog closes on backdrop click`);
+  // touch sizes: phone-width layouts get 44px controls and phone card padding without any app override
+  if (label === "phone") {
+    const h = await page.evaluate(() => ["#buttons .bv-btn", "#f1", "#f3", "#data .bv-list__item"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)));
+    check(h.every((x) => x >= 44), `${tag}: button/input/select/list row are >= 44px (${h})`);
+    const pad = await page.evaluate(() => getComputedStyle(document.querySelector(".bv-card")).paddingTop);
+    check(pad === "16px", `${tag}: card padding is 16px on phones (${pad})`);
+  }
+  await ctx.close();
+}
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);
