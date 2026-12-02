@@ -242,6 +242,39 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.locator("#dlg").evaluate((d) => d.open), `${tag}: drag from inside the dialog to the backdrop keeps it open`);
   await page.mouse.click(5, 5); await page.waitForTimeout(400);
   check(!(await page.locator("#dlg").evaluate((d) => d.open)), `${tag}: dialog closes on backdrop click`);
+  // page header: back, title and actions on one row on desktop; actions may wrap below on phones but never overlap the title
+  const ph = page.locator("#app .bv-page-head");
+  await ph.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(200);
+  const [bk, tt, ac] = await Promise.all([".bv-page-head__back", ".bv-page-head__text", ".bv-page-head__actions"].map((q) => ph.locator(q).boundingBox()));
+  check(bk.x < tt.x && Math.abs((bk.y + bk.height / 2) - (tt.y + tt.height / 2)) < 12, `${tag}: page head back sits left of the title block, centred`);
+  check(ac.y >= tt.y + tt.height - 2 || ac.x >= tt.x + tt.width, `${tag}: page head actions do not overlap the title`);
+  await ph.screenshot({ path: `${OUT}/add-${scheme}-${label}-page-head.png` });
+  // avatar sizes + stack
+  const av = await page.evaluate(() => [...document.querySelectorAll("#app .bv-cluster > .bv-avatar")].map((a) => Math.round(a.getBoundingClientRect().width)));
+  check(av[0] < av[1] && av[1] < av[2], `${tag}: avatar sizes sm < default < lg (${av})`);
+  await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo").scrollIntoView({ block: "center" }));
+  await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo")).then(() => page.locator("#app .doc-demo").nth(1).screenshot({ path: `${OUT}/add-${scheme}-${label}-avatars.png` }));
+  // popover menu: opens under its button, inside the screen, arrow keys, picking closes it, Esc closes it
+  const mb = page.locator('[popovertarget="menu-demo"]'); const menu = page.locator("#menu-demo");
+  await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await page.waitForTimeout(250);
+  check(await menu.evaluate((m) => m.matches(":popover-open")), `${tag}: menu opens`);
+  const [bb2, mm] = [await mb.boundingBox(), await menu.boundingBox()];
+  check(mm.y >= bb2.y + bb2.height && mm.y - (bb2.y + bb2.height) < 12 && mm.x >= 0 && mm.x + mm.width <= vw, `${tag}: menu sits under its button, inside the screen`);
+  check(await page.evaluate(() => document.activeElement?.textContent.trim()) === "Edit", `${tag}: first menu item focused`);
+  await page.keyboard.press("ArrowUp");
+  check(await page.evaluate(() => document.activeElement?.textContent.trim()) === "Delete", `${tag}: ArrowUp wraps to the last item`);
+  await page.locator("#app .doc-demo").nth(2).screenshot({ path: `${OUT}/add-${scheme}-${label}-menu.png` }).catch(() => {});
+  await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-menu-open.png`, clip: { x: Math.max(0, bb2.x - 20), y: Math.max(0, bb2.y - 20), width: Math.min(320, vw - Math.max(0, bb2.x - 20)), height: 260 } });
+  await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: Esc closes the menu`);
+  await mb.click(); await page.waitForTimeout(200); await menu.getByText("Share").click(); await page.waitForTimeout(200);
+  check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: picking an item closes the menu`);
+  // empty state + error lines
+  const ee = page.locator("#app .doc-demo").nth(3);
+  await ee.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(200);
+  await ee.screenshot({ path: `${OUT}/add-${scheme}-${label}-empty-error.png` });
+  const ec = await page.evaluate(() => getComputedStyle(document.querySelector("#err1-msg")).color !== getComputedStyle(document.body).color);
+  check(ec, `${tag}: error line uses the danger colour`);
   // touch sizes: phone-width layouts get 44px controls and phone card padding without any app override
   if (label === "phone") {
     const h = await page.evaluate(() => ["#buttons .bv-btn", "#f1", "#f3", "#data .bv-list__item"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)));

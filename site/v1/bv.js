@@ -10,6 +10,8 @@
    App shell: [data-bv-nav-toggle] button collapses the desktop sidebar to the icon rail (remembered). [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
    Dialog/sheet: a click on the backdrop of an open .bv-dialog/.bv-sheet closes it (closedby="none" opts out).
    <button commandfor="id" command="show-modal|close"> works in browsers without native invoker commands.
+   Menu: <button popovertarget="m" aria-haspopup="menu"> + <div class="bv-menu" id="m" popover role="menu"> (role="menuitem" items):
+   placed under its button (flips up when there is no room), arrow keys/Home/End move, picking an item closes it.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -211,6 +213,38 @@
     if (!(t instanceof HTMLDialogElement)) return;
     const c = b.getAttribute("command");
     if (c === "show-modal" && !t.open) t.showModal(); else if ((c === "close" || c === "request-close") && t.open) t.close(b.value);
+  });
+
+  // ---- popover menus: position under the invoker, keyboard, close on pick ----
+  const invoker = (m) => document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`);
+  const menuItems = (m) => [...m.querySelectorAll(':scope > :is(button, a):not(:disabled, [aria-disabled="true"])')];
+  const place = (m) => {
+    const b = invoker(m); if (!b) return;
+    const r = b.getBoundingClientRect(); const w = m.offsetWidth; const h = m.offsetHeight; const gap = 6; const pad = 8;
+    const rtl = getComputedStyle(b).direction === "rtl";
+    let x = rtl ? r.right - w : r.left;
+    x = Math.min(Math.max(pad, x), innerWidth - w - pad);
+    let y = r.bottom + gap;
+    if (y + h > innerHeight - pad && r.top - gap - h >= pad) y = r.top - gap - h;
+    m.style.left = `${Math.round(x)}px`; m.style.top = `${Math.round(Math.max(pad, y))}px`;
+  };
+  const openMenus = () => document.querySelectorAll(".bv-menu[popover]:popover-open");
+  document.addEventListener("toggle", (e) => {
+    const m = e.target; if (!m.matches?.(".bv-menu[popover]")) return;
+    if (e.newState === "open") { place(m); menuItems(m)[0]?.focus(); }
+  }, true);
+  addEventListener("resize", () => openMenus().forEach(place));
+  addEventListener("scroll", () => openMenus().forEach(place), { passive: true, capture: true });
+  document.addEventListener("keydown", (e) => {
+    const m = e.target.closest?.(".bv-menu[popover]"); if (!m) return;
+    const it = menuItems(m); const i = it.indexOf(e.target);
+    const n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: it.length - 1 }[e.key];
+    if (n === undefined || !it.length) return;
+    e.preventDefault(); it[(n + it.length) % it.length].focus();
+  });
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest?.(".bv-menu[popover] > :is(button, a)");
+    if (item && !item.disabled && !item.hasAttribute("data-bv-keep")) item.parentElement.hidePopover();
   });
 
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
