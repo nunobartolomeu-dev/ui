@@ -65,12 +65,33 @@
 }
 .bv-dialog[open] { opacity: 1; translate: 0; scale: 1; }
 @starting-style { .bv-dialog[open] { opacity: 0; translate: 0 1rem; scale: .97; } }
-.bv-dialog::backdrop { background: color-mix(in oklch, var(--bv-shadow-color) 70%, transparent); backdrop-filter: blur(3px); opacity: 0; transition: opacity var(--bv-med), overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete; }
-.bv-dialog[open]::backdrop { opacity: 1; }
-@starting-style { .bv-dialog[open]::backdrop { opacity: 0; } }
+.bv-dialog::backdrop, .bv-sheet::backdrop { background: var(--bv-scrim); backdrop-filter: blur(3px); opacity: 0; transition: opacity var(--bv-med), overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete; }
+.bv-dialog[open]::backdrop, .bv-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .bv-dialog[open]::backdrop, .bv-sheet[open]::backdrop { opacity: 0; } }
 .bv-dialog__head { padding: .8rem 1.1rem; background: var(--bv-accent); color: var(--bv-on-accent); border-block-end: var(--bv-border-width) solid var(--bv-line); font-family: var(--bv-font-display); font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .bv-dialog__body { padding: var(--bv-space-4); overflow: auto; }
 .bv-dialog__foot { padding: .8rem var(--bv-space-4) var(--bv-space-4); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--bv-space-2); }
+
+
+/* ---------- sheet: <dialog class="bv-sheet"> with the dialog's head/body/foot. A side panel from the end edge on wide
+   screens, a bottom sheet on phones (responsive.css). Open with showModal() or <button commandfor="id" command="show-modal">. ---------- */
+.bv-sheet {
+  position: fixed; inset-block: 0; inset-inline: auto 0; margin: 0; padding: 0;
+  inline-size: min(26rem, 100%); max-inline-size: 100%; block-size: 100dvh; max-block-size: none;
+  flex-direction: column; color: var(--bv-ink); background: var(--bv-panel);
+  border: var(--bv-border); border-block-width: 0; border-inline-end-width: 0; border-start-start-radius: var(--bv-radius-lg); border-end-start-radius: var(--bv-radius-lg);
+  overflow: hidden; translate: 100% 0;
+  transition: translate var(--bv-med) var(--bv-ease), overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete;
+}
+.bv-sheet:dir(rtl) { translate: -100% 0; }
+.bv-sheet[open] { display: flex; translate: 0; }
+@starting-style { .bv-sheet[open] { translate: 100% 0; } .bv-sheet[open]:dir(rtl) { translate: -100% 0; } }
+.bv-sheet > .bv-dialog__body { flex: 1; min-block-size: 0; }
+.bv-sheet > .bv-dialog__foot { border-block-start: var(--bv-border-soft); padding-block: var(--bv-space-3) calc(var(--bv-space-3) + env(safe-area-inset-bottom)); }
+
+/* scrim: the dialog backdrop as a class, for overlays that are not a <dialog> (framework modals, custom drawers) */
+.bv-scrim { position: fixed; inset: 0; z-index: 900; background: var(--bv-scrim); backdrop-filter: blur(3px); transition: opacity var(--bv-med); }
+@starting-style { .bv-scrim { opacity: 0; } }
 
 /* ---------- tooltip (CSS only) ---------- */
 [data-bv-tip] { position: relative; }

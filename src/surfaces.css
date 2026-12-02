@@ -2,7 +2,7 @@
 .bv-card {
   container-type: inline-size;
   background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg);
-  padding: var(--bv-space-4);
+  padding: var(--bv-card-pad);
   display: grid; gap: var(--bv-space-2); align-content: start;
   transition: transform var(--bv-fast) var(--bv-ease), box-shadow var(--bv-fast) var(--bv-ease);
 }
@@ -79,7 +79,7 @@ a.bv-tag, button.bv-tag { cursor: pointer; text-decoration: none; transition: ba
 a.bv-tag:hover, button.bv-tag:hover { color: var(--bv-ink); border-color: var(--bv-ink); background: var(--bv-hover); }
 
 /* ---------- stat card ---------- */
-.bv-stat { background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); padding: var(--bv-space-3) var(--bv-space-4); display: grid; gap: .1rem; }
+.bv-stat { background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); padding: calc(var(--bv-card-pad) * .75) var(--bv-card-pad); display: grid; gap: .1rem; }
 .bv-stat__label { font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-muted); }
 .bv-stat__value { font-family: var(--bv-font-display); font-size: 2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .bv-stat__delta { font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-success-ink); }

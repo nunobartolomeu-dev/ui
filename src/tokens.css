@@ -48,6 +48,7 @@
   /* ============ derived (recompute when the contract tokens are overridden on :root) ============ */
   --bv-edge: var(--bv-line); /* strong outline on neutral surfaces: pressable things */
   --bv-shadow-color: var(--bv-line);
+  --bv-scrim: color-mix(in oklch, var(--bv-shadow-color) 70%, transparent); /* dialog/sheet backdrop, .bv-scrim */
   --bv-soft-line: color-mix(in oklab, var(--bv-ink) 24%, transparent);
   --bv-hover: color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel));
   --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
@@ -96,6 +97,7 @@
   --bv-control-sm: 2rem;
   --bv-control: 2.5rem;
   --bv-control-lg: 3.125rem;
+  --bv-card-pad: var(--bv-space-4); /* .bv-card / .bv-stat inner padding (smaller on phones) */
   --bv-font: var(--bv-font-body); /* alias, kept for existing apps */
   --bv-text-sm: .875rem;
   --bv-text: 1rem;
@@ -119,7 +121,8 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --bv-fast: 0ms; --bv-med: 0ms; }
 }
-/* touch: every control is at least 44px tall (override these tokens after bv.css to opt out) */
-@media (pointer: coarse) {
-  :root { --bv-control-sm: 2.75rem; --bv-control: 2.75rem; --bv-control-lg: 3.25rem; }
+/* touch: every control (buttons, inputs, selects, list rows, tabs, menu items) is at least 44px tall on touch screens and
+   phone-width layouts, and cards/stat tiles get phone padding. Override these tokens after bv.css to opt out. */
+@media (pointer: coarse), (max-width: 767px) {
+  :root { --bv-control-sm: 2.75rem; --bv-control: 2.75rem; --bv-control-lg: 3.25rem; --bv-card-pad: var(--bv-space-3); }
 }

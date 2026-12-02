@@ -27,9 +27,7 @@
   padding-inline-start: max(var(--bv-space-2), env(safe-area-inset-left));
   background: var(--bv-panel); border-inline-end: var(--bv-border-soft); overflow-y: auto; overscroll-behavior: contain;
 }
-/* the brand is the sidebar's header: fixed height and a full-width divider (the collapse button sits on that line, like Moni) */
-.bv-app__brand { --_h: 4.25rem; block-size: var(--_h); flex: none; box-sizing: border-box; margin: calc(-1 * var(--bv-space-3)) calc(-1 * var(--bv-space-2)) var(--bv-space-2); border-block-end: var(--bv-border-soft);
-  display: flex; align-items: center; gap: .6rem; padding: 0 calc(.75rem + var(--bv-space-2)); font-family: var(--bv-font-display); font-weight: 800; font-size: 1.15rem; color: inherit; text-decoration: none; }
+.bv-app__brand { display: flex; align-items: center; gap: .6rem; padding: .35rem .75rem var(--bv-space-3); font-family: var(--bv-font-display); font-weight: 800; font-size: 1.15rem; color: inherit; text-decoration: none; }
 .bv-app__brand > :is(img, svg) { inline-size: 2rem; block-size: 2rem; flex: none; border-radius: var(--bv-radius-sm); }
 .bv-app__nav-item {
   display: flex; align-items: center; gap: .75rem; min-block-size: var(--bv-control); padding: .4rem .85rem;
@@ -59,12 +57,16 @@
 .bv-app__main--contained { inline-size: 100%; max-inline-size: var(--bv-main-max, 72rem); margin-inline: auto; }
 
 /* tablet: icon rail */
+/* sidebar layouts only (not the phone top bar): the brand is the sidebar's header, fixed height with a full-width divider; the collapse button sits on that line, like Moni */
+@media (min-width: 768px) {
+  .bv-app__nav > .bv-app__brand { block-size: 4.25rem; flex: none; box-sizing: border-box; margin: calc(-1 * var(--bv-space-3)) calc(-1 * var(--bv-space-2)) var(--bv-space-2); padding: 0 calc(.75rem + var(--bv-space-2)); border-block-end: var(--bv-border-soft); }
+}
 @media (min-width: 768px) and (max-width: 1023px) {
   .bv-app { grid-template-columns: var(--bv-rail-w) minmax(0, 1fr); }
   .bv-app__nav { padding-inline: .3rem; align-items: stretch; }
   .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .05rem; font-size: .68rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
   .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 2px var(--bv-panel); }
-  .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } .bv-app__brand > span { display: none; }
+  .bv-app__nav > .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } .bv-app__brand > span { display: none; }
   .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
 }
 /* desktop: the same rail when the user collapsed the sidebar (button[data-bv-nav-toggle], bv.js) */
@@ -207,19 +209,28 @@
     translate: 0 100%; scale: 1;
   }
   .bv-dialog:not(.bv-dialog--center)[open] { translate: 0; display: flex; flex-direction: column; }
-  .bv-dialog:not(.bv-dialog--center) .bv-dialog__head { position: relative; padding-block-start: 1.35rem; }
-  .bv-dialog:not(.bv-dialog--center) .bv-dialog__head::before { content: ""; position: absolute; inset-block-start: .5rem; inset-inline: 0; margin-inline: auto; inline-size: 2.5rem; block-size: .3rem; border-radius: 99px; background: currentColor; opacity: .45; }
+  .bv-sheet {
+    inset: auto 0 0; inline-size: 100%; block-size: auto; max-block-size: calc(100dvh - env(safe-area-inset-top) - 1rem);
+    border-width: var(--bv-border-width) 0 0; border-radius: var(--bv-radius-lg) var(--bv-radius-lg) 0 0; translate: 0 100%;
+  }
+  .bv-sheet:dir(rtl) { translate: 0 100%; }
+  .bv-sheet[open] { translate: 0; }
+  @starting-style { .bv-sheet[open], .bv-sheet[open]:dir(rtl) { translate: 0 100%; } }
+  .bv-sheet > .bv-dialog__foot > .bv-btn { flex: 1 1 auto; }
+  :is(.bv-dialog:not(.bv-dialog--center), .bv-sheet) .bv-dialog__head { position: relative; padding-block-start: 1.35rem; }
+  :is(.bv-dialog:not(.bv-dialog--center), .bv-sheet) .bv-dialog__head::before { content: ""; position: absolute; inset-block-start: .5rem; inset-inline: 0; margin-inline: auto; inline-size: 2.5rem; block-size: .3rem; border-radius: 99px; background: currentColor; opacity: .45; }
   .bv-dialog:not(.bv-dialog--center) .bv-dialog__body { flex: 1; min-block-size: 0; }
   .bv-dialog:not(.bv-dialog--center) .bv-dialog__foot { padding-block-end: calc(var(--bv-space-4) + env(safe-area-inset-bottom)); }
   .bv-dialog:not(.bv-dialog--center) .bv-dialog__foot > .bv-btn { flex: 1 1 auto; }
   @starting-style { .bv-dialog:not(.bv-dialog--center)[open] { translate: 0 100%; opacity: 1; } }
 
+  .bv-stat__value { font-size: 1.5rem; }
   /* cards: full-bleed edge to edge inside a padded page */
   .bv-card--bleed { margin-inline: calc(var(--bv-gutter) * -1); border-radius: 0; border-inline-width: 0; box-shadow: none; }
 }
 
-/* ---------- touch: what a finger needs (capability based, not width based) ---------- */
-@media (pointer: coarse) {
+/* ---------- touch: what a finger needs (any touch screen, and any phone-width layout, so apps never override it) ---------- */
+@media (pointer: coarse), (max-width: 767px) {
   .bv-check, .bv-tab, .bv-list__item, .bv-header__nav a { min-block-size: 2.75rem; }
   .bv-check { padding-block: .25rem; }
   .bv-menu > :is(button, a) { min-block-size: 2.75rem; }
@@ -236,4 +247,4 @@
   .bv-dialog__body, .bv-table-wrap, .bv-scroll-x, .bv-app__nav, :where(pre) { scrollbar-gutter: stable; }
 }
 /* nested scrollers never chain their scroll to the page behind them */
-.bv-dialog__body, .bv-menu, .bv-table-wrap, :where(pre) { overscroll-behavior: contain; }
+.bv-dialog__body, .bv-menu, .bv-table-wrap, :where(pre), .bv-chat__list { overscroll-behavior: contain; }

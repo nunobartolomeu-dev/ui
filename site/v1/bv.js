@@ -8,6 +8,8 @@
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
    App shell: [data-bv-nav-toggle] button collapses the desktop sidebar to the icon rail (remembered). [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
+   Dialog/sheet: a click on the backdrop of an open .bv-dialog/.bv-sheet closes it (closedby="none" opts out).
+   <button commandfor="id" command="show-modal|close"> works in browsers without native invoker commands.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 (() => {
   const KEY = "bv-theme";
@@ -192,6 +194,23 @@
     const box = e.target.closest?.(".bv-close")?.closest(".bv-banner, .bv-alert, .bv-toast");
     if (box?.matches(".bv-toast, .bv-banner--float")) dismissToast(box);
     else if (box) box.hidden = true;
+  });
+
+  // ---- dialogs + sheets: backdrop click closes; invoker-command fallback ----
+  // The press must start AND end on the backdrop, so a text selection dragged out of the dialog never closes it.
+  const outside = (d, e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let downOnBackdrop = null;
+  document.addEventListener("pointerdown", (e) => { downOnBackdrop = e.target instanceof HTMLDialogElement && outside(e.target, e) ? e.target : null; });
+  document.addEventListener("click", (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDialogElement) || !d.open || d !== downOnBackdrop || !d.matches(".bv-dialog, .bv-sheet") || d.getAttribute("closedby") === "none" || !outside(d, e)) return;
+    d.close();
+  });
+  if (!("commandForElement" in HTMLButtonElement.prototype)) document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button[commandfor]"); const t = b && document.getElementById(b.getAttribute("commandfor"));
+    if (!(t instanceof HTMLDialogElement)) return;
+    const c = b.getAttribute("command");
+    if (c === "show-modal" && !t.open) t.showModal(); else if ((c === "close" || c === "request-close") && t.open) t.close(b.value);
   });
 
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
