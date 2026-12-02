@@ -63,13 +63,14 @@
   transition: opacity var(--bv-med) var(--bv-ease), translate var(--bv-med) var(--bv-ease), scale var(--bv-med) var(--bv-ease),
     overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete;
 }
-.bv-dialog[open] { opacity: 1; translate: 0; scale: 1; }
+/* open dialogs are a column: head and foot stay put, only the body scrolls when the content is taller than the screen */
+.bv-dialog[open] { opacity: 1; translate: 0; scale: 1; display: flex; flex-direction: column; }
 @starting-style { .bv-dialog[open] { opacity: 0; translate: 0 1rem; scale: .97; } }
 .bv-dialog::backdrop, .bv-sheet::backdrop { background: var(--bv-scrim); backdrop-filter: blur(3px); opacity: 0; transition: opacity var(--bv-med), overlay var(--bv-med) allow-discrete, display var(--bv-med) allow-discrete; }
 .bv-dialog[open]::backdrop, .bv-sheet[open]::backdrop { opacity: 1; }
 @starting-style { .bv-dialog[open]::backdrop, .bv-sheet[open]::backdrop { opacity: 0; } }
 .bv-dialog__head { padding: .8rem 1.1rem; background: var(--bv-accent); color: var(--bv-on-accent); border-block-end: var(--bv-border-width) solid var(--bv-line); font-family: var(--bv-font-display); font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.bv-dialog__body { padding: var(--bv-space-4); overflow: auto; }
+.bv-dialog__body { padding: var(--bv-space-4); overflow: auto; flex: 1; min-block-size: 0; }
 .bv-dialog__foot { padding: .8rem var(--bv-space-4) var(--bv-space-4); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--bv-space-2); }
 
 
