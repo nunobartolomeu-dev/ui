@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-02 (survey additions: 0.3.0 release + app parts + templates)
+- What: released 0.3.0 (Release-As footer, merged release PR #2). Added `bv-sheet`, `.bv-scrim`/`--bv-scrim`, backdrop-click close + `commandfor` fallback (bv.js), 44px controls + phone card/stat padding at phone widths (not only coarse pointers), `bv-page-head`, `bv-avatar`(+stack), popover `bv-menu` (bv.js placement/keys), `bv-empty`, `bv-error-text`; templates page `templates.html` (`bv-auth`, `bv-divider`, `bv-settings`/`bv-setting`, `bv-chat`/`bv-msg`); Compose twins in `BvAppParts.kt`. All in `src/app.css` + states.mjs tests (desktop+phone, light+dark).
+- Why: user asked to build the survey's top items in order (docs/APP-SURVEY.md).
+- Open: a concurrent Claude session committed the first sheet CSS inside its own commit fbaf5dc; apps (cookbook, Moni, bicharada) still need to adopt the new parts and drop their overrides; release 0.4.0 PR pending the user's/my merge.
+
 ## 2026-11-26 (responsive layer)
 - What: desktop+phone layer: `.bv-app` shell (sidebar / icon rail / bottom tab bar + More sheet), layout primitives, reflowing table/dialog/tabs/toolbar/cards, FE annoyance fixes in reset/base/tokens, `hover-gate.mjs` build step, demo `layouts.html` + `shell.html`, `scripts/responsive-check.sh` (wired into check.sh).
 - Why: user wants a site built on desktop to port to phone in minutes.

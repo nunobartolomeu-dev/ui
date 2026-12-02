@@ -19,14 +19,23 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.bonavulpes.ui.Bv
+import com.bonavulpes.ui.BvAvatar
+import com.bonavulpes.ui.BvAvatarSize
 import com.bonavulpes.ui.BvBadge
 import com.bonavulpes.ui.BvBadgeColor
 import com.bonavulpes.ui.BvButton
 import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
+import com.bonavulpes.ui.BvDivider
+import com.bonavulpes.ui.BvEmpty
+import com.bonavulpes.ui.BvErrorText
 import com.bonavulpes.ui.BvFonts
 import com.bonavulpes.ui.BvLanguage
 import com.bonavulpes.ui.BvLanguagePicker
+import com.bonavulpes.ui.BvPageHead
+import com.bonavulpes.ui.BvSettingRow
+import com.bonavulpes.ui.BvSettingsGroup
+import com.bonavulpes.ui.BvSheetContent
 import com.bonavulpes.ui.BvSlider
 import com.bonavulpes.ui.BvSwitch
 import com.bonavulpes.ui.BvTheme
@@ -88,6 +97,51 @@ private fun Gallery(
   }
 }
 
+@Composable
+private fun Parts(
+  dark: Boolean,
+  fredoka: FontFamily,
+) {
+  BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
+    Row(Modifier.fillMaxSize().background(Bv.colors.bg).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+      Column(Modifier.width(380.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        BvPageHead("Grandma's soups", subtitle = "24 recipes, 3 cooks", onBack = {}) {
+          BvButton(onClick = {}, style = BvButtonStyle.Primary, small = true) { Text("Add") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+          BvAvatar("RO", size = BvAvatarSize.Small)
+          BvAvatar("N")
+          BvAvatar("JS", size = BvAvatarSize.Large)
+        }
+        BvCard {
+          BvEmpty("No recipes yet", text = "Add the first one, or import a photo of a card.", action = {
+            BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Add recipe") }
+          })
+        }
+        BvDivider("or")
+        BvErrorText("Enter a full email, like rita@example.com.")
+      }
+      Column(Modifier.width(380.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        BvSettingsGroup("Notifications") {
+          BvSettingRow("New recipes", hint = "When someone adds to a book you follow.", first = true) { BvSwitch(true, {}) }
+          BvSettingRow("Messages") { BvSwitch(false, {}) }
+          BvSettingRow("Rita Oliveira", hint = "rita@example.com", onClick = {}, leading = { BvAvatar("RO") })
+          BvSettingRow("Sign out", danger = true, onClick = {})
+        }
+      }
+      Column(Modifier.width(380.dp)) {
+        BvSheetContent("Filters", foot = {
+          BvButton(onClick = {}) { Text("Reset") }
+          BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Show 24") }
+        }) {
+          BvSettingRow("Only with photos", first = true) { BvSwitch(true, {}) }
+          BvSettingRow("Vegetarian") { BvSwitch(false, {}) }
+        }
+      }
+    }
+  }
+}
+
 fun main(args: Array<String>) {
   val out = File(args[0]).apply { mkdirs() }
   val fredoka =
@@ -100,6 +154,9 @@ fun main(args: Array<String>) {
     val png = scene.render().encodeToData(EncodedImageFormat.PNG)!!.bytes
     scene.close()
     File(out, if (dark) "components-dark.png" else "components-light.png").writeBytes(png)
+    val scene2 = ImageComposeScene(width = 1900, height = 840, density = Density(1.5f)) { Parts(dark, fredoka) }
+    File(out, if (dark) "parts-dark.png" else "parts-light.png").writeBytes(scene2.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
+    scene2.close()
   }
   println("rendered to $out")
 }

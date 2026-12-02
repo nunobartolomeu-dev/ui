@@ -23,7 +23,7 @@ One markup, two screens. Breakpoints: phone < 768, tablet 768-1023 (icon rail), 
 - **Shell:** `.bv-app` > `.bv-app__nav` (`__brand`, `__nav-item`, `__nav-more` wrapper for overflow items, `__more-btn[data-bv-more]`, `__nav-footer`) + `.bv-app__body` > `.bv-app__top` (`__back`, `__title`, `__actions`) + `.bv-app__main` (`--contained`, `--bv-main-max`). Sticky sidebar / icon rail / fixed bottom tab bar (4 items + More sheet). The page scrolls, not `__main`.
 - **Layout:** `bv-stack`, `bv-cluster`, `bv-grid` (`--bv-grid-min`), `bv-switcher` (`--bv-switch-at`), `bv-split--aside` (`--bv-aside`), `bv-scroll-x`, `bv-actionbar`, `bv-hide-phone|tablet|desktop`, `bv-only-touch|mouse`.
 - **Reflow:** `bv-table--stack` (+ `data-label`, inside `bv-table-wrap`), dialog = bottom sheet on phones (`bv-dialog--center` opts out), `bv-card--bleed`, tabs / `bv-toolbar--scroll` / `bv-group--scroll` scroll + fade, tabs snap.
-- **Free in the base:** 16px fields on touch (no iOS zoom), 44px controls on coarse pointers (`--bv-control*` tokens), hover only under `(hover: hover)` (`scripts/hover-gate.mjs` in the build), `min-width: 0` in kit layouts, `overflow-wrap: anywhere`, media `max-inline-size: 100%`, no `100vw`, `text-size-adjust`, no tap highlight, `touch-action: manipulation`, `overscroll-behavior: contain`, `scrollbar-gutter: stable` (desktop), safe-area insets, `100dvh`, tab bar hides while typing, reduced motion.
+- **Free in the base:** 16px fields on touch (no iOS zoom), 44px controls and list/menu rows on coarse pointers *and* phone widths (`--bv-control*` tokens), phone card/stat padding (`--bv-card-pad`), hover only under `(hover: hover)` (`scripts/hover-gate.mjs` in the build), `min-width: 0` in kit layouts, `overflow-wrap: anywhere`, media `max-inline-size: 100%`, no `100vw`, `text-size-adjust`, no tap highlight, `touch-action: manipulation`, `overscroll-behavior: contain`, `scrollbar-gutter: stable` (desktop), safe-area insets, `100dvh`, tab bar hides while typing, reduced motion.
 - Viewport meta for apps: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">`.
 
 ### Port a desktop page to phone in 5 minutes
@@ -34,8 +34,18 @@ One markup, two screens. Breakpoints: phone < 768, tablet 768-1023 (icon rail), 
 5. Wide toolbars/tab rows get `--scroll`; dialogs need nothing.
 6. Run `scripts/responsive-check.sh` (390x844, 768x1024, 1440x900, light+dark; fails on any overflow) and look at the shots in `~/.cache/review/ui-responsive/`.
 
+## App parts and templates (0.4)
+From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `templates.html`.
+- **Sheet:** `<dialog class="bv-sheet">` + the dialog's `__head/__body/__foot`: side panel on wide screens, bottom sheet on phones. Open with `<button commandfor="id" command="show-modal">` (bv.js fallback for older browsers).
+- **Dialogs/sheets close on a backdrop click** (bv.js; `closedby="none"` opts out). **Scrim** for non-`<dialog>` modals: `.bv-scrim` / `--bv-scrim`.
+- **Page header:** `bv-page-head` > `__back` (a ghost icon `bv-btn`), `__text` (`__title`, `__sub`), `__actions`.
+- **Avatar:** `bv-avatar` (`--sm`, `--lg`; initials or `<img>`), `bv-avatar-stack`.
+- **Menu:** `<button popovertarget="m" aria-haspopup="menu">` + `<div class="bv-menu" id="m" popover role="menu">`; bv.js places it, arrow keys, closes on pick. `bv-menu__danger` item.
+- **Empty state:** `bv-empty` > `__icon`, `__title`, `p`, action. **Error line:** `bv-error-text` (hidden when empty).
+- **Templates:** auth `bv-auth` > `bv-card bv-auth__card` (`__brand`, `__title`, `__sub`, `__links`) + `bv-divider` ("or"); settings `bv-settings` > `__title` + `__group` > `bv-setting` (`__text`, `__label`, `__hint`, control; `--danger`; can be `a`/`button`); chat `bv-chat` > `__list` (`__day`, `bv-msg`/`bv-msg--mine` > `__name`, `__bubble`, `__meta`) + `__composer`.
+
 ## Compose Multiplatform
-`compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`. `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
+`compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
 
 ## Theming
 Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. Colour tokens take one value (both themes) or `light-dark(day, night)`. Live presets with snippets: the "Theming" section of the demo.
