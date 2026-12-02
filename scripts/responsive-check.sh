@@ -17,7 +17,7 @@ DIR=$(sed -n 's/^dir  *//p' responsive.conf | head -1); DIR=${DIR:-site}
 [ -d "$DIR" ] || { echo "responsive: folder $DIR missing (build first)"; exit 1; }
 OUT="${1:-$HOME/.cache/review/$NAME-responsive}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); PORT="${PORT:-8793}"
 EXTRA=/dev/null; [ ! -f scripts/responsive-extra.mjs ] || EXTRA=/w/scripts/responsive-extra.mjs
-docker run --rm --network host -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$OUT:/out" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$OUT:/out" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
   -e BASE="http://localhost:$PORT/" -e PAGES="$PAGES" -e NO_TOUCH="$NO_TOUCH" mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
   mkdir -p /tmp/pw && cd /tmp/pw && npm i -s playwright@1.64.1 >/dev/null 2>&1
   (python3 -m http.server '"$PORT"' --directory /w/'"$DIR"' >/dev/null 2>&1 &) ; sleep 1
