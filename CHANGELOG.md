@@ -2,6 +2,21 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.5.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* scripts/kit-audit.py reports how far an app goes around the kit (overrides, hand-built parts, literal colours, inline styles, stale vendored copies) ([7eee250](https://github.com/nunobartolomeu-dev/ui/commit/7eee2503c9f7452e134affa2502d04febead495d))
+
+
+### Bug Fixes
+
+* a centred bv-dialog taller than the screen keeps its head and foot; only the body scrolls (the foot's buttons were cut off on phones) ([cf8fe56](https://github.com/nunobartolomeu-dev/ui/commit/cf8fe56dd301a03ac8f9f68c888ab7d90d134188))
+* a closed popover bv-menu is display:none (kit display:grid kept it on the page, invisible but catching clicks) ([19919e2](https://github.com/nunobartolomeu-dev/ui/commit/19919e24852da477f43912c174e6d8db1ceb4b06))
+* a link or button used as .bv-list__main reads as text (no blue underline), for rows with a checkbox beside the title ([aff58dd](https://github.com/nunobartolomeu-dev/ui/commit/aff58dd0f1e8aa20f889a9c962979ffc341ac8a2))
+* browser checks run without host networking (a leftover server on :8791 hung check.sh for 43 min) ([ef72e71](https://github.com/nunobartolomeu-dev/ui/commit/ef72e715e1a3872e2a218f4ae45c38be470664be))
+
 ## [0.4.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
