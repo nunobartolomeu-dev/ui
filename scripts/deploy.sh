@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 [ ! -f .env ] || { set -a; . ./.env; set +a; }
 what=${1:?usage: scripts/deploy.sh dev|prod|setup [--if-configured]}
 if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-  [ "${2:-}" = --if-configured ] && { echo "notice: no CLOUDFLARE_* credentials, skipping deploy (see TODO.md)"; exit 0; }
+  [ "${2:-}" = --if-configured ] && { echo "notice: no CLOUDFLARE_* credentials, skipping deploy (see the todo list: ~/personal/scripts/todo.sh)"; exit 0; }
   echo "Missing CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID (in .env or the environment)"; exit 1
 fi
 [ "$KIND" != other ] || { echo "kind 'other': no deploy configured (edit scripts/deploy.sh)"; exit 0; }
