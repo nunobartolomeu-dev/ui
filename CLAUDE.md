@@ -2,7 +2,7 @@
 
 House rules: `~/personal/CLAUDE.md`, stack: `~/personal/STACK.md`. Brief: `README.md`. `TODO.md` holds the user's steps, Claude's tasks and ideas.
 Kind `static`, from the kit (`.copier-answers.yml`); the scripts the template ships (check, qa, deploy, dev, node, ci-secrets, responsive-check) are kit-owned: improve them in
-`~/personal/kit` and flow with `~/personal/kit/scripts/update.sh`. Every other script here is ui-owned (build, states,
+`~/personal/kit` and flow with `~/personal/kit/scripts/update.sh`. Every other script here is ui-owned (build, states, kit-audit.py (how far an app goes around the kit),
 hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.sh` (design gate, run by check.sh),
 `responsive.conf` and `scripts/responsive-extra.mjs` (kit responsive gate inputs).
 

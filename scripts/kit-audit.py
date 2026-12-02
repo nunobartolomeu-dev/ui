@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Kit audit: how far an app goes around the Bona Vulpes UI kit. Usage: scripts/kit-audit.py <repo-dir> [--md]
+
+Reports (file:line evidence, counts):
+  overrides   app CSS rules that restyle kit classes (.bv-*) instead of using tokens or fixing the kit
+  important   !important anywhere in app styles
+  inline      style="..." on elements that carry a bv- class
+  colours     literal colours in app styles (should be kit tokens / the app's theme block)
+  handbuilt   app classes that duplicate a kit part (sheet, modal, avatar, empty, err, tabs, menu, toast...)
+  vendored    copies of bv.css / bv.js in the repo and whether they match the current kit build
+  compose     (Kotlin) private composables that duplicate Bv* twins, literal Color(0x...) outside a theme file
+Exit code 0 always; this is a report, not a gate.
+"""
+
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent.parent / "site" / "v1"
+SKIP = re.compile(r"(/bv(-scoped|-tokens)?\.(css|js)$|/installed/|/\.output/|/android/|/ios/|/prototype/|/_app/|node_modules|/build/|/dist/|\.svelte-kit|/\.git/|/\.claude/|/coverage/|/\.tools/|/target/|/\.gradle/|/public/bv/|/static/bv/|/vendor/|playwright-report|/out/)")
+STYLE_EXT = {".css", ".scss"}
+MARKUP_EXT = {".html", ".svelte", ".tsx", ".jsx", ".vue", ".astro"}
+SCRIPT_EXT = {".js", ".ts", ".mjs"}
+HANDBUILT = {
+    "sheet/modal": r"sheet|modal|drawer|overlay|backdrop|scrim",
+    "avatar": r"avatar",
+    "empty state": r"empty",
+    "error line": r"err|error|invalid",
+    "tabs/segmented": r"tabs?|seg|segmented|toggle-group",
+    "menu/popover": r"menu|dropdown|popover|kebab",
+    "toast/banner": r"toast|snackbar|banner|notice|flash",
+    "badge/chip/tag": r"badge|chip|pill|tag",
+    "button": r"btn|button|cta",
+    "card": r"card|panel|tile",
+    "spinner/skeleton": r"spinner|loader|loading|skeleton|shimmer",
+    "list row": r"row|item|list",
+    "page header": r"topbar|top-bar|page-head|header-bar|screen-header",
+    "leaderboard": r"rank|leader|podium",
+    "stepper/range": r"stepper|counter|range|slider",
+}
+SEL_RE = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
+COLOUR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(")
+
+
+def files(root: Path):
+    for p in root.rglob("*"):
+        if p.is_file() and not SKIP.search("/" + str(p.relative_to(root))) and p.suffix in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT | {".kt"}:
+            yield p
+
+
+def styles_of(p: Path, text: str):
+    """(css, line offset) chunks: whole file for .css, <style> blocks for markup."""
+    if p.suffix in STYLE_EXT:
+        yield text, 0
+    elif p.suffix in MARKUP_EXT:
+        for m in re.finditer(r"<style[^>]*>(.*?)</style>", text, re.S):
+            yield m.group(1), text[: m.start(1)].count("\n")
+
+
+def line_of(css: str, idx: int, off: int) -> int:
+    return off + css[:idx].count("\n") + 1
+
+
+def audit(root: Path):
+    r = {k: [] for k in ("overrides", "important", "inline", "colours", "handbuilt", "vendored", "compose")}
+    kit_css = hashlib.sha256((KIT / "bv.css").read_bytes()).hexdigest() if (KIT / "bv.css").exists() else ""
+    for p in root.rglob("bv.css"):
+        if str(p).startswith(str(KIT)) or re.search(r"node_modules|/\.claude/|/\.output/|/installed/|/android/|/_app/", str(p)):
+            continue
+        same = hashlib.sha256(p.read_bytes()).hexdigest() == kit_css
+        r["vendored"].append(f"{p.relative_to(root)}: {'current' if same else 'OUT OF DATE vs ui/site/v1/bv.css'}")
+    for p in files(root):
+        rel = p.relative_to(root)
+        try:
+            text = p.read_text(errors="ignore")
+        except OSError:
+            continue
+        if p.suffix == ".kt":
+            for m in re.finditer(r"^\s*(?:private\s+|internal\s+)?fun\s+(Btn|Button|Card|TopBar|Segmented|Seg|Badge|Chip|Avatar|Dialog|Sheet|Switch|Slider)\s*\(", text, re.M):
+                r["compose"].append(f"{rel}:{text[: m.start()].count(chr(10)) + 1} own `{m.group(1)}` composable (kit has a Bv* twin or should)")
+            if "Theme" not in p.name and "Tokens" not in p.name and "Color" not in p.name:
+                for m in re.finditer(r"Color\(0x[0-9A-Fa-f]{6,8}\)", text):
+                    r["compose"].append(f"{rel}:{text[: m.start()].count(chr(10)) + 1} literal {m.group(0)}")
+            continue
+        for css, off in styles_of(p, text):
+            for m in SEL_RE.finditer(css):
+                sel, body = m.group(1).strip().split("\n")[-1].strip(), m.group(2)
+                if sel.startswith("@") or not body.strip():
+                    continue
+                ln = line_of(css, m.start(), off)
+                if ".bv-" in sel or "[class*=bv-" in sel:
+                    r["overrides"].append(f"{rel}:{ln} `{sel[:90]}`")
+                if "!important" in body:
+                    r["important"].append(f"{rel}:{ln} `{sel[:70]}` ({body.count('!important')}x)")
+                if COLOUR_RE.search(body) and not re.search(r":root|\[data-theme|html\b|@theme", sel):
+                    r["colours"].append(f"{rel}:{ln} `{sel[:70]}`")
+                own = [c for c in re.findall(r"\.([a-zA-Z][\w-]*)", sel) if not c.startswith("bv-")]
+                for kind, pat in HANDBUILT.items():
+                    hit = next((c for c in own if re.fullmatch(rf"(?:[\w-]*[-_])?(?:{pat})(?:[-_][\w-]*)?", c, re.I)), None)
+                    if hit:
+                        r["handbuilt"].append(f"{kind}: `.{hit}` {rel}:{ln}")
+                        break
+        if p.suffix in MARKUP_EXT:
+            for m in re.finditer(r"""class=["'{][^"'}]*\bbv-[^"'}]*["'}][^>]*\bstyle=|\bstyle=["'{][^>]*class=["'{][^"'}]*\bbv-""", text):
+                r["inline"].append(f"{rel}:{text[: m.start()].count(chr(10)) + 1}")
+    return r
+
+
+def main():
+    root = Path(sys.argv[1]).resolve()
+    r = audit(root)
+    hb = {}
+    for x in r["handbuilt"]:
+        hb.setdefault(x.split(":")[0], []).append(x.split(": ", 1)[1])
+    print(f"## Kit audit: {root.name}\n")
+    print("| Check | Count |\n|---|---|")
+    for k in ("overrides", "important", "inline", "colours", "handbuilt", "compose"):
+        print(f"| {k} | {len(r[k])} |")
+    print(f"| vendored copies | {len(r['vendored'])} |\n")
+    for k, title in (("vendored", "Vendored kit"), ("overrides", "Kit classes restyled by the app"), ("important", "!important"),
+                     ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("compose", "Compose")):
+        if r[k]:
+            print(f"### {title}\n" + "\n".join(f"- {x}" for x in r[k][:40]) + (f"\n- ... and {len(r[k]) - 40} more" if len(r[k]) > 40 else "") + "\n")
+    if hb:
+        print("### Hand-built parts (kit equivalents exist or should)")
+        for kind, xs in sorted(hb.items(), key=lambda kv: -len(kv[1])):
+            print(f"- **{kind}** ({len(xs)}): " + ", ".join(xs[:8]) + (" ..." if len(xs) > 8 else ""))
+
+
+if __name__ == "__main__":
+    main()
