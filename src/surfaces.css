@@ -95,6 +95,9 @@ button.bv-list__item:hover, a.bv-list__item:hover { background: var(--bv-hover);
 /* selected: neutral highlight + orange bar (never orange mixed into a dark surface) */
 .bv-list__item[aria-current], .bv-list__item[aria-selected="true"] { background: var(--bv-hover-strong); font-weight: 700; box-shadow: inset 5px 0 0 var(--bv-accent); padding-inline-start: calc(.9rem + 3px); }
 .bv-list__main { flex: 1 1 10rem; min-inline-size: 0; }
+/* the main part can itself be the link/button (a row with a checkbox or actions beside it): reads as text, not a blue link */
+:is(a, button).bv-list__main { color: inherit; text-decoration: none; text-align: start; font-weight: 600; border-radius: var(--bv-radius-sm); }
+:is(a, button).bv-list__main:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bv-list__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); margin-inline-start: auto; }
 .bv-list__sub { display: block; font-size: var(--bv-text-sm); color: var(--bv-muted); font-weight: 400; }
 .bv-menu { display: grid; padding: .35rem; gap: 2px; background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow); inline-size: max-content; min-inline-size: 12rem; }
