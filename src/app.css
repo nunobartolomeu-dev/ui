@@ -31,6 +31,7 @@
   opacity: 0; translate: 0 -.25rem;
   transition: opacity var(--bv-fast) var(--bv-ease), translate var(--bv-fast) var(--bv-ease), overlay var(--bv-fast) allow-discrete, display var(--bv-fast) allow-discrete;
 }
+.bv-menu[popover]:not(:popover-open) { display: none; } /* .bv-menu's display: grid would otherwise keep a closed menu on the page, invisible but catching clicks */
 .bv-menu[popover]:popover-open { opacity: 1; translate: 0; }
 @starting-style { .bv-menu[popover]:popover-open { opacity: 0; translate: 0 -.25rem; } }
 .bv-menu > :is(button, a) > svg { flex: none; inline-size: 1.1rem; block-size: 1.1rem; }

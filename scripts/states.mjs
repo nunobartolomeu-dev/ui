@@ -255,6 +255,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo").scrollIntoView({ block: "center" }));
   await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo")).then(() => page.locator("#app .doc-demo").nth(1).screenshot({ path: `${OUT}/add-${scheme}-${label}-avatars.png` }));
   // popover menu: opens under its button, inside the screen, arrow keys, picking closes it, Esc closes it
+  check(await page.locator("#menu-demo").evaluate((m) => getComputedStyle(m).display === "none"), `${tag}: a closed popover menu is display:none (never catches clicks)`);
   const mb = page.locator('[popovertarget="menu-demo"]'); const menu = page.locator("#menu-demo");
   await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await page.waitForTimeout(250);
   check(await menu.evaluate((m) => m.matches(":popover-open")), `${tag}: menu opens`);
