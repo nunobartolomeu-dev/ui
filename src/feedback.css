@@ -94,19 +94,19 @@
 .bv-scrim { position: fixed; inset: 0; z-index: 900; background: var(--bv-scrim); backdrop-filter: blur(3px); transition: opacity var(--bv-med); }
 @starting-style { .bv-scrim { opacity: 0; } }
 
-/* ---------- tooltip (CSS only) ---------- */
+/* ---------- tooltip (CSS; bv.js only sets --bv-tip-x to keep it inside the viewport) ---------- */
 [data-bv-tip] { position: relative; }
 [data-bv-tip]::after {
   content: attr(data-bv-tip); position: absolute; inset-block-end: calc(100% + 8px); inset-inline-start: 50%;
-  translate: -50% 4px; inline-size: max-content; max-inline-size: 16rem; padding: .35em .7em;
+  translate: calc(-50% + var(--bv-tip-x, 0px)) 4px; inline-size: max-content; max-inline-size: min(16rem, calc(100vw - 1rem)); padding: .35em .7em;
   font: 600 var(--bv-text-sm)/1.4 var(--bv-font); text-align: center; white-space: normal; text-decoration: none;
   color: var(--bv-panel); background: var(--bv-ink); border-radius: var(--bv-radius-sm); box-shadow: var(--bv-shadow-sm);
   opacity: 0; pointer-events: none; z-index: 50;
   transition: opacity var(--bv-fast) var(--bv-ease), translate var(--bv-fast) var(--bv-ease);
 }
-[data-bv-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; transition-delay: 250ms; }
-[data-bv-tip-pos="bottom"]::after { inset-block-end: auto; inset-block-start: calc(100% + 8px); translate: -50% -4px; }
-[data-bv-tip-pos="bottom"]:is(:hover, :focus-visible)::after { translate: -50% 0; }
+[data-bv-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: calc(-50% + var(--bv-tip-x, 0px)) 0; transition-delay: 250ms; }
+[data-bv-tip-pos="bottom"]::after { inset-block-end: auto; inset-block-start: calc(100% + 8px); translate: calc(-50% + var(--bv-tip-x, 0px)) -4px; }
+[data-bv-tip-pos="bottom"]:is(:hover, :focus-visible)::after { translate: calc(-50% + var(--bv-tip-x, 0px)) 0; }
 
 /* ---------- progress / spinner ---------- */
 .bv-progress, :where(progress) {

@@ -97,9 +97,19 @@
   // ---- language picker (flag + name dropdown) ----
   const langOpts = (el) => [...el.querySelectorAll('[role="option"]')];
   const flagEl = (code) => { const f = document.createElement("span"); f.className = "bv-flag"; f.dataset.flag = code; f.setAttribute("aria-hidden", "true"); return f; };
+  // the list is a manual popover (top layer): a dialog body or any scroll box cannot clip it; placed under the button like bv-menu
+  const langPlace = (el) => {
+    const b = el.querySelector(".bv-lang__btn"); const l = el.querySelector(".bv-lang__list"); const r = b.getBoundingClientRect();
+    const w = l.offsetWidth; const h = l.offsetHeight; const pad = 8; const rtl = getComputedStyle(b).direction === "rtl";
+    const x = Math.min(Math.max(pad, rtl ? r.right - w : r.left), innerWidth - w - pad);
+    let y = r.bottom + 5; if (y + h > innerHeight - pad && r.top - 5 - h >= pad) y = r.top - 5 - h;
+    l.style.minInlineSize = `${Math.min(Math.max(r.width, 192), innerWidth - 2 * pad)}px`;
+    l.style.left = `${Math.round(x)}px`; l.style.top = `${Math.round(Math.max(pad, y))}px`;
+  };
   const langShow = (el, open, focusBtn) => {
     const btn = el.querySelector(".bv-lang__btn"); const list = el.querySelector(".bv-lang__list");
-    list.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open !== list.matches(":popover-open")) { if (open) { list.showPopover(); langPlace(el); } else list.hidePopover(); }
+    btn.setAttribute("aria-expanded", String(open));
     if (!open && focusBtn) btn.focus();
   };
   const langFocus = (el, i) => { const o = langOpts(el); if (o.length) o[(i + o.length) % o.length].focus(); };
@@ -120,7 +130,7 @@
   window.bvLangPicker = (el, { label = "Language", value, options = [] } = {}) => {
     el.replaceChildren(); el.classList.add("bv-lang"); el.setAttribute("data-bv-lang", ""); el.dataset.label = label;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bv-lang__btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
-    const list = document.createElement("ul"); list.className = "bv-lang__list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", label); list.hidden = true;
+    const list = document.createElement("ul"); list.className = "bv-lang__list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", label); list.popover = "manual";
     for (const o of options) {
       const li = document.createElement("li"); li.setAttribute("role", "option"); li.tabIndex = -1; li.dataset.value = o.value;
       li.setAttribute("aria-selected", String(o.value === (value ?? options[0]?.value)));
@@ -129,13 +139,15 @@
     }
     el.append(btn, list); langSync(el);
   };
+  const langReplace = () => { for (const l of document.querySelectorAll(".bv-lang__list:popover-open")) langPlace(l.parentElement); };
+  addEventListener("resize", langReplace); addEventListener("scroll", langReplace, { passive: true, capture: true });
   const autoLang = () => { for (const el of document.querySelectorAll("[data-bv-lang][data-options]:empty")) { try { window.bvLangPicker(el, { label: el.dataset.label || "Language", value: el.dataset.value, options: JSON.parse(el.dataset.options) }); } catch {} } };
   document.addEventListener("DOMContentLoaded", autoLang);
   document.addEventListener("click", (e) => {
     const el = e.target.closest?.("[data-bv-lang]");
-    for (const o of document.querySelectorAll("[data-bv-lang]")) if (o !== el && !o.querySelector(".bv-lang__list").hidden) langShow(o, false);
+    for (const o of document.querySelectorAll("[data-bv-lang]")) if (o !== el && o.querySelector(".bv-lang__list").matches(":popover-open")) langShow(o, false);
     if (!el) return;
-    if (e.target.closest(".bv-lang__btn")) { const list = el.querySelector(".bv-lang__list"); langShow(el, list.hidden); if (!list.hidden) langFocus(el, Math.max(0, langOpts(el).findIndex((x) => x.getAttribute("aria-selected") === "true"))); return; }
+    if (e.target.closest(".bv-lang__btn")) { const list = el.querySelector(".bv-lang__list"); langShow(el, !list.matches(":popover-open")); if (list.matches(":popover-open")) langFocus(el, Math.max(0, langOpts(el).findIndex((x) => x.getAttribute("aria-selected") === "true"))); return; }
     const opt = e.target.closest('[role="option"]');
     if (opt) langPick(el, opt);
   });
@@ -219,6 +231,15 @@
     const c = b.getAttribute("command");
     if (c === "show-modal" && !t.open) t.showModal(); else if ((c === "close" || c === "request-close") && t.open) t.close(b.value);
   });
+
+  // ---- tooltips: [data-bv-tip] is CSS; on hover/focus shift it sideways (--bv-tip-x) so it stays inside the viewport ----
+  const tipClamp = (e) => {
+    const el = e.target.closest?.("[data-bv-tip]"); if (!el) return;
+    const w = Number.parseFloat(getComputedStyle(el, "::after").width); if (!w) return;
+    const r = el.getBoundingClientRect(); const pad = 8; const left = r.left + r.width / 2 - w / 2;
+    el.style.setProperty("--bv-tip-x", `${Math.round(Math.max(pad - left, Math.min(0, innerWidth - pad - (left + w))))}px`);
+  };
+  document.addEventListener("pointerover", tipClamp); document.addEventListener("focusin", tipClamp);
 
   // ---- popover menus: position under the invoker, keyboard, close on pick ----
   const invoker = (m) => document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`);
