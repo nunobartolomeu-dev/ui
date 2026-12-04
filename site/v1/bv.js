@@ -97,18 +97,24 @@
   // ---- language picker (flag + name dropdown) ----
   const langOpts = (el) => [...el.querySelectorAll('[role="option"]')];
   const flagEl = (code) => { const f = document.createElement("span"); f.className = "bv-flag"; f.dataset.flag = code; f.setAttribute("aria-hidden", "true"); return f; };
-  // the list is a manual popover (top layer): a dialog body or any scroll box cannot clip it; placed under the button like bv-menu
-  const langPlace = (el) => {
-    const b = el.querySelector(".bv-lang__btn"); const l = el.querySelector(".bv-lang__list"); const r = b.getBoundingClientRect();
-    const w = l.offsetWidth; const h = l.offsetHeight; const pad = 8; const rtl = getComputedStyle(b).direction === "rtl";
-    const x = Math.min(Math.max(pad, rtl ? r.right - w : r.left), innerWidth - w - pad);
-    let y = r.bottom + 5; if (y + h > innerHeight - pad && r.top - 5 - h >= pad) y = r.top - 5 - h;
-    l.style.minInlineSize = `${Math.min(Math.max(r.width, 192), innerWidth - 2 * pad)}px`;
-    l.style.left = `${Math.round(x)}px`; l.style.top = `${Math.round(Math.max(pad, y))}px`;
+  // ---- popover placement, shared by bv-menu and the language picker: under the anchor, flips up near the bottom, clamped to the viewport ----
+  const invoker = (m) => (m.matches(".bv-lang__list") ? m.parentElement.querySelector(".bv-lang__btn") : document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`));
+  const place = (m) => {
+    const b = invoker(m); if (!b) return;
+    const r = b.getBoundingClientRect(); const w = m.offsetWidth; const h = m.offsetHeight; const gap = 6; const pad = 8;
+    const rtl = getComputedStyle(b).direction === "rtl";
+    let x = rtl ? r.right - w : r.left;
+    x = Math.min(Math.max(pad, x), innerWidth - w - pad);
+    let y = r.bottom + gap;
+    if (y + h > innerHeight - pad && r.top - gap - h >= pad) y = r.top - gap - h;
+    m.style.left = `${Math.round(x)}px`; m.style.top = `${Math.round(Math.max(pad, y))}px`;
   };
+  const openPops = () => document.querySelectorAll(".bv-menu[popover]:popover-open, .bv-lang__list:popover-open");
+  addEventListener("resize", () => { for (const m of openPops()) place(m); });
+  addEventListener("scroll", () => { for (const m of openPops()) place(m); }, { passive: true, capture: true });
   const langShow = (el, open, focusBtn) => {
     const btn = el.querySelector(".bv-lang__btn"); const list = el.querySelector(".bv-lang__list");
-    if (open !== list.matches(":popover-open")) { if (open) { list.showPopover(); langPlace(el); } else list.hidePopover(); }
+    if (open !== list.matches(":popover-open")) { if (open) { list.showPopover(); place(list); } else list.hidePopover(); }
     btn.setAttribute("aria-expanded", String(open));
     if (!open && focusBtn) btn.focus();
   };
@@ -139,8 +145,6 @@
     }
     el.append(btn, list); langSync(el);
   };
-  const langReplace = () => { for (const l of document.querySelectorAll(".bv-lang__list:popover-open")) langPlace(l.parentElement); };
-  addEventListener("resize", langReplace); addEventListener("scroll", langReplace, { passive: true, capture: true });
   const autoLang = () => { for (const el of document.querySelectorAll("[data-bv-lang][data-options]:empty")) { try { window.bvLangPicker(el, { label: el.dataset.label || "Language", value: el.dataset.value, options: JSON.parse(el.dataset.options) }); } catch {} } };
   document.addEventListener("DOMContentLoaded", autoLang);
   document.addEventListener("click", (e) => {
@@ -242,25 +246,11 @@
   document.addEventListener("pointerover", tipClamp); document.addEventListener("focusin", tipClamp);
 
   // ---- popover menus: position under the invoker, keyboard, close on pick ----
-  const invoker = (m) => document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`);
   const menuItems = (m) => [...m.querySelectorAll(':scope > :is(button, a):not(:disabled, [aria-disabled="true"])')];
-  const place = (m) => {
-    const b = invoker(m); if (!b) return;
-    const r = b.getBoundingClientRect(); const w = m.offsetWidth; const h = m.offsetHeight; const gap = 6; const pad = 8;
-    const rtl = getComputedStyle(b).direction === "rtl";
-    let x = rtl ? r.right - w : r.left;
-    x = Math.min(Math.max(pad, x), innerWidth - w - pad);
-    let y = r.bottom + gap;
-    if (y + h > innerHeight - pad && r.top - gap - h >= pad) y = r.top - gap - h;
-    m.style.left = `${Math.round(x)}px`; m.style.top = `${Math.round(Math.max(pad, y))}px`;
-  };
-  const openMenus = () => document.querySelectorAll(".bv-menu[popover]:popover-open");
   document.addEventListener("toggle", (e) => {
     const m = e.target; if (!m.matches?.(".bv-menu[popover]")) return;
     if (e.newState === "open") { place(m); menuItems(m)[0]?.focus(); }
   }, true);
-  addEventListener("resize", () => openMenus().forEach(place));
-  addEventListener("scroll", () => openMenus().forEach(place), { passive: true, capture: true });
   document.addEventListener("keydown", (e) => {
     const m = e.target.closest?.(".bv-menu[popover]"); if (!m) return;
     const it = menuItems(m); const i = it.indexOf(e.target);
