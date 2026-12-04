@@ -171,7 +171,7 @@ for (const scheme of ["light", "dark"]) {
   for (const preset of ["", "olive", "mono"]) {
     const name = preset || "default";
     await page.locator(`#presets [data-preset="${preset}"]`).click(); await page.mouse.move(2, 2); await page.waitForTimeout(700);
-    check((await page.evaluate(() => document.documentElement.dataset.preset || "")) === preset, `${scheme}/${name}: preset applied`);
+    check((await page.evaluate(() => document.documentElement.dataset.appTheme || "")) === preset, `${scheme}/${name}: preset applied`);
     const r = { ...(await probe()), focus: await focusProbe(), toast: await toastProbe() };
     for (const [k, sel] of Object.entries(shots)) { const loc = page.locator(sel).first(); await loc.evaluate((el) => el.scrollIntoView({ block: "start" })); await page.waitForTimeout(300); await loc.screenshot({ path: `${OUT}/theme-${scheme}-${name}-${k}.png` }); }
     if (!preset) {
@@ -197,7 +197,7 @@ for (const scheme of ["light", "dark"]) {
     check(o.fred === 0, `${scheme}/${name}: no Fredoka left ${o.fredEls.join(" ")}`);
   }
   // extras: language picker (keyboard), theme switch (persist), stacked cards gap, footer year
-  await page.evaluate(() => document.documentElement.removeAttribute("data-preset"));
+  await page.evaluate(() => document.documentElement.removeAttribute("data-app-theme"));
   const lang = page.locator("#lang-demo");
   await lang.scrollIntoViewIfNeeded();
   await lang.locator(".bv-lang__btn").focus(); await page.keyboard.press("ArrowDown");

@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="v1/bv.js?v=4a8f7b53"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=02f5a14e">
+  <link rel="stylesheet" href="v1/bv.css?v=f62cc817">
   <style>
     @layer app {
       .doc-main > *, .doc-pair > *, .doc-hero > *, .doc-section > *, .doc-install > * { min-width: 0; }
@@ -103,7 +103,7 @@
     <h1>Friendly, chunky, <em>tidy</em>.</h1>
     <p>One small stylesheet for every Bona Vulpes app, site and extension. If it has a thick outline and a hard shadow, you can press it. Cream by day, dark grey by night. Plain CSS, no framework, no dependencies.</p>
     <div class="bv-cluster">
-      <a class="bv-btn bv-btn--primary bv-btn--lg" href="v1/bv.css?v=02f5a14e" download>Download bv.css</a>
+      <a class="bv-btn bv-btn--primary bv-btn--lg" href="v1/bv.css?v=f62cc817" download>Download bv.css</a>
       <a class="bv-btn bv-btn--lg" href="#buttons">Browse components</a>
     </div>
   </section>
@@ -147,7 +147,7 @@
     <p class="bv-muted"><small>Above: only kit components. Every outlined, shadowed thing is pressable; everything calm is just content.</small></p>
     <details class="doc-install">
       <summary style="cursor:pointer;font-weight:700;color:var(--bv-muted)">Install</summary>
-      <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=02f5a14e"&gt;
+      <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=f62cc817"&gt;
 &lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=4a8f7b53"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
     </details>
   </section>
@@ -160,7 +160,7 @@
 
   <section class="doc-section" id="theming">
     <h2>Theming</h2>
-    <p>Every colour and style choice is a token an app overrides on <code>:root</code> after <code>bv.css</code>. Pick a preset: the whole page re-themes live. Overriding just <code>--bv-accent</code> already re-colours buttons, focus rings, tabs, sliders, bullets and more.</p>
+    <p>A theme is the <b>base colours</b> (<code>--bv-bg, panel, ink, muted, line, accent, on-accent</code> and the status colours), each given for light <i>and</i> dark as <code>light-dark(day, night)</code>; the same value twice is fine for a one-look app. Every other colour (hover, links, focus, soft tints, switches) is computed from them, so nothing else needs setting. Put them on <code>:root</code> after <code>bv.css</code>, or add one block per named theme under <code>:root[data-app-theme="x"]</code> and switch it by setting that attribute; light/dark stays <code>data-theme</code>. Pick a preset below (each is such a named theme): the whole page re-themes live.</p>
     <div class="bv-group" role="group" aria-label="Theme preset" data-bv-single id="presets">
       <button class="bv-btn" aria-pressed="true" data-preset="">Bona Vulpes</button>
       <button class="bv-btn" aria-pressed="false" data-preset="olive">Olive</button>
@@ -255,7 +255,7 @@
         <div class="bv-grid" style="--bv-min:14rem">
           <article class="bv-card"><span class="bv-badge bv-badge--orange" style="justify-self:start">News</span><h4 class="bv-card__title">A plain card</h4><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
           <a class="bv-card bv-card--green" href="#surfaces"><span class="bv-badge" style="justify-self:start">Live</span><h4 class="bv-card__title">An interactive card</h4><p class="bv-muted">It is a link, so it gets the chunky outline and shadow: lift on hover, sink on press.</p></a>
-          <article class="bv-card bv-card--yellow"><h4 class="bv-card__title">Tinted</h4><p>A soft tint of the accent (neutral with a stripe in dark).</p></article>
+          <article class="bv-card bv-card--yellow"><h4 class="bv-card__title">Tinted</h4><p>A soft tint of the accent, plus a stripe.</p></article>
           <article class="bv-card bv-card--blue"><h4 class="bv-card__title">Info blue</h4><p>Works in both themes.</p></article>
         </div>
         <article class="bv-card bv-card--wide">
@@ -631,7 +631,7 @@
   </section>
 </main>
 
-<footer><div class="bv-container bv-split"><span>Bona Vulpes UI <span id="ver"></span></span><span>Plain CSS. Light and dark. <a href="v1/bv.css?v=02f5a14e">bv.css</a></span></div></footer>
+<footer><div class="bv-container bv-split"><span>Bona Vulpes UI <span id="ver"></span></span><span>Plain CSS. Light and dark. <a href="v1/bv.css?v=f62cc817">bv.css</a></span></div></footer>
 
 <script>
   // docs only: snippets are generated from the live demos, so they cannot drift.
@@ -647,7 +647,7 @@
   // Theming demo: the presets are plain CSS an app would paste after bv.css; the snippet shown is the exact CSS applied.
   const PRESETS = {
     "": "/* Bona Vulpes: the defaults, nothing to override */",
-    olive: `--bv-accent: #7f9d3f;
+    olive: `--bv-accent: #7f9d3f; /* one value = the same in light and dark */
 --bv-on-accent: #141a08;
 --bv-bg: light-dark(#f3f0df, #151713);
 --bv-panel: light-dark(#fbf9ee, #23251e);
@@ -671,11 +671,11 @@
 --bv-radius-base: .375rem;`,
   };
   const presetStyle = document.head.appendChild(document.createElement("style"));
-  presetStyle.textContent = Object.entries(PRESETS).filter(([k]) => k).map(([k, v]) => `:root[data-preset="${k}"] {\n${v}\n}`).join("\n");
+  presetStyle.textContent = Object.entries(PRESETS).filter(([k]) => k).map(([k, v]) => `:root[data-app-theme="${k}"] {\n${v}\n}`).join("\n");
   document.getElementById("presets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-preset]"); if (!b) return;
-    const k = b.dataset.preset; document.documentElement.dataset.preset = k;
-    document.getElementById("preset-code").textContent = k ? `:root {\n  ${PRESETS[k].split("\n").join("\n  ")}\n}` : PRESETS[k];
+    const k = b.dataset.preset; document.documentElement.dataset.appTheme = k;
+    document.getElementById("preset-code").textContent = k ? `:root[data-app-theme="${k}"] {\n  ${PRESETS[k].split("\n").join("\n  ")}\n}` : PRESETS[k];
   });
   document.getElementById("preset-code").textContent = PRESETS[""];
   const tabs = document.getElementById("tabs");

@@ -7,6 +7,7 @@ Reports (file:line evidence, counts):
   inline      style="..." on elements that carry a bv- class
   colours     literal colours in app styles (should be kit tokens / the app's theme block)
   handbuilt   app classes that duplicate a kit part (sheet, modal, avatar, empty, err, tabs, menu, toast...)
+  theme       app theme blocks (:root, :root[data-app-theme]) that set bg/panel/ink/muted/line as one value, not a light-dark() pair (warning)
   vendored    copies of bv.css / bv.js in the repo and whether they match the current kit build
   compose     (Kotlin) private composables that duplicate Bv* twins, literal Color(0x...) outside a theme file
 Exit code 0 always; this is a report, not a gate.
@@ -63,7 +64,7 @@ def line_of(css: str, idx: int, off: int) -> int:
 
 
 def audit(root: Path):
-    r = {k: [] for k in ("overrides", "important", "inline", "colours", "handbuilt", "vendored", "compose")}
+    r = {k: [] for k in ("overrides", "important", "inline", "colours", "handbuilt", "vendored", "compose", "theme")}
     kit_css = hashlib.sha256((KIT / "bv.css").read_bytes()).hexdigest() if (KIT / "bv.css").exists() else ""
     for p in root.rglob("bv.css"):
         if str(p).startswith(str(KIT)) or re.search(r"node_modules|/\.claude/|/\.output/|/installed/|/android/|/_app/", str(p)):
@@ -93,6 +94,10 @@ def audit(root: Path):
                     r["overrides"].append(f"{rel}:{ln} `{sel[:90]}`")
                 if "!important" in body:
                     r["important"].append(f"{rel}:{ln} `{sel[:70]}` ({body.count('!important')}x)")
+                if re.search(r":root|\bhtml\b", sel):
+                    for d in re.finditer(r"(--bv-(?:bg|panel|ink|muted|line))\s*:\s*([^;]+)", body):
+                        if not re.match(r"light-dark\(|var\(", d.group(2).strip()):
+                            r["theme"].append(f"{rel}:{ln} `{d.group(1)}: {d.group(2).strip()[:30]}` is one value; give light-dark(day, night) (the same value twice is fine)")
                 if COLOUR_RE.search(body) and not re.search(r":root|\[data-theme|html\b|@theme", sel):
                     r["colours"].append(f"{rel}:{ln} `{sel[:70]}`")
                 own = [c for c in re.findall(r"\.([a-zA-Z][\w-]*)", sel) if not c.startswith("bv-")]
@@ -115,11 +120,12 @@ def main():
         hb.setdefault(x.split(":")[0], []).append(x.split(": ", 1)[1])
     print(f"## Kit audit: {root.name}\n")
     print("| Check | Count |\n|---|---|")
-    for k in ("overrides", "important", "inline", "colours", "handbuilt", "compose"):
+    for k in ("overrides", "important", "inline", "colours", "handbuilt", "compose", "theme"):
         print(f"| {k} | {len(r[k])} |")
     print(f"| vendored copies | {len(r['vendored'])} |\n")
     for k, title in (("vendored", "Vendored kit"), ("overrides", "Kit classes restyled by the app"), ("important", "!important"),
-                     ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("compose", "Compose")):
+                     ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("compose", "Compose"),
+                     ("theme", "Theme base colours without a light/dark pair (warning)")):
         if r[k]:
             print(f"### {title}\n" + "\n".join(f"- {x}" for x in r[k][:40]) + (f"\n- ... and {len(r[k]) - 40} more" if len(r[k]) > 40 else "") + "\n")
     if hb:
