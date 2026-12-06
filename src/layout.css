@@ -11,3 +11,9 @@
 :is(.bv-stack, .bv-cluster, .bv-grid, .bv-split, .bv-switcher, .bv-container, .bv-card, .bv-window, .bv-list, .bv-list__item) > * { min-inline-size: 0; }
 /* surfaces stacked in plain block flow never touch (zero specificity; kit layouts with their own gap are excluded) */
 :where(:not(.bv-stack, .bv-grid, .bv-cluster, .bv-split, .bv-switcher, .bv-actions, .bv-form-row, .bv-toolbar, .bv-list, .bv-card) > :is(.bv-card, .bv-list, .bv-table-wrap, .bv-window, .bv-stat, .bv-toolbar, form) + :is(.bv-card, .bv-list, .bv-table-wrap, .bv-window, .bv-stat, .bv-toolbar, form)) { margin-block-start: var(--bv-space-3); }
+
+/* ---------- extension popup shell ---------- */
+/* put on <body> of a popup page: the page itself is the panel (no outline/shadow at the edge). Width: --bv-popup-width (default 320px) */
+.bv-popup { box-sizing: border-box; inline-size: var(--bv-popup-width, 320px); max-inline-size: 100%; margin: 0; padding: var(--bv-space-3); display: grid; gap: var(--bv-space-3); align-content: start; background: var(--bv-panel); color: var(--bv-ink); }
+.bv-popup__head { display: flex; align-items: center; justify-content: space-between; gap: var(--bv-space-2); }
+.bv-popup__head > :is(h1, h2) { margin: 0; font-size: var(--bv-text-lg); }
