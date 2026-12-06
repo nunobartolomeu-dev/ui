@@ -65,6 +65,7 @@ a.bv-card:active, .bv-card--interactive:active { transform: translate(var(--bv-p
   font-size: var(--bv-text-sm); font-weight: 800; line-height: 1.5; white-space: nowrap;
   color: var(--bv-on-status); background: var(--bv-success); border: var(--bv-border-width-soft) solid color-mix(in srgb, var(--bv-line) 55%, transparent); border-radius: var(--bv-radius-pill);
 }
+.bv-badge--success { background: var(--bv-success); } /* the default, spelled out */
 .bv-badge--orange { background: var(--bv-accent); color: var(--bv-on-accent); } /* "orange" = the accent */
 .bv-badge--yellow { background: var(--bv-warning); }
 .bv-badge--red { background: var(--bv-danger); }

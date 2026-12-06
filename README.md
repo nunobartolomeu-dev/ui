@@ -48,6 +48,7 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 - **Free:** print hides the chrome (`.bv-no-print` for anything else); a 3-part `bv-footer` centres its middle part; `bv-check` stays a row inside forms; chat lists open at the newest message.
 - **Extension popup:** `<body class="bv-popup">` (the page is the panel: `--bv-panel` background, no edge outline/shadow, 320px, set `--bv-popup-width` to change) + optional `bv-popup__head` (title left, actions right).
 - **Full-width:** `bv-btn--block`, `bv-group--fill` (buttons share the width), `bv-tabs--fill`.
+- **Badges:** `bv-badge--success` (green, the default), `--orange`, `--yellow`, `--red`, `--blue`, `--live`.
 - **Already there, often missed:** toasts `bvToast("Saved", { type })`, page banners `bvBanner()`, tooltips `data-bv-tip="..."`, skeletons `bv-skeleton`, the range slider is styled (orange fill via bv.js).
 
 ## Compose Multiplatform
