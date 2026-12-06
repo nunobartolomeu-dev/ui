@@ -2,6 +2,23 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.6.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Features
+
+* bv-badge--success (explicit green badge) ([c7ae0cf](https://github.com/nunobartolomeu-dev/ui/commit/c7ae0cfc25bfefc8e9fe5fd330ff05bd82b2b07e))
+* bv-btn--block, bv-group--fill, bv-tabs--fill full-width modifiers ([1564845](https://github.com/nunobartolomeu-dev/ui/commit/1564845629b6b0a26f468607f07b47e4f761df68))
+* bv-popup shell for extension popups (panel page, 320px via --bv-popup-width, optional head row) ([3832ce2](https://github.com/nunobartolomeu-dev/ui/commit/3832ce2f4a9e5c7b46ce7a107e6effcec59dc0d4))
+* bv-progress--sm thin progress ([0c5d73c](https://github.com/nunobartolomeu-dev/ui/commit/0c5d73c182f7e98837e688fbbf0d28c8fc348732))
+* bv-section-title small uppercase muted heading ([677767b](https://github.com/nunobartolomeu-dev/ui/commit/677767b82b0423b813d7024df67d9159cd3304b6))
+
+
+### Bug Fixes
+
+* no stable scrollbar gutter on bv-popup pages (stripe at the right edge) ([36b2670](https://github.com/nunobartolomeu-dev/ui/commit/36b267051e9100f8dc888a6085132cd05176efde))
+* tooltip viewport clamp + language picker in top layer ([#6](https://github.com/nunobartolomeu-dev/ui/issues/6)) ([cc88b0a](https://github.com/nunobartolomeu-dev/ui/commit/cc88b0a7e249166df8277f28e90d3cecaccdaa8b))
+
 ## [0.5.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 
