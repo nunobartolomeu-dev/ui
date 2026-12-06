@@ -15,5 +15,7 @@
 /* ---------- extension popup shell ---------- */
 /* put on <body> of a popup page: the page itself is the panel (no outline/shadow at the edge). Width: --bv-popup-width (default 320px) */
 .bv-popup { box-sizing: border-box; inline-size: var(--bv-popup-width, 320px); max-inline-size: 100%; margin: 0; padding: var(--bv-space-3); display: grid; gap: var(--bv-space-3); align-content: start; background: var(--bv-panel); color: var(--bv-ink); }
+/* popup pages have no scrollbar to reserve room for: the stable gutter would leave a strip of another colour */
+html:has(> body.bv-popup) { scrollbar-gutter: auto; }
 .bv-popup__head { display: flex; align-items: center; justify-content: space-between; gap: var(--bv-space-2); }
 .bv-popup__head > :is(h1, h2) { margin: 0; font-size: var(--bv-text-lg); }
