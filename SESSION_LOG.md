@@ -2,6 +2,76 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-05 · cmdboard for Kiro commands, then Receitas Oliveira #309 fix and phone tests  _(session a63882f7)_
+- **Asked:** a local tool so Kiro's multi-line commands copy whole with one click, then work on Receitas Oliveira #309 (desktop book covers the recipe buttons), then retro icebreaker ideas.
+- **Decided:** cmdboard is one Python script plus one HTML page, no server or install (user: keep it simple, no internet). Board opens in Chrome, Brave as fallback (user: Feedzai work is Chrome). House-rule exception added to `~/personal/CLAUDE.md`. Test runs use their own folder (`CMDBOARD_DIR`).
+- **User said / committed to:** ran the steering file copy into `~/.kiro/steering`. Will restart Kiro and run `cmdboard open`. Will do phone tests and report ✅/❌.
+- **Claude said / flagged:** Claude could not write `~/.kiro` (safety check), so user had to copy it. Unverified whether Kiro reads that path. Snap Firefox broken until reboot. Claude's test run wiped the live board; restored from a copy. Spotify Wrapped idea assumed still live, not checked. Claude first closed #309 as merged by mistake (hidden script error), then reopened it.
+- **Disagreed:** the "never open in Chrome" rule vs. user's Feedzai use. Resolved: user chose Chrome, rule amended.
+- **Done:**
+  - cmdboard built; links open in new tab; open in Chrome.
+  - #309 fix merged after a second, safer version passed CI; deploying to DEV.
+  - Cook mode 271–274 and 292–296 marked done by user.
+- **Open:**
+  - User: phone tests for add recipe, books, Family, WhatsApp preview, notifications.
+  - User: verify Kiro picks up the steering file after restart.
+  - Claude: track cut-off desktop labels ("Comentár…", "Visibilida…") and the flaky CI tests.
+  - 297–298 wait for APK in prod.
+  - #249 (Android push) needs the Redmi; #299 waits on it.
+  - #291 only if user opens DEV.
+  - Retro icebreaker choice not confirmed by user.
+
+## 2026-12-02 · Todo app: richer tasks and quick-reply popup, cleanup, fightgrid key rotation and server restart  _(session 7dcd5c93)_
+- **Asked:** richer task fields (numbers, priority, status, type/area, timeline, recurring), a quick-reply popup, project counters, deleting old TODO files, rotating the fightgrid Resend key, and restarting the fightgrid server.
+- **Decided:** one global `#n` per task, not per-project keys (user: shorter to type). Priority is urgent/important/normal/low. Cookbook visibility is Família (default), Só eu, Link, Pública; Família covers all of a person's families (user). Tricky Snatchers goes to 1.2.0 (user). Moni uses Emerald (user). Rato keeps its name (user). Rato sounds stay quiet with a mute switch (user).
+- **User said / committed to:** delete old task lists once their items are in the list. Pushing is allowed for personal repos, never Feedzai (user). Will test the Sumo Duel APK later, and do keystore backups and extensions on the new PC later.
+- **Claude said / flagged:** a GitHub incident stopped CI starting on push. `sudo aa-remove-unknown` unloaded security profiles for snap apps until reboot. Claude read logs through the user's root SSH session by mistake. Ubuntu 26.04 upgrade left for later. The old Resend key was pasted into chat, so it counted as leaked.
+- **Disagreed:** the Claude Code safety check blocked the PR merge even though the user had allowed pushes; the user asked why Claude asked them to push. Resolved: the user added settings rules for `gh pr merge`, `gh workflow run` and `docker stop/rm/kill`. The memory-write hook blocked non-Feedzai paths too; the user asked for it to block only Feedzai. Resolved: hook narrowed to non-personal paths.
+- **Done:** richer tasks and quick-reply popup with project counters live on todo.bonavulpes.com (v0.2.0). 11 old TODO/NEXT files deleted, with open items moved into the list. Pushes done. Fightgrid Resend key rotated, tested by email, and old key deleted (#129). Server updated, rebooted onto the new kernel, and set to restart itself at 4 a.m. when needed (#176). Leftover Docker containers stopped. Test scripts use isolated containers. Cookbook visibility design approved. Memory file deleted (#126). Cancelled #43 and #168.
+- **Open:**
+  - Claude: build cookbook books/visibility (#162, important); Receitas test checklist (#177); app logos (#5); Sumo Duel Google sign-in (#178); nightly fightgrid backups (#130); move 13 apps to the UI kit (urgent); fix ColorPicker (#1, urgent); check fightgrid verification email (#133).
+  - User: test Sumo Duel APK (#45); delete old Receitas Supabase once Daria and "M F" have signed in (#91); answer #36, #118, #120, #121; reboot to clear snap profile change; idea #179 (ways to reach the public).
+- **Commits:**
+  - b3eaac2 docs: old task list removed (all open items are in todo.bonavulpes.com)
+  - cf8fe56 fix: a centred bv-dialog taller than the screen keeps its head and foot; only the body scrolls (the foot's buttons were cut off on phones)
+  - ef72e71 fix: browser checks run without host networking (a leftover server on :8791 hung check.sh for 43 min)
+
+## 2026-12-02 · UI kit 0.3 to 0.5, app tickets, and the task list (todo.bonavulpes.com)  _(session 934fc9e9, claude-opus-5-5)_
+- **Asked:** Build the kit additions from APP-SURVEY.md, then page templates. Later: URGENT tickets for every app using the kit, and a single task list replacing NEXT.md/TODO/QUESTIONS files.
+- **Decided:** One task list instead of scattered files (user: easier to follow up). Lock tasks, not repos (Claude proposed; user said yes to the task list). One style only, native HTML first, no kit renames (user rule). Backend guide will be language-neutral and comes later (user).
+- **User said / committed to:** Will merge releases; asked for the lock-based task list and a backend guide, deferred for later. Asked Claude to work only on the kit for now, not on app tickets.
+- **Claude said / flagged:** Two Claude sessions in one folder swept sheet code into commit `fbaf5dc` (misleading name, same code). Release PR merge was blocked by the permission classifier once; user ran `gh pr merge`. CSV rejected in favour of a Worker task app with claims that expire after 30 min. Kit overrides are about half kit gaps, half AI misuse.
+- **Done:**
+  - Kit: sheet, page header, avatar, popover menu, empty state, error line, choice cards, rank/podium, stepper, disclosure, combobox, carousel, templates page; Compose twins; print, footer, checkbox and chat fixes. Released 0.3.0 and 0.4.0 (0.4.0 merged to main).
+  - Tickets: URGENT label and issues in 12 app repos; rato ticket in its NEXT.md. Audit script `scripts/kit-audit.py` added.
+  - Task list app `todo`: Worker plus Durable Object, phone-first UI, claim/lease API, `todo.sh` for agents. 158 items imported, 2 added; live browser test passed.
+  - Pointers in house CLAUDE.md, kit template and 11 repos rewritten; old NEXT/TODO files archived to `docs/archive/`. Kit template no longer creates TODO.md.
+- **Disagreed:** User proposed a repo lock; Claude proposed per-task claims with expiry. The todo app was built on the task-claim design. User did not comment further on the lock.
+- **Open:**
+  - Claude: a password was printed in this chat (user ran `cat`); offered to rotate it. Not done.
+  - User: decide whether to rotate the password.
+  - User: approve or reject Cloudflare Access for the todo login (Claude unverified).
+  - User: backend guide (deferred).
+  - User: FightGrid PROGRESS.md kept in place (uncle uses repo).
+  - Claude: CI for the last kit push was still queued when the session stopped.
+- **Commits:**
+  - 61cb493 docs: app survey of hand-built UI the kit should provide
+  - fbaf5dc fix: sidebar header divider only in sidebar layouts (it leaked into the phone top bar)
+  - b64ac78 chore(main): release 0.3.0 (#2)
+  - c0b7f4b feat: bv-sheet (side panel on wide, bottom sheet on phones), .bv-scrim + --bv-scrim, backdrop click closes dialogs/sheets, commandfor fallback, 44px controls and phone card padding at phone widths
+  - 8f30e22 feat: page header (bv-page-head), avatar (+sm/lg, stack), popover menu (native popover + bv.js placement/keys), empty state (bv-empty), error line (bv-error-text)
+  - b81d0ac feat: page templates (site/templates.html): bv-auth sign in/register/reset with bv-divider, bv-chat (day dividers, bv-msg theirs/mine, composer), bv-settings/bv-setting rows
+  - d838c7e feat: Compose twins BvSheet/BvSheetContent, BvAvatar, BvPageHead, BvEmpty, BvErrorText, BvDivider, BvSettingsGroup/BvSettingRow; README section for the new parts
+  - b5acf24 feat: page templates: status/404/offline/loading, profile, notifications, list+detail, onboarding, game lobby, legal prose
+  - 5292973 feat: choice cards, leaderboard + podium, number stepper, disclosure, combobox, carousel; print reset, 3-part footer, bv-check row, chat opens at newest; Compose BvChoice/BvRankRow/BvPodium/BvStepper and Fredoka weights
+  - 893520d feat: page templates batch 2 (status/404/offline/loading, profile, notifications, list+detail, onboarding, game lobby, legal prose) merged from the templates worktree
+  - e818410 chore(main): release 0.4.0 (#3)
+  - 7eee250 feat: scripts/kit-audit.py reports how far an app goes around the kit (overrides, hand-built parts, literal colours, inline styles, stale vendored copies)
+  - 19919e2 fix: a closed popover bv-menu is display:none (kit display:grid kept it on the page, invisible but catching clicks)
+  - aff58dd fix: a link or button used as .bv-list__main reads as text (no blue underline), for rows with a checkbox beside the title
+  - 1821835 docs: tasks moved to the one task list (todo.bonavulpes.com); NEXT/TODO archived
+  - 42a5bab docs: session log
+
 ## 2026-12-02 (0.5 batch: everything left in the survey)
 - What: choice cards, leaderboard/podium (medal tokens), stepper, disclosure, combobox, carousel, print reset, 3-part footer, bv-check row, chat opens at newest; templates (Sonnet subagent in a worktree, `src/pages.css`): status/404/offline/loading, profile, notifications, list+detail, onboarding, game lobby, legal prose; Compose BvChoice/BvRankRow/BvPodium/BvStepper + variable-font weights fixed. House CLAUDE.md: one session per worktree.
 - Why: user said "do all" on the 19-item recommendation list.
@@ -24,3 +94,9 @@ Newest first. Written automatically at the end of each Claude Code session (see 
 
 ## 2026-11-30 (cookbook-driven kit additions)
 What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, language picker with flags (+ Compose BvLanguagePicker), theme switch, footer. Why: cookbook premium look. Decision (user): kit keeps ONE style, no calm variant. Open: Compose theme switch not done.
+
+## 2026-12-06 · Extensions onto the kit, element by element
+- What: inventory of every UI element in the 6 extensions vs the kit (`docs/plans/extensions-kit-inventory.md`, brief `docs/plans/extension-kit-brief.md`). User approved the core set: bv-popup, bv-btn--block / bv-group--fill / bv-tabs--fill, bv-badge--success, bv-progress--sm, bv-section-title (released 0.6.0) + popup gutter fix. ColorPicker 1.3.0, SoundBooster 1.4.0, RedirectBlocker 1.3.0, MineSweeper 1.6.0, Rato 0.7.0 moved onto it; zips live on bonavulpes.com; before/after page updated.
+- Why: user asked for each extension to be checked element by element against the kit.
+- Decided: F1Lights keeps its genuine F1 look (user, reverted my kit commit). Icons, in-page toast, swatch, readouts, copy field stay app-side (user picked only the core set).
+- Open: RedirectBlocker in-page blocking broken in Chromium (#342); ext-pack.py should update the site JSON (#344); user test tasks per extension.
