@@ -50,6 +50,7 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 - **Full-width:** `bv-btn--block`, `bv-group--fill` (buttons share the width), `bv-tabs--fill`.
 - **Badges:** `bv-badge--success` (green, the default), `--orange`, `--yellow`, `--red`, `--blue`, `--live`.
 - **Thin progress:** add `bv-progress--sm` to `<progress>`/`.bv-progress`.
+- **Section title:** `bv-section-title` (small uppercase muted heading above a group of rows or fields).
 - **Already there, often missed:** toasts `bvToast("Saved", { type })`, page banners `bvBanner()`, tooltips `data-bv-tip="..."`, skeletons `bv-skeleton`, the range slider is styled (orange fill via bv.js).
 
 ## Compose Multiplatform
