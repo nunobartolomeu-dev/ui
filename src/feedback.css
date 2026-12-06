@@ -113,6 +113,7 @@
   appearance: none; display: block; inline-size: 100%; block-size: 1.1rem; overflow: hidden;
   background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: var(--bv-radius-pill); accent-color: var(--bv-accent);
 }
+.bv-progress--sm { block-size: .5rem; }
 :where(progress)::-webkit-progress-bar { background: transparent; }
 :where(progress)::-webkit-progress-value { background: var(--bv-accent); border-inline-end: 1.5px solid var(--bv-soft-line); border-radius: var(--bv-radius-pill); transition: inline-size var(--bv-med) var(--bv-ease); }
 :where(progress)::-moz-progress-bar { background: var(--bv-accent); border-radius: var(--bv-radius-pill); }
