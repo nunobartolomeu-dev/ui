@@ -10,6 +10,7 @@ NOT in the kit (user said keep them app-side, styled only with kit tokens): icon
 compact stat/readout, mono copy field, rato item tiles and bar chart.
 
 Steps
+0. Read the repo's CLAUDE.md first. If it says the repo must not use the kit or must keep its own look, STOP and report; never overwrite a user rule.
 1. `todo.sh claim <#n>`. Before shots: run the repo's shots script (or a tiny Playwright/Firefox script) on the
    current commit into `~/.cache/ext/<repo>/before/` (popup light+dark, plus every other surface).
 2. Re-vendor the kit from `~/personal/ui/site/v1` (repo's `scripts/bv-sync.sh`, else `~/personal/ui/scripts/vendor.sh`),
