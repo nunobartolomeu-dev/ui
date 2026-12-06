@@ -236,3 +236,9 @@
 .bv-toolbar__group + .bv-toolbar__group { padding-inline-start: var(--bv-space-2); border-inline-start: 1.5px solid var(--bv-soft-line); }
 .bv-toolbar__spacer { flex: 1; }
 .bv-toolbar .bv-btn { --_h: var(--bv-control-sm); }
+
+/* ---------- full-width modifiers ---------- */
+.bv-btn--block { display: flex; inline-size: 100%; }
+.bv-group--fill { display: flex; inline-size: 100%; }
+.bv-group--fill > .bv-btn { flex: 1 1 0; min-inline-size: 0; }
+.bv-tabs--fill > .bv-tab { flex: 1 1 0; text-align: center; }
