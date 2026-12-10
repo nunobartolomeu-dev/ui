@@ -25,6 +25,8 @@ const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAI
 
 async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport, reducedMotion: "reduce", deviceScaleFactor: 1 });
+  // offline on purpose: fonts.html pulls Google Fonts, whose arrival time changed pixels from run to run (#477)
+  await ctx.route((u) => /^https?:$/.test(u.protocol) && u.origin !== new URL(BASE).origin, (r) => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${url} page error: ${e.message}`));
   await page.goto(BASE + url, { waitUntil: "networkidle" });
@@ -317,6 +319,7 @@ async function visualMode() {
     await page.evaluate(() => { for (const f of document.querySelectorAll("iframe")) f.loading = "eager"; });
     for (const f of page.frames()) { await f.waitForLoadState("networkidle"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
     await page.waitForTimeout(800);
+    await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 5000 }).catch(() => {}); // nothing mid-transition when the pixels are hashed
     // content that changes by itself (release version, year) is masked out
     const buf = await page.screenshot({ fullPage: true, animations: "disabled", mask: [page.locator("#ver, #ver-badge, [data-bv-year]")], maskColor: "#ff00ff" });
     await ctx.close();
