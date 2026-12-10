@@ -25,6 +25,7 @@ hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.s
 
 ## Compose twin (2026-11-24)
 `compose/` = Compose Multiplatform kit (package `com.bonavulpes.ui`: `BvTheme`, `BvButton/Card/Switch/Slider/Badge`). `BvTokens.kt` is generated from `src/tokens.css` by `scripts/gen-compose-tokens.mjs` (run by `build.sh`, commit it; never edit by hand). `scripts/vendor-compose.sh <dest> [fonts-dir]` copies it into an app; `scripts/compose-preview.sh` renders light+dark PNGs (Docker, JVM).
+Widget part (2026-12-10): `compose/widget/` is a separate Android-only Gradle module (Jetpack Glance has no JVM target, so it can't sit in the shared sources); `BvWidget*` = Glance colour mapping from BvTokens (day/night), container, header, tick row, add button. `scripts/widget-preview.sh` compiles it and renders light+dark PNGs via Robolectric (Docker; rounded corners are not drawn in the PNGs, they apply on device, Android 12+).
 
 ## Design rules (user feedback, 2026-11-24; follow these)
 - Display font: **Fredoka** (self-hosted woff2). Body stays system.
