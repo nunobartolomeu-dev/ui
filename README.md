@@ -79,12 +79,13 @@ Every colour and style choice is a token. An app overrides them on `:root` **aft
 | `--bv-ink`, `--bv-muted` | text, secondary text | near-black / light |
 | `--bv-line` | outlines + hard shadow colour (`--bv-edge`, `--bv-shadow-color` follow it) | near-black / black |
 | `--bv-success`, `--bv-warning`, `--bv-danger`, `--bv-info`, `--bv-on-status` | status colours (alerts, toasts, banners, badges, success/danger buttons), text on them | green, yellow, red, blue |
+| `--bv-scale` | one knob (set on `:root`, unitless, `1` = as designed): rescales every size, px and rem (borders, shadows, radii, space, type, controls) | `1` |
 | `--bv-border-width`, `--bv-border-width-soft` | pressable outline, passive outline (1px = thin look) | `2px`, `1.5px` |
 | `--bv-shadow-offset` | hard shadow size; `0px` = flat (hover/press movement scales with it) | `3px` |
 | `--bv-radius-base` | one knob: xs/sm/lg radii derive from it; `--bv-radius-pill` for pills | `.75rem`, `999px` |
 | `--bv-font-display`, `--bv-font-body`, `--bv-mono` | headings/titles/big numbers, body, code | Fredoka, rounded system, mono |
 
-Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `--bv-focus`, `--bv-link`, `--bv-cream`, `--bv-{success,warning,danger,info}-soft`, `--bv-{success,danger}-ink`, `--bv-switch-*`, `--bv-hover`, `--bv-soft-line`, `--bv-disabled`. Components never contain literal colours (`scripts/check.sh` fails on one outside `src/tokens.css`).
+Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `--bv-focus`, `--bv-link`, `--bv-cream`, `--bv-{success,warning,danger,info}-soft`, `--bv-{success,danger}-ink`, `--bv-switch-*`, `--bv-hover`, `--bv-soft-line`, `--bv-disabled`. Components never contain literal colours or px sizes (stylelint fails on one outside `src/tokens.css`; write px as `calc(N * var(--bv-u))`).
 ```css
 /* app.css, loaded after bv.css: Receitas-like olive */
 :root {
@@ -94,7 +95,7 @@ Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `-
   --bv-radius-base: 1.1rem;
 }
 ```
-Not adjustable by token: icon artwork, spacing scale (`--bv-space-*` come from Open Props sizes), animation shapes, the selectable `bv-card--yellow/green/blue` names (they map to warning/success/info; `--orange` maps to the accent).
+Not adjustable by token: icon artwork, animation shapes, the selectable `bv-card--yellow/green/blue` names (they map to warning/success/info; `--orange` maps to the accent).
 
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.

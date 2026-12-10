@@ -1,7 +1,7 @@
 /* ---------- flag (flags.css is generated: scripts/vendor-flags.sh) ---------- */
 .bv-flag {
   display: inline-block; flex: none; inline-size: 1.5em; block-size: 1.125em; border-radius: .22em; vertical-align: -.2em;
-  background: var(--bv-sunken) center / cover no-repeat; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bv-ink) 18%, transparent);
+  background: var(--bv-sunken) center / cover no-repeat; box-shadow: inset 0 0 0 calc(1 * var(--bv-u)) color-mix(in oklab, var(--bv-ink) 18%, transparent);
 }
 
 /* ---------- language picker: flag + name dropdown ---------- */
@@ -13,14 +13,14 @@
 }
 .bv-lang__btn::after {
   content: ""; inline-size: .45em; block-size: .45em; margin-inline-start: .2em; flex: none; margin-block-start: -.2em;
-  border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--bv-fast) var(--bv-ease);
+  border: solid currentColor; border-width: 0 calc(2 * var(--bv-u)) calc(2 * var(--bv-u)) 0; rotate: 45deg; transition: rotate var(--bv-fast) var(--bv-ease);
 }
 .bv-lang__btn[aria-expanded="true"]::after { rotate: 225deg; margin-block: .2em 0; }
 .bv-lang__btn:hover { background: var(--bv-hover); }
-.bv-lang__btn:focus-visible { outline: 2px solid transparent; border-color: var(--bv-focus); box-shadow: 0 0 0 3px var(--bv-focus); }
+.bv-lang__btn:focus-visible { outline: calc(2 * var(--bv-u)) solid transparent; border-color: var(--bv-focus); box-shadow: 0 0 0 calc(3 * var(--bv-u)) var(--bv-focus); }
 .bv-lang__list {
   position: fixed; inset: auto; margin: 0; padding: .35rem; list-style: none; color: var(--bv-ink); /* manual popover: top layer, placed by bv.js */
-  display: grid; gap: 2px; min-inline-size: min(12rem, calc(100vw - 1rem)); max-inline-size: calc(100vw - 1rem); max-block-size: min(60dvh, calc(100dvh - 1rem)); overflow-y: auto;
+  display: grid; gap: calc(2 * var(--bv-u)); min-inline-size: min(12rem, calc(100vw - 1rem)); max-inline-size: calc(100vw - 1rem); max-block-size: min(60dvh, calc(100dvh - 1rem)); overflow-y: auto;
   background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow);
 }
 .bv-lang__list:not(:popover-open) { display: none; }
@@ -32,7 +32,7 @@
 .bv-lang__list [role="option"][aria-selected="true"] { background: var(--bv-hover-strong); font-weight: 800; }
 .bv-lang__list [role="option"][aria-selected="true"]:is(:hover, :focus-visible) { background: var(--bv-accent); }
 .bv-lang__list [role="option"][aria-selected="true"]::after {
-  content: ""; order: 2; margin-inline-start: auto; inline-size: .6em; block-size: .35em; border: solid var(--bv-accent); border-width: 0 0 3px 3px; rotate: -45deg; margin-block-end: .2em;
+  content: ""; order: 2; margin-inline-start: auto; inline-size: .6em; block-size: .35em; border: solid var(--bv-accent); border-width: 0 0 calc(3 * var(--bv-u)) calc(3 * var(--bv-u)); rotate: -45deg; margin-block-end: .2em;
 }
 .bv-lang__list [role="option"][aria-selected="true"]:is(:hover, :focus-visible)::after { border-color: var(--bv-on-accent); }
 .bv-lang__name { min-inline-size: 0; overflow-wrap: anywhere; } /* big text: wrap inside the button, never past the screen */
@@ -40,8 +40,8 @@
 /* ---------- segmented control (theme switch: System / Light / Dark) ---------- */
 .bv-seg {
   --bv-seg-on: var(--bv-accent); --bv-seg-on-fg: var(--bv-on-accent);
-  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; max-inline-size: 100%;
-  background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: calc(var(--bv-radius) + 3px);
+  display: inline-flex; flex-wrap: wrap; gap: calc(2 * var(--bv-u)); padding: calc(3 * var(--bv-u)); max-inline-size: 100%;
+  background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: calc(var(--bv-radius) + calc(3 * var(--bv-u)));
 }
 .bv-seg > button {
   display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-block-size: var(--bv-control-sm); padding-inline: .8em;
@@ -51,9 +51,9 @@
 .bv-seg > button svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
 .bv-seg > button:hover { color: var(--bv-ink); background: var(--bv-hover-strong); }
 .bv-seg > button[aria-checked="true"] { background: var(--bv-seg-on); color: var(--bv-seg-on-fg); box-shadow: var(--bv-shadow-sm); }
-.bv-seg > button:focus-visible { outline-offset: 1px; }
+.bv-seg > button:focus-visible { outline-offset: calc(1 * var(--bv-u)); }
 .bv-seg--icons > button { padding-inline: .6em; }
-.bv-seg--icons .bv-seg__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bv-seg--icons .bv-seg__label { position: absolute; inline-size: calc(1 * var(--bv-u)); block-size: calc(1 * var(--bv-u)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 22rem) { .bv-seg:not(.bv-seg--icons) > button { padding-inline: .55em; } }
 
 /* ---------- footer ---------- */

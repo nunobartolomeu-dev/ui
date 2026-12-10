@@ -74,6 +74,30 @@ if (want("contrast")) {
   }
 }
 
+// ---- scale: --bv-scale on :root rescales px sizes (borders, shadow), rem sizes (type, space, controls) and real components ----
+if (want("scale")) {
+  const measure = (page) => page.evaluate(() => {
+    const px = (v) => Number.parseFloat(v);
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "border-style:solid;border-width:var(--bv-border-width);padding:var(--bv-space-3);inline-size:var(--bv-popup-width);font-size:var(--bv-text);block-size:var(--bv-control);position:absolute";
+    const c = getComputedStyle(probe);
+    const btn = document.querySelector(".bv-btn");
+    const bc = btn && getComputedStyle(btn);
+    const r = { border: px(c.borderTopWidth), space: px(c.paddingTop), popup: px(c.inlineSize), text: px(c.fontSize), control: px(c.blockSize), btnH: btn?.getBoundingClientRect().height, btnBorder: bc && px(bc.borderTopWidth) };
+    probe.remove();
+    return r;
+  });
+  const { ctx, page } = await open("light", "index.html");
+  const base = await measure(page);
+  await page.addStyleTag({ content: ":root { --bv-scale: 1.5 }" });
+  const big = await measure(page);
+  for (const k of Object.keys(base)) {
+    const ratio = big[k] / base[k];
+    check(Math.abs(ratio - 1.5) < 0.03, `scale: ${k} ${base[k]} -> ${big[k]} (x${ratio.toFixed(2)}, wants x1.5)`);
+  }
+  await ctx.close();
+}
+
 // ---- visual regression: every demo page, light/dark, phone 390 / desktop 1280, full page ----
 if (want("visual")) {
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };

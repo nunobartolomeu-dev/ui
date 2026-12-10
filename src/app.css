@@ -21,7 +21,7 @@
 .bv-avatar--sm { --_s: 2rem; }
 .bv-avatar--lg { --_s: 4rem; }
 .bv-avatar-stack { display: inline-flex; align-items: center; }
-.bv-avatar-stack > .bv-avatar { box-shadow: 0 0 0 2px var(--bv-panel); }
+.bv-avatar-stack > .bv-avatar { box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
 .bv-avatar-stack > .bv-avatar + .bv-avatar { margin-inline-start: calc(var(--_s) * -.18); }
 
 /* ---------- popover menu: <div class="bv-menu" popover role="menu"> opened by <button popovertarget="id">.
@@ -91,7 +91,7 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 .bv-chat { display: flex; flex-direction: column; min-block-size: 0; block-size: 100%; background: var(--bv-bg); }
 .bv-chat__list { flex: 1; min-block-size: 0; overflow-y: auto; margin: 0; padding: var(--bv-space-3); list-style: none; display: flex; flex-direction: column; gap: var(--bv-space-2); }
 .bv-chat__list > li::marker { content: none; }
-.bv-chat__day { align-self: center; margin-block: var(--bv-space-2); padding: .15rem .7rem; border-radius: 99px; background: var(--bv-sunken); color: var(--bv-muted); font-size: .8rem; font-weight: 700; }
+.bv-chat__day { align-self: center; margin-block: var(--bv-space-2); padding: .15rem .7rem; border-radius: calc(99 * var(--bv-u)); background: var(--bv-sunken); color: var(--bv-muted); font-size: .8rem; font-weight: 700; }
 .bv-msg { display: flex; align-items: flex-end; gap: .5rem; max-inline-size: min(85%, 36rem); }
 .bv-msg--mine { align-self: flex-end; flex-direction: row-reverse; }
 .bv-msg__body { display: grid; gap: .15rem; min-inline-size: 0; justify-items: start; }
@@ -122,8 +122,8 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 }
 .bv-choice > input { flex: none; margin-block-start: .15rem; }
 .bv-choice:hover { background: var(--bv-hover); }
-.bv-choice:has(:checked) { border-color: var(--bv-accent); box-shadow: inset 0 0 0 1px var(--bv-accent); }
-.bv-choice:has(:focus-visible) { outline: 2px solid var(--bv-focus); outline-offset: 2px; }
+.bv-choice:has(:checked) { border-color: var(--bv-accent); box-shadow: inset 0 0 0 calc(1 * var(--bv-u)) var(--bv-accent); }
+.bv-choice:has(:focus-visible) { outline: calc(2 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
 .bv-choice:has(:disabled) { cursor: not-allowed; color: var(--bv-muted); background: var(--bv-sunken); }
 .bv-choice__text { display: grid; gap: .15rem; min-inline-size: 0; }
 .bv-choice__title { font-weight: 700; }
@@ -133,7 +133,7 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 .bv-rank { margin: 0; padding: 0; list-style: none; display: grid; background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); overflow: clip; }
 .bv-rank > li { display: flex; align-items: center; gap: .75rem; min-block-size: calc(var(--bv-control) + .5rem); padding: .4rem var(--bv-card-pad); }
 .bv-rank > li + li { border-block-start: var(--bv-border-soft); }
-.bv-rank > li[aria-current] { background: var(--bv-hover-strong); box-shadow: inset 4px 0 0 var(--bv-accent); }
+.bv-rank > li[aria-current] { background: var(--bv-hover-strong); box-shadow: inset calc(4 * var(--bv-u)) 0 0 var(--bv-accent); }
 .bv-rank__pos {
   flex: none; display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%;
   font-family: var(--bv-font-display); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--bv-muted);
@@ -182,12 +182,12 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 .bv-disclosure > summary::-webkit-details-marker { display: none; }
 .bv-disclosure > summary::after {
   content: ""; flex: none; inline-size: .6rem; block-size: .6rem; margin-inline-end: .2rem;
-  border-inline-end: 2.5px solid currentColor; border-block-end: 2.5px solid currentColor; rotate: 45deg; translate: 0 -.15rem;
+  border-inline-end: calc(2.5 * var(--bv-u)) solid currentColor; border-block-end: calc(2.5 * var(--bv-u)) solid currentColor; rotate: 45deg; translate: 0 -.15rem;
   transition: rotate var(--bv-med) var(--bv-ease), translate var(--bv-med) var(--bv-ease);
 }
 .bv-disclosure[open] > summary::after { rotate: 225deg; translate: 0 .15rem; }
 .bv-disclosure > summary:hover { background: var(--bv-hover); }
-.bv-disclosure > summary:focus-visible { outline-offset: -4px; }
+.bv-disclosure > summary:focus-visible { outline-offset: calc(-4 * var(--bv-u)); }
 .bv-disclosure[open] > summary { border-block-end: var(--bv-border-soft); }
 .bv-disclosure__body { padding: var(--bv-space-3) var(--bv-card-pad); }
 .bv-disclosure::details-content { block-size: 0; overflow: clip; transition: block-size var(--bv-med) var(--bv-ease), content-visibility var(--bv-med) allow-discrete; }
@@ -202,7 +202,7 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 .bv-combo { position: relative; }
 .bv-combo > input { inline-size: 100%; }
 .bv-combo__list {
-  position: absolute; inset-inline: 0; inset-block-start: calc(100% + 4px); z-index: 50; margin: 0; padding: .35rem; list-style: none;
+  position: absolute; inset-inline: 0; inset-block-start: calc(100% + calc(4 * var(--bv-u))); z-index: 50; margin: 0; padding: .35rem; list-style: none;
   max-block-size: min(18rem, 50dvh); overflow: auto; overscroll-behavior: contain;
   background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow);
 }
@@ -211,8 +211,8 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 .bv-combo__list > [role="option"][hidden] { display: none; }
 .bv-combo__list > [role="option"]:hover { background: var(--bv-hover-strong); }
 .bv-combo__list > [role="option"][data-active] { background: var(--bv-accent); color: var(--bv-on-accent); }
-.bv-combo__list > [role="option"][aria-selected="true"]:not([data-active]) { box-shadow: inset 4px 0 0 var(--bv-accent); background: var(--bv-hover-strong); }
-.bv-combo__list mark { background: none; color: inherit; text-decoration: underline 2px; text-underline-offset: 2px; }
+.bv-combo__list > [role="option"][aria-selected="true"]:not([data-active]) { box-shadow: inset calc(4 * var(--bv-u)) 0 0 var(--bv-accent); background: var(--bv-hover-strong); }
+.bv-combo__list mark { background: none; color: inherit; text-decoration: underline calc(2 * var(--bv-u)); text-underline-offset: calc(2 * var(--bv-u)); }
 .bv-combo__empty { padding: .5em .75em; color: var(--bv-muted); font-size: var(--bv-text-sm); }
 
 /* ---------- carousel: <div class="bv-carousel" data-bv-carousel><div class="bv-carousel__track">slides</div></div>; bv.js adds dots ---------- */
