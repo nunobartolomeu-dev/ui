@@ -14,7 +14,7 @@ const rgb = converter('rgb');
 const mix = (a, pa, b) => { // color-mix(in oklab, a pa%, b): premultiplied only matters for transparent, handled here
   const t = pa / 100;
   if (b.alpha === 0 && b.__transparent) return { ...a, alpha: (a.alpha ?? 1) * t };
-  return interpolate([a, b], 'oklab')(1 - t);
+  return interpolate([a, b], b.mode === 'oklch' ? 'oklch' : 'oklab')(1 - t);
 };
 
 // value -> string with var()/light-dark()/color-mix() resolved for one mode (returns culori colour or plain string)
@@ -60,10 +60,10 @@ function fn(node, mode, seen) {
       const pa = p1 ?? (p2 != null ? 100 - p2 : 50);
       return mix(asColor(c1), pa, asColor(c2));
     }
-    case 'oklab': { // only the relative form `oklab(from <colour> calc(1 - l) 0 0)` (--bv-away): a neutral of inverted lightness
+    case 'oklch': { // only `oklch(from <colour> clamp(0, calc(1.5 - 2 * l), 1) none none)` (--bv-away): a lightness pole, hue/chroma missing
       if (node.nodes[0]?.value !== 'from') return valueParser.stringify(node);
       const src = ev([node.nodes[2]], mode, seen).find((x) => typeof x === 'object');
-      return { mode: 'oklab', l: 1 - converter('oklab')(src).l, a: 0, b: 0 };
+      return { mode: 'oklch', l: Math.min(1, Math.max(0, 1.5 - 2 * converter('oklab')(src).l)) };
     }
     case 'calc': return `calc(${ev(node.nodes, mode, seen).join('')})`;
     default: return valueParser.stringify(node);
