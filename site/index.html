@@ -7,8 +7,8 @@
   <meta name="description" content="A small, friendly CSS design system: chunky outlines, hard shadows, light and dark. Plain CSS, no dependencies.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=8e8f4b6b"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=3337f81e">
+  <script src="v1/bv.js?v=f5212fd3"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=8d51e045">
   <style>
     @layer app {
       .doc-main > *, .doc-pair > *, .doc-hero > *, .doc-section > *, .doc-install > * { min-width: 0; }
@@ -103,7 +103,7 @@
     <h1>Friendly, chunky, <em>tidy</em>.</h1>
     <p>One small stylesheet for every Bona Vulpes app, site and extension. If it has a thick outline and a hard shadow, you can press it. Cream by day, dark grey by night. Plain CSS, no framework, no dependencies.</p>
     <div class="bv-cluster">
-      <a class="bv-btn bv-btn--primary bv-btn--lg" href="v1/bv.css?v=3337f81e" download>Download bv.css</a>
+      <a class="bv-btn bv-btn--primary bv-btn--lg" href="v1/bv.css?v=8d51e045" download>Download bv.css</a>
       <a class="bv-btn bv-btn--lg" href="#buttons">Browse components</a>
     </div>
   </section>
@@ -147,8 +147,8 @@
     <p class="bv-muted"><small>Above: only kit components. Every outlined, shadowed thing is pressable; everything calm is just content.</small></p>
     <details class="doc-install">
       <summary style="cursor:pointer;font-weight:700;color:var(--bv-muted)">Install</summary>
-      <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=3337f81e"&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=8e8f4b6b"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
+      <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=8d51e045"&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=f5212fd3"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
     </details>
   </section>
 
@@ -583,6 +583,16 @@
         <div class="bv-grid" style="--bv-min:8rem"><div class="bv-surface" style="padding:1rem">grid</div><div class="bv-surface" style="padding:1rem">auto</div><div class="bv-surface" style="padding:1rem">fit</div><div class="bv-surface" style="padding:1rem">cells</div></div>
       </div>
     </div>
+    <h3>Narrow slot (container queries)</h3>
+    <p>Cards and stat tiles answer to the width of their own box, not the screen, so they reflow in a 280px sidebar.</p>
+    <div>
+      <div class="doc-demo">
+        <div class="bv-stack" id="narrow-slot" style="inline-size:17.5rem">
+          <article class="bv-card bv-card--wide"><div class="bv-card__media" role="img" aria-label="Sample picture" style="background:var(--bv-sunken)"></div><h4 class="bv-card__title">Wide card, narrow slot</h4><p>The picture moves above the text.</p></article>
+          <div class="bv-stat"><span class="bv-stat__label">Size saved</span><span class="bv-stat__value">412 KB</span><span class="bv-stat__delta">-63% smaller</span></div>
+        </div>
+      </div>
+    </div>
     <h3>Full-width</h3>
     <div>
       <div class="doc-demo bv-stack" style="max-inline-size:20rem">
@@ -654,7 +664,7 @@
   </section>
 </main>
 
-<footer><div class="bv-container bv-split"><span>Bona Vulpes UI <span id="ver"></span></span><span>Plain CSS. Light and dark. <a href="v1/bv.css?v=3337f81e">bv.css</a></span></div></footer>
+<footer><div class="bv-container bv-split"><span>Bona Vulpes UI <span id="ver"></span></span><span>Plain CSS. Light and dark. <a href="v1/bv.css?v=8d51e045">bv.css</a></span></div></footer>
 
 <script>
   // docs only: snippets are generated from the live demos, so they cannot drift.

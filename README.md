@@ -104,6 +104,14 @@ Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `-
 ```
 Not adjustable by token: icon artwork, animation shapes, the selectable `bv-card--yellow/green/blue` names (they map to warning/success/info; `--orange` maps to the accent).
 
+## Platform behaviour (gate-tested)
+- **Layers:** `reset < tokens < base < components < utilities`; every kit rule is inside one, so plain app CSS wins without `!important` (gate: `scripts/gate-browser.sh layers`).
+- **Forced colors** (Windows high contrast): `src/forced.css` gives selected/pressed/checked/disabled/focus a system-colour form (`gate-browser.sh forced`).
+- **Reduced motion:** transitions go to 0ms via the `--bv-fast/--bv-med` tokens; skeleton, stripes and live pulse stop; busy spinners keep a slow turn (`gate-browser.sh motion`).
+- **RTL:** logical properties only (stylelint bans `left/right/margin-left/...`, `text-align: left|right`); `gate-browser.sh rtl` mirrors every demo page and writes screenshots to `~/.cache/review/ui-gate/rtl-*.png`. Hard shadows keep their direction.
+- **Menus** (`bv-menu`, language picker) use native CSS anchor positioning (`position-area` + `position-try`) where supported (Chromium 125+; Safari/Firefox fall back): bv.js names the invoker, the browser places and flips the list. Elsewhere bv.js places it by hand. **Tooltips** stay CSS + a bv.js edge clamp: an `::after` pseudo cannot take its own element as anchor in Chromium (tried, measured). The select list is already native (`appearance: base-select`, `anchor-size()`).
+- **Container queries:** cards, the wide card (its parent becomes the container) and stat tiles answer to their own width, so they reflow in a 280px sidebar (`gate-browser.sh anchor`, demo "Narrow slot").
+
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.
 

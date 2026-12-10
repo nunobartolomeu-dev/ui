@@ -207,6 +207,89 @@ if (want("forced")) {
   await ctx.close();
 }
 
+// ---- anchor: menus and tooltips sit where they should, natively (anchor positioning) and through the bv.js fallback; container queries in a narrow slot ----
+if (want("anchor")) {
+  const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+  for (const mode of ["native", "fallback"]) for (const dir of ["ltr", "rtl"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, reducedMotion: "reduce" });
+    // the fallback run pretends the browser has no anchor positioning, so bv.js does the placement
+    if (mode === "fallback") await ctx.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => (/position-area|anchor-scope/.test(String(a[0])) ? false : s(...a)); });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => check(false, `anchor page error: ${e.message}`));
+    await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+    await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
+    const tag = `${mode}/${dir}`;
+    // menu: opens under its button (start edges aligned) and flips above when the button is at the bottom of the screen
+    const inv = page.locator("[popovertarget]").first();
+    const menuId = await inv.getAttribute("popovertarget");
+    await inv.scrollIntoViewIfNeeded();
+    await inv.evaluate((el) => { el.scrollIntoView({ block: "center" }); });
+    await inv.click();
+    await page.waitForTimeout(250);
+    const geo = () => page.evaluate((id) => { const m = document.getElementById(id); const b = document.querySelector(`[popovertarget="${id}"]`); const r = m.getBoundingClientRect(); const q = b.getBoundingClientRect(); return { m: [r.left, r.right, r.top, r.bottom], b: [q.left, q.right, q.top, q.bottom], anchored: m.dataset.bvAnchored !== undefined, w: innerWidth, h: innerHeight }; }, menuId);
+    let g = await geo();
+    check(g.anchored === (mode === "native"), `anchor ${tag}: menu ${mode === "native" ? "uses" : "does not use"} native anchoring`);
+    check(near(g.m[2], g.b[3] + 6, 3) && near(dir === "rtl" ? g.m[1] : g.m[0], dir === "rtl" ? g.b[1] : g.b[0], 3), `anchor ${tag}: menu opens under its button, start edges aligned (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
+    await page.keyboard.press("Escape");
+    await inv.evaluate((el) => { const sp = document.createElement("div"); sp.style.height = "3000px"; document.body.append(sp); const r = el.getBoundingClientRect(); scrollBy(0, r.bottom - innerHeight + 20); });
+    await inv.click();
+    await page.waitForTimeout(250);
+    g = await geo();
+    check(g.m[3] <= g.b[2] + 1 && g.m[2] >= 0, `anchor ${tag}: menu flips above a button at the bottom edge (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
+    await page.keyboard.press("Escape");
+    // tooltip: centred above its element, and kept inside the viewport when the element hugs the left/right edge.
+    // The ::after has no box to query, so the host is made invisible and the dark tip is found in a screenshot.
+    for (const edge of ["mid", "left", "right"]) {
+      const host = await page.evaluate((e) => {
+        const el = document.getElementById("tip-probe") || document.querySelector("[data-bv-tip]");
+        el.id = "tip-probe";
+        for (const c of document.body.children) if (c !== el && c.tagName !== "SCRIPT") c.style.visibility = "hidden";
+        document.body.append(el);
+        document.body.style.background = "#fff"; document.documentElement.style.background = "#fff";
+        el.style.cssText = `position:fixed;top:300px;visibility:visible;background:none;border:0;box-shadow:none;color:transparent;${e === "mid" ? "left:600px" : e === "left" ? "left:2px" : "right:2px"}`;
+        return el.getBoundingClientRect().toJSON();
+      }, edge);
+      await page.locator("#tip-probe").hover();
+      await page.waitForTimeout(500);
+      const png = PNG.sync.read(await page.screenshot({ animations: "disabled" }));
+      let x0 = 1e9;
+      let x1 = -1;
+      let y0 = 1e9;
+      let y1 = -1;
+      for (let y = 0; y < png.height; y++) for (let x = 0; x < png.width; x++) {
+        const i = (y * png.width + x) * 4;
+        if (png.data[i] + png.data[i + 1] + png.data[i + 2] < 240) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      }
+      const found = x1 >= 0;
+      const hc = (host.left + host.right) / 2;
+      const aboveHost = y1 <= host.top + 1;
+      const inside = x0 >= 0 && x1 <= png.width - 1;
+      const centred = edge !== "mid" || near((x0 + x1) / 2, hc, 3);
+      check(found && aboveHost && inside && centred, `anchor ${tag}: tooltip (${edge}) above its element, inside the viewport${edge === "mid" ? ", centred" : ""} (tip x ${x0}..${x1}, y ${y0}..${y1}; host ${Math.round(host.left)}..${Math.round(host.right)}, top ${host.top})`);
+      await page.mouse.move(0, 0);
+    }
+    await ctx.close();
+  }
+  // container queries: a 280px slot stacks the wide card and shrinks the stat value; the same stat in the page keeps its size
+  const { ctx, page } = await open("light", "index.html");
+  const slot = await page.evaluate(() => {
+    const s = document.getElementById("narrow-slot");
+    const card = s.querySelector(".bv-card--wide");
+    const media = card.querySelector(".bv-card__media");
+    const v = (el) => Number.parseFloat(getComputedStyle(el).fontSize);
+    const val = s.querySelector(".bv-stat__value");
+    const narrow = v(val);
+    const keep = s.style.inlineSize;
+    s.style.inlineSize = "30rem";
+    const wide = v(val);
+    s.style.inlineSize = keep;
+    return { slotW: s.getBoundingClientRect().width, cols: getComputedStyle(card).gridTemplateColumns.split(" ").length, mediaW: media.getBoundingClientRect().width, cardW: card.getBoundingClientRect().width, statFont: narrow, pageStatFont: wide, overflow: s.scrollWidth - s.clientWidth };
+  });
+  check(slot.slotW === 280 && slot.cols === 1 && slot.mediaW > slot.cardW * 0.8, `container: wide card stacks in a 280px slot (cols ${slot.cols}, media ${Math.round(slot.mediaW)} of ${Math.round(slot.cardW)})`);
+  check(slot.statFont < slot.pageStatFont && slot.overflow <= 0, `container: stat value shrinks in the slot (${slot.statFont}px vs ${slot.pageStatFont}px when wide), no overflow`);
+  await ctx.close();
+}
+
 // ---- motion: with prefers-reduced-motion every transition is 0s and every animation is off (busy spinners may keep a slow >= 3s turn) ----
 if (want("motion")) {
   for (const file of PAGES) {

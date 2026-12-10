@@ -99,8 +99,19 @@
   const flagEl = (code) => { const f = document.createElement("span"); f.className = "bv-flag"; f.dataset.flag = code; f.setAttribute("aria-hidden", "true"); return f; };
   // ---- popover placement, shared by bv-menu and the language picker: under the anchor, flips up near the bottom, clamped to the viewport ----
   const invoker = (m) => (m.matches(".bv-lang__list") ? m.parentElement.querySelector(".bv-lang__btn") : document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`));
+  // Native CSS anchor positioning (position-area + position-try) where supported: the menu is tied to its button by an anchor name
+  // and the browser places/flips it, also on scroll. Everywhere else the manual placement below runs.
+  const NATIVE_ANCHOR = CSS.supports("position-area: block-end");
+  let anchors = 0;
   const place = (m) => {
     const b = invoker(m); if (!b) return;
+    if (NATIVE_ANCHOR) {
+      if (m.dataset.bvAnchored === undefined) {
+        const n = `--bv-anchor-${++anchors}`;
+        b.style.setProperty("anchor-name", n); m.style.setProperty("position-anchor", n); m.dataset.bvAnchored = "";
+      }
+      return;
+    }
     const r = b.getBoundingClientRect(); const w = m.offsetWidth; const h = m.offsetHeight; const gap = 6; const pad = 8;
     const rtl = getComputedStyle(b).direction === "rtl";
     let x = rtl ? r.right - w : r.left;
