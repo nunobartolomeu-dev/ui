@@ -57,7 +57,19 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 `compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
 
 ## Theming
-Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. Colour tokens take one value (both themes) or `light-dark(day, night)`. Live presets with snippets: the "Theming" section of the demo.
+Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. 
+
+**A theme = the base colours, given for light and dark:** `--bv-bg, --bv-panel, --bv-ink, --bv-muted, --bv-line` (each `light-dark(day, night)`; the same value twice is fine), `--bv-accent` + `--bv-on-accent`, and the status colours (one value). Scheme-dependent choices live only in that base block (`--bv-raised`, `--bv-tint-accent/-warning` and the `--bv-*-shade` tokens included: in dark, accent/warning washes stay neutral and the colour shows as a bar/stripe, never a brown wash). Every derived token (hover, link, focus, soft tints, status ink, switch) has one formula that mixes the base colours, so an app can define a whole theme through the base set alone. `scripts/kit-audit.py` warns when an app sets bg/panel/ink/muted/line as one plain value.
+
+**Named themes:** one block per theme, switched by an attribute (light/dark stays `data-theme` / bv.js).
+```css
+:root[data-app-theme="olive"] {
+  --bv-bg: light-dark(#f3f0df, #151713);  --bv-panel: light-dark(#fbf9ee, #23251e);
+  --bv-ink: light-dark(#262a1b, #ecefe2); --bv-muted: light-dark(#575c47, #a5aa96);
+  --bv-line: light-dark(#262a1b, #000);   --bv-accent: #7f9d3f;  --bv-on-accent: #141a08;
+}
+```
+`document.documentElement.dataset.appTheme = "olive"` (empty = the kit's own look). Live presets with snippets: the "Theming" section of the demo.
 
 | Token | Controls | Default |
 |---|---|---|
@@ -67,12 +79,20 @@ Every colour and style choice is a token. An app overrides them on `:root` **aft
 | `--bv-ink`, `--bv-muted` | text, secondary text | near-black / light |
 | `--bv-line` | outlines + hard shadow colour (`--bv-edge`, `--bv-shadow-color` follow it) | near-black / black |
 | `--bv-success`, `--bv-warning`, `--bv-danger`, `--bv-info`, `--bv-on-status` | status colours (alerts, toasts, banners, badges, success/danger buttons), text on them | green, yellow, red, blue |
+| `--bv-scale` | one knob (set on `:root`, unitless, `1` = as designed): rescales every size, px and rem (borders, shadows, radii, space, type, controls) | `1` |
 | `--bv-border-width`, `--bv-border-width-soft` | pressable outline, passive outline (1px = thin look) | `2px`, `1.5px` |
 | `--bv-shadow-offset` | hard shadow size; `0px` = flat (hover/press movement scales with it) | `3px` |
 | `--bv-radius-base` | one knob: xs/sm/lg radii derive from it; `--bv-radius-pill` for pills | `.75rem`, `999px` |
 | `--bv-font-display`, `--bv-font-body`, `--bv-mono` | headings/titles/big numbers, body, code | Fredoka, rounded system, mono |
 
-Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `--bv-focus`, `--bv-link`, `--bv-cream`, `--bv-{success,warning,danger,info}-soft`, `--bv-{success,danger}-ink`, `--bv-switch-*`, `--bv-hover`, `--bv-soft-line`, `--bv-disabled`. Components never contain literal colours (`scripts/check.sh` fails on one outside `src/tokens.css`).
+**Swapping fonts = two tokens** (self-host the files, copy `@font-face` + the two lines; `scripts/vendor.sh` ships Fredoka as the example):
+```css
+@font-face { font-family: "Inter"; src: url("/fonts/Inter.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+:root { --bv-font-display: "Inter", system-ui, sans-serif; --bv-font-body: "Inter", system-ui, sans-serif; }
+```
+Nothing else names a font family. Compose reads the same two tokens: `BvTokens.kt` carries them as `BvFontStacks.fontDisplay/fontBody` (regenerated by `scripts/build.sh` from `src/tokens.css`), and `BvTheme(fonts = BvFonts(display = ..., body = ...))` takes the bundled font files. The demo's Olive and Mono presets swap both.
+
+Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `--bv-focus`, `--bv-link`, `--bv-cream`, `--bv-{success,warning,danger,info}-soft`, `--bv-{success,danger}-ink`, `--bv-switch-*`, `--bv-hover`, `--bv-soft-line`, `--bv-disabled`. Components never contain literal colours or px sizes (stylelint fails on one outside `src/tokens.css`; write px as `calc(N * var(--bv-u))`).
 ```css
 /* app.css, loaded after bv.css: Receitas-like olive */
 :root {
@@ -82,7 +102,7 @@ Derived (override only for fine control): `--bv-accent-hover/-pressed/-soft`, `-
   --bv-radius-base: 1.1rem;
 }
 ```
-Not adjustable by token: icon artwork, spacing scale (`--bv-space-*` come from Open Props sizes), animation shapes, the selectable `bv-card--yellow/green/blue` names (they map to warning/success/info; `--orange` maps to the accent).
+Not adjustable by token: icon artwork, animation shapes, the selectable `bv-card--yellow/green/blue` names (they map to warning/success/info; `--orange` maps to the accent).
 
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.

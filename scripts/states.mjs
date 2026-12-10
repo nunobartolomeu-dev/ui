@@ -144,6 +144,7 @@ for (const scheme of ["light", "dark"]) {
     out.slider = { fill: cs(pick('input[type=range]')).getPropertyValue("--_c"), c: cs(pick('input[type=range]'), "::-webkit-slider-thumb").backgroundColor };
     out.banner = snapEl(pick("#banners .bv-banner"));
     out.h1 = snapEl(pick("h1"));
+    out.body = { ff: getComputedStyle(document.body).fontFamily };
     out.card = snapEl(pick(".bv-card"));
     out.window = snapEl(pick(".bv-window"));
     out.switchOn = snapEl(pick(".bv-switch"));
@@ -190,6 +191,7 @@ for (const scheme of ["light", "dark"]) {
     check(chg("banner", ["bw", "r", "sh", "ff"]).length > 0 || r.banner.bg !== base.banner.bg, `${scheme}/${name}: banner changes`);
     check(chg("toast", ["bg", "bw", "r", "sh"]).length > 0, `${scheme}/${name}: toast changes`);
     check(r.h1.ff !== base.h1.ff && !/Fredoka/.test(r.h1.ff), `${scheme}/${name}: h1 font-family changes (${r.h1.ff.split(",")[0]})`);
+    check(r.body.ff !== base.body.ff && r.body.ff.split(",")[0] !== r.h1.ff.split(",")[0] || preset === "mono", `${scheme}/${name}: body font-family changes with its own token (${r.body.ff.split(",")[0]})`);
     check(r.window.r !== base.window.r || r.card.r !== base.card.r, `${scheme}/${name}: radius changes (${base.card.r} -> ${r.card.r})`);
     check(r.card.sh !== base.card.sh || r.window.sh !== base.window.sh, `${scheme}/${name}: shadow changes`);
     if (preset === "mono") check(r.primary.bw === "1px" && r.window.bw === "1px", `${scheme}/mono: border width is thin (${r.primary.bw})`);

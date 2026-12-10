@@ -47,7 +47,7 @@ if (want("contrast")) {
     ["ink", "bg", 4.5], ["ink", "panel", 4.5], ["ink", "raised", 4.5], ["ink", "sunken", 4.5], ["ink", "hover", 4.5], ["ink", "hover-strong", 4.5],
     ["muted", "bg", 4.5], ["muted", "panel", 4.5], ["muted", "raised", 4.5], ["muted", "sunken", 4.5],
     ["link", "bg", 4.5], ["link", "panel", 4.5],
-    ["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 3], ["on-accent", "accent-pressed", 3], // transient states, derived by mixing: 3:1 floor (not 4.5 in every preset, see task #459 note)
+    ["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 4.5], ["on-accent", "accent-pressed", 4.5],
     ["ink", "accent-soft", 4.5], ["ink", "warning-soft", 4.5], ["ink", "success-soft", 4.5], ["ink", "danger-soft", 4.5], ["ink", "info-soft", 4.5],
     ["on-status", "success", 4.5], ["on-status", "warning", 4.5], ["on-status", "danger", 4.5], ["on-status", "info", 4.5],
     ["success-ink", "panel", 4.5], ["danger-ink", "panel", 4.5],
@@ -72,6 +72,30 @@ if (want("contrast")) {
     }
     await ctx.close();
   }
+}
+
+// ---- scale: --bv-scale on :root rescales px sizes (borders, shadow), rem sizes (type, space, controls) and real components ----
+if (want("scale")) {
+  const measure = (page) => page.evaluate(() => {
+    const px = (v) => Number.parseFloat(v);
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "border-style:solid;border-width:var(--bv-border-width);padding:var(--bv-space-3);inline-size:var(--bv-popup-width);font-size:var(--bv-text);block-size:var(--bv-control);position:absolute";
+    const c = getComputedStyle(probe);
+    const btn = document.querySelector(".bv-btn");
+    const bc = btn && getComputedStyle(btn);
+    const r = { border: px(c.borderTopWidth), space: px(c.paddingTop), popup: px(c.inlineSize), text: px(c.fontSize), control: px(c.blockSize), btnH: btn?.getBoundingClientRect().height, btnBorder: bc && px(bc.borderTopWidth) };
+    probe.remove();
+    return r;
+  });
+  const { ctx, page } = await open("light", "index.html");
+  const base = await measure(page);
+  await page.addStyleTag({ content: ":root { --bv-scale: 1.5 }" });
+  const big = await measure(page);
+  for (const k of Object.keys(base)) {
+    const ratio = big[k] / base[k];
+    check(Math.abs(ratio - 1.5) < 0.03, `scale: ${k} ${base[k]} -> ${big[k]} (x${ratio.toFixed(2)}, wants x1.5)`);
+  }
+  await ctx.close();
 }
 
 // ---- visual regression: every demo page, light/dark, phone 390 / desktop 1280, full page ----

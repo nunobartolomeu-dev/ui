@@ -2,9 +2,11 @@
   color-scheme: light dark;
 
   /* ============ THEME CONTRACT ============
-     Public tokens an app overrides on :root AFTER bv.css (see README "Theming"). Colours take one value (both
-     themes) or light-dark(day, night). Everything else (hover, soft tints, shadows, radii...) derives from these,
-     so overriding just --bv-accent (+ --bv-on-accent) already re-colours the whole kit. */
+     A THEME = the base colours of this block, each given for light AND dark as light-dark(day, night) (the same value
+     twice is fine, and accent/status take one plain value). An app overrides them on :root AFTER bv.css, or per named
+     theme under :root[data-app-theme="x"] (README "Theming"). The scheme-dependent choices live ONLY here (the base
+     colours, --bv-raised and the two tints); every derived token below has one formula built from them, so
+     overriding the base set re-colours the whole kit in both schemes. */
 
   /* surfaces + text: dark = neutral very dark greys (never blue-tinted), black outlines and hard shadows */
   --bv-bg: light-dark(#fff1d6, #17171a);
@@ -12,12 +14,22 @@
   --bv-ink: light-dark(#1d1a16, #f1f0ec);
   --bv-muted: light-dark(#5b5348, #a6a7ad);
   --bv-line: light-dark(#1d1a16, #000); /* outlines, text-on-accent borders */
-  --bv-raised: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel))); /* menus, popovers */
+  --bv-raised: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel))); /* menus, popovers: the panel in light, a neutral lift in dark */
   --bv-sunken: color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel)); /* wells, code, inactive segments */
 
   /* accent: the brand colour. Override --bv-accent and --bv-on-accent (text on it, needs AA contrast) */
   --bv-accent: var(--bv-orange);
   --bv-on-accent: #1d1a16;
+
+  /* what accent/warning washes tint a surface with: the colour itself in light, nothing in dark (a tint of orange/yellow
+     on dark surfaces turns brown; there the colour shows as a bar/stripe and the surface stays neutral) */
+  --bv-tint-accent: light-dark(var(--bv-accent), var(--bv-raised));
+  --bv-tint-warning: light-dark(var(--bv-warning), var(--bv-raised));
+  /* what accents/status colours are pulled toward to become readable text or a 3:1 ring: ink in light, (almost) themselves in dark */
+  --bv-link-shade: light-dark(var(--bv-ink), color-mix(in oklab, var(--bv-accent) 27%, var(--bv-ink)));
+  --bv-focus-shade: light-dark(var(--bv-line), var(--bv-accent));
+  --bv-shade-success: light-dark(var(--bv-ink), var(--bv-success));
+  --bv-shade-danger: light-dark(var(--bv-ink), var(--bv-danger));
 
   /* status colours (same in both themes) and the text that sits on them */
   --bv-success: var(--bv-green);
@@ -26,12 +38,17 @@
   --bv-info: var(--bv-blue);
   --bv-on-status: #1d1a16;
 
+  /* SIZE KNOB: --bv-scale (unitless, 1 = as designed) rescales every size. Pixel sizes are written as N * var(--bv-u)
+     (1px * scale); rem sizes follow because the root font size is 100% * scale (see below). Components contain no px literals. */
+  --bv-scale: 1;
+  --bv-u: calc(1px * var(--bv-scale));
+
   /* shape: outline width, hard-shadow offset (0 = flat), one radius knob */
-  --bv-border-width: 2px; /* chunky outline on pressable things; 1px for a thin look */
-  --bv-border-width-soft: 1.5px; /* passive things (cards, inputs, tables) */
-  --bv-shadow-offset: 3px;
+  --bv-border-width: calc(2 * var(--bv-u)); /* chunky outline on pressable things; 1px for a thin look */
+  --bv-border-width-soft: calc(1.5 * var(--bv-u)); /* passive things (cards, inputs, tables) */
+  --bv-shadow-offset: calc(3 * var(--bv-u));
   --bv-radius-base: .75rem;
-  --bv-radius-pill: 999px; /* pills: badges, switches, header nav; set to var(--bv-radius) for no pills */
+  --bv-radius-pill: calc(999 * var(--bv-u)); /* pills: badges, switches, header nav; set to var(--bv-radius) for no pills */
 
   /* type */
   --bv-font-body: ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -59,27 +76,30 @@
   --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
   --bv-disabled: color-mix(in oklab, var(--bv-ink) 22%, var(--bv-panel)); /* neutral grey, never accent-tinted */
   --bv-disabled-surface: color-mix(in oklab, var(--bv-ink) 3%, var(--bv-panel));
-  --bv-link: light-dark(color-mix(in oklab, var(--bv-accent) 38%, var(--bv-ink)), color-mix(in oklab, var(--bv-accent) 55%, var(--bv-ink)));
+  --bv-link: color-mix(in oklab, var(--bv-accent) 38%, var(--bv-link-shade));
 
-  --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, white);
-  --bv-accent-pressed: color-mix(in oklab, var(--bv-accent) 82%, var(--bv-line));
-  --bv-focus: light-dark(color-mix(in oklab, var(--bv-accent) 65%, var(--bv-line)), var(--bv-accent)); /* focus ring: always the accent */
+  /* hover/pressed shift the accent's LIGHTNESS only (hue and chroma stay: no muddy tan), away from the text on it
+     (--bv-away = lightness pole opposite --bv-on-accent, hue/chroma left to the accent), so contrast only grows */
+  --bv-away: oklch(from var(--bv-on-accent) clamp(0, calc(1.5 - 2 * l), 1) none none);
+  --bv-accent-hover: color-mix(in oklch, var(--bv-accent) 85%, var(--bv-away));
+  --bv-accent-pressed: color-mix(in oklch, var(--bv-accent) 70%, var(--bv-away));
+  --bv-focus: color-mix(in oklab, var(--bv-accent) 65%, var(--bv-focus-shade)); /* focus ring: always the accent in dark, pulled toward line in light for 3:1 */
   --bv-cream: color-mix(in oklab, var(--bv-accent) 14%, white); /* the white-ish partner of the accent (stripes) */
-  /* soft tints: in dark, accent/warning tints would turn brown, so they are neutral (the colour shows as a bar/stripe) */
-  --bv-accent-soft: light-dark(color-mix(in oklab, var(--bv-accent) 30%, var(--bv-panel)), var(--bv-raised));
-  --bv-warning-soft: light-dark(color-mix(in oklab, var(--bv-warning) 35%, var(--bv-panel)), var(--bv-raised));
+  /* soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) */
+  --bv-accent-soft: color-mix(in oklab, var(--bv-tint-accent) 30%, var(--bv-raised));
+  --bv-warning-soft: color-mix(in oklab, var(--bv-tint-warning) 35%, var(--bv-raised));
   --bv-success-soft: color-mix(in oklab, var(--bv-success) 24%, var(--bv-panel));
   --bv-danger-soft: color-mix(in oklab, var(--bv-danger) 24%, var(--bv-panel));
   --bv-info-soft: color-mix(in oklab, var(--bv-info) 24%, var(--bv-panel));
   /* readable status text on panels (AA) */
-  --bv-success-ink: light-dark(color-mix(in oklab, var(--bv-success) 50%, var(--bv-ink)), var(--bv-success));
-  --bv-danger-ink: light-dark(color-mix(in oklab, var(--bv-danger) 50%, var(--bv-ink)), var(--bv-danger));
+  --bv-success-ink: color-mix(in oklab, var(--bv-success) 50%, var(--bv-shade-success));
+  --bv-danger-ink: color-mix(in oklab, var(--bv-danger) 50%, var(--bv-shade-danger));
   /* switch */
-  --bv-switch-track: light-dark(var(--bv-sunken), color-mix(in oklab, var(--bv-ink) 14%, var(--bv-panel)));
-  --bv-switch-track-hover: light-dark(var(--bv-hover-strong), color-mix(in oklab, var(--bv-ink) 20%, var(--bv-panel)));
+  --bv-switch-track: color-mix(in oklab, var(--bv-ink) 8%, var(--bv-raised));
+  --bv-switch-track-hover: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-raised));
   --bv-switch-on: var(--bv-success);
-  --bv-switch-knob: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 85%, var(--bv-panel)));
-  --bv-switch-knob-on: light-dark(var(--bv-panel), var(--bv-ink));
+  --bv-switch-knob: color-mix(in oklab, white 80%, var(--bv-raised)); /* near-white on any track */
+  --bv-switch-knob-on: color-mix(in oklab, white 90%, var(--bv-raised));
 
   /* shape scale */
   --bv-border: var(--bv-border-width) solid var(--bv-edge);
@@ -91,14 +111,15 @@
   --bv-shadow-sm: calc(var(--bv-shadow-offset) * .67) calc(var(--bv-shadow-offset) * .67) 0 var(--bv-shadow-color);
   --bv-shadow: var(--bv-shadow-offset) var(--bv-shadow-offset) 0 var(--bv-shadow-color);
   --bv-shadow-lg: calc(var(--bv-shadow-offset) * 2) calc(var(--bv-shadow-offset) * 2) 0 var(--bv-shadow-color);
-  --bv-shadow-hover: calc(var(--bv-shadow-offset) + 1px) calc(var(--bv-shadow-offset) + 1px) 0 var(--bv-shadow-color);
+  --bv-shadow-hover: calc(var(--bv-shadow-offset) + var(--bv-u)) calc(var(--bv-shadow-offset) + var(--bv-u)) 0 var(--bv-shadow-color);
   --bv-lift: calc(var(--bv-shadow-offset) * -.34); /* hover nudge */
   --bv-press: var(--bv-shadow-offset); /* pressed: sinks into the shadow */
-  --bv-space-1: var(--size-1);
-  --bv-space-2: var(--size-2);
-  --bv-space-3: var(--size-3);
-  --bv-space-4: var(--size-5);
-  --bv-space-5: var(--size-8);
+  --bv-space-1: .25rem; /* space scale: rem, so --bv-scale reaches it through the root font size */
+  --bv-space-2: .5rem;
+  --bv-space-3: 1rem;
+  --bv-space-4: 1.5rem;
+  --bv-space-5: 3rem;
+  --bv-popup-width: calc(320 * var(--bv-u)); /* .bv-popup (extension popups) */
   --bv-control-sm: 2rem;
   --bv-control: 2.5rem;
   --bv-control-lg: 3.125rem;
@@ -121,6 +142,7 @@
   --bv-fast: 120ms;
   --bv-med: 220ms;
 }
+:root { font-size: calc(100% * var(--bv-scale)); } /* the scale knob for every rem size (100% keeps the user's browser setting) */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {

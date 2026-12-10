@@ -1,4 +1,4 @@
-// Stylelint for src/*.css: the standard config, plus "no literal colours outside src/tokens.css" (the theme contract).
+// Stylelint for src/*.css: the standard config, plus "no literal colours or px sizes outside src/tokens.css" (the theme contract).
 // Rules switched off below fight the kit's deliberate compact style; we don't rewrite components for them.
 const colourProps = [
   "/color$/", "fill", "stroke", // whole-value colour properties; shorthands (border, box-shadow...) are covered by the literal-colour rule below
@@ -15,7 +15,7 @@ export default {
       message: "Colours are tokens: use var(--bv-*) (literals live in src/tokens.css only)",
     }],
     // literal colours anywhere in a value (also inside color-mix() etc.): the old grep, now a rule
-    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/"] }, { message: "Literal colour: use a token (literals live in src/tokens.css only)" }],
+    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/"] }, { message: "Literal colour or px size: use a token (calc(N * var(--bv-u)) for px; literals live in src/tokens.css only)" }],
     // compact one-line rules and flat blocks are the kit style
     "declaration-block-single-line-max-declarations": null,
     "declaration-empty-line-before": null,

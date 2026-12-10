@@ -14,7 +14,7 @@ const rgb = converter('rgb');
 const mix = (a, pa, b) => { // color-mix(in oklab, a pa%, b): premultiplied only matters for transparent, handled here
   const t = pa / 100;
   if (b.alpha === 0 && b.__transparent) return { ...a, alpha: (a.alpha ?? 1) * t };
-  return interpolate([a, b], 'oklab')(1 - t);
+  return interpolate([a, b], b.mode === 'oklch' ? 'oklch' : 'oklab')(1 - t);
 };
 
 // value -> string with var()/light-dark()/color-mix() resolved for one mode (returns culori colour or plain string)
@@ -23,6 +23,7 @@ function ev(nodes, mode, seen = []) {
   for (const n of nodes) {
     if (n.type === 'function') parts.push(fn(n, mode, seen));
     else if (n.type === 'word') parts.push(n.value);
+    else if (n.type === 'string') parts.push(valueParser.stringify(n));
     else if (n.type === 'space' || n.type === 'comment') parts.push(' ');
     else if (n.type === 'div') parts.push(n.value);
   }
@@ -59,6 +60,11 @@ function fn(node, mode, seen) {
       const pa = p1 ?? (p2 != null ? 100 - p2 : 50);
       return mix(asColor(c1), pa, asColor(c2));
     }
+    case 'oklch': { // only `oklch(from <colour> clamp(0, calc(1.5 - 2 * l), 1) none none)` (--bv-away): a lightness pole, hue/chroma missing
+      if (node.nodes[0]?.value !== 'from') return valueParser.stringify(node);
+      const src = ev([node.nodes[2]], mode, seen).find((x) => typeof x === 'object');
+      return { mode: 'oklch', l: Math.min(1, Math.max(0, 1.5 - 2 * converter('oklab')(src).l)) };
+    }
     case 'calc': return `calc(${ev(node.nodes, mode, seen).join('')})`;
     default: return valueParser.stringify(node);
   }
@@ -84,11 +90,10 @@ const isColour = (name) => { try { return typeof resolve(name, 'light') === 'obj
 const names = Object.keys(raw).filter(isColour);
 const hex = (c) => { const h = formatHex8(rgb(c)).slice(1).toUpperCase(); return `0x${h.slice(6) || 'FF'}${h.slice(0, 6)}`; };
 
-const dp = (v) => { // "2px" | ".75rem" | "calc(.75rem * .4)" | "999px"
-  const m = String(v).match(/^calc\(\s*([\d.]+)rem\s*\*\s*([\d.]+)\s*\)$/);
-  if (m) return +m[1] * +m[2] * 16;
-  const n = String(v).match(/^([\d.]+)(px|rem)$/);
-  return n[2] === 'rem' ? +n[1] * 16 : +n[1];
+const dp = (v) => { // any px/rem calc() the tokens use ("calc(2 * calc(1px * 1))", "calc(.75rem * 1)", "calc(calc(..) * .4)"), scale = 1; 1rem = 16dp
+  const e = String(v).replace(/([\d.]+)rem/g, '($1*16)').replace(/([\d.]+)px/g, '($1)').replace(/calc/g, '');
+  if (!/^[\d.+\-*/() ]+$/.test(e)) throw new Error(`cannot evaluate size ${v}`);
+  return Function(`return ${e}`)();
 };
 const num = (x) => String(+x.toFixed(2)).replace(/\.0$/, '');
 const shape = Object.fromEntries(['border-width', 'border-width-soft', 'shadow-offset', 'radius-base', 'radius-xs', 'radius-sm', 'radius-lg', 'radius-pill', 'control-sm', 'control', 'control-lg']
