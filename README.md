@@ -16,7 +16,7 @@ Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <des
 - Classes are `bv-*` (`.bv-btn.bv-btn--primary`), tokens `--bv-*`; bare elements (headings, links, inputs, tables) are styled too.
 - Theme follows the system (`light-dark()`); force with `data-theme="light|dark"` on `<html>`. Toggle: any element with `data-bv-theme-toggle` (needs `bv.js`; cycles system/light/dark, saved in localStorage).
 - Cascade layers `reset, tokens, base, components, utilities`: your unlayered CSS always wins. Override tokens on `:root` or any container.
-- Needs modern browsers (light-dark, color-mix, container queries, @starting-style: Chrome/Edge 123+, Firefox 120+, Safari 17.5+).
+- Needs modern browsers, see [Browser support](#browser-support).
 
 ## Responsive: desktop + phone
 One markup, two screens. Breakpoints: phone < 768, tablet 768-1023 (icon rail), desktop >= 1024; touch is detected by `(pointer: coarse)` / `(hover: none)`, not by width. Components adapt to their container (`@container`, intrinsic flex), only the app shell, dialogs and hide helpers use viewport media. Live: `ui.bonavulpes.com/layouts.html` (phone and desktop side by side), example page `shell.html`.
@@ -111,6 +111,14 @@ Not adjustable by token: icon artwork, animation shapes, the selectable `bv-card
 - **RTL:** logical properties only (stylelint bans `left/right/margin-left/...`, `text-align: left|right`); `gate-browser.sh rtl` mirrors every demo page and writes screenshots to `~/.cache/review/ui-gate/rtl-*.png`. Hard shadows keep their direction.
 - **Menus** (`bv-menu`, language picker) use native CSS anchor positioning (`position-area` + `position-try`) where supported (Chromium 125+; Safari/Firefox fall back): bv.js names the invoker, the browser places and flips the list. Elsewhere bv.js places it by hand. **Tooltips** stay CSS + a bv.js edge clamp: an `::after` pseudo cannot take its own element as anchor in Chromium (tried, measured). The select list is already native (`appearance: base-select`, `anchor-size()`).
 - **Container queries:** cards, the wide card (its parent becomes the container) and stat tiles answer to their own width, so they reflow in a 280px sidebar (`gate-browser.sh anchor`, demo "Narrow slot").
+
+## Browser support
+Evergreen browsers only, tested on every check (a11y, keyboard, interactive states) in **Chromium, Firefox and WebKit** (Playwright image); visual baselines are Chromium-only.
+- Chrome / Edge **123+** (light-dark, container queries, @starting-style; relative colour syntax needs 119+)
+- Firefox **128+** (relative colour syntax is the newest requirement; light-dark needs 120+)
+- Safari / iOS Safari **17.5+** (light-dark, @starting-style; relative colour syntax needs 16.4+)
+- Progressive enhancement: `appearance: base-select` (styled open select list, Chromium only; other engines show the native list), popover and `commandfor` (polyfilled by `bv.js` where missing).
+- Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 9.5KB gzip, CLS <= 0.01 on the demo pages (`tests/budget.json`).
 
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.

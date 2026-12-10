@@ -1,24 +1,32 @@
-// Browser gate (run by scripts/gate-browser.sh inside the Playwright image): axe a11y, token contrast, visual regression.
-import { chromium } from "playwright";
+// Browser gate (run by scripts/gate-browser.sh inside the Playwright image): axe a11y + keyboard on Chromium/Firefox/WebKit, token contrast, scale, visual regression, size/CLS budget.
+import { chromium, firefox, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { parse, wcagContrast } from "culori";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import fs from "node:fs";
+import crypto from "node:crypto";
+import zlib from "node:zlib";
 
 const BASE = process.env.BASE;
 const MODE = process.env.MODE || "all";
 const UPDATE = !!process.env.UPDATE;
 const want = (m) => MODE === "all" || MODE === m;
+// Cross-browser modes (a11y, keyboard) run on every engine in BROWSERS; the rest (contrast, scale, visual) are engine-independent or pixel-pinned: Chromium only.
+const ENGINES = { chromium, firefox, webkit };
+const BROWSERS = (process.env.BROWSERS || "chromium,firefox,webkit").split(",");
+let engine = "chromium";
 const SCHEMES = ["light", "dark"];
 const PAGES = fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")).sort();
 const PRESETS = ["", "olive", "mono"]; // only index.html has the preset switcher
-const browser = await chromium.launch();
+let browser;
 let fails = 0;
-const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
+const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${engine === "chromium" ? "" : `[${engine}] `}${msg}`); };
 
 async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport, reducedMotion: "reduce", deviceScaleFactor: 1 });
+  // offline on purpose: fonts.html pulls Google Fonts, whose arrival time changed pixels from run to run (#477)
+  await ctx.route((u) => /^https?:$/.test(u.protocol) && u.origin !== new URL(BASE).origin, (r) => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${url} page error: ${e.message}`));
   await page.goto(BASE + url, { waitUntil: "networkidle" });
@@ -27,7 +35,7 @@ async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
 }
 
 // ---- axe: every demo page, light + dark (+ every preset on the index) ----
-if (want("a11y")) {
+async function a11yMode() {
   const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
   for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "index.html" ? PRESETS : [""]) {
     const { ctx, page } = await open(scheme, file);
@@ -39,6 +47,190 @@ if (want("a11y")) {
     await ctx.close();
   }
 }
+
+// ---- keyboard: every interactive component driven with the keyboard only (Tab / Shift+Tab / Enter / Space / arrows / Home / End / Esc) ----
+const activeIs = (page, sel) => page.evaluate((s) => !!document.activeElement?.matches(s), sel);
+// Tab from the top of the page until the element matching `sel` has focus (false if it never does within `max` presses).
+async function tabTo(page, sel, max = 250) {
+  for (let i = 0; i < max; i++) { await page.keyboard.press("Tab"); if (await activeIs(page, sel)) return true; }
+  return false;
+}
+async function keyboardMode() {
+  // 1. No positive tabindex; Tab visits visible controls in DOM order, each with a visible focus indicator (first 60 stops per page).
+  for (const file of PAGES) {
+    const { ctx, page } = await open("light", file);
+    await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" }); // read the focus ring, not its fade-in
+    const bad = await page.evaluate(() => document.querySelectorAll('[tabindex]:not([tabindex="0"]):not([tabindex="-1"])').length);
+    check(bad === 0, `keyboard ${file}: no positive tabindex (${bad})`);
+    const issues = [];
+    let stops = 0;
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      const r = await page.evaluate(() => {
+        const el = document.activeElement; if (!el || el === document.body || el === document.documentElement) return { body: true };
+        const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        const ring = !el.matches(":focus-visible") /* inner part of a native widget (date picker button) holds the UA ring */ || (cs.outlineStyle !== "none" && Number.parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+        const prev = window.__kbPrev;
+        const inOrder = !prev || !(prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) || !!el.closest("dialog,[popover]");
+        window.__kbPrev = el;
+        if (el.tagName === "IFRAME") return { frame: true };
+        return { id: `${el.id || String(el.className) || el.tagName}${el.type ? `[${el.type}]` : ""}`, visible: b.width > 0 && b.height > 0, ring, inOrder };
+      });
+      if (r.body) break;
+      if (r.frame) continue; // embedded previews (layouts.html) are checked on their own pages
+      stops++;
+      if (!r.visible) issues.push(`invisible focus: ${r.id}`);
+      if (!r.ring) issues.push(`no focus indicator: ${r.id}`);
+      if (!r.inOrder) issues.push(`out of DOM order: ${r.id}`);
+    }
+    check(stops > 0 && issues.length === 0, `keyboard ${file}: Tab order, ${stops} stops${issues.length ? ` -> ${issues.slice(0, 4).join("; ")}` : ""}`);
+    await ctx.close();
+  }
+
+  const scenario = async (name, fn, { file = "index.html", viewport } = {}) => {
+    const { ctx, page } = await open("light", file, viewport);
+    try { await fn(page); } catch (e) { check(false, `keyboard ${name}: ${e.message.split("\n")[0]}`); }
+    await ctx.close();
+  };
+  const val = (page, sel, prop) => page.evaluate(([s, p]) => document.querySelector(s)?.[p], [sel, prop]);
+
+  // 2. Theme switch (radio group, roving tabindex): arrows move + select, wrap around.
+  await scenario("theme switch", async (page) => {
+    check(await tabTo(page, "[data-bv-theme-switch] [data-value][aria-checked=true]"), "keyboard theme switch: Tab reaches the checked option");
+    const a = await page.evaluate(() => document.activeElement.dataset.value);
+    await page.keyboard.press("ArrowRight");
+    const b = await page.evaluate(() => ({ v: document.activeElement.dataset.value, c: document.activeElement.getAttribute("aria-checked") }));
+    check(b.v !== a && b.c === "true", `keyboard theme switch: ArrowRight ${a} -> ${b.v} (selected)`);
+    await page.keyboard.press("ArrowLeft");
+    check((await page.evaluate(() => document.activeElement.dataset.value)) === a, "keyboard theme switch: ArrowLeft goes back");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+    check(await activeIs(page, "[data-bv-theme-switch] [data-value]"), "keyboard theme switch: arrows wrap and keep focus inside the group");
+  });
+
+  // 3. Tabs (demo markup, no kit JS: plain buttons): Tab reaches the selected tab, Tab again the next, Enter and Space activate it.
+  await scenario("tabs", async (page) => {
+    check(await tabTo(page, '#tabs [role=tab][aria-selected="true"]'), "keyboard tabs: Tab reaches the selected tab");
+    await page.keyboard.press("Tab");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(2)"), "keyboard tabs: Tab moves to the next tab");
+    await page.keyboard.press("Enter");
+    check((await val(page, "#p2", "hidden")) === false && (await val(page, "#p1", "hidden")) === true, "keyboard tabs: Enter shows the panel");
+    await page.keyboard.press("Tab"); await page.keyboard.press("Space");
+    check((await val(page, "#p3", "hidden")) === false, "keyboard tabs: Space shows the panel");
+  });
+
+  // 4. Modal dialog / sheet: Enter opens, focus moves inside and stays (Tab cycle), Esc closes, focus returns to the opener.
+  const modal = (btnSel, dlgSel, name) => scenario(name, async (page) => {
+    // focus may only be in the dialog or leave the page (browser chrome: activeElement is body); never on an element behind the modal
+    const inside = () => page.evaluate((s) => { const a = document.activeElement; return a === document.body || document.querySelector(s).contains(a); }, dlgSel);
+    const into = () => page.evaluate((s) => document.querySelector(s).contains(document.activeElement), dlgSel);
+    check(await tabTo(page, btnSel), `keyboard ${name}: Tab reaches the opener`);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((s) => document.querySelector(s)?.open, dlgSel, { timeout: 2000 });
+    check(await into(), `keyboard ${name}: focus moves into the dialog`);
+    let stays = true;
+    for (let i = 0; i < 8; i++) { await page.keyboard.press("Tab"); stays &&= await inside(); }
+    check(stays, `keyboard ${name}: Tab stays inside the modal`);
+    await page.keyboard.press("Shift+Tab");
+    check(await inside(), `keyboard ${name}: Shift+Tab stays inside the modal`);
+    await page.keyboard.press("Escape");
+    check(await page.evaluate((s) => !document.querySelector(s).open, dlgSel), `keyboard ${name}: Esc closes`);
+    check(await activeIs(page, btnSel), `keyboard ${name}: focus returns to the opener`);
+  });
+  await modal("#dlg-btn", "#dlg", "dialog");
+  await modal("button[commandfor=sheet]", "#sheet", "sheet");
+
+  // 5. Popover menu: Enter opens with the first item focused; arrows, Home, End; Esc closes and returns focus.
+  await scenario("menu", async (page) => {
+    const btn = "button[popovertarget=menu-demo]";
+    check(await tabTo(page, btn), "keyboard menu: Tab reaches the trigger");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("#menu-demo")?.matches(":popover-open"), null, { timeout: 2000 });
+    const idx = () => page.evaluate(() => [...document.querySelectorAll("#menu-demo > :is(button, a)")].indexOf(document.activeElement));
+    const n = await page.evaluate(() => document.querySelectorAll("#menu-demo > :is(button, a):not(:disabled)").length);
+    check((await idx()) === 0, "keyboard menu: opens with the first item focused");
+    await page.keyboard.press("ArrowDown"); check((await idx()) === 1, "keyboard menu: ArrowDown -> next item");
+    await page.keyboard.press("End"); check((await idx()) === n - 1, "keyboard menu: End -> last item");
+    await page.keyboard.press("ArrowDown"); check((await idx()) === 0, "keyboard menu: ArrowDown wraps to first");
+    await page.keyboard.press("ArrowUp"); check((await idx()) === n - 1, "keyboard menu: ArrowUp wraps to last");
+    await page.keyboard.press("Home"); check((await idx()) === 0, "keyboard menu: Home -> first item");
+    await page.keyboard.press("Escape");
+    check(await page.evaluate(() => !document.querySelector("#menu-demo").matches(":popover-open")), "keyboard menu: Esc closes");
+    check(await activeIs(page, btn), "keyboard menu: focus returns to the trigger");
+  });
+
+  // 6. Combobox: typing filters and opens, arrows move the active option, Enter picks, Esc closes (focus stays in the input).
+  await scenario("combobox", async (page) => {
+    check(await tabTo(page, "#cat"), "keyboard combobox: Tab reaches the input");
+    const open = () => page.evaluate(() => !document.querySelector("#cat-list").hidden);
+    await page.keyboard.type("g");
+    check(await open(), "keyboard combobox: typing opens the list");
+    await page.keyboard.press("ArrowDown");
+    const act = await page.evaluate(() => document.querySelector("#cat-list [data-active]")?.textContent.trim());
+    check(!!act, `keyboard combobox: ArrowDown activates an option (${act})`);
+    await page.keyboard.press("Enter");
+    check((await val(page, "#cat", "value")) === act && !(await open()), "keyboard combobox: Enter picks it and closes");
+    await page.keyboard.press("ArrowDown");
+    check(await open(), "keyboard combobox: ArrowDown reopens");
+    await page.keyboard.press("Escape");
+    check(!(await open()) && (await activeIs(page, "#cat")), "keyboard combobox: Esc closes, focus stays in the input");
+  });
+
+  // 7. Language picker (listbox popover).
+  await scenario("language picker", async (page) => {
+    const btn = "#lang-demo .bv-lang__btn";
+    check(await tabTo(page, btn), "keyboard language picker: Tab reaches the button");
+    const isOpen = () => page.evaluate(() => document.querySelector("#lang-demo .bv-lang__list").matches(":popover-open"));
+    await page.keyboard.press("ArrowDown");
+    check((await isOpen()) && (await activeIs(page, '#lang-demo [role="option"]')), "keyboard language picker: ArrowDown opens, focus on an option");
+    const before = await page.evaluate(() => document.activeElement.dataset.value);
+    await page.keyboard.press("ArrowDown");
+    check((await page.evaluate(() => document.activeElement.dataset.value)) !== before, "keyboard language picker: ArrowDown moves");
+    await page.keyboard.press("Escape");
+    check(!(await isOpen()) && (await activeIs(page, btn)), "keyboard language picker: Esc closes and returns focus to the button");
+    await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    check(!(await isOpen()) && (await activeIs(page, btn)), "keyboard language picker: Enter picks and returns focus to the button");
+  });
+
+  // 8. Stepper, switch (Space), radios (arrows), toggle button (Space).
+  await scenario("stepper", async (page) => {
+    check(await tabTo(page, '[data-bv-step="1"]'), "keyboard stepper: Tab reaches +");
+    await page.keyboard.press("Enter");
+    check((await val(page, "#servings", "value")) === "5", "keyboard stepper: Enter on + adds one");
+  });
+  await scenario("switch", async (page) => {
+    check(await tabTo(page, "input[role=switch]:not(:checked)"), "keyboard switch: Tab reaches an off switch");
+    await page.keyboard.press("Space");
+    check(await page.evaluate(() => document.activeElement.checked), "keyboard switch: Space turns it on");
+  });
+  await scenario("radio", async (page) => {
+    check(await tabTo(page, "input[type=radio][name=r]:checked"), "keyboard radio: Tab reaches the checked radio");
+    await page.keyboard.press("ArrowDown");
+    check(await page.evaluate(() => document.activeElement.checked && document.activeElement !== document.querySelector("input[type=radio][name=r]")), "keyboard radio: an arrow moves the selection");
+  });
+  await scenario("toggle button", async (page) => {
+    check(await tabTo(page, 'button[aria-pressed="false"]'), "keyboard toggle button: Tab reaches an unpressed toggle");
+    await page.keyboard.press("Space");
+    check(await activeIs(page, 'button[aria-pressed="true"]'), "keyboard toggle button: Space presses it");
+  });
+
+  // 9. App shell "More" sheet on a phone: Enter opens, Esc closes and focus returns to the button.
+  await scenario("shell more", async (page) => {
+    const expanded = () => page.evaluate(() => document.querySelector("[data-bv-more]").getAttribute("aria-expanded"));
+    check(await tabTo(page, "[data-bv-more]"), "keyboard shell more: Tab reaches More");
+    await page.keyboard.press("Enter");
+    check((await expanded()) === "true", "keyboard shell more: Enter opens");
+    await page.keyboard.press("Escape");
+    check((await expanded()) === "false" && (await activeIs(page, "[data-bv-more]")), "keyboard shell more: Esc closes and returns focus");
+  }, { file: "shell.html", viewport: { width: 390, height: 844 } });
+}
+
+for (const name of BROWSERS) {
+  engine = name; browser = await ENGINES[name].launch();
+  if (want("a11y")) await a11yMode();
+  if (want("keyboard")) await keyboardMode();
+  await browser.close();
+}
+engine = "chromium"; browser = await chromium.launch();
 
 // ---- contrast: AA over the token text/background pairs, both themes, every preset ----
 if (want("contrast")) {
@@ -99,13 +291,27 @@ if (want("scale")) {
 }
 
 // ---- visual regression: every demo page, light/dark, phone 390 / desktop 1280, full page ----
-if (want("visual")) {
+// Baselines are NOT images: tests/visual/manifest.json holds a sha1 of the raw pixels of every 256px-high strip of each
+// screenshot (a few KB instead of 15MB of PNGs; a change of a single pixel changes its strip's hash, so it fails).
+// On a failure the failing strips (y ranges) are printed and the screenshot is written to the out dir; if a local copy of the
+// old screenshot exists (every UPDATE writes them under <out>/baselines) a diff image is written too.
+async function visualMode() {
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
-  const DIR = "/w/tests/visual";
-  const expected = new Set();
+  const STRIP = 256;
+  const MANIFEST = "/w/tests/visual/manifest.json";
+  const old = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")) : {};
+  const next = {};
+  const stripHashes = (png) => {
+    const rowBytes = png.width * 4; const out = [];
+    for (let y = 0; y < png.height; y += STRIP) {
+      const end = Math.min(png.height, y + STRIP);
+      out.push(crypto.createHash("sha1").update(png.data.subarray(y * rowBytes, end * rowBytes)).digest("hex").slice(0, 12));
+    }
+    return out;
+  };
+  fs.mkdirSync("/out/baselines", { recursive: true });
   for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
-    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}.png`;
-    expected.add(name);
+    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}`;
     const { ctx, page } = await open(scheme, file, vp);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await page.mouse.move(0, 0);
@@ -113,30 +319,67 @@ if (want("visual")) {
     await page.evaluate(() => { for (const f of document.querySelectorAll("iframe")) f.loading = "eager"; });
     for (const f of page.frames()) { await f.waitForLoadState("networkidle"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
     await page.waitForTimeout(800);
+    await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 5000 }).catch(() => {}); // nothing mid-transition when the pixels are hashed
     // content that changes by itself (release version, year) is masked out
     const buf = await page.screenshot({ fullPage: true, animations: "disabled", mask: [page.locator("#ver, #ver-badge, [data-bv-year]")], maskColor: "#ff00ff" });
     await ctx.close();
-    const path = `${DIR}/${name}`;
-    if (UPDATE || !fs.existsSync(path)) {
-      if (!UPDATE) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
-      fs.writeFileSync(path, PNG.sync.write(PNG.sync.read(buf), { deflateLevel: 9 }));
-      console.log(`wrote ${name}`); continue;
+    const png = PNG.sync.read(buf);
+    const entry = { width: png.width, height: png.height, strips: stripHashes(png) };
+    next[name] = entry;
+    if (UPDATE) { fs.writeFileSync(`/out/baselines/${name}.png`, buf); console.log(`wrote ${name} (${entry.strips.length} strips)`); continue; }
+    const base = old[name];
+    if (!base) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
+    if (base.width !== entry.width || base.height !== entry.height) {
+      check(false, `visual ${name}: size ${entry.width}x${entry.height} differs from baseline ${base.width}x${base.height}`);
+      fs.writeFileSync(`/out/actual-${name}.png`, buf); continue;
     }
-    const a = PNG.sync.read(fs.readFileSync(path));
-    const b = PNG.sync.read(buf);
-    if (a.width !== b.width || a.height !== b.height) {
-      check(false, `visual ${name}: size ${b.width}x${b.height} differs from baseline ${a.width}x${a.height}`);
-      fs.writeFileSync(`/out/${name}`, buf); continue;
+    const bad = entry.strips.flatMap((h, i) => (h === base.strips[i] ? [] : [i]));
+    check(!bad.length, `visual ${name}: ${bad.length ? `strips differ at y=${bad.map((i) => `${i * STRIP}-${Math.min(png.height, (i + 1) * STRIP)}`).join(", ")}` : "identical"}`);
+    if (!bad.length) continue;
+    fs.writeFileSync(`/out/actual-${name}.png`, buf);
+    const cached = `/out/baselines/${name}.png`;
+    if (fs.existsSync(cached)) {
+      const a = PNG.sync.read(fs.readFileSync(cached));
+      if (a.width === png.width && a.height === png.height) {
+        const diff = new PNG({ width: a.width, height: a.height });
+        pixelmatch(a.data, png.data, diff.data, a.width, a.height, { threshold: 0 });
+        fs.writeFileSync(`/out/diff-${name}.png`, PNG.sync.write(diff));
+      }
     }
-    const diff = new PNG({ width: a.width, height: a.height });
-    // any visibly different pixel fails (threshold = per-pixel colour tolerance; a 1px shift of an edge changes pixels far above it)
-    const n = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
-    check(n === 0, `visual ${name}: ${n} pixels differ`);
-    if (n) { fs.writeFileSync(`/out/diff-${name}`, PNG.sync.write(diff)); fs.writeFileSync(`/out/actual-${name}`, buf); }
   }
-  if (!UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) check(false, `visual: stale baseline ${f} (page removed? run scripts/update-baselines.sh)`);
-  if (UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) fs.unlinkSync(`${DIR}/${f}`);
+  if (UPDATE) fs.writeFileSync(MANIFEST, `${JSON.stringify(next, null, 1)}\n`);
+  else for (const n of Object.keys(old)) if (!next[n]) check(false, `visual: stale baseline ${n} (page removed? run scripts/update-baselines.sh)`);
 }
+// ---- perf: gzip budgets for the shipped CSS/JS and cumulative layout shift on every demo page (tests/budget.json) ----
+async function perfMode() {
+  const budget = JSON.parse(fs.readFileSync("/w/tests/budget.json", "utf8"));
+  for (const [file, { limit, recorded }] of Object.entries(budget.gzip)) {
+    const size = zlib.gzipSync(fs.readFileSync(`/w/site/${file}`), { level: 9 }).length;
+    check(size <= limit, `perf ${file}: ${size} bytes gzip (limit ${limit}, recorded ${recorded})`);
+  }
+  // CLS: sum of layout-shift entries (no recent input) from load until the page has settled and been scrolled top to bottom.
+  const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
+  for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) {
+    const ctx = await browser.newContext({ colorScheme: scheme, viewport: vp, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      window.__cls = 0; window.__src = [];
+      new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.map((x) => `${x.node?.nodeName}.${x.node?.className || ""}`).slice(0, 2).join(",")}`); } } ).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(BASE + file, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(500);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
+    await page.waitForTimeout(500);
+    const { cls, src } = await page.evaluate(() => ({ cls: window.__cls, src: window.__src }));
+    check(cls <= budget.cls.limit, `perf CLS ${scheme} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
+    await ctx.close();
+  }
+}
+
+if (want("visual")) await visualMode();
+if (want("perf")) await perfMode();
 
 // ---- layers: every kit rule lives in a cascade layer, so an app's plain (unlayered) CSS wins without !important or specificity fights ----
 if (want("layers")) {
