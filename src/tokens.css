@@ -68,8 +68,11 @@
   --bv-disabled-surface: color-mix(in oklab, var(--bv-ink) 3%, var(--bv-panel));
   --bv-link: color-mix(in oklab, var(--bv-accent) 45%, var(--bv-ink)); /* ink flips with the theme, so one formula serves both */
 
-  --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, white);
-  --bv-accent-pressed: color-mix(in oklab, var(--bv-accent) 82%, var(--bv-line));
+  /* hover/pressed move the accent AWAY from the text on it (--bv-away = a neutral on the other side of --bv-on-accent), so
+     contrast with --bv-on-accent only grows: AA in every theme, whichever way round the text is */
+  --bv-away: oklab(from var(--bv-on-accent) calc(1 - l) 0 0);
+  --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, var(--bv-away));
+  --bv-accent-pressed: color-mix(in oklab, var(--bv-accent) 82%, var(--bv-away));
   --bv-focus: color-mix(in oklab, var(--bv-accent) 65%, var(--bv-ink)); /* focus ring: the accent, pulled toward ink for 3:1 */
   --bv-cream: color-mix(in oklab, var(--bv-accent) 14%, white); /* the white-ish partner of the accent (stripes) */
   /* soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) */

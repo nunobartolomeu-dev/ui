@@ -47,7 +47,7 @@ if (want("contrast")) {
     ["ink", "bg", 4.5], ["ink", "panel", 4.5], ["ink", "raised", 4.5], ["ink", "sunken", 4.5], ["ink", "hover", 4.5], ["ink", "hover-strong", 4.5],
     ["muted", "bg", 4.5], ["muted", "panel", 4.5], ["muted", "raised", 4.5], ["muted", "sunken", 4.5],
     ["link", "bg", 4.5], ["link", "panel", 4.5],
-    ["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 3], ["on-accent", "accent-pressed", 3], // transient states, derived by mixing: 3:1 floor (task #475 raises it)
+    ["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 4.5], ["on-accent", "accent-pressed", 4.5],
     ["ink", "accent-soft", 4.5], ["ink", "warning-soft", 4.5], ["ink", "success-soft", 4.5], ["ink", "danger-soft", 4.5], ["ink", "info-soft", 4.5],
     ["on-status", "success", 4.5], ["on-status", "warning", 4.5], ["on-status", "danger", 4.5], ["on-status", "info", 4.5],
     ["success-ink", "panel", 4.5], ["danger-ink", "panel", 4.5],

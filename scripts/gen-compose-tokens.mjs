@@ -59,6 +59,11 @@ function fn(node, mode, seen) {
       const pa = p1 ?? (p2 != null ? 100 - p2 : 50);
       return mix(asColor(c1), pa, asColor(c2));
     }
+    case 'oklab': { // only the relative form `oklab(from <colour> calc(1 - l) 0 0)` (--bv-away): a neutral of inverted lightness
+      if (node.nodes[0]?.value !== 'from') return valueParser.stringify(node);
+      const src = ev([node.nodes[2]], mode, seen).find((x) => typeof x === 'object');
+      return { mode: 'oklab', l: 1 - converter('oklab')(src).l, a: 0, b: 0 };
+    }
     case 'calc': return `calc(${ev(node.nodes, mode, seen).join('')})`;
     default: return valueParser.stringify(node);
   }
