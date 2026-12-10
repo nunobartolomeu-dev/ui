@@ -167,6 +167,46 @@ if (want("layers")) {
   await ctx.close();
 }
 
+// ---- forced colors (Windows high contrast): selected / checked / disabled / focus stay distinguishable, borders stay ----
+if (want("forced")) {
+  const ctx = await browser.newContext({ forcedColors: "active", viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => check(false, `forced page error: ${e.message}`));
+  await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const look = (sel) => page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const c = getComputedStyle(el);
+    return { bg: c.backgroundColor, fg: c.color, border: c.borderTopColor, bw: c.borderTopWidth, outline: c.outlineStyle, ow: c.outlineWidth };
+  }, sel);
+  const differs = (a, b) => a && b && (a.bg !== b.bg || a.fg !== b.fg || a.border !== b.border);
+  const PAIRS = [
+    ["pressed button", ".bv-btn[aria-pressed='true']", ".bv-btn:not([aria-pressed='true']):not(.bv-btn--primary):not(:disabled)"],
+    ["selected tab", ".bv-tab[aria-selected='true']", ".bv-tab:not([aria-selected='true'])"],
+    ["checked checkbox", "input[type=checkbox]:not(.bv-switch):checked", "input[type=checkbox]:not(.bv-switch):not(:checked):not(:disabled)"],
+    ["switch on/off", ".bv-switch:checked", ".bv-switch:not(:checked)"],
+    ["disabled button", ".bv-btn:disabled", ".bv-btn:not(:disabled):not(.bv-btn--primary):not([aria-pressed='true'])"],
+    ["disabled checkbox", "input[type=checkbox]:disabled", "input[type=checkbox]:not(:disabled):not(:checked)"],
+  ];
+  for (const [name, a, b] of PAIRS) {
+    const [x, y] = [await look(a), await look(b)];
+    check(!!x && !!y && differs(x, y), `forced ${name}: states differ (${x ? `${x.bg}/${x.fg}/${x.border}` : "missing"} vs ${y ? `${y.bg}/${y.fg}/${y.border}` : "missing"})`);
+  }
+  for (const sel of [".bv-btn", ".bv-card", "input.bv-input, input:not([type])", "select"]) {
+    const x = await look(sel);
+    check(!!x && x.bw !== "0px" && x.border !== "rgba(0, 0, 0, 0)", `forced border visible on ${sel} (${x?.bw} ${x?.border})`);
+  }
+  for (const sel of [".bv-btn", "input:not([type=checkbox]):not([type=radio]):not([type=range])", ".bv-tab", ".bv-switch"]) {
+    await page.focus(sel);
+    await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); // make it :focus-visible
+    const x = await look(`${sel}:focus-visible`);
+    check(!!x && x.outline !== "none" && x.ow !== "0px", `forced focus ring on ${sel} (${x ? `${x.outline} ${x.ow}` : "not focus-visible"})`);
+  }
+  await page.screenshot({ path: "/out/forced-index.png", fullPage: true });
+  await ctx.close();
+}
+
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);

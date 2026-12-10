@@ -16,6 +16,8 @@ scripts/gate-browser.sh contrast > /dev/null 2>&1 || { echo "contrast failed (ru
 scripts/gate-browser.sh scale > /dev/null 2>&1 || { echo "scale failed (run scripts/gate-browser.sh scale)"; exit 1; }
 # Cascade layers: all kit rules are layered (app CSS wins without !important).
 scripts/gate-browser.sh layers > /dev/null 2>&1 || { echo "layers failed (run scripts/gate-browser.sh layers)"; exit 1; }
+# Windows high contrast (forced-colors): selected/checked/disabled/focus/borders stay visible.
+scripts/gate-browser.sh forced > /dev/null 2>&1 || { echo "forced-colors failed (run scripts/gate-browser.sh forced)"; exit 1; }
 # Visual regression: every demo page x light/dark x phone/desktop against tests/visual/*.png (diff images in ~/.cache/review/ui-gate).
 # Intended change? scripts/update-baselines.sh, look at the PNGs, commit them.
 scripts/gate-browser.sh visual > /dev/null 2>&1 || { echo "visual regression failed (run scripts/gate-browser.sh visual; diffs in ~/.cache/review/ui-gate)"; exit 1; }

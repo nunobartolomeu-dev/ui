@@ -16,4 +16,5 @@
 @import "./pages.css" layer(components);
 @import "./layout.css" layer(components);
 @import "./responsive.css" layer(components);
+@import "./forced.css" layer(components);
 @import "./utilities.css" layer(utilities);

@@ -1,0 +1,40 @@
+/* Windows high contrast / forced colors: the browser swaps every author colour for the user's palette and drops shadows.
+   What carried meaning through colour or shadow alone (selected, pressed, checked, current, focus, disabled, filled bars)
+   gets a system-colour form here. Nothing changes outside @media (forced-colors: active). */
+@media (forced-colors: active) {
+  /* focus: outlines survive, shadow rings do not */
+  :focus-visible { outline: calc(2 * var(--bv-u)) solid Highlight; outline-offset: calc(2 * var(--bv-u)); }
+  /* selected / pressed / checked / current: inverted (Highlight fill) so it reads without orange */
+  :is(.bv-btn, .bv-tab, .bv-seg > button, .bv-menu > :is(button, a), .bv-list__item, .bv-header__nav a, .bv-app__nav-item, .bv-combo__list > [role="option"], .bv-lang__list [role="option"], .bv-rank > li, .bv-choice):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-active),
+  .bv-choice:has(:checked), .bv-menu > :is(button, a):is(:hover, :focus-visible), .bv-lang__list [role="option"]:is(:hover, :focus-visible), .bv-btn--primary {
+    background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none;
+  }
+  .bv-btn--primary:is(:hover, :focus-visible) { outline-color: CanvasText; }
+  .bv-list__item:is([aria-current], [aria-selected="true"]) .bv-list__sub { color: HighlightText; }
+  .bv-btn svg, .bv-btn--primary svg { color: inherit; }
+  /* checkbox / radio / switch */
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch) { border-color: ButtonText; background: Field; }
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):is(:checked, :indeterminate) { background: Highlight; border-color: Highlight; forced-color-adjust: none; }
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch)::after { background: HighlightText; forced-color-adjust: none; }
+  .bv-switch { border-color: ButtonText; background: Field; forced-color-adjust: none; }
+  .bv-switch::after { background: ButtonText; border-color: ButtonText; }
+  .bv-switch:checked { background: Highlight; border-color: Highlight; }
+  .bv-switch:checked::after { background: HighlightText; border-color: HighlightText; }
+  /* range + progress: the fill is the value */
+  :where(input[type="range"]) { forced-color-adjust: none; --_c: Highlight; --_e: ButtonText; }
+  :where(input[type="range"])::-webkit-slider-runnable-track { background: linear-gradient(90deg, Highlight var(--_fill), Field var(--_fill)); }
+  :where(input[type="range"])::-moz-range-track { background: Field; }
+  .bv-progress, :where(progress) { forced-color-adjust: none; border-color: ButtonText; background: Field; }
+  :where(progress)::-webkit-progress-value, :where(progress)::-moz-progress-bar { background: Highlight; }
+  .bv-spinner { border-color: GrayText; border-block-start-color: Highlight; forced-color-adjust: none; }
+  /* badges, tooltips and tiles keep an edge, since their fills collapse to the page colour */
+  .bv-badge, [data-bv-tip]::after, .bv-avatar { border: var(--bv-border-width) solid CanvasText; }
+  .bv-skeleton { background: GrayText; forced-color-adjust: none; }
+  /* disabled: GrayText text and edge, never the same as enabled */
+  :is(.bv-btn, .bv-tab, .bv-input, input, select, textarea, button):is(:disabled, [aria-disabled="true"]) { color: GrayText; border-color: GrayText; }
+  .bv-btn:is(:disabled, [aria-disabled="true"]) { background: ButtonFace; }
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled, .bv-switch:disabled { border-color: GrayText; background: Field; }
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled:is(:checked, :indeterminate), .bv-switch:disabled:checked { background: GrayText; }
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled::after, .bv-switch:disabled::after { background: Field; border-color: GrayText; }
+  :where(input[type="range"]):disabled { --_c: GrayText; --_e: GrayText; }
+}
