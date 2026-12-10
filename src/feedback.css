@@ -128,6 +128,7 @@
 .bv-skeleton { background: linear-gradient(90deg, var(--bv-sunken) 25%, var(--bv-hover) 50%, var(--bv-sunken) 75%) 0 0 / 200% 100%; border-radius: var(--bv-radius-sm); animation: bv-shimmer 1.4s linear infinite; min-block-size: 1em; }
 @keyframes bv-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .bv-spinner, .bv-skeleton, .bv-badge--live::before, :where(progress):indeterminate, .bv-btn[aria-busy="true"]::after { animation-duration: 3s; }
+  .bv-spinner, .bv-btn[aria-busy="true"]::after { animation-duration: 3s; } /* busy indicators keep a slow turn: still say "working" */
+  .bv-skeleton, .bv-badge--live::before, :where(progress):indeterminate { animation: none; }
   .bv-toast, .bv-toast[data-leaving], .bv-banner--float, .bv-banner--float[data-leaving] { animation: none; }
 }

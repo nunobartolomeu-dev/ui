@@ -207,6 +207,56 @@ if (want("forced")) {
   await ctx.close();
 }
 
+// ---- motion: with prefers-reduced-motion every transition is 0s and every animation is off (busy spinners may keep a slow >= 3s turn) ----
+if (want("motion")) {
+  for (const file of PAGES) {
+    const { ctx, page } = await open("light", file);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const secs = (v) => v.split(",").map((s) => Number.parseFloat(s) * (s.trim().endsWith("ms") ? 0.001 : 1));
+      for (const el of document.querySelectorAll("*")) for (const pseudo of [null, "::before", "::after"]) {
+        const c = getComputedStyle(el, pseudo);
+        const delayOnly = c.transitionDuration.split(",").every((s) => Number.parseFloat(s) === 0);
+        if (!delayOnly) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")}${pseudo || ""} transition ${c.transitionDuration}`);
+        const names = c.animationName.split(",").map((s) => s.trim());
+        const durs = secs(c.animationDuration);
+        names.forEach((n, i) => { if (n !== "none" && c.animationTimeline === "auto" && durs[i % durs.length] > 0 && durs[i % durs.length] < 3) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")}${pseudo || ""} animation ${n} ${durs[i % durs.length]}s`); });
+        if (!pseudo && c.scrollBehavior === "smooth") out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")} scroll-behavior smooth`);
+      }
+      return [...new Set(out)];
+    });
+    check(bad.length === 0, `motion ${file}: reduced motion leaves ${bad.length} moving things${bad.length ? ` (${bad.slice(0, 4).join("; ")})` : ""}`);
+    await ctx.close();
+  }
+}
+
+// ---- rtl: dir=rtl on every demo page: no new horizontal overflow, boxes mirror, screenshots to inspect (OUT/rtl-*.png) ----
+if (want("rtl")) {
+  const SEL = ".bv-btn, .bv-card, .bv-stat, .bv-input, .bv-tab, .bv-switch, .bv-badge, .bv-list__item, .bv-menu, .bv-alert, .bv-table-wrap";
+  for (const file of PAGES) {
+    const shapes = {};
+    for (const dir of ["ltr", "rtl"]) {
+      const { ctx, page } = await open("light", file);
+      await page.evaluate((d) => { document.documentElement.dir = d; document.documentElement.lang = d === "rtl" ? "ar" : "en"; }, dir);
+      await page.waitForTimeout(150);
+      shapes[dir] = await page.evaluate((sel) => ({
+        w: document.documentElement.scrollWidth,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        boxes: [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().width < 900).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top]; }),
+      }), SEL);
+      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${file.replace(/\.html$/, "")}.png`, fullPage: true });
+      await ctx.close();
+    }
+    const { ltr, rtl } = shapes;
+    check(rtl.overflow <= ltr.overflow, `rtl ${file}: no extra horizontal overflow (ltr ${ltr.overflow}, rtl ${rtl.overflow})`);
+    // boxes that are not wrapped text should mirror: left in LTR == viewport width - right in RTL
+    const n = Math.min(ltr.boxes.length, rtl.boxes.length);
+    let mirrored = 0;
+    for (let i = 0; i < n; i++) if (Math.abs(ltr.boxes[i][0] - (rtl.w - rtl.boxes[i][1])) <= 2) mirrored++;
+    check(n > 0 && ltr.boxes.length === rtl.boxes.length && mirrored / n >= 0.9, `rtl ${file}: ${mirrored}/${n} component boxes mirror their LTR position`);
+  }
+}
+
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);
