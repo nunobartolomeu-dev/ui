@@ -2,6 +2,8 @@
 # ui-owned extra gate (run by the kit check.sh): design-system build + interactive state tests. Not touched by kit updates.
 set -eu
 cd "$(dirname "$0")/.."
+# Static kind never runs npm ci in check.sh: install the locked node deps here (stylelint, eslint, axe, playwright gate).
+scripts/node.sh npm ci --no-audit --no-fund >/dev/null
 # Design system gate: rebuild, then the interactive state tests (hover/click/focus/select/toasts/banners/theming) in light + dark.
 # Lint (stylelint standard + no literal colours outside src/tokens.css; eslint for bv.js and scripts), 0 warnings.
 scripts/node.sh npx stylelint "src/*.css" --max-warnings 0 || { echo "stylelint failed (run scripts/node.sh npx stylelint src/*.css)"; exit 1; }
