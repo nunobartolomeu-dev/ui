@@ -1,12 +1,14 @@
 // Browser gate (run by scripts/gate-browser.sh inside the Playwright image): axe a11y, token contrast, visual regression.
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { parse, wcagContrast, formatHex } from "culori";
+import { parse, wcagContrast } from "culori";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import fs from "node:fs";
 
-const BASE = process.env.BASE, MODE = process.env.MODE || "all", UPDATE = !!process.env.UPDATE;
+const BASE = process.env.BASE;
+const MODE = process.env.MODE || "all";
+const UPDATE = !!process.env.UPDATE;
 const want = (m) => MODE === "all" || MODE === m;
 const SCHEMES = ["light", "dark"];
 const PAGES = fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")).sort();
@@ -55,20 +57,17 @@ if (want("contrast")) {
   for (const scheme of SCHEMES) for (const preset of PRESETS) {
     const { ctx, page } = await open(scheme, "index.html");
     await page.evaluate((p) => { if (p) document.documentElement.dataset.preset = p; }, preset);
-    const names = [...new Set(PAIRS.flatMap(([a, b]) => [a, b]))];
+    const names = [...new Set(PAIRS.flatMap((p) => p.slice(0, 2)))];
     const colours = await page.evaluate((ns) => Object.fromEntries(ns.map((n) => {
       const el = document.body.appendChild(document.createElement("i"));
       el.style.color = `var(--bv-${n})`;
       const v = getComputedStyle(el).color; el.remove(); return [n, v];
     })), names);
-    // a colour with alpha is flattened over the panel it sits on
-    const panel = parse(await page.evaluate(() => { const el = document.body.appendChild(document.createElement("i")); el.style.color = "var(--bv-panel)"; const v = getComputedStyle(el).color; el.remove(); return v; }));
-    const solid = (s) => { const c = parse(s); if (c.alpha === undefined || c.alpha >= 1) return c; return { ...c, alpha: undefined, ...mix(c, panel) }; };
-    const mix = (c, p) => { const a = c.alpha; const rgb = (x) => parse(formatHex(x)); const [cc, pp] = [rgb(c), rgb(p)]; return { mode: "rgb", r: cc.r * a + pp.r * (1 - a), g: cc.g * a + pp.g * (1 - a), b: cc.b * a + pp.b * (1 - a) }; };
     for (const [fg, bg, min] of PAIRS) {
-      const f = parse(colours[fg]), b = parse(colours[bg]);
+      const f = parse(colours[fg]);
+      const b = parse(colours[bg]);
       if (!f || !b) { check(false, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: cannot parse "${colours[fg]}" / "${colours[bg]}"`); continue; }
-      const ratio = wcagContrast(solid(colours[fg]), solid(colours[bg]));
+      const ratio = wcagContrast(f, b);
       check(ratio >= min, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: ${ratio.toFixed(2)} (needs ${min})`);
     }
     await ctx.close();
@@ -87,7 +86,7 @@ if (want("visual")) {
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await page.mouse.move(0, 0);
     // embedded previews (layouts.html) are lazy iframes: load them all and let them settle before the shot
-    await page.evaluate(() => document.querySelectorAll("iframe").forEach((f) => { f.loading = "eager"; }));
+    await page.evaluate(() => { for (const f of document.querySelectorAll("iframe")) f.loading = "eager"; });
     for (const f of page.frames()) { await f.waitForLoadState("networkidle"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
     await page.waitForTimeout(800);
     // content that changes by itself (release version, year) is masked out
@@ -96,10 +95,11 @@ if (want("visual")) {
     const path = `${DIR}/${name}`;
     if (UPDATE || !fs.existsSync(path)) {
       if (!UPDATE) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
-      fs.writeFileSync(path, PNG.sync.write(PNG.sync.read(buf), { colorType: 2, deflateLevel: 9 }));
+      fs.writeFileSync(path, PNG.sync.write(PNG.sync.read(buf), { deflateLevel: 9 }));
       console.log(`wrote ${name}`); continue;
     }
-    const a = PNG.sync.read(fs.readFileSync(path)), b = PNG.sync.read(buf);
+    const a = PNG.sync.read(fs.readFileSync(path));
+    const b = PNG.sync.read(buf);
     if (a.width !== b.width || a.height !== b.height) {
       check(false, `visual ${name}: size ${b.width}x${b.height} differs from baseline ${a.width}x${a.height}`);
       fs.writeFileSync(`/out/${name}`, buf); continue;
