@@ -90,7 +90,7 @@ a.bv-tag:hover, button.bv-tag:hover { color: var(--bv-ink); border-color: var(--
 .bv-list { list-style: none; padding: 0; margin: 0; background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; }
 .bv-list > li { margin: 0; }
 .bv-list > li + li { border-block-start: 1px solid var(--bv-soft-line); margin: 0; }
-.bv-list__item { display: flex; flex-wrap: wrap; align-items: center; row-gap: .4rem; gap: .75rem; inline-size: 100%; padding: .65rem .9rem; color: inherit; text-decoration: none; text-align: start; transition: background-color var(--bv-fast); }
+.bv-list__item { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; inline-size: 100%; padding: .65rem .9rem; color: inherit; text-decoration: none; text-align: start; transition: background-color var(--bv-fast); }
 button.bv-list__item, a.bv-list__item { cursor: pointer; }
 button.bv-list__item:hover, a.bv-list__item:hover { background: var(--bv-hover); }
 /* selected: neutral highlight + orange bar (never orange mixed into a dark surface) */

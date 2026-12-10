@@ -1,4 +1,5 @@
 // Drives the demo page through every interactive state, light + dark. Run via scripts/states.sh (Playwright in Docker).
+/* global bvToast */
 import { chromium } from "playwright";
 const BASE = process.env.BASE;
 const OUT = "/out";
@@ -13,7 +14,7 @@ for (const scheme of ["light", "dark"]) {
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
-  const snap = async (loc, name, pad = 0) => {
+  const snap = async (loc, name) => {
     await loc.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.waitForTimeout(350);
     await loc.screenshot({ path: `${OUT}/${scheme}-${name}.png` });

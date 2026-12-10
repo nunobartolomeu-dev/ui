@@ -1,0 +1,52 @@
+// Stylelint for src/*.css: the standard config, plus "no literal colours outside src/tokens.css" (the theme contract).
+// Rules switched off below fight the kit's deliberate compact style; we don't rewrite components for them.
+const colourProps = [
+  "/color$/", "fill", "stroke", // whole-value colour properties; shorthands (border, box-shadow...) are covered by the literal-colour rule below
+];
+
+export default {
+  extends: ["stylelint-config-standard"],
+  plugins: ["stylelint-declaration-strict-value"],
+  rules: {
+    "scale-unlimited/declaration-strict-value": [colourProps, {
+      ignoreValues: ["transparent", "currentColor", "inherit", "initial", "unset", "none", "auto", "0", "revert", "revert-layer"],
+      ignoreFunctions: true, // var(), color-mix(), light-dark() are fine; literals inside them are caught by the colour-literal rule below
+      disableFix: true,
+      message: "Colours are tokens: use var(--bv-*) (literals live in src/tokens.css only)",
+    }],
+    // literal colours anywhere in a value (also inside color-mix() etc.): the old grep, now a rule
+    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/"] }, { message: "Literal colour: use a token (literals live in src/tokens.css only)" }],
+    // compact one-line rules and flat blocks are the kit style
+    "declaration-block-single-line-max-declarations": null,
+    "declaration-empty-line-before": null,
+    "rule-empty-line-before": null,
+    "comment-empty-line-before": null,
+    "at-rule-empty-line-before": null,
+    "custom-property-empty-line-before": null,
+    // short hex, legacy rgb()/alpha notation, keyword case: tokens are written for brevity
+    "color-function-notation": null,
+    "alpha-value-notation": null,
+    "color-hex-length": null,
+    "value-keyword-case": null,
+    "shorthand-property-no-redundant-values": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    // BEM-ish names (bv-card__title--x) and --bv-* tokens are the public naming
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    // @import "x.css" string form is what lightningcss bundling uses
+    "import-notation": null,
+    "media-feature-range-notation": null,
+    "selector-not-notation": null,
+    "no-descending-specificity": null,
+    // vendor prefixes are kept on purpose for older engines; some selectors are split on purpose to keep cascade order
+    "property-no-vendor-prefix": null,
+    "value-no-vendor-prefix": null,
+    "no-duplicate-selectors": null,
+    // @property initial-value: 0px keeps the <length> syntax explicit
+    "length-zero-no-unit": null,
+  },
+  overrides: [
+    { files: ["src/tokens.css"], rules: { "scale-unlimited/declaration-strict-value": null, "declaration-property-value-disallowed-list": null } },
+  ],
+};
