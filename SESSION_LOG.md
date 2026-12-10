@@ -100,3 +100,8 @@ What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, la
 - Why: user asked for each extension to be checked element by element against the kit.
 - Decided: F1Lights keeps its genuine F1 look (user, reverted my kit commit). Icons, in-page toast, swatch, readouts, copy field stay app-side (user picked only the core set).
 - Open: RedirectBlocker in-page blocking broken in Chromium (#342); ext-pack.py should update the site JSON (#344); user test tasks per extension.
+
+## 2026-12-10 · Kit v1 gate, chunk 1 (#457, #458, #459)
+- What: stylelint (standard + literal-colour rule) and eslint replace the colour grep; `scripts/gate-browser.sh` runs axe (all demo pages, light/dark, presets), AA token contrast and visual regression (`tests/visual/*.png`, 20 baselines, Docker image only; `scripts/update-baselines.sh`). All wired in `scripts/check-local.sh`.
+- Fixes the gate found: carousel track focusable, theme switch labels (empty when data-label-* unset; aria-label when icon-only), shell New order aria-label, selected list row sub-text in ink, quiet-danger button lighter tint (AA in dark).
+- Open: hover/pressed accent states are tested at 3:1 only (olive/mono presets fall short of 4.5); outlines and accent fills have no 3:1 rule.

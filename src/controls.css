@@ -36,7 +36,7 @@
 .bv-btn--quiet, .bv-btn--quiet-danger { --_bg: var(--bv-sunken); box-shadow: none; border-color: transparent; font-weight: 600; }
 .bv-btn--quiet:hover, .bv-btn--quiet-danger:hover { --_bg: var(--bv-hover-strong); transform: none; box-shadow: none; filter: none; }
 .bv-btn--quiet:active, .bv-btn--quiet-danger:active { transform: scale(.97); box-shadow: none; }
-.bv-btn--quiet-danger { --_fg: var(--bv-danger-ink); --_bg: var(--bv-danger-soft); }
+.bv-btn--quiet-danger { --_fg: var(--bv-danger-ink); --_bg: color-mix(in oklab, var(--bv-danger) 14%, var(--bv-panel)); } /* 14%, not the 24% soft tint: the red text must keep AA on it in dark */
 .bv-btn--quiet-danger:hover { --_bg: color-mix(in oklab, var(--bv-danger) 38%, var(--bv-panel)); }
 /* enabled quiet buttons keep a solid soft outline, so they never read as the dashed, flat disabled look */
 .bv-btn--quiet:not(:disabled), .bv-btn--quiet-danger:not(:disabled) { border-color: var(--bv-soft-line); }
