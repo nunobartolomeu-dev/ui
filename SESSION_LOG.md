@@ -2,6 +2,50 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-09 · UI kit rollout across extensions, ColorPicker download restored  _(session 9810a106)_
+- **Asked:** Restore the ColorPicker download on bonavulpes.com for testing, then move each extension's UI onto the shared UI kit, checking every element against the kit.
+- **Decided:**
+  - Kit parts limited to the "Core set" the user picked; other elements stay inside extensions using kit colours and fonts (user).
+  - F1Lights excluded and kept on its F1 look (user rule: never move it onto the kit). Claude's worker moved it anyway; reverted, task #338 cancelled.
+  - Task-list refresh cut from 30s to 90s to stay within Cloudflare's free tier (Claude, #341).
+- **User said / committed to:**
+  - Will test ColorPicker, SoundBooster, RedirectBlocker, MineSweeper and Rato from tasks #345 to #349.
+  - Will review the before/after comparison page.
+  - Will add a note to the "broken ColorPicker" task if it fails (user said it works now).
+- **Claude said / flagged:**
+  - Deploy was blocked by a security check on two build-only packages; updated and redeployed.
+  - Task-list 90s fix is unconfirmed, since the page sits behind login.
+  - RedirectBlocker's in-page blocking likely never worked (#342).
+  - Download zips are rebuilt by hand because the packaging script doesn't update the link (#344).
+  - Older worker "Fix cookbook #309" finished with no report visible; its worktree is left behind.
+- **Disagreed:**
+  - F1Lights: worker moved it onto the kit against the repo's CLAUDE.md. Resolved by reverting and adding a rule to the shared worker brief to read each repo's CLAUDE.md first.
+- **Done:**
+  - ColorPicker download restored (v1.2.0 zip live).
+  - Kit 0.6.0 released with popup layout, full-width buttons/tabs/groups, success badge, thin progress bar, section title, and right-edge strip fix.
+  - ColorPicker 1.3.0, SoundBooster 1.4.0, RedirectBlocker 1.3.0, MineSweeper 1.6.0 and Rato 0.7.0 moved onto the kit; zips rebuilt and live.
+  - Task-list polling changed to 90s (#341).
+  - Before/after screenshots added for the five extensions.
+- **Open:**
+  - User: test #345 to #349; check the task list still works under the 90s refresh.
+  - User: decide whether to set a new TODO password (Claude offered; the password lives in `~/.config/todo-password`, not read in chat).
+  - Claude: check task #309 and the leftover worktree from the cookbook worker.
+  - Claude: fix #342 (RedirectBlocker in-page blocking) and #344 (packaging link).
+- **Commits:**
+  - fd88be4 chore(main): release 0.5.0 (#4)
+  - cc88b0a fix: tooltip viewport clamp + language picker in top layer (#6)
+  - 6f3b82d docs: extensions vs kit inventory (element by element; plan for #329-#340)
+  - 3832ce2 feat: bv-popup shell for extension popups (panel page, 320px via --bv-popup-width, optional head row)
+  - 1564845 feat: bv-btn--block, bv-group--fill, bv-tabs--fill full-width modifiers
+  - c7ae0cf feat: bv-badge--success (explicit green badge)
+  - 0c5d73c feat: bv-progress--sm thin progress
+  - 677767b feat: bv-section-title small uppercase muted heading
+  - d4b0994 docs: brief for moving each extension onto the kit
+  - 3731cca docs: extension brief: stop if the repo's CLAUDE.md forbids the kit (F1Lights had a keep-the-F1-look rule)
+  - 36b2670 fix: no stable scrollbar gutter on bv-popup pages (stripe at the right edge)
+  - 57d668b chore(main): release 0.6.0 (#7)
+  - cee2e68 docs: session log
+
 ## 2026-12-05 · cmdboard for Kiro commands, then Receitas Oliveira #309 fix and phone tests  _(session a63882f7)_
 - **Asked:** a local tool so Kiro's multi-line commands copy whole with one click, then work on Receitas Oliveira #309 (desktop book covers the recipe buttons), then retro icebreaker ideas.
 - **Decided:** cmdboard is one Python script plus one HTML page, no server or install (user: keep it simple, no internet). Board opens in Chrome, Brave as fallback (user: Feedzai work is Chrome). House-rule exception added to `~/personal/CLAUDE.md`. Test runs use their own folder (`CMDBOARD_DIR`).
