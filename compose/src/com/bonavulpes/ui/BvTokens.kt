@@ -200,7 +200,7 @@ data class BvShape(
 
 /** Font roles as CSS declares them (first family is Fredoka for display); BvTheme maps them to bundled/system fonts. */
 object BvFontStacks {
-    const val fontDisplay = ",ui-rounded,,system-ui,-apple-system,,Roboto,sans-serif"
-    const val fontBody = "ui-rounded,,system-ui,-apple-system,,Roboto,sans-serif"
-    const val mono = "ui-monospace,,Menlo,Consolas,monospace"
+    const val fontDisplay = "\"Fredoka\",ui-rounded,\"Nunito\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif"
+    const val fontBody = "ui-rounded,\"Nunito\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif"
+    const val mono = "ui-monospace,\"SF Mono\",Menlo,Consolas,monospace"
 }

@@ -23,6 +23,7 @@ function ev(nodes, mode, seen = []) {
   for (const n of nodes) {
     if (n.type === 'function') parts.push(fn(n, mode, seen));
     else if (n.type === 'word') parts.push(n.value);
+    else if (n.type === 'string') parts.push(valueParser.stringify(n));
     else if (n.type === 'space' || n.type === 'comment') parts.push(' ');
     else if (n.type === 'div') parts.push(n.value);
   }
