@@ -8,3 +8,6 @@ scripts/node.sh npx stylelint "src/*.css" --max-warnings 0 || { echo "stylelint 
 scripts/node.sh npx eslint . --max-warnings 0 || { echo "eslint failed"; exit 1; }
 scripts/build.sh >/dev/null
 scripts/states.sh 2>&1 | grep -q "all checks passed" || { echo "states.sh failed (run scripts/states.sh)"; exit 1; }
+# Accessibility: axe on every demo page (light + dark, presets) and AA contrast over the token pairs.
+scripts/gate-browser.sh a11y > /dev/null 2>&1 || { echo "a11y failed (run scripts/gate-browser.sh a11y)"; exit 1; }
+scripts/gate-browser.sh contrast > /dev/null 2>&1 || { echo "contrast failed (run scripts/gate-browser.sh contrast)"; exit 1; }

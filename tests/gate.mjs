@@ -1,0 +1,119 @@
+// Browser gate (run by scripts/gate-browser.sh inside the Playwright image): axe a11y, token contrast, visual regression.
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+import { parse, wcagContrast, formatHex } from "culori";
+import { PNG } from "pngjs";
+import pixelmatch from "pixelmatch";
+import fs from "node:fs";
+
+const BASE = process.env.BASE, MODE = process.env.MODE || "all", UPDATE = !!process.env.UPDATE;
+const want = (m) => MODE === "all" || MODE === m;
+const SCHEMES = ["light", "dark"];
+const PAGES = fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")).sort();
+const PRESETS = ["", "olive", "mono"]; // only index.html has the preset switcher
+const browser = await chromium.launch();
+let fails = 0;
+const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
+
+async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport, reducedMotion: "reduce", deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => check(false, `${url} page error: ${e.message}`));
+  await page.goto(BASE + url, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  return { ctx, page };
+}
+
+// ---- axe: every demo page, light + dark (+ every preset on the index) ----
+if (want("a11y")) {
+  const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "index.html" ? PRESETS : [""]) {
+    const { ctx, page } = await open(scheme, file);
+    if (preset) await page.evaluate((p) => { document.documentElement.dataset.preset = p; }, preset);
+    const res = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const name = `${scheme} ${file}${preset ? ` [${preset}]` : ""}`;
+    check(res.violations.length === 0, `axe ${name}: ${res.violations.length} violations`);
+    for (const v of res.violations) console.log(`     ${v.id} (${v.impact}): ${v.help}\n${v.nodes.slice(0, 6).map((n) => `       ${n.target.join(" ")}  ${(n.any[0]?.message || n.failureSummary || "").split("\n")[0]}`).join("\n")}${v.nodes.length > 6 ? `\n       ... +${v.nodes.length - 6} more` : ""}`);
+    await ctx.close();
+  }
+}
+
+// ---- contrast: AA over the token text/background pairs, both themes, every preset ----
+if (want("contrast")) {
+  // [foreground token, background token, minimum ratio, what]. 4.5 = AA body text, 3 = AA large text / UI components.
+  const PAIRS = [
+    ["ink", "bg", 4.5], ["ink", "panel", 4.5], ["ink", "raised", 4.5], ["ink", "sunken", 4.5], ["ink", "hover", 4.5], ["ink", "hover-strong", 4.5],
+    ["muted", "bg", 4.5], ["muted", "panel", 4.5], ["muted", "raised", 4.5], ["muted", "sunken", 4.5],
+    ["link", "bg", 4.5], ["link", "panel", 4.5],
+    ["on-accent", "accent", 4.5], ["on-accent", "accent-hover", 3], ["on-accent", "accent-pressed", 3], // transient states, derived by mixing: 3:1 floor (not 4.5 in every preset, see task #459 note)
+    ["ink", "accent-soft", 4.5], ["ink", "warning-soft", 4.5], ["ink", "success-soft", 4.5], ["ink", "danger-soft", 4.5], ["ink", "info-soft", 4.5],
+    ["on-status", "success", 4.5], ["on-status", "warning", 4.5], ["on-status", "danger", 4.5], ["on-status", "info", 4.5],
+    ["success-ink", "panel", 4.5], ["danger-ink", "panel", 4.5],
+    ["on-medal", "gold", 4.5], ["on-medal", "silver", 4.5], ["on-medal", "bronze", 4.5],
+    ["focus", "panel", 3], ["focus", "bg", 3], // outlines (--bv-line) are deliberately black in dark and accent is a fill, so no 3:1 boundary rule for them
+  ];
+  for (const scheme of SCHEMES) for (const preset of PRESETS) {
+    const { ctx, page } = await open(scheme, "index.html");
+    await page.evaluate((p) => { if (p) document.documentElement.dataset.preset = p; }, preset);
+    const names = [...new Set(PAIRS.flatMap(([a, b]) => [a, b]))];
+    const colours = await page.evaluate((ns) => Object.fromEntries(ns.map((n) => {
+      const el = document.body.appendChild(document.createElement("i"));
+      el.style.color = `var(--bv-${n})`;
+      const v = getComputedStyle(el).color; el.remove(); return [n, v];
+    })), names);
+    // a colour with alpha is flattened over the panel it sits on
+    const panel = parse(await page.evaluate(() => { const el = document.body.appendChild(document.createElement("i")); el.style.color = "var(--bv-panel)"; const v = getComputedStyle(el).color; el.remove(); return v; }));
+    const solid = (s) => { const c = parse(s); if (c.alpha === undefined || c.alpha >= 1) return c; return { ...c, alpha: undefined, ...mix(c, panel) }; };
+    const mix = (c, p) => { const a = c.alpha; const rgb = (x) => parse(formatHex(x)); const [cc, pp] = [rgb(c), rgb(p)]; return { mode: "rgb", r: cc.r * a + pp.r * (1 - a), g: cc.g * a + pp.g * (1 - a), b: cc.b * a + pp.b * (1 - a) }; };
+    for (const [fg, bg, min] of PAIRS) {
+      const f = parse(colours[fg]), b = parse(colours[bg]);
+      if (!f || !b) { check(false, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: cannot parse "${colours[fg]}" / "${colours[bg]}"`); continue; }
+      const ratio = wcagContrast(solid(colours[fg]), solid(colours[bg]));
+      check(ratio >= min, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: ${ratio.toFixed(2)} (needs ${min})`);
+    }
+    await ctx.close();
+  }
+}
+
+// ---- visual regression: every demo page, light/dark, phone 390 / desktop 1280, full page ----
+if (want("visual")) {
+  const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
+  const DIR = "/w/tests/visual";
+  const expected = new Set();
+  for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
+    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}.png`;
+    expected.add(name);
+    const { ctx, page } = await open(scheme, file, vp);
+    await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
+    await page.mouse.move(0, 0);
+    // embedded previews (layouts.html) are lazy iframes: load them all and let them settle before the shot
+    await page.evaluate(() => document.querySelectorAll("iframe").forEach((f) => { f.loading = "eager"; }));
+    for (const f of page.frames()) { await f.waitForLoadState("networkidle"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
+    await page.waitForTimeout(800);
+    // content that changes by itself (release version, year) is masked out
+    const buf = await page.screenshot({ fullPage: true, animations: "disabled", mask: [page.locator("#ver, #ver-badge, [data-bv-year]")], maskColor: "#ff00ff" });
+    await ctx.close();
+    const path = `${DIR}/${name}`;
+    if (UPDATE || !fs.existsSync(path)) {
+      if (!UPDATE) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
+      fs.writeFileSync(path, PNG.sync.write(PNG.sync.read(buf), { colorType: 2, deflateLevel: 9 }));
+      console.log(`wrote ${name}`); continue;
+    }
+    const a = PNG.sync.read(fs.readFileSync(path)), b = PNG.sync.read(buf);
+    if (a.width !== b.width || a.height !== b.height) {
+      check(false, `visual ${name}: size ${b.width}x${b.height} differs from baseline ${a.width}x${a.height}`);
+      fs.writeFileSync(`/out/${name}`, buf); continue;
+    }
+    const diff = new PNG({ width: a.width, height: a.height });
+    // any visibly different pixel fails (threshold = per-pixel colour tolerance; a 1px shift of an edge changes pixels far above it)
+    const n = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
+    check(n === 0, `visual ${name}: ${n} pixels differ`);
+    if (n) { fs.writeFileSync(`/out/diff-${name}`, PNG.sync.write(diff)); fs.writeFileSync(`/out/actual-${name}`, buf); }
+  }
+  if (!UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) check(false, `visual: stale baseline ${f} (page removed? run scripts/update-baselines.sh)`);
+  if (UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) fs.unlinkSync(`${DIR}/${f}`);
+}
+
+await browser.close();
+console.log(fails ? `${fails} FAILED` : "all checks passed");
+process.exit(fails ? 1 : 0);

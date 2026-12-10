@@ -61,7 +61,7 @@
     dark: [["path", { d: "M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z" }]],
   };
   window.bvThemeSwitch = (el, { label = "Theme", labels = {}, iconsOnly = false } = {}) => {
-    const names = { system: "System", light: "Light", dark: "Dark", ...labels };
+    const names = { system: labels.system || "System", light: labels.light || "Light", dark: labels.dark || "Dark" }; // data-label-* may be unset (undefined)
     el.replaceChildren();
     el.classList.add("bv-seg"); el.classList.toggle("bv-seg--icons", iconsOnly);
     el.setAttribute("role", "radiogroup"); el.setAttribute("aria-label", label); el.setAttribute("data-bv-theme-switch", "");
@@ -69,7 +69,7 @@
       const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.value = t;
       const l = document.createElement("span"); l.className = "bv-seg__label"; l.textContent = names[t];
       b.append(icon(THEME_ICONS[t]), l);
-      if (iconsOnly) b.title = names[t];
+      if (iconsOnly) { b.title = names[t]; b.setAttribute("aria-label", names[t]); }
       el.append(b);
     }
     apply(get());
@@ -337,6 +337,7 @@
   // ---- carousel dots ----
   const carousel = (c) => {
     const track = c.querySelector(".bv-carousel__track"); if (!track || c.querySelector(".bv-carousel__dots")) return;
+    track.tabIndex = 0; // a scroll container must be reachable by keyboard (arrow keys scroll it)
     const slides = [...track.children]; if (slides.length < 2) return;
     const dots = document.createElement("div"); dots.className = "bv-carousel__dots";
     const mark = (k) => [...dots.children].forEach((b, n) => b.setAttribute("aria-current", String(n === k)));

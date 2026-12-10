@@ -101,6 +101,7 @@ button.bv-list__item:hover, a.bv-list__item:hover { background: var(--bv-hover);
 :is(a, button).bv-list__main:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bv-list__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); margin-inline-start: auto; }
 .bv-list__sub { display: block; font-size: var(--bv-text-sm); color: var(--bv-muted); font-weight: 400; }
+.bv-list__item[aria-current] .bv-list__sub, .bv-list__item[aria-selected="true"] .bv-list__sub { color: var(--bv-ink); } /* muted text fails AA on the selected row */
 .bv-menu { display: grid; padding: .35rem; gap: 2px; background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow); inline-size: max-content; min-inline-size: 12rem; }
 .bv-menu > button, .bv-menu > a { display: flex; align-items: center; gap: .6rem; padding: .5em .75em; border-radius: var(--bv-radius-sm); text-align: start; color: inherit; text-decoration: none; font-weight: 600; transition: background-color var(--bv-fast); }
 .bv-menu > :is(button, a):is(:hover, :focus-visible) { background: var(--bv-accent); color: var(--bv-on-accent); outline: none; }
