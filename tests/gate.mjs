@@ -138,6 +138,208 @@ if (want("visual")) {
   if (UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) fs.unlinkSync(`${DIR}/${f}`);
 }
 
+// ---- layers: every kit rule lives in a cascade layer, so an app's plain (unlayered) CSS wins without !important or specificity fights ----
+if (want("layers")) {
+  const { ctx, page } = await open("light", "index.html");
+  const unlayered = await page.evaluate(() => {
+    const bad = [];
+    let seen = 0;
+    for (const sheet of document.styleSheets) {
+      if (!/\/v1\/bv\.css/.test(sheet.href || "")) continue;
+      for (const r of sheet.cssRules) { seen++; if (r.constructor.name === "CSSStyleRule") bad.push(r.selectorText); }
+    }
+    return seen ? bad : ["(bv.css not found)"];
+  });
+  check(unlayered.length === 0, `layers: no unlayered kit rules${unlayered.length ? ` (${unlayered.slice(0, 5).join(", ")})` : ""}`);
+  const probe = () => page.evaluate(() => {
+    const b = document.querySelector(".bv-btn");
+    const c = document.querySelector(".bv-card");
+    const cs = getComputedStyle(c);
+    const bs = getComputedStyle(b);
+    return { btnRadius: bs.borderTopLeftRadius, btnPad: bs.paddingInlineStart, cardPad: cs.paddingTop, accent: getComputedStyle(document.documentElement).getPropertyValue("--bv-accent").trim() };
+  });
+  const before = await probe();
+  // a "test app": plain selectors of the same specificity as the kit's, no !important
+  await page.addStyleTag({ content: ".bv-btn { border-radius: 0; padding-inline-start: 3.5rem } .bv-card { padding: 3rem } :root { --bv-accent: rgb(1, 2, 3) }" });
+  const after = await probe();
+  check(after.btnRadius === "0px" && after.btnPad !== before.btnPad && after.cardPad === "48px", `layers: app rules override .bv-btn / .bv-card without !important (radius ${before.btnRadius} -> ${after.btnRadius}, card padding ${before.cardPad} -> ${after.cardPad})`);
+  check(after.accent === "rgb(1, 2, 3)", `layers: app :root overrides the --bv-accent token (${before.accent} -> ${after.accent})`);
+  await ctx.close();
+}
+
+// ---- forced colors (Windows high contrast): selected / checked / disabled / focus stay distinguishable, borders stay ----
+if (want("forced")) {
+  const ctx = await browser.newContext({ forcedColors: "active", viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => check(false, `forced page error: ${e.message}`));
+  await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const look = (sel) => page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const c = getComputedStyle(el);
+    return { bg: c.backgroundColor, fg: c.color, border: c.borderTopColor, bw: c.borderTopWidth, outline: c.outlineStyle, ow: c.outlineWidth };
+  }, sel);
+  const differs = (a, b) => a && b && (a.bg !== b.bg || a.fg !== b.fg || a.border !== b.border);
+  const PAIRS = [
+    ["pressed button", ".bv-btn[aria-pressed='true']", ".bv-btn:not([aria-pressed='true']):not(.bv-btn--primary):not(:disabled)"],
+    ["selected tab", ".bv-tab[aria-selected='true']", ".bv-tab:not([aria-selected='true'])"],
+    ["checked checkbox", "input[type=checkbox]:not(.bv-switch):checked", "input[type=checkbox]:not(.bv-switch):not(:checked):not(:disabled)"],
+    ["switch on/off", ".bv-switch:checked", ".bv-switch:not(:checked)"],
+    ["disabled button", ".bv-btn:disabled", ".bv-btn:not(:disabled):not(.bv-btn--primary):not([aria-pressed='true'])"],
+    ["disabled checkbox", "input[type=checkbox]:disabled", "input[type=checkbox]:not(:disabled):not(:checked)"],
+  ];
+  for (const [name, a, b] of PAIRS) {
+    const [x, y] = [await look(a), await look(b)];
+    check(!!x && !!y && differs(x, y), `forced ${name}: states differ (${x ? `${x.bg}/${x.fg}/${x.border}` : "missing"} vs ${y ? `${y.bg}/${y.fg}/${y.border}` : "missing"})`);
+  }
+  for (const sel of [".bv-btn", ".bv-card", "input.bv-input, input:not([type])", "select"]) {
+    const x = await look(sel);
+    check(!!x && x.bw !== "0px" && x.border !== "rgba(0, 0, 0, 0)", `forced border visible on ${sel} (${x?.bw} ${x?.border})`);
+  }
+  for (const sel of [".bv-btn", "input:not([type=checkbox]):not([type=radio]):not([type=range])", ".bv-tab", ".bv-switch"]) {
+    await page.focus(sel);
+    await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); // make it :focus-visible
+    const x = await look(`${sel}:focus-visible`);
+    check(!!x && x.outline !== "none" && x.ow !== "0px", `forced focus ring on ${sel} (${x ? `${x.outline} ${x.ow}` : "not focus-visible"})`);
+  }
+  await page.screenshot({ path: "/out/forced-index.png", fullPage: true });
+  await ctx.close();
+}
+
+// ---- anchor: menus and tooltips sit where they should, natively (anchor positioning) and through the bv.js fallback; container queries in a narrow slot ----
+if (want("anchor")) {
+  const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+  for (const mode of ["native", "fallback"]) for (const dir of ["ltr", "rtl"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, reducedMotion: "reduce" });
+    // the fallback run pretends the browser has no anchor positioning, so bv.js does the placement
+    if (mode === "fallback") await ctx.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => (/position-area|anchor-scope/.test(String(a[0])) ? false : s(...a)); });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => check(false, `anchor page error: ${e.message}`));
+    await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+    await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
+    const tag = `${mode}/${dir}`;
+    // menu: opens under its button (start edges aligned) and flips above when the button is at the bottom of the screen
+    const inv = page.locator("[popovertarget]").first();
+    const menuId = await inv.getAttribute("popovertarget");
+    await inv.scrollIntoViewIfNeeded();
+    await inv.evaluate((el) => { el.scrollIntoView({ block: "center" }); });
+    await inv.click();
+    await page.waitForTimeout(250);
+    const geo = () => page.evaluate((id) => { const m = document.getElementById(id); const b = document.querySelector(`[popovertarget="${id}"]`); const r = m.getBoundingClientRect(); const q = b.getBoundingClientRect(); return { m: [r.left, r.right, r.top, r.bottom], b: [q.left, q.right, q.top, q.bottom], anchored: m.dataset.bvAnchored !== undefined, w: innerWidth, h: innerHeight }; }, menuId);
+    let g = await geo();
+    check(g.anchored === (mode === "native"), `anchor ${tag}: menu ${mode === "native" ? "uses" : "does not use"} native anchoring`);
+    check(near(g.m[2], g.b[3] + 6, 3) && near(dir === "rtl" ? g.m[1] : g.m[0], dir === "rtl" ? g.b[1] : g.b[0], 3), `anchor ${tag}: menu opens under its button, start edges aligned (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
+    await page.keyboard.press("Escape");
+    await inv.evaluate((el) => { const sp = document.createElement("div"); sp.style.height = "3000px"; document.body.append(sp); const r = el.getBoundingClientRect(); scrollBy(0, r.bottom - innerHeight + 20); });
+    await inv.click();
+    await page.waitForTimeout(250);
+    g = await geo();
+    check(g.m[3] <= g.b[2] + 1 && g.m[2] >= 0, `anchor ${tag}: menu flips above a button at the bottom edge (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
+    await page.keyboard.press("Escape");
+    // tooltip: centred above its element, and kept inside the viewport when the element hugs the left/right edge.
+    // The ::after has no box to query, so the host is made invisible and the dark tip is found in a screenshot.
+    for (const edge of ["mid", "left", "right"]) {
+      const host = await page.evaluate((e) => {
+        const el = document.getElementById("tip-probe") || document.querySelector("[data-bv-tip]");
+        el.id = "tip-probe";
+        for (const c of document.body.children) if (c !== el && c.tagName !== "SCRIPT") c.style.visibility = "hidden";
+        document.body.append(el);
+        document.body.style.background = "#fff"; document.documentElement.style.background = "#fff";
+        el.style.cssText = `position:fixed;top:300px;visibility:visible;background:none;border:0;box-shadow:none;color:transparent;${e === "mid" ? "left:600px" : e === "left" ? "left:2px" : "right:2px"}`;
+        return el.getBoundingClientRect().toJSON();
+      }, edge);
+      await page.locator("#tip-probe").hover();
+      await page.waitForTimeout(500);
+      const png = PNG.sync.read(await page.screenshot({ animations: "disabled" }));
+      let x0 = 1e9;
+      let x1 = -1;
+      let y0 = 1e9;
+      let y1 = -1;
+      for (let y = 0; y < png.height; y++) for (let x = 0; x < png.width; x++) {
+        const i = (y * png.width + x) * 4;
+        if (png.data[i] + png.data[i + 1] + png.data[i + 2] < 240) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      }
+      const found = x1 >= 0;
+      const hc = (host.left + host.right) / 2;
+      const aboveHost = y1 <= host.top + 1;
+      const inside = x0 >= 0 && x1 <= png.width - 1;
+      const centred = edge !== "mid" || near((x0 + x1) / 2, hc, 3);
+      check(found && aboveHost && inside && centred, `anchor ${tag}: tooltip (${edge}) above its element, inside the viewport${edge === "mid" ? ", centred" : ""} (tip x ${x0}..${x1}, y ${y0}..${y1}; host ${Math.round(host.left)}..${Math.round(host.right)}, top ${host.top})`);
+      await page.mouse.move(0, 0);
+    }
+    await ctx.close();
+  }
+  // container queries: a 280px slot stacks the wide card and shrinks the stat value; the same stat in the page keeps its size
+  const { ctx, page } = await open("light", "index.html");
+  const slot = await page.evaluate(() => {
+    const s = document.getElementById("narrow-slot");
+    const card = s.querySelector(".bv-card--wide");
+    const media = card.querySelector(".bv-card__media");
+    const v = (el) => Number.parseFloat(getComputedStyle(el).fontSize);
+    const val = s.querySelector(".bv-stat__value");
+    const narrow = v(val);
+    const keep = s.style.inlineSize;
+    s.style.inlineSize = "30rem";
+    const wide = v(val);
+    s.style.inlineSize = keep;
+    return { slotW: s.getBoundingClientRect().width, cols: getComputedStyle(card).gridTemplateColumns.split(" ").length, mediaW: media.getBoundingClientRect().width, cardW: card.getBoundingClientRect().width, statFont: narrow, pageStatFont: wide, overflow: s.scrollWidth - s.clientWidth };
+  });
+  check(slot.slotW === 280 && slot.cols === 1 && slot.mediaW > slot.cardW * 0.8, `container: wide card stacks in a 280px slot (cols ${slot.cols}, media ${Math.round(slot.mediaW)} of ${Math.round(slot.cardW)})`);
+  check(slot.statFont < slot.pageStatFont && slot.overflow <= 0, `container: stat value shrinks in the slot (${slot.statFont}px vs ${slot.pageStatFont}px when wide), no overflow`);
+  await ctx.close();
+}
+
+// ---- motion: with prefers-reduced-motion every transition is 0s and every animation is off (busy spinners may keep a slow >= 3s turn) ----
+if (want("motion")) {
+  for (const file of PAGES) {
+    const { ctx, page } = await open("light", file);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const secs = (v) => v.split(",").map((s) => Number.parseFloat(s) * (s.trim().endsWith("ms") ? 0.001 : 1));
+      for (const el of document.querySelectorAll("*")) for (const pseudo of [null, "::before", "::after"]) {
+        const c = getComputedStyle(el, pseudo);
+        const delayOnly = c.transitionDuration.split(",").every((s) => Number.parseFloat(s) === 0);
+        if (!delayOnly) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")}${pseudo || ""} transition ${c.transitionDuration}`);
+        const names = c.animationName.split(",").map((s) => s.trim());
+        const durs = secs(c.animationDuration);
+        names.forEach((n, i) => { if (n !== "none" && c.animationTimeline === "auto" && durs[i % durs.length] > 0 && durs[i % durs.length] < 3) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")}${pseudo || ""} animation ${n} ${durs[i % durs.length]}s`); });
+        if (!pseudo && c.scrollBehavior === "smooth") out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")} scroll-behavior smooth`);
+      }
+      return [...new Set(out)];
+    });
+    check(bad.length === 0, `motion ${file}: reduced motion leaves ${bad.length} moving things${bad.length ? ` (${bad.slice(0, 4).join("; ")})` : ""}`);
+    await ctx.close();
+  }
+}
+
+// ---- rtl: dir=rtl on every demo page: no new horizontal overflow, boxes mirror, screenshots to inspect (OUT/rtl-*.png) ----
+if (want("rtl")) {
+  const SEL = ".bv-btn, .bv-card, .bv-stat, .bv-input, .bv-tab, .bv-switch, .bv-badge, .bv-list__item, .bv-menu, .bv-alert, .bv-table-wrap";
+  for (const file of PAGES) {
+    const shapes = {};
+    for (const dir of ["ltr", "rtl"]) {
+      const { ctx, page } = await open("light", file);
+      await page.evaluate((d) => { document.documentElement.dir = d; document.documentElement.lang = d === "rtl" ? "ar" : "en"; }, dir);
+      await page.waitForTimeout(150);
+      shapes[dir] = await page.evaluate((sel) => ({
+        w: document.documentElement.scrollWidth,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        boxes: [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().width < 900).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top]; }),
+      }), SEL);
+      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${file.replace(/\.html$/, "")}.png`, fullPage: true });
+      await ctx.close();
+    }
+    const { ltr, rtl } = shapes;
+    check(rtl.overflow <= ltr.overflow, `rtl ${file}: no extra horizontal overflow (ltr ${ltr.overflow}, rtl ${rtl.overflow})`);
+    // boxes that are not wrapped text should mirror: left in LTR == viewport width - right in RTL
+    const n = Math.min(ltr.boxes.length, rtl.boxes.length);
+    let mirrored = 0;
+    for (let i = 0; i < n; i++) if (Math.abs(ltr.boxes[i][0] - (rtl.w - rtl.boxes[i][1])) <= 2) mirrored++;
+    check(n > 0 && ltr.boxes.length === rtl.boxes.length && mirrored / n >= 0.9, `rtl ${file}: ${mirrored}/${n} component boxes mirror their LTR position`);
+  }
+}
+
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);

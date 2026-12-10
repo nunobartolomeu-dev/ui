@@ -34,6 +34,14 @@
 .bv-menu[popover]:not(:popover-open) { display: none; } /* .bv-menu's display: grid would otherwise keep a closed menu on the page, invisible but catching clicks */
 .bv-menu[popover]:popover-open { opacity: 1; translate: 0; }
 @starting-style { .bv-menu[popover]:popover-open { opacity: 0; translate: 0 -.25rem; } }
+/* native anchor positioning: bv.js names the invoker and sets data-bv-anchored; the browser places the list under it (start edge
+   aligned, mirrored in RTL), flips above / to the other side when there is no room, and tracks scrolling. Otherwise bv.js places it by hand. */
+@supports (position-area: block-end) {
+  :is(.bv-menu[popover], .bv-lang__list)[data-bv-anchored] {
+    position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block: calc(6 * var(--bv-u)); inset: auto;
+  }
+}
 .bv-menu > :is(button, a) > svg { flex: none; inline-size: 1.1rem; block-size: 1.1rem; }
 .bv-menu > .bv-menu__danger { color: var(--bv-danger-ink); }
 .bv-menu > .bv-menu__danger:is(:hover, :focus-visible) { background: var(--bv-danger); color: var(--bv-on-status); }

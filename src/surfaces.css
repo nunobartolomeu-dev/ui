@@ -20,6 +20,8 @@ a.bv-card:active, .bv-card--interactive:active { transform: translate(var(--bv-p
 .bv-card--yellow { --_c: var(--bv-warning); --_tint: var(--bv-warning-soft); }
 .bv-card__title { font-family: var(--bv-font-display); font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
 .bv-card__media { margin: calc(var(--bv-space-4) * -1) calc(var(--bv-space-4) * -1) 0; aspect-ratio: 16 / 9; object-fit: cover; inline-size: calc(100% + var(--bv-space-4) * 2); max-inline-size: none; border-radius: calc(var(--bv-radius-lg) - calc(2 * var(--bv-u))) calc(var(--bv-radius-lg) - calc(2 * var(--bv-u))) 0 0; border-block-end: var(--bv-border-soft); }
+/* the wide card queries its parent, so the parent becomes a container (the card cannot query itself) */
+:has(> .bv-card--wide) { container-type: inline-size; }
 @container (min-width: 30rem) {
   .bv-card--wide { grid-template-columns: 10rem 1fr; column-gap: var(--bv-space-4); }
   .bv-card--wide > .bv-card__media { grid-row: 1 / span 4; margin: 0; inline-size: 100%; aspect-ratio: 1; border: var(--bv-border-soft); border-radius: var(--bv-radius); }
@@ -81,8 +83,10 @@ a.bv-tag:hover, button.bv-tag:hover { color: var(--bv-ink); border-color: var(--
 
 /* ---------- stat card ---------- */
 .bv-stat { background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); padding: calc(var(--bv-card-pad) * .75) var(--bv-card-pad); display: grid; gap: .1rem; }
+.bv-stat { container-type: inline-size; } /* tile content answers to the tile width, not the screen */
 .bv-stat__label { font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-muted); }
 .bv-stat__value { font-family: var(--bv-font-display); font-size: 2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+@container (max-width: 15rem) { .bv-stat__value { font-size: 1.5rem; } }
 .bv-stat__delta { font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-success-ink); }
 .bv-stat__delta--down { color: var(--bv-danger-ink); }
 

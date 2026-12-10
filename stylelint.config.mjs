@@ -9,13 +9,15 @@ export default {
   plugins: ["stylelint-declaration-strict-value"],
   rules: {
     "scale-unlimited/declaration-strict-value": [colourProps, {
-      ignoreValues: ["transparent", "currentColor", "inherit", "initial", "unset", "none", "auto", "0", "revert", "revert-layer"],
+      ignoreValues: ["/^(Canvas|CanvasText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|GrayText|LinkText|Mark|MarkText)$/", "transparent", "currentColor", "inherit", "initial", "unset", "none", "auto", "0", "revert", "revert-layer"],
       ignoreFunctions: true, // var(), color-mix(), light-dark() are fine; literals inside them are caught by the colour-literal rule below
       disableFix: true,
       message: "Colours are tokens: use var(--bv-*) (literals live in src/tokens.css only)",
     }],
     // literal colours anywhere in a value (also inside color-mix() etc.): the old grep, now a rule
-    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/"] }, { message: "Literal colour or px size: use a token (calc(N * var(--bv-u)) for px; literals live in src/tokens.css only)" }],
+    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/"], "/^(text-align|float|clear)$/": ["/^(left|right)$/"] }, { message: "Literal colour or px size (use a token; px = calc(N * var(--bv-u)); literals live in src/tokens.css only), or text-align/float/clear left|right (use start|end)" }],
+    // RTL: logical properties only (inset-inline-*, margin-inline-*, border-start-start-radius...), no physical left/right
+    "property-disallowed-list": [["/^(margin|padding|scroll-margin|scroll-padding)-(left|right)$/", "/^border-(left|right)(-|$)/", "/^border-(top|bottom)-(left|right)-radius$/", "left", "right"], { message: "Physical left/right property: use the logical one (margin-inline-start, inset-inline-end, border-start-start-radius...) so RTL mirrors" }],
     // compact one-line rules and flat blocks are the kit style
     "declaration-block-single-line-max-declarations": null,
     "declaration-empty-line-before": null,
