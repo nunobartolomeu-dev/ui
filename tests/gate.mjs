@@ -5,6 +5,7 @@ import { parse, wcagContrast } from "culori";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import fs from "node:fs";
+import crypto from "node:crypto";
 
 const BASE = process.env.BASE;
 const MODE = process.env.MODE || "all";
@@ -99,13 +100,27 @@ if (want("scale")) {
 }
 
 // ---- visual regression: every demo page, light/dark, phone 390 / desktop 1280, full page ----
-if (want("visual")) {
+// Baselines are NOT images: tests/visual/manifest.json holds a sha1 of the raw pixels of every 256px-high strip of each
+// screenshot (a few KB instead of 15MB of PNGs; a change of a single pixel changes its strip's hash, so it fails).
+// On a failure the failing strips (y ranges) are printed and the screenshot is written to the out dir; if a local copy of the
+// old screenshot exists (every UPDATE writes them under <out>/baselines) a diff image is written too.
+async function visualMode() {
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
-  const DIR = "/w/tests/visual";
-  const expected = new Set();
+  const STRIP = 256;
+  const MANIFEST = "/w/tests/visual/manifest.json";
+  const old = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")) : {};
+  const next = {};
+  const stripHashes = (png) => {
+    const rowBytes = png.width * 4; const out = [];
+    for (let y = 0; y < png.height; y += STRIP) {
+      const end = Math.min(png.height, y + STRIP);
+      out.push(crypto.createHash("sha1").update(png.data.subarray(y * rowBytes, end * rowBytes)).digest("hex").slice(0, 12));
+    }
+    return out;
+  };
+  fs.mkdirSync("/out/baselines", { recursive: true });
   for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
-    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}.png`;
-    expected.add(name);
+    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}`;
     const { ctx, page } = await open(scheme, file, vp);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await page.mouse.move(0, 0);
@@ -116,27 +131,34 @@ if (want("visual")) {
     // content that changes by itself (release version, year) is masked out
     const buf = await page.screenshot({ fullPage: true, animations: "disabled", mask: [page.locator("#ver, #ver-badge, [data-bv-year]")], maskColor: "#ff00ff" });
     await ctx.close();
-    const path = `${DIR}/${name}`;
-    if (UPDATE || !fs.existsSync(path)) {
-      if (!UPDATE) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
-      fs.writeFileSync(path, PNG.sync.write(PNG.sync.read(buf), { deflateLevel: 9 }));
-      console.log(`wrote ${name}`); continue;
+    const png = PNG.sync.read(buf);
+    const entry = { width: png.width, height: png.height, strips: stripHashes(png) };
+    next[name] = entry;
+    if (UPDATE) { fs.writeFileSync(`/out/baselines/${name}.png`, buf); console.log(`wrote ${name} (${entry.strips.length} strips)`); continue; }
+    const base = old[name];
+    if (!base) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
+    if (base.width !== entry.width || base.height !== entry.height) {
+      check(false, `visual ${name}: size ${entry.width}x${entry.height} differs from baseline ${base.width}x${base.height}`);
+      fs.writeFileSync(`/out/actual-${name}.png`, buf); continue;
     }
-    const a = PNG.sync.read(fs.readFileSync(path));
-    const b = PNG.sync.read(buf);
-    if (a.width !== b.width || a.height !== b.height) {
-      check(false, `visual ${name}: size ${b.width}x${b.height} differs from baseline ${a.width}x${a.height}`);
-      fs.writeFileSync(`/out/${name}`, buf); continue;
+    const bad = entry.strips.flatMap((h, i) => (h === base.strips[i] ? [] : [i]));
+    check(!bad.length, `visual ${name}: ${bad.length ? `strips differ at y=${bad.map((i) => `${i * STRIP}-${Math.min(png.height, (i + 1) * STRIP)}`).join(", ")}` : "identical"}`);
+    if (!bad.length) continue;
+    fs.writeFileSync(`/out/actual-${name}.png`, buf);
+    const cached = `/out/baselines/${name}.png`;
+    if (fs.existsSync(cached)) {
+      const a = PNG.sync.read(fs.readFileSync(cached));
+      if (a.width === png.width && a.height === png.height) {
+        const diff = new PNG({ width: a.width, height: a.height });
+        pixelmatch(a.data, png.data, diff.data, a.width, a.height, { threshold: 0 });
+        fs.writeFileSync(`/out/diff-${name}.png`, PNG.sync.write(diff));
+      }
     }
-    const diff = new PNG({ width: a.width, height: a.height });
-    // any visibly different pixel fails (threshold = per-pixel colour tolerance; a 1px shift of an edge changes pixels far above it)
-    const n = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
-    check(n === 0, `visual ${name}: ${n} pixels differ`);
-    if (n) { fs.writeFileSync(`/out/diff-${name}`, PNG.sync.write(diff)); fs.writeFileSync(`/out/actual-${name}`, buf); }
   }
-  if (!UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) check(false, `visual: stale baseline ${f} (page removed? run scripts/update-baselines.sh)`);
-  if (UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) fs.unlinkSync(`${DIR}/${f}`);
+  if (UPDATE) fs.writeFileSync(MANIFEST, `${JSON.stringify(next, null, 1)}\n`);
+  else for (const n of Object.keys(old)) if (!next[n]) check(false, `visual: stale baseline ${n} (page removed? run scripts/update-baselines.sh)`);
 }
+if (want("visual")) await visualMode();
 
 // ---- layers: every kit rule lives in a cascade layer, so an app's plain (unlayered) CSS wins without !important or specificity fights ----
 if (want("layers")) {

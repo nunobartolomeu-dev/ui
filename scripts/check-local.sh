@@ -23,6 +23,6 @@ scripts/gate-browser.sh motion > /dev/null 2>&1 || { echo "reduced-motion failed
 scripts/gate-browser.sh rtl > /dev/null 2>&1 || { echo "rtl failed (run scripts/gate-browser.sh rtl; screenshots in ~/.cache/review/ui-gate/rtl-*.png)"; exit 1; }
 # Menus/tooltips placement (native anchor positioning and the bv.js fallback), container queries in a 280px slot.
 scripts/gate-browser.sh anchor > /dev/null 2>&1 || { echo "anchor/container failed (run scripts/gate-browser.sh anchor)"; exit 1; }
-# Visual regression: every demo page x light/dark x phone/desktop against tests/visual/*.png (diff images in ~/.cache/review/ui-gate).
+# Visual regression: every demo page x light/dark x phone/desktop against the pixel-hash manifest tests/visual/manifest.json (diff images in ~/.cache/review/ui-gate).
 # Intended change? scripts/update-baselines.sh, look at the PNGs, commit them.
 scripts/gate-browser.sh visual > /dev/null 2>&1 || { echo "visual regression failed (run scripts/gate-browser.sh visual; diffs in ~/.cache/review/ui-gate)"; exit 1; }

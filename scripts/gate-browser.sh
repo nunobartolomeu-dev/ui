@@ -2,7 +2,7 @@
 # Browser gate in the Playwright image (Docker only): axe a11y, AA contrast over the token pairs, visual regression.
 # Usage: scripts/gate-browser.sh [a11y|contrast|visual|all]   (default all); UPDATE=1 rewrites the visual baselines
 # (use scripts/update-baselines.sh). Needs node_modules (npm ci). Diff images land in ~/.cache/review/ui-gate (OUT=...).
-# Baselines are only valid from this image (same Chromium + fonts + rasteriser): never generate them anywhere else.
+# Baselines (tests/visual/manifest.json: pixel hashes per 256px strip, ~13KB) are only valid from this image (same Chromium + fonts + rasteriser): never generate them anywhere else.
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p tests/visual  # created by us, not by Docker (it would be root-owned)
