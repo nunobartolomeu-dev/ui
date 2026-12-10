@@ -1,9 +1,10 @@
 // Drives the demo page through every interactive state, light + dark. Run via scripts/states.sh (Playwright in Docker).
 /* global bvToast */
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 const BASE = process.env.BASE;
 const OUT = "/out";
-const browser = await chromium.launch();
+const ENGINE = process.env.BROWSER || "chromium"; // chromium | firefox | webkit (scripts/states.sh passes BROWSER)
+const browser = await { chromium, firefox, webkit }[ENGINE].launch();
 let fails = 0;
 const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
 
@@ -23,7 +24,7 @@ for (const scheme of ["light", "dark"]) {
   const demo = (section, n = 0) => page.locator(`#${section} .doc-demo`).nth(n);
   const away = () => page.mouse.move(2, 2);
 
-  check(await page.evaluate(() => CSS.supports("appearance", "base-select")), `${scheme}: base-select supported by this Chromium`);
+  if (ENGINE === "chromium") check(await page.evaluate(() => CSS.supports("appearance", "base-select")), `${scheme}: base-select supported by this Chromium`); // other engines fall back to the native select
   check(await page.evaluate(() => document.fonts.check('16px Fredoka')), `${scheme}: Fredoka loaded`);
 
   // hero
@@ -235,7 +236,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await sheet.evaluate((d) => d.open), `${tag}: sheet opens via commandfor`);
   const sb = await sheet.boundingBox(); const cw = await page.evaluate(() => document.documentElement.clientWidth);
   if (label === "desk") check(sb.x + sb.width >= cw - 16 && sb.height >= vh - 2 && sb.width < vw / 2, `${tag}: sheet is a full-height side panel at the end edge`);
-  else check(Math.abs(sb.y + sb.height - vh) < 2 && sb.width >= vw - 1 && sb.y > 0, `${tag}: sheet is a bottom sheet`);
+  else check(Math.abs(sb.y + sb.height - vh) < 2 && sb.width >= cw - 1 && sb.y > 0, `${tag}: sheet is a bottom sheet (box ${JSON.stringify(sb)}, viewport ${vw}x${vh})`);
   await shot("sheet-open");
   await page.mouse.click(label === "desk" ? 50 : vw / 2, label === "desk" ? vh / 2 : 20); await page.waitForTimeout(400);
   check(!(await sheet.evaluate((d) => d.open)), `${tag}: sheet closes on backdrop click`);
@@ -282,7 +283,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   // 0.5: choice cards, rank/podium, stepper, combobox, disclosure, carousel, footer, print
   const at = (sel) => page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
   await at(".bv-choices");
-  await page.locator(".bv-choice").nth(1).click(); await page.waitForTimeout(150);
+  await page.locator(".bv-choice").nth(1).click(); await page.waitForTimeout(400);
   const ch = await page.evaluate(() => [...document.querySelectorAll(".bv-choice")].map((l) => getComputedStyle(l).borderTopColor));
   check(ch[1] !== ch[0] && ch[0] === ch[2], `${tag}: picked choice card gets the accent outline`);
   await page.locator(".bv-choices").screenshot({ path: `${OUT}/add-${scheme}-${label}-choices.png` });

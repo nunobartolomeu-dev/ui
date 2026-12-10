@@ -1,0 +1,9 @@
+{
+  "_": "Size and layout-shift budget (scripts/gate-browser.sh perf). gzip -9 bytes of the shipped files: limit = size recorded on 2026-12-10 + ~10%. Raising a limit needs a reason in the commit message.",
+  "gzip": {
+    "v1/bv.css": { "recorded": 18597, "limit": 20400 },
+    "v1/bv.js": { "recorded": 8622, "limit": 9500 },
+    "v1/bv-scoped.css": { "recorded": 16037, "limit": 17700 }
+  },
+  "cls": { "limit": 0.01, "skip": ["fonts.html", "layouts.html"], "skip_why": "fonts.html loads third-party webfonts from Google for comparison (swap shifts, network-dependent); layouts.html sizes its preview frames from a script after the first paint (flaky 0.02-0.12): both are demo scaffolds, not kit output" }
+}
