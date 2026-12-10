@@ -1,8 +1,9 @@
-# Thin caller; the logic lives in the kit (nunobartolomeu-dev/kit, moving tag v0): check, deploy dev on push to main,
+# Thin caller (PRs run check only: deploy/release jobs are gated on refs/heads/main); the logic lives in the kit (nunobartolomeu-dev/kit, moving tag v0): check, deploy dev on push to main,
 # release-please PR, deploy prod when that PR is merged. Secrets: scripts/ci-secrets.sh.
 name: ci
 on:
   push: { branches: [main] }
+  pull_request:
   workflow_dispatch:
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: false }
 permissions: { contents: write, pull-requests: write }
