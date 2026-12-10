@@ -138,6 +138,35 @@ if (want("visual")) {
   if (UPDATE) for (const f of fs.readdirSync(DIR)) if (f.endsWith(".png") && !expected.has(f)) fs.unlinkSync(`${DIR}/${f}`);
 }
 
+// ---- layers: every kit rule lives in a cascade layer, so an app's plain (unlayered) CSS wins without !important or specificity fights ----
+if (want("layers")) {
+  const { ctx, page } = await open("light", "index.html");
+  const unlayered = await page.evaluate(() => {
+    const bad = [];
+    let seen = 0;
+    for (const sheet of document.styleSheets) {
+      if (!/\/v1\/bv\.css/.test(sheet.href || "")) continue;
+      for (const r of sheet.cssRules) { seen++; if (r.constructor.name === "CSSStyleRule") bad.push(r.selectorText); }
+    }
+    return seen ? bad : ["(bv.css not found)"];
+  });
+  check(unlayered.length === 0, `layers: no unlayered kit rules${unlayered.length ? ` (${unlayered.slice(0, 5).join(", ")})` : ""}`);
+  const probe = () => page.evaluate(() => {
+    const b = document.querySelector(".bv-btn");
+    const c = document.querySelector(".bv-card");
+    const cs = getComputedStyle(c);
+    const bs = getComputedStyle(b);
+    return { btnRadius: bs.borderTopLeftRadius, btnPad: bs.paddingInlineStart, cardPad: cs.paddingTop, accent: getComputedStyle(document.documentElement).getPropertyValue("--bv-accent").trim() };
+  });
+  const before = await probe();
+  // a "test app": plain selectors of the same specificity as the kit's, no !important
+  await page.addStyleTag({ content: ".bv-btn { border-radius: 0; padding-inline-start: 3.5rem } .bv-card { padding: 3rem } :root { --bv-accent: rgb(1, 2, 3) }" });
+  const after = await probe();
+  check(after.btnRadius === "0px" && after.btnPad !== before.btnPad && after.cardPad === "48px", `layers: app rules override .bv-btn / .bv-card without !important (radius ${before.btnRadius} -> ${after.btnRadius}, card padding ${before.cardPad} -> ${after.cardPad})`);
+  check(after.accent === "rgb(1, 2, 3)", `layers: app :root overrides the --bv-accent token (${before.accent} -> ${after.accent})`);
+  await ctx.close();
+}
+
 await browser.close();
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);

@@ -14,6 +14,8 @@ scripts/states.sh 2>&1 | grep -q "all checks passed" || { echo "states.sh failed
 scripts/gate-browser.sh a11y > /dev/null 2>&1 || { echo "a11y failed (run scripts/gate-browser.sh a11y)"; exit 1; }
 scripts/gate-browser.sh contrast > /dev/null 2>&1 || { echo "contrast failed (run scripts/gate-browser.sh contrast)"; exit 1; }
 scripts/gate-browser.sh scale > /dev/null 2>&1 || { echo "scale failed (run scripts/gate-browser.sh scale)"; exit 1; }
+# Cascade layers: all kit rules are layered (app CSS wins without !important).
+scripts/gate-browser.sh layers > /dev/null 2>&1 || { echo "layers failed (run scripts/gate-browser.sh layers)"; exit 1; }
 # Visual regression: every demo page x light/dark x phone/desktop against tests/visual/*.png (diff images in ~/.cache/review/ui-gate).
 # Intended change? scripts/update-baselines.sh, look at the PNGs, commit them.
 scripts/gate-browser.sh visual > /dev/null 2>&1 || { echo "visual regression failed (run scripts/gate-browser.sh visual; diffs in ~/.cache/review/ui-gate)"; exit 1; }
