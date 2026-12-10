@@ -2,9 +2,11 @@
   color-scheme: light dark;
 
   /* ============ THEME CONTRACT ============
-     Public tokens an app overrides on :root AFTER bv.css (see README "Theming"). Colours take one value (both
-     themes) or light-dark(day, night). Everything else (hover, soft tints, shadows, radii...) derives from these,
-     so overriding just --bv-accent (+ --bv-on-accent) already re-colours the whole kit. */
+     A THEME = the base colours of this block, each given for light AND dark as light-dark(day, night) (the same value
+     twice is fine, and accent/status take one plain value). An app overrides them on :root AFTER bv.css, or per named
+     theme under :root[data-app-theme="x"] (README "Theming"). The scheme-dependent choices live ONLY here (the base
+     colours, --bv-raised and the two tints); every derived token below has one formula built from them, so
+     overriding the base set re-colours the whole kit in both schemes. */
 
   /* surfaces + text: dark = neutral very dark greys (never blue-tinted), black outlines and hard shadows */
   --bv-bg: light-dark(#fff1d6, #17171a);
@@ -12,12 +14,17 @@
   --bv-ink: light-dark(#1d1a16, #f1f0ec);
   --bv-muted: light-dark(#5b5348, #a6a7ad);
   --bv-line: light-dark(#1d1a16, #000); /* outlines, text-on-accent borders */
-  --bv-raised: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel))); /* menus, popovers */
+  --bv-raised: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel))); /* menus, popovers: the panel in light, a neutral lift in dark */
   --bv-sunken: color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel)); /* wells, code, inactive segments */
 
   /* accent: the brand colour. Override --bv-accent and --bv-on-accent (text on it, needs AA contrast) */
   --bv-accent: var(--bv-orange);
   --bv-on-accent: #1d1a16;
+
+  /* what accent/warning washes tint a surface with: the colour itself in light, nothing in dark (a tint of orange/yellow
+     on dark surfaces turns brown; there the colour shows as a bar/stripe and the surface stays neutral) */
+  --bv-tint-accent: light-dark(var(--bv-accent), var(--bv-raised));
+  --bv-tint-warning: light-dark(var(--bv-warning), var(--bv-raised));
 
   /* status colours (same in both themes) and the text that sits on them */
   --bv-success: var(--bv-green);
@@ -59,27 +66,27 @@
   --bv-hover-strong: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel));
   --bv-disabled: color-mix(in oklab, var(--bv-ink) 22%, var(--bv-panel)); /* neutral grey, never accent-tinted */
   --bv-disabled-surface: color-mix(in oklab, var(--bv-ink) 3%, var(--bv-panel));
-  --bv-link: light-dark(color-mix(in oklab, var(--bv-accent) 38%, var(--bv-ink)), color-mix(in oklab, var(--bv-accent) 55%, var(--bv-ink)));
+  --bv-link: color-mix(in oklab, var(--bv-accent) 45%, var(--bv-ink)); /* ink flips with the theme, so one formula serves both */
 
   --bv-accent-hover: color-mix(in oklab, var(--bv-accent) 88%, white);
   --bv-accent-pressed: color-mix(in oklab, var(--bv-accent) 82%, var(--bv-line));
-  --bv-focus: light-dark(color-mix(in oklab, var(--bv-accent) 65%, var(--bv-line)), var(--bv-accent)); /* focus ring: always the accent */
+  --bv-focus: color-mix(in oklab, var(--bv-accent) 65%, var(--bv-ink)); /* focus ring: the accent, pulled toward ink for 3:1 */
   --bv-cream: color-mix(in oklab, var(--bv-accent) 14%, white); /* the white-ish partner of the accent (stripes) */
-  /* soft tints: in dark, accent/warning tints would turn brown, so they are neutral (the colour shows as a bar/stripe) */
-  --bv-accent-soft: light-dark(color-mix(in oklab, var(--bv-accent) 30%, var(--bv-panel)), var(--bv-raised));
-  --bv-warning-soft: light-dark(color-mix(in oklab, var(--bv-warning) 35%, var(--bv-panel)), var(--bv-raised));
+  /* soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) */
+  --bv-accent-soft: color-mix(in oklab, var(--bv-tint-accent) 30%, var(--bv-raised));
+  --bv-warning-soft: color-mix(in oklab, var(--bv-tint-warning) 35%, var(--bv-raised));
   --bv-success-soft: color-mix(in oklab, var(--bv-success) 24%, var(--bv-panel));
   --bv-danger-soft: color-mix(in oklab, var(--bv-danger) 24%, var(--bv-panel));
   --bv-info-soft: color-mix(in oklab, var(--bv-info) 24%, var(--bv-panel));
   /* readable status text on panels (AA) */
-  --bv-success-ink: light-dark(color-mix(in oklab, var(--bv-success) 50%, var(--bv-ink)), var(--bv-success));
-  --bv-danger-ink: light-dark(color-mix(in oklab, var(--bv-danger) 50%, var(--bv-ink)), var(--bv-danger));
+  --bv-success-ink: color-mix(in oklab, var(--bv-success) 50%, var(--bv-ink));
+  --bv-danger-ink: color-mix(in oklab, var(--bv-danger) 50%, var(--bv-ink));
   /* switch */
-  --bv-switch-track: light-dark(var(--bv-sunken), color-mix(in oklab, var(--bv-ink) 14%, var(--bv-panel)));
-  --bv-switch-track-hover: light-dark(var(--bv-hover-strong), color-mix(in oklab, var(--bv-ink) 20%, var(--bv-panel)));
+  --bv-switch-track: color-mix(in oklab, var(--bv-ink) 11%, var(--bv-panel));
+  --bv-switch-track-hover: color-mix(in oklab, var(--bv-ink) 18%, var(--bv-panel));
   --bv-switch-on: var(--bv-success);
-  --bv-switch-knob: light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 85%, var(--bv-panel)));
-  --bv-switch-knob-on: light-dark(var(--bv-panel), var(--bv-ink));
+  --bv-switch-knob: color-mix(in oklab, var(--bv-panel) 20%, white); /* near-white on any track */
+  --bv-switch-knob-on: var(--bv-switch-knob);
 
   /* shape scale */
   --bv-border: var(--bv-border-width) solid var(--bv-edge);

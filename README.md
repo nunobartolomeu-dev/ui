@@ -57,7 +57,19 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 `compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
 
 ## Theming
-Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. Colour tokens take one value (both themes) or `light-dark(day, night)`. Live presets with snippets: the "Theming" section of the demo.
+Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. 
+
+**A theme = the base colours, given for light and dark:** `--bv-bg, --bv-panel, --bv-ink, --bv-muted, --bv-line` (each `light-dark(day, night)`; the same value twice is fine), `--bv-accent` + `--bv-on-accent`, and the status colours (one value). Scheme-dependent choices live only in that base block (`--bv-raised`, `--bv-tint-accent/-warning` included: in dark, accent/warning washes stay neutral and the colour shows as a bar/stripe, never a brown wash). Every derived token (hover, link, focus, soft tints, status ink, switch) has one formula that mixes the base colours, so an app can define a whole theme through the base set alone. `scripts/kit-audit.py` warns when an app sets bg/panel/ink/muted/line as one plain value.
+
+**Named themes:** one block per theme, switched by an attribute (light/dark stays `data-theme` / bv.js).
+```css
+:root[data-app-theme="olive"] {
+  --bv-bg: light-dark(#f3f0df, #151713);  --bv-panel: light-dark(#fbf9ee, #23251e);
+  --bv-ink: light-dark(#262a1b, #ecefe2); --bv-muted: light-dark(#575c47, #a5aa96);
+  --bv-line: light-dark(#262a1b, #000);   --bv-accent: #7f9d3f;  --bv-on-accent: #141a08;
+}
+```
+`document.documentElement.dataset.appTheme = "olive"` (empty = the kit's own look). Live presets with snippets: the "Theming" section of the demo.
 
 | Token | Controls | Default |
 |---|---|---|
