@@ -28,31 +28,31 @@ import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
 import com.bonavulpes.ui.BvChoice
 import com.bonavulpes.ui.BvDivider
-import com.bonavulpes.ui.BvJudgement
-import com.bonavulpes.ui.BvLoadingState
-import com.bonavulpes.ui.BvNoAccessState
-import com.bonavulpes.ui.BvReadOnlyNote
-import com.bonavulpes.ui.BvErrorState
-import com.bonavulpes.ui.BvStat
-import com.bonavulpes.ui.BvTag
-import com.bonavulpes.ui.BvTagKind
-import com.bonavulpes.ui.BvTrend
 import com.bonavulpes.ui.BvEmpty
+import com.bonavulpes.ui.BvErrorState
 import com.bonavulpes.ui.BvErrorText
 import com.bonavulpes.ui.BvFonts
+import com.bonavulpes.ui.BvJudgement
 import com.bonavulpes.ui.BvLanguage
 import com.bonavulpes.ui.BvLanguagePicker
+import com.bonavulpes.ui.BvLoadingState
+import com.bonavulpes.ui.BvNoAccessState
 import com.bonavulpes.ui.BvPageHead
 import com.bonavulpes.ui.BvPodium
 import com.bonavulpes.ui.BvPodiumEntry
 import com.bonavulpes.ui.BvRankRow
+import com.bonavulpes.ui.BvReadOnlyNote
 import com.bonavulpes.ui.BvSettingRow
 import com.bonavulpes.ui.BvSettingsGroup
 import com.bonavulpes.ui.BvSheetContent
 import com.bonavulpes.ui.BvSlider
+import com.bonavulpes.ui.BvStat
 import com.bonavulpes.ui.BvStepper
 import com.bonavulpes.ui.BvSwitch
+import com.bonavulpes.ui.BvTag
+import com.bonavulpes.ui.BvTagKind
 import com.bonavulpes.ui.BvTheme
+import com.bonavulpes.ui.BvTrend
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 
@@ -194,9 +194,25 @@ private fun DataParts(
   BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
     Column(Modifier.fillMaxSize().background(Bv.colors.bg).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        BvStat("Open bugs", "12", Modifier.width(225.dp), delta = "18% fewer than last week", trend = BvTrend.Down, judgement = BvJudgement.Good, verdict = "Better")
+        BvStat(
+          "Open bugs",
+          "12",
+          Modifier.width(225.dp),
+          delta = "18% fewer than last week",
+          trend = BvTrend.Down,
+          judgement = BvJudgement.Good,
+          verdict = "Better",
+        )
         BvStat("Revenue", "\u20ac4 210", Modifier.width(225.dp), delta = "6% more", trend = BvTrend.Up, judgement = BvJudgement.Good)
-        BvStat("Churn", "3.1%", Modifier.width(225.dp), delta = "0.4 pts more", trend = BvTrend.Up, judgement = BvJudgement.Bad, verdict = "Worse")
+        BvStat(
+          "Churn",
+          "3.1%",
+          Modifier.width(225.dp),
+          delta = "0.4 pts more",
+          trend = BvTrend.Up,
+          judgement = BvJudgement.Bad,
+          verdict = "Worse",
+        )
         BvStat("Sessions", "980", Modifier.width(225.dp), delta = "no change", trend = BvTrend.Flat)
       }
       Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -212,12 +228,18 @@ private fun DataParts(
       Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         BvCard(Modifier.width(225.dp)) { BvLoadingState() }
         BvCard(Modifier.width(225.dp)) {
-          BvEmpty("No recipes yet", text = "Add the first one.", action = { BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Add recipe") } })
+          BvEmpty("No recipes yet", text = "Add the first one.", action = {
+            BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Add recipe") }
+          })
         }
         BvCard(Modifier.width(225.dp)) {
-          BvErrorState("We could not load your recipes", text = "The server did not answer. Your data is safe.", reference = "RX-4F2K9", retry = { BvButton(onClick = {}) { Text("Try again") } })
+          BvErrorState("We could not load your recipes", text = "The server did not answer.", reference = "RX-4F2K9", retry = {
+            BvButton(onClick = {}) { Text("Try again") }
+          })
         }
-        BvCard(Modifier.width(225.dp)) { BvNoAccessState("You need the Cook role", text = "This book is shared with cooks only.", who = "Ask Rita, the book owner.") }
+        BvCard(Modifier.width(225.dp)) {
+          BvNoAccessState("You need the Cook role", text = "This book is shared with cooks only.", who = "Ask Rita, the book owner.")
+        }
       }
       BvReadOnlyNote("You can view this book, but not edit it.", who = "Ask Rita for edit access.")
     }

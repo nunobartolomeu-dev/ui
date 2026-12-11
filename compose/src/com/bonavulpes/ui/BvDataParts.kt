@@ -37,7 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Compose twins of the v1 data parts: stat card (CSS `.bv-stat`), the four states (`data-bv-state`, `.bv-skeleton`, `.bv-empty`, `.bv-state--note`), honest-data tags (`.bv-tag--demo|--ai`).
+// Compose twins of the v1 data parts: stat card (CSS `.bv-stat`), the four states (`data-bv-state`, `.bv-skeleton`, `.bv-empty`),
+// the read-only note (`.bv-state--note`) and honest-data tags (`.bv-tag--demo|--ai`).
 
 enum class BvTrend { Up, Down, Flat }
 
@@ -65,7 +66,12 @@ fun BvStat(
       BvJudgement.Neutral -> c.muted
     }
   Column(
-    modifier.background(c.panel, shape).border(BorderStroke(s.borderWidthSoft, c.softLine), shape).padding(horizontal = 20.dp, vertical = 15.dp),
+    modifier
+      .background(
+        c.panel,
+        shape,
+      ).border(BorderStroke(s.borderWidthSoft, c.softLine), shape)
+      .padding(horizontal = 20.dp, vertical = 15.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
     Text(label, color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -74,9 +80,38 @@ fun BvStat(
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Canvas(Modifier.size(9.dp, 9.dp)) {
           when (trend) {
-            BvTrend.Up -> drawPath(Path().apply { moveTo(size.width / 2, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close() }, tone)
-            BvTrend.Down -> drawPath(Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, tone)
-            BvTrend.Flat -> drawRoundRect(tone, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * .4f), size = Size(size.width, size.height * .2f))
+            BvTrend.Up ->
+              drawPath(
+                Path().apply {
+                  moveTo(size.width / 2, 0f)
+                  lineTo(size.width, size.height)
+                  lineTo(0f, size.height)
+                  close()
+                },
+                tone,
+              )
+            BvTrend.Down ->
+              drawPath(
+                Path().apply {
+                  moveTo(0f, 0f)
+                  lineTo(size.width, 0f)
+                  lineTo(size.width / 2, size.height)
+                  close()
+                },
+                tone,
+              )
+            BvTrend.Flat ->
+              drawRoundRect(
+                tone,
+                topLeft =
+                  androidx.compose.ui.geometry
+                    .Offset(0f, size.height * .4f),
+                size =
+                  Size(
+                    size.width,
+                    size.height * .2f,
+                  ),
+              )
           }
         }
         Text(if (verdict == null) delta else "$delta · $verdict", color = tone, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -97,13 +132,24 @@ fun BvTag(
   val c = Bv.colors
   val s = Bv.shape
   val shape = RoundedCornerShape(s.radiusPill)
-  val outline = if (kind == BvTagKind.Ai) c.info else if (kind == BvTagKind.Demo) c.muted else c.softLine
+  val outline =
+    if (kind == BvTagKind.Ai) {
+      c.info
+    } else if (kind == BvTagKind.Demo) {
+      c.muted
+    } else {
+      c.softLine
+    }
   val bg = if (kind == BvTagKind.Ai) c.infoSoft else Color.Transparent
   val base = modifier.background(bg, shape)
   val framed =
     if (kind == BvTagKind.Demo) {
       base.drawBehind {
-        drawRoundRect(outline, cornerRadius = CornerRadius(size.height / 2), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))))
+        drawRoundRect(
+          outline,
+          cornerRadius = CornerRadius(size.height / 2),
+          style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))),
+        )
       }
     } else {
       base.border(BorderStroke(s.borderWidthSoft, outline), shape)
@@ -173,7 +219,19 @@ fun BvNoAccessState(
   text: String? = null,
   who: String? = null,
 ) {
-  BvEmpty(title, modifier, text = text, action = if (who == null) null else ({ Text(who, color = Bv.colors.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }))
+  BvEmpty(
+    title,
+    modifier,
+    text = text,
+    action =
+      if (who ==
+        null
+      ) {
+        null
+      } else {
+        ({ Text(who, color = Bv.colors.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) })
+      },
+  )
 }
 
 /** One-line note above read-only content (CSS `.bv-state--note`): why it cannot be edited and who to ask. */
@@ -186,7 +244,13 @@ fun BvReadOnlyNote(
   val c = Bv.colors
   val shape = RoundedCornerShape(Bv.shape.radiusBase)
   Row(
-    modifier.fillMaxWidth().background(c.sunken, shape).border(BorderStroke(Bv.shape.borderWidthSoft, c.softLine), shape).padding(horizontal = 14.dp, vertical = 8.dp),
+    modifier
+      .fillMaxWidth()
+      .background(
+        c.sunken,
+        shape,
+      ).border(BorderStroke(Bv.shape.borderWidthSoft, c.softLine), shape)
+      .padding(horizontal = 14.dp, vertical = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Text(text, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
