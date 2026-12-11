@@ -50,7 +50,7 @@
 .bv-datatable tbody tr:has(.bv-datatable__check input:checked) > .bv-datatable__check { border-inline-start-color: var(--bv-accent); }
 .bv-datatable[data-sticky] .bv-table-wrap { max-block-size: var(--bv-datatable-height, 24rem); overflow: auto; }
 .bv-datatable[data-sticky] thead th { position: sticky; inset-block-start: 0; z-index: 1; }
-.bv-th-sort { display: inline-flex; align-items: center; gap: .4em; padding: 0; background: none; border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.bv-th-sort { display: inline-flex; align-items: center; min-block-size: var(--bv-control-sm); gap: .4em; padding: 0; background: none; border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
 .bv-th-sort:hover { color: var(--bv-ink); }
 .bv-th-sort::after { content: ""; border-inline: .3em solid transparent; border-block-start: .45em solid currentColor; opacity: .35; }
 [aria-sort="ascending"] > .bv-th-sort::after { border-block-start: 0; border-block-end: .45em solid currentColor; opacity: 1; }

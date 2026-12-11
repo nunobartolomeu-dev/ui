@@ -1,7 +1,7 @@
 {
  "data-light-phone": {
   "width": 390,
-  "height": 5960,
+  "height": 5981,
   "strips": [
    "d4d903cef083",
    "2e833967061b",
@@ -22,11 +22,11 @@
    "b62ddc7df511",
    "364ba4e7eaeb",
    "6d0f82f1f5d1",
-   "51e6b98f1590",
-   "0eee7d3a99f7",
-   "7f649bd18a0d",
-   "627d44e71c13",
-   "1b30c5e5511d"
+   "9a4fae84e410",
+   "b1a3342c7e80",
+   "27fe08818429",
+   "9c3c337ae6db",
+   "e82d1c23f65b"
   ]
  },
  "fonts-light-phone": {
@@ -231,7 +231,7 @@
  },
  "data-light-desktop": {
   "width": 1280,
-  "height": 4105,
+  "height": 4115,
   "strips": [
    "2e0949335710",
    "c344c10fa0c6",
@@ -245,11 +245,11 @@
    "8cda19f8946f",
    "a67af704aee4",
    "acff188a490a",
-   "a8ab16ff919c",
-   "17a16f27395f",
-   "285ed783ee9f",
-   "ee719548747f",
-   "e96a21b5d7c2"
+   "ab3bfdcc2971",
+   "8810c7a0ea12",
+   "e4f1ca205515",
+   "13212584cc4a",
+   "059aa47ff8fe"
   ]
  },
  "fonts-light-desktop": {
@@ -412,7 +412,7 @@
  },
  "data-dark-phone": {
   "width": 390,
-  "height": 5960,
+  "height": 5981,
   "strips": [
    "c7ecdea60e83",
    "7b08e5ca5c78",
@@ -433,11 +433,11 @@
    "044db0af7f11",
    "9204f182a72e",
    "5aa8024658bf",
-   "7246f8cb9781",
-   "7f8c6c55f48c",
-   "0714b6072550",
-   "540ce029fb51",
-   "beccad615517"
+   "49b29cd517ff",
+   "d2c962e87177",
+   "4473a88d4005",
+   "c061bdda3f78",
+   "7740ef629123"
   ]
  },
  "fonts-dark-phone": {
@@ -642,7 +642,7 @@
  },
  "data-dark-desktop": {
   "width": 1280,
-  "height": 4105,
+  "height": 4115,
   "strips": [
    "852080e16ca6",
    "b8db77e39102",
@@ -656,11 +656,11 @@
    "61cf1cc9bf90",
    "d6e6f7db4f70",
    "3b6d2d56cef4",
-   "a2cd7ba00fb7",
-   "7882a503121e",
-   "1aa480da82b8",
-   "842690f43eb4",
-   "c1adb80e7a87"
+   "bcc1f493a47d",
+   "ac24fc6acd8f",
+   "ffd1b602a960",
+   "32ee583de2a9",
+   "dfc7da86e2dd"
   ]
  },
  "fonts-dark-desktop": {
