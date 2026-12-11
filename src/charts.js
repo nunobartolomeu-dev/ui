@@ -128,7 +128,7 @@ export function draw(/** @type {HTMLElement} */ fig, /** @type {BvChartData} */ 
       });
       return [];
     }
-    const v = S[0].values.map((x) => x ?? 0); const rh = fs * 2.4; const vw = fs * 6.4; const signed = v.some((x) => x < 0); const x0 = lw + (signed ? vw * 0.8 : 0); const x1 = W - vw; H(n * rh + fs * 0.4); const hi = Math.max(...v, 0); const lo = signed ? Math.min(...v, 0) : 0;
+    const v = S[0].values.map((x) => x ?? 0); const rh = fs * 2.4; const vw = type === "funnel" ? fs * 8.4 : fs * 6.4; const signed = v.some((x) => x < 0); const x0 = lw + (signed ? vw * 0.8 : 0); const x1 = W - vw; H(n * rh + fs * 0.4); const hi = Math.max(...v, 0); const lo = signed ? Math.min(...v, 0) : 0;
     const X = (/** @type {number} */ x) => x0 + ((x - lo) / (hi - lo || 1)) * (x1 - x0);
     L.forEach((lab, i) => {
       const y = fs * 0.2 + i * rh; const c = D.rowC[i] || (signed ? (v[i] < 0 ? "bad" : "good") : cOf(0));
