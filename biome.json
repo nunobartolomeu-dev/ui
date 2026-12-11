@@ -1,0 +1,3 @@
+{
+  "files": { "ignore": ["site/v1/bv.js", "site/v1/bv.mjs"] }
+}

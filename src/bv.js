@@ -1,0 +1,559 @@
+/*! Bona Vulpes UI: theme toggle, range fill (--val), toggle groups, dismissible banners/alerts, toasts. Load in <head> to avoid a flash.
+   Theme: [data-bv-theme-toggle] cycles system -> light -> dark. [data-bv-theme-switch] = segmented System/Light/Dark
+   (bvThemeSwitch(el, { label, labels: {system, light, dark}, iconsOnly }) or data-label / data-label-system|light|dark on an empty element).
+   Language picker: bvLangPicker(el, { label, value, options: [{ value, label, flag }] }) (or data-options JSON on [data-bv-lang]);
+   fires "bv-lang-change" (detail.value) on the element. Keep this script in <head>, synchronous: it sets data-theme before first paint.
+   Footer: [data-bv-year] gets the current year.
+   Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
+   Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
+   Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
+   App shell: [data-bv-nav-toggle] button collapses the desktop sidebar to the icon rail (remembered). [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
+   Dialog/sheet: a click on the backdrop of an open .bv-dialog/.bv-sheet closes it (closedby="none" opts out).
+   <button commandfor="id" command="show-modal|close"> works in browsers without native invoker commands.
+   Menu: <button popovertarget="m" aria-haspopup="menu"> + <div class="bv-menu" id="m" popover role="menu"> (role="menuitem" items):
+   placed under its button (flips up when there is no room), arrow keys/Home/End move, picking an item closes it.
+   Stepper: .bv-stepper button[data-bv-step="-1|1"] steps its number input (min/max respected, fires input + change).
+   Combobox: .bv-combo > input[role=combobox] + ul.bv-combo__list[role=listbox] > li[role=option][data-value]: filters while typing
+   (accents/case ignored), arrows + Enter/Esc, click; fires "bv-combo-change" (detail {value, label}) on the .bv-combo.
+   Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
+   message and stays pinned to the bottom when messages are added while you are there.
+   Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
+   bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
+   Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
+/**
+ * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo", value: string, label: string }} BvSelectDetail
+ * @typedef {{ kind: "switch" | "slider" | "stepper" | "toggle", value: boolean | number, name: string }} BvChangeDetail
+ * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" }} BvDismissDetail
+ * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
+ * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
+ * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail> }} BvEventMap
+ * @typedef {"system" | "light" | "dark"} BvTheme
+ * @typedef {{ value: string, label: string, flag?: string }} BvLangOption
+ */
+/** @param {Event} e @returns {HTMLElement} */
+const T = (e) => /** @type {HTMLElement} */ (e.target);
+/** @param {Event} e @param {string} sel @returns {HTMLElement | null} the closest matching ancestor of the event target */
+const up = (e, sel) => /** @type {HTMLElement | null} */ (T(e).closest(sel));
+const g = /** @type {any} */ (window);
+/** Fire a bubbling bv:* CustomEvent from a component element (see the README event table). */
+const emit = (/** @type {Element} */ el, /** @type {string} */ name, /** @type {object} */ detail) => el.dispatchEvent(new CustomEvent(`bv:${name}`, { bubbles: true, detail }));
+const text = (/** @type {Element} */ el) => el.textContent.trim();
+const KEY = "bv-theme";
+const root = document.documentElement;
+const order = ["system", "light", "dark"];
+/** @returns {string} */
+const get = () => { try { return localStorage.getItem(KEY) || "system"; } catch { return "system"; } };
+const apply = (/** @type {string} */ t) => {
+  if (t === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-bv-theme-toggle]"))) {
+    b.dataset.bvTheme = t;
+    b.setAttribute("aria-label", `Theme: ${t} (click to change)`);
+  }
+  for (const g of document.querySelectorAll("[data-bv-theme-switch]")) for (const b of /** @type {NodeListOf<HTMLElement>} */ (g.querySelectorAll("[data-value]"))) {
+    const on = b.dataset.value === t;
+    b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+  }
+};
+const set = (/** @type {string} */ t) => { try { t === "system" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, t); } catch {} apply(t); };
+apply(get());
+document.addEventListener("click", (e) => {
+  if (up(e, "[data-bv-theme-toggle]")) set(order[(order.indexOf(get()) + 1) % 3]);
+});
+const fill = (/** @type {HTMLInputElement} */ r) => r.style.setProperty("--val", ((Number(r.value) - Number(r.min || 0)) / (Number(r.max || 100) - Number(r.min || 0)) * 100).toFixed(2));
+document.addEventListener("input", (e) => { if (T(e).matches?.('input[type="range"]')) fill(/** @type {HTMLInputElement} */ (T(e))); });
+export const bvTheme = { get, set };
+g.bvTheme = bvTheme;
+addEventListener("storage", (e) => { if (e.key === KEY) apply(get()); });
+
+// ---- theme switch (segmented System / Light / Dark) ----
+const SVG = "http://www.w3.org/2000/svg";
+const icon = (/** @type {any[][]} */ d) => {
+  const s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+  s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+  for (const x of d) { const p = document.createElementNS(SVG, x[0]); for (const [k, v] of Object.entries(x[1])) p.setAttribute(k, v); s.append(p); }
+  return s;
+};
+const THEME_ICONS = {
+  system: [["rect", { x: 7, y: 2.5, width: 10, height: 19, rx: 2.5 }], ["path", { d: "M10.5 18.5h3" }]],
+  light: [["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" }]],
+  dark: [["path", { d: "M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z" }]],
+};
+/** Build the segmented System/Light/Dark control inside `el`. */
+export const bvThemeSwitch = (/** @type {HTMLElement} */ el, /** @type {{ label?: string, labels?: { system?: string, light?: string, dark?: string }, iconsOnly?: boolean }} */ { label = "Theme", labels = {}, iconsOnly = false } = {}) => {
+  const names = { system: labels.system || "System", light: labels.light || "Light", dark: labels.dark || "Dark" }; // data-label-* may be unset (undefined)
+  el.replaceChildren();
+  el.classList.add("bv-seg"); el.classList.toggle("bv-seg--icons", iconsOnly);
+  el.setAttribute("role", "radiogroup"); el.setAttribute("aria-label", label); el.setAttribute("data-bv-theme-switch", "");
+  for (const t of order) {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.value = t;
+    const l = document.createElement("span"); l.className = "bv-seg__label"; l.textContent = names[t];
+    b.append(icon(THEME_ICONS[t]), l);
+    if (iconsOnly) { b.title = names[t]; b.setAttribute("aria-label", names[t]); }
+    el.append(b);
+  }
+  apply(get());
+};
+g.bvThemeSwitch = bvThemeSwitch;
+const pickTheme = (/** @type {HTMLElement} */ b) => {
+  const changed = b.dataset.value !== get(); set(b.dataset.value);
+  if (changed) emit(b.parentElement, "select", { kind: "theme", value: b.dataset.value, label: text(b) });
+};
+document.addEventListener("click", (e) => { const b = up(e, "[data-bv-theme-switch] [data-value]"); if (b) pickTheme(/** @type {HTMLElement} */ (b)); });
+document.addEventListener("keydown", (e) => {
+  const b = up(e, "[data-bv-theme-switch] [data-value]");
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!b || !d) return;
+  e.preventDefault();
+  const bs = [...b.parentElement.querySelectorAll("[data-value]")];
+  const n = bs[(bs.indexOf(b) + d + bs.length) % bs.length];
+  pickTheme(/** @type {HTMLElement} */ (n)); /** @type {HTMLElement} */ (n).focus();
+});
+
+// ---- language picker (flag + name dropdown) ----
+const langOpts = (el) => [...el.querySelectorAll('[role="option"]')];
+const flagEl = (code) => { const f = document.createElement("span"); f.className = "bv-flag"; f.dataset.flag = code; f.setAttribute("aria-hidden", "true"); return f; };
+// ---- popover placement, shared by bv-menu and the language picker: under the anchor, flips up near the bottom, clamped to the viewport ----
+const invoker = (m) => (m.matches(".bv-lang__list") ? m.parentElement.querySelector(".bv-lang__btn") : document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`));
+// Native CSS anchor positioning (position-area + position-try) where supported: the menu is tied to its button by an anchor name
+// and the browser places/flips it, also on scroll. Everywhere else the manual placement below runs.
+const NATIVE_ANCHOR = CSS.supports("position-area: block-end");
+let anchors = 0;
+const place = (m) => {
+  const b = invoker(m); if (!b) return;
+  if (NATIVE_ANCHOR) {
+    if (m.dataset.bvAnchored === undefined) {
+      const n = `--bv-anchor-${++anchors}`;
+      b.style.setProperty("anchor-name", n); m.style.setProperty("position-anchor", n); m.dataset.bvAnchored = "";
+    }
+    return;
+  }
+  const r = b.getBoundingClientRect(); const w = m.offsetWidth; const h = m.offsetHeight; const gap = 6; const pad = 8;
+  const rtl = getComputedStyle(b).direction === "rtl";
+  let x = rtl ? r.right - w : r.left;
+  x = Math.min(Math.max(pad, x), innerWidth - w - pad);
+  let y = r.bottom + gap;
+  if (y + h > innerHeight - pad && r.top - gap - h >= pad) y = r.top - gap - h;
+  m.style.left = `${Math.round(x)}px`; m.style.top = `${Math.round(Math.max(pad, y))}px`;
+};
+const openPops = () => document.querySelectorAll(".bv-menu[popover]:popover-open, .bv-lang__list:popover-open");
+addEventListener("resize", () => { for (const m of openPops()) place(m); });
+addEventListener("scroll", () => { for (const m of openPops()) place(m); }, { passive: true, capture: true });
+const langShow = (el, open, focusBtn) => {
+  const btn = el.querySelector(".bv-lang__btn"); const list = el.querySelector(".bv-lang__list");
+  if (open !== list.matches(":popover-open")) { if (open) { list.showPopover(); place(list); } else list.hidePopover(); }
+  btn.setAttribute("aria-expanded", String(open));
+  if (!open && focusBtn) btn.focus();
+};
+const langFocus = (el, i) => { const o = langOpts(el); if (o.length) o[(i + o.length) % o.length].focus(); };
+const langSync = (el) => {
+  const btn = el.querySelector(".bv-lang__btn"); const sel = langOpts(el).find((o) => o.getAttribute("aria-selected") === "true") || langOpts(el)[0];
+  if (!btn || !sel) return;
+  const name = sel.querySelector(".bv-lang__label")?.textContent ?? sel.textContent.trim();
+  const code = sel.querySelector(".bv-flag")?.dataset.flag;
+  const n = document.createElement("span"); n.className = "bv-lang__name"; n.textContent = name;
+  btn.replaceChildren(...(code ? [flagEl(code)] : []), n);
+  btn.setAttribute("aria-label", `${el.dataset.label || ""}${el.dataset.label ? ": " : ""}${name}`);
+};
+const langPick = (/** @type {HTMLElement} */ el, /** @type {HTMLElement} */ o) => {
+  for (const x of langOpts(el)) x.setAttribute("aria-selected", String(x === o));
+  langSync(el); langShow(el, false, true);
+  el.dispatchEvent(new CustomEvent("bv-lang-change", { bubbles: true, detail: { value: o.dataset.value } }));
+  emit(el, "select", { kind: "lang", value: o.dataset.value, label: text(o.querySelector(".bv-lang__label") ?? o) });
+};
+/** Build the flag + name language dropdown inside `el`; fires bv-lang-change / bv:select on pick. */
+export const bvLangPicker = (/** @type {HTMLElement} */ el, /** @type {{ label?: string, value?: string, options?: BvLangOption[] }} */ { label = "Language", value, options = [] } = {}) => {
+  el.replaceChildren(); el.classList.add("bv-lang"); el.setAttribute("data-bv-lang", ""); el.dataset.label = label;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "bv-lang__btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const list = document.createElement("ul"); list.className = "bv-lang__list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", label); list.popover = "manual";
+  for (const o of options) {
+    const li = document.createElement("li"); li.setAttribute("role", "option"); li.tabIndex = -1; li.dataset.value = o.value;
+    li.setAttribute("aria-selected", String(o.value === (value ?? options[0]?.value)));
+    const n = document.createElement("span"); n.className = "bv-lang__label"; n.textContent = o.label;
+    li.append(flagEl(o.flag || o.value), n); list.append(li);
+  }
+  el.append(btn, list); langSync(el);
+};
+g.bvLangPicker = bvLangPicker;
+document.addEventListener("click", (e) => {
+  const el = up(e, "[data-bv-lang]");
+  for (const o of document.querySelectorAll("[data-bv-lang]")) if (o !== el && o.querySelector(".bv-lang__list").matches(":popover-open")) langShow(o, false);
+  if (!el) return;
+  if (up(e, ".bv-lang__btn")) { const list = el.querySelector(".bv-lang__list"); langShow(el, !list.matches(":popover-open")); if (list.matches(":popover-open")) langFocus(el, Math.max(0, langOpts(el).findIndex((x) => x.getAttribute("aria-selected") === "true"))); return; }
+  const opt = up(e, '[role="option"]');
+  if (opt) langPick(el, opt);
+});
+document.addEventListener("keydown", (e) => {
+  const el = up(e, "[data-bv-lang]"); if (!el) return;
+  const opts = langOpts(el); const i = opts.indexOf(e.target);
+  if (up(e, ".bv-lang__btn")) {
+    if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); langShow(el, true); const s = opts.findIndex((x) => x.getAttribute("aria-selected") === "true"); langFocus(el, e.key === "ArrowUp" ? opts.length - 1 : Math.max(0, s)); }
+    return;
+  }
+  if (i < 0) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); langFocus(el, i + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); langFocus(el, i - 1); }
+  else if (e.key === "Home") { e.preventDefault(); langFocus(el, 0); }
+  else if (e.key === "End") { e.preventDefault(); langFocus(el, -1); }
+  else if (e.key === "Enter" || e.key === " ") { if (!T(e).matches("a")) e.preventDefault(); langPick(el, T(e)); }
+  else if (e.key === "Escape") { e.preventDefault(); langShow(el, false, true); }
+  else if (e.key === "Tab") langShow(el, false);
+  else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+    const k = e.key.toLowerCase(); const n = [...opts.slice(i + 1), ...opts.slice(0, i + 1)].find((x) => x.textContent.trim().toLowerCase().startsWith(k));
+    if (n) n.focus();
+  }
+});
+
+// App shell "More" sheet (phones): <button class="bv-app__more-btn" data-bv-more aria-expanded="false"> toggles [data-open] on the .bv-app__nav.
+// Closes on Escape, on a tap outside the sheet, on picking an item, and when the layout grows past the phone breakpoint.
+const moreNav = (el) => el.closest?.(".bv-app__nav");
+const setMore = (nav, open) => {
+  if (open) nav.setAttribute("data-open", ""); else nav.removeAttribute("data-open");
+  nav.querySelector("[data-bv-more]")?.setAttribute("aria-expanded", String(open));
+};
+document.addEventListener("click", (e) => {
+  const btn = up(e, "[data-bv-more]");
+  if (btn) { const nav = moreNav(btn); setMore(nav, !nav.hasAttribute("data-open")); return; }
+  for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) if (e.target === nav || up(e, ".bv-app__nav-more a, .bv-app__nav-more button") || !nav.contains(T(e))) setMore(nav, false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) { setMore(nav, false); /** @type {HTMLElement | null} */ (nav.querySelector("[data-bv-more]"))?.focus(); } });
+matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) setMore(nav, false); });
+
+// App shell sidebar -> icon rail (desktop): <button class="bv-app__collapse" data-bv-nav-toggle aria-label="Collapse menu"> flips
+// html[data-bv-nav="rail"] (remembered in localStorage "bv-nav"; set before first paint, so no flash).
+const NAV = "bv-nav";
+const navSet = (rail) => {
+  if (rail) root.setAttribute("data-bv-nav", "rail"); else root.removeAttribute("data-bv-nav");
+  for (const b of document.querySelectorAll("[data-bv-nav-toggle]")) b.setAttribute("aria-expanded", String(!rail));
+};
+const navGet = () => { try { return localStorage.getItem(NAV) === "rail"; } catch { return false; } };
+navSet(navGet());
+document.addEventListener("click", (e) => {
+  if (!up(e, "[data-bv-nav-toggle]")) return;
+  const rail = !root.hasAttribute("data-bv-nav");
+  try { rail ? localStorage.setItem(NAV, "rail") : localStorage.removeItem(NAV); } catch {}
+  navSet(rail);
+});
+
+document.addEventListener("click", (e) => {
+  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
+  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled) {
+    const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
+    if (grp.hasAttribute("data-bv-single")) {
+      for (const x of grp.children) x.setAttribute("aria-pressed", String(x === b));
+      if (!was) emit(grp, "select", { kind: "segment", value: name, label: text(b) });
+    } else {
+      b.setAttribute("aria-pressed", String(!was));
+      emit(grp, "change", { kind: "toggle", value: !was, name });
+    }
+  }
+  const box = /** @type {HTMLElement | null} */ (up(e, ".bv-close")?.closest(".bv-banner, .bv-alert, .bv-toast"));
+  if (box?.matches(".bv-toast, .bv-banner--float")) dismissToast(box, "close-button");
+  else if (box) { box.hidden = true; emit(box, "dismiss", { kind: kindOf(box), reason: "close-button" }); }
+});
+
+// ---- tabs: [role=tablist] > [role=tab][aria-controls]: aria-selected moves, the panels show/hide ----
+document.addEventListener("click", (e) => {
+  const tab = up(e, '[role="tablist"] > [role="tab"]'); if (!tab || tab.getAttribute("aria-selected") === "true" || tab.matches(":disabled")) return;
+  const list = tab.parentElement;
+  for (const x of list.children) {
+    const on = x === tab; x.setAttribute("aria-selected", String(on));
+    const panel = x.getAttribute("aria-controls") && document.getElementById(x.getAttribute("aria-controls")); if (panel) panel.hidden = !on;
+  }
+  emit(list, "select", { kind: "tab", value: tab.getAttribute("aria-controls") || tab.id || text(tab), label: text(tab) });
+});
+
+// ---- roving tabindex + arrow keys (WAI-ARIA tabs pattern) for tabs and data-bv-single groups: Tab reaches the selected item only; ----
+// Left/Right (flipped in RTL; Up/Down when aria-orientation="vertical") move focus AND select, Home/End jump to the first/last; wraps.
+const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button';
+const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
+const rove = (/** @type {HTMLElement} */ list) => {
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
+  for (const b of items) b.tabIndex = b === on ? 0 : -1;
+};
+document.addEventListener("click", (e) => { const b = up(e, ROVE); if (b) rove(b.parentElement); });
+document.addEventListener("keydown", (e) => {
+  const b = up(e, ROVE); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+  const list = b.parentElement; const vertical = list.getAttribute("aria-orientation") === "vertical"; const rtl = getComputedStyle(list).direction === "rtl";
+  const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: vertical ? 1 : 0, ArrowUp: vertical ? -1 : 0 }[e.key];
+  if (!step && e.key !== "Home" && e.key !== "End") return;
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]).filter((x) => !x.disabled); const i = items.indexOf(/** @type {HTMLButtonElement} */ (b));
+  const n = items[e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + step + items.length) % items.length];
+  e.preventDefault(); n.focus(); n.click();
+});
+
+// ---- change events: switch, slider, stepper (native change, re-fired as bv:change with a typed detail) ----
+document.addEventListener("change", (e) => {
+  const i = /** @type {HTMLInputElement} */ (T(e)); if (!i.matches?.("input")) return;
+  const kind = i.matches(".bv-stepper input") ? "stepper" : i.matches('input[type="range"]') ? "slider" : i.matches(".bv-switch") ? "switch" : null;
+  if (kind) emit(i, "change", { kind, name: i.name, value: kind === "switch" ? i.checked : Number(i.value) });
+});
+
+// ---- dialogs + sheets: backdrop click closes; invoker-command fallback ----
+// The press must start AND end on the backdrop, so a text selection dragged out of the dialog never closes it.
+const outside = (/** @type {HTMLElement} */ d, /** @type {MouseEvent} */ e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+/** @type {EventTarget | null} */
+let downOnBackdrop = null;
+document.addEventListener("pointerdown", (e) => { downOnBackdrop = e.target instanceof HTMLDialogElement && outside(e.target, e) ? e.target : null; });
+const SHEETS = ".bv-dialog, .bv-sheet";
+const dlgKind = (/** @type {Element} */ d) => (d.matches(".bv-sheet") ? "sheet" : "dialog");
+// Esc and the backdrop dismiss; every close (any cause) fires bv:close; opening is seen through the [open] attribute (see the observer below).
+document.addEventListener("cancel", (e) => { const d = T(e); if (d.matches?.(SHEETS)) emit(d, "dismiss", { kind: dlgKind(d), reason: "escape" }); }, true);
+document.addEventListener("close", (e) => { const d = /** @type {HTMLDialogElement} */ (T(e)); if (d.matches?.(SHEETS)) emit(d, "close", { kind: dlgKind(d), returnValue: d.returnValue }); }, true);
+document.addEventListener("click", (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDialogElement) || !d.open || d !== downOnBackdrop || !d.matches(SHEETS) || d.getAttribute("closedby") === "none" || !outside(d, e)) return;
+  emit(d, "dismiss", { kind: dlgKind(d), reason: "backdrop" });
+  d.close();
+});
+if (!("commandForElement" in HTMLButtonElement.prototype)) document.addEventListener("click", (e) => {
+  const b = up(e, "button[commandfor]"); const t = b && document.getElementById(b.getAttribute("commandfor"));
+  if (!(t instanceof HTMLDialogElement)) return;
+  const c = b.getAttribute("command");
+  if (c === "show-modal" && !t.open) t.showModal(); else if ((c === "close" || c === "request-close") && t.open) t.close(/** @type {HTMLButtonElement} */ (b).value);
+});
+
+// ---- tooltips: [data-bv-tip] is CSS; on hover/focus shift it sideways (--bv-tip-x) so it stays inside the viewport ----
+const tipClamp = (e) => {
+  const el = up(e, "[data-bv-tip]"); if (!el) return;
+  const w = Number.parseFloat(getComputedStyle(el, "::after").width); if (!w) return;
+  const r = el.getBoundingClientRect(); const pad = 8; const left = r.left + r.width / 2 - w / 2;
+  el.style.setProperty("--bv-tip-x", `${Math.round(Math.max(pad - left, Math.min(0, innerWidth - pad - (left + w))))}px`);
+};
+document.addEventListener("pointerover", tipClamp); document.addEventListener("focusin", tipClamp);
+
+// ---- popover menus: position under the invoker, keyboard, close on pick ----
+const menuItems = (m) => [...m.querySelectorAll(':scope > :is(button, a):not(:disabled, [aria-disabled="true"])')];
+document.addEventListener("toggle", (e) => {
+  const m = T(e); if (!m.matches?.(".bv-menu[popover]")) return;
+  const open = /** @type {ToggleEvent} */ (e).newState === "open";
+  if (open) { place(m); menuItems(m)[0]?.focus(); }
+  emit(m, open ? "open" : "close", { kind: "menu" });
+}, true);
+document.addEventListener("keydown", (e) => {
+  const m = up(e, ".bv-menu[popover]"); if (!m) return;
+  const it = menuItems(m); const i = it.indexOf(e.target);
+  const n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: it.length - 1 }[e.key];
+  if (n === undefined || !it.length) return;
+  e.preventDefault(); it[(n + it.length) % it.length].focus();
+});
+document.addEventListener("click", (e) => {
+  const item = up(e, ".bv-menu[popover] > :is(button, a)");
+  if (item && !(/** @type {HTMLButtonElement} */ (item)).disabled && !item.hasAttribute("data-bv-keep")) {
+    emit(item.parentElement, "select", { kind: "menu", value: item.dataset.value ?? text(item), label: text(item) });
+    item.parentElement.hidePopover();
+  }
+});
+
+// ---- stepper ----
+const stepSync = (wrap) => {
+  const i = wrap.querySelector("input"); if (!i) return;
+  for (const b of wrap.querySelectorAll("[data-bv-step]")) {
+    const up = Number(b.dataset.bvStep) > 0; const v = Number(i.value);
+    b.disabled = i.disabled || (up ? i.max !== "" && v >= Number(i.max) : i.min !== "" && v <= Number(i.min));
+  }
+};
+document.addEventListener("click", (e) => {
+  const b = up(e, ".bv-stepper [data-bv-step]"); if (!b) return;
+  const wrap = b.closest(".bv-stepper"); const i = wrap.querySelector("input");
+  if (Number(b.dataset.bvStep) > 0) i.stepUp(); else i.stepDown();
+  i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.addEventListener("input", (e) => { const w = up(e, ".bv-stepper"); if (w) stepSync(w); });
+
+// ---- combobox ----
+const norm = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+let comboN = 0;
+const comboParts = (c) => ({ input: c.querySelector('[role="combobox"]'), list: c.querySelector('[role="listbox"]') });
+const comboShown = (list) => [...list.querySelectorAll('[role="option"]:not([hidden])')];
+const comboOpen = (c, open) => {
+  const { input, list } = comboParts(c); list.hidden = !open; input.setAttribute("aria-expanded", String(open));
+  if (!open) { input.removeAttribute("aria-activedescendant"); for (const o of list.querySelectorAll("[data-active]")) o.removeAttribute("data-active"); }
+};
+const comboActive = (c, o) => {
+  const { input, list } = comboParts(c);
+  for (const x of list.querySelectorAll("[data-active]")) x.removeAttribute("data-active");
+  if (!o) { input.removeAttribute("aria-activedescendant"); return; }
+  if (!o.id) o.id = `bv-opt-${++comboN}`;
+  o.setAttribute("data-active", ""); input.setAttribute("aria-activedescendant", o.id); o.scrollIntoView({ block: "nearest" });
+};
+const comboFilter = (c) => {
+  const { input, list } = comboParts(c); const q = norm(input.value.trim()); let n = 0;
+  for (const o of list.querySelectorAll('[role="option"]')) {
+    if (o.dataset.label === undefined) o.dataset.label = o.textContent.trim();
+    const label = o.dataset.label;
+    const hit = !q || norm(label).includes(q); o.hidden = !hit; if (hit) n++;
+  }
+  let empty = list.querySelector(".bv-combo__empty");
+  if (!n && c.dataset.empty) { if (!empty) { empty = document.createElement("li"); empty.className = "bv-combo__empty"; empty.setAttribute("role", "presentation"); list.append(empty); } empty.textContent = c.dataset.empty; empty.hidden = false; }
+  else if (empty) empty.hidden = true;
+  comboOpen(c, n > 0 || Boolean(c.dataset.empty)); comboActive(c, q ? comboShown(list)[0] : null);
+};
+const comboPick = (c, o) => {
+  const { input, list } = comboParts(c);
+  for (const x of list.querySelectorAll('[role="option"]')) x.setAttribute("aria-selected", String(x === o));
+  input.value = o.dataset.label ?? o.textContent.trim(); comboOpen(c, false);
+  c.dispatchEvent(new CustomEvent("bv-combo-change", { bubbles: true, detail: { value: o.dataset.value ?? input.value, label: input.value } }));
+  emit(c, "select", { kind: "combo", value: o.dataset.value ?? input.value, label: input.value });
+};
+document.addEventListener("input", (e) => { const c = up(e, ".bv-combo"); if (c && T(e).matches('[role="combobox"]')) comboFilter(c); });
+document.addEventListener("keydown", (e) => {
+  const c = up(e, ".bv-combo"); if (!c || !T(e).matches('[role="combobox"]')) return;
+  const { list } = comboParts(c); const cur = list.querySelector("[data-active]");
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (list.hidden) comboFilter(c);
+    const s2 = comboShown(list); if (!s2.length) return;
+    const d = e.key === "ArrowDown" ? 1 : -1; const j = s2.indexOf(list.querySelector("[data-active]"));
+    comboActive(c, s2[j < 0 ? (d > 0 ? 0 : s2.length - 1) : (j + d + s2.length) % s2.length]);
+  } else if (e.key === "Enter" && !list.hidden && cur) { e.preventDefault(); comboPick(c, cur); }
+  else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); comboOpen(c, false); }
+});
+document.addEventListener("pointerdown", (e) => {
+  const o = up(e, '.bv-combo [role="option"]');
+  if (o) { e.preventDefault(); comboPick(o.closest(".bv-combo"), o); return; }
+  for (const c of document.querySelectorAll(".bv-combo")) if (!c.contains(T(e))) comboOpen(c, false);
+});
+document.addEventListener("focusout", (e) => { const c = up(e, ".bv-combo"); if (c && !c.contains(/** @type {Node | null} */ (/** @type {FocusEvent} */ (e).relatedTarget))) comboOpen(c, false); });
+document.addEventListener("click", (e) => { const c = up(e, ".bv-combo"); if (c && T(e).matches('[role="combobox"]') && comboParts(c).list.hidden) comboFilter(c); });
+
+// ---- carousel dots ----
+const carousel = (c) => {
+  const track = c.querySelector(".bv-carousel__track"); if (!track || c.querySelector(".bv-carousel__dots")) return;
+  track.tabIndex = 0; // a scroll container must be reachable by keyboard (arrow keys scroll it)
+  const slides = [...track.children]; if (slides.length < 2) return;
+  const dots = document.createElement("div"); dots.className = "bv-carousel__dots";
+  const mark = (k) => [...dots.children].forEach((b, n) => b.setAttribute("aria-current", String(n === k)));
+  slides.forEach((sl, n) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `${c.dataset.labelSlide || "Slide"} ${n + 1}`);
+    b.onclick = () => { track.scrollTo({ left: sl.offsetLeft - slides[0].offsetLeft }); mark(n); setTimeout(() => { lock = false; }, 600); lock = true; };
+    dots.append(b);
+  });
+  c.append(dots);
+  // current = the slide nearest the start edge; the last one once scrolled to the end (several may be visible)
+  let lock = false;
+  const sync = () => {
+    if (lock) return;
+    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    const x = track.scrollLeft + slides[0].offsetLeft;
+    mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
+  };
+  track.addEventListener("scroll", sync, { passive: true }); sync();
+};
+// ---- chat: start at the newest message, stay pinned while at the bottom ----
+const chat = (l) => {
+  l.scrollTop = l.scrollHeight;
+  let pinned = true;
+  l.addEventListener("scroll", () => { pinned = l.scrollHeight - l.scrollTop - l.clientHeight < 40; }, { passive: true });
+  new MutationObserver(() => { if (pinned) l.scrollTop = l.scrollHeight; }).observe(l, { childList: true, subtree: true });
+};
+
+const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const kindOf = (/** @type {Element} */ b) => (b.matches(".bv-toast") ? "toast" : b.matches(".bv-banner") ? "banner" : "alert");
+function dismissToast(/** @type {HTMLElement} */ t, /** @type {string} */ reason) {
+  if (t.dataset.leaving) return;
+  t.dataset.leaving = "1";
+  emit(t, "dismiss", { kind: kindOf(t), reason });
+  setTimeout(() => t.remove(), reduce() ? 0 : 220);
+}
+const ICONS = { info: "M12 11v6M12 7.5v.1", success: "M5 12.5l5 5L19.5 7", warning: "M12 8v5M12 16.5v.1", danger: "M7 7l10 10M17 7L7 17" };
+/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
+export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title = "", type = "info", timeout = 4000 } = {}) => {
+  let box = document.querySelector(".bv-toasts");
+  if (!box) { box = document.createElement("div"); box.className = "bv-toasts"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
+  const t = document.createElement("div");
+  t.className = `bv-alert bv-toast${type === "info" ? "" : ` bv-alert--${type}`}`;
+  t.setAttribute("role", type === "danger" ? "alert" : "status");
+  const ns = "http://www.w3.org/2000/svg";
+  const ico = document.createElementNS(ns, "svg");
+  const path = document.createElementNS(ns, "path");
+  ico.setAttribute("viewBox", "0 0 24 24"); ico.setAttribute("aria-hidden", "true");
+  for (const [k, v] of Object.entries({ d: ICONS[type] || ICONS.info, fill: "none", stroke: "currentColor", "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
+  ico.append(path);
+  const body = document.createElement("div"); body.className = "bv-alert__body";
+  if (title) { const h = document.createElement("span"); h.className = "bv-alert__title"; h.textContent = title; body.append(h); }
+  body.append(message);
+  const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
+  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  t.append(ico, body, x); box.append(t);
+  if (timeout) setTimeout(() => dismissToast(t, "timeout"), timeout);
+  return t;
+};
+const bannerTop = () => { const h = document.querySelector(".bv-header, .bv-app__top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
+const placeBanners = () => { const b = /** @type {HTMLElement | null} */ (document.querySelector(".bv-banners")); if (b) b.style.top = `${bannerTop()}px`; };
+addEventListener("scroll", placeBanners, { passive: true });
+addEventListener("resize", placeBanners);
+/** Slide a full-width banner down from under the header. timeout 0 = stays until closed. */
+export const bvBanner = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title = "", type = "info", timeout = 0 } = {}) => {
+  let box = document.querySelector(".bv-banners");
+  if (!box) { box = document.createElement("div"); box.className = "bv-banners"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
+  placeBanners();
+  const t = document.createElement("div");
+  t.className = `bv-banner bv-banner--float${type === "info" ? "" : ` bv-banner--${type}`}`;
+  t.setAttribute("role", type === "danger" ? "alert" : "status");
+  const text = document.createElement("span"); text.className = "bv-banner__text";
+  if (title) { const b = document.createElement("b"); b.textContent = `${title} `; text.append(b); }
+  text.append(message);
+  t.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${ICONS[type] || ICONS.info}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
+  x.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  t.append(text, x); box.append(t);
+  if (timeout) setTimeout(() => dismissToast(t, "timeout"), timeout);
+  return t;
+};
+g.bvToast = bvToast;
+g.bvBanner = bvBanner;
+
+// ---- auto-wiring: elements that need set-up (not just a delegated listener) are wired once, now and whenever markup is added later ----
+/** @type {Map<string, WeakSet<Element>>} */
+const wired = new Map();
+const once = (/** @type {string} */ kind, /** @type {Element} */ el) => {
+  let seen = wired.get(kind);
+  if (!seen) { seen = new WeakSet(); wired.set(kind, seen); }
+  if (seen.has(el)) return false;
+  seen.add(el); return true;
+};
+/** Size a div progress bar: data-value="62" -> --value: 62% (no inline style needed, so a strict CSP stays possible). */
+const sizeBar = (/** @type {HTMLElement} */ el) => el.style.setProperty("--value", `${Math.min(100, Math.max(0, Number.parseFloat(el.dataset.value) || 0))}%`);
+const BARS = ".bv-progress[data-value]:not(progress)";
+/**
+ * Wire every not-yet-wired bv element inside `scope` (default: the whole document) and return how many were new.
+ * Runs on load and, through a MutationObserver, for markup added later (SPAs, SvelteKit, React); calling it again is a no-op.
+ */
+export function wire(/** @type {ParentNode} */ scope = document) {
+  let n = 0;
+  const each = (/** @type {string} */ kind, /** @type {string} */ sel, /** @type {(el: HTMLElement) => void} */ fn) => {
+    const all = /** @type {HTMLElement[]} */ ([...(/** @type {Element} */ (scope).matches?.(sel) ? [scope] : []), ...scope.querySelectorAll(sel)]);
+    for (const el of all) if (once(kind, el)) { fn(el); n++; }
+  };
+  each("themeswitch", "[data-bv-theme-switch]:empty", (el) => {
+    const d = el.dataset;
+    bvThemeSwitch(el, { label: d.label || "Theme", iconsOnly: "iconsOnly" in d, labels: { system: d.labelSystem, light: d.labelLight, dark: d.labelDark } });
+  });
+  each("themetoggle", "[data-bv-theme-toggle], [data-bv-theme-switch]", () => {});
+  each("year", "[data-bv-year]", (y) => { y.textContent = String(new Date().getFullYear()); });
+  each("lang", "[data-bv-lang][data-options]:empty", (el) => {
+    try { bvLangPicker(el, { label: el.dataset.label || "Language", value: el.dataset.value, options: JSON.parse(el.dataset.options) }); } catch {}
+  });
+  each("range", 'input[type="range"]', (r) => fill(/** @type {HTMLInputElement} */ (r)));
+  each("stepper", ".bv-stepper", stepSync);
+  each("carousel", ".bv-carousel[data-bv-carousel]", carousel);
+  each("chat", ".bv-chat__list", chat);
+  each("rove", '[role="tablist"], .bv-group[data-bv-single]', rove);
+  each("navtoggle", "[data-bv-nav-toggle]", () => {});
+  each("bar", BARS, sizeBar);
+  if (n) { apply(get()); navSet(navGet()); }
+  return n;
+}
+g.bvWire = wire;
+
+const kickoff = () => {
+  wire();
+  new MutationObserver((records) => {
+    for (const r of records) {
+      const t = /** @type {HTMLElement} */ (r.target);
+      if (r.type === "childList") { for (const node of r.addedNodes) if (node instanceof Element) wire(node); }
+      else if (r.attributeName === "data-value" && t.matches(BARS)) sizeBar(t);
+      else if (r.attributeName === "open" && r.oldValue === null && t.matches(SHEETS) && t.hasAttribute("open")) emit(t, "open", { kind: dlgKind(t) });
+    }
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open"] });
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();
