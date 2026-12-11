@@ -13,6 +13,12 @@ done
 scripts/node.sh node scripts/scoped.mjs site/v1/bv.css site/v1/bv-scoped.css
 printf 'bv-scoped.css: %s bytes, %s gzip\n' "$(wc -c < site/v1/bv-scoped.css)" "$(gzip -9c site/v1/bv-scoped.css | wc -c)"
 scripts/build-js.sh
+# Version banner (first line, from VERSION; release-please keeps it current through the x-release-please-version marker): vendor.sh and kit-audit read it.
+v=$(cat VERSION)
+for f in bv.css bv-tokens.css bv-scoped.css bv.js bv.mjs bv-data.js bv-data.mjs; do
+  sed -i '1{/^\/\* Bona Vulpes UI /d}' "site/v1/$f"
+  sed -i "1i /* Bona Vulpes UI $v $f x-release-please-version */" "site/v1/$f"
+done
 # Cache-bust the demo pages: stamp a content hash on bv.css/bv.js links (Cloudflare tells browsers to cache /v1/* for hours).
 for f in bv.css bv.js bv-data.js; do
   h=$(sha256sum "site/v1/$f" | cut -c1-8)
