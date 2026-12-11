@@ -24,6 +24,18 @@ export async function themeGate({ open, check, SCHEMES }) {
     const out = () => page.locator("#out").textContent();
     check((await out()).includes("nothing to override"), `theme ${scheme}: untouched builder prints no overrides`);
 
+    // each column shows its own scheme: the swatch of the current scheme equals the page background, the other one differs
+    const toHex = (rgb) => `#${rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+    const pageBg = toHex(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+    const other = scheme === "light" ? "dark" : "light";
+    const bgSwatch = (which) => page.locator(`input[data-token="bg"][data-scheme="${which}"]`).inputValue();
+    check((await bgSwatch(scheme)) === pageBg && (await bgSwatch(other)) !== pageBg, `theme ${scheme}: Light and Dark swatches show their own scheme's page background (${scheme} ${await bgSwatch(scheme)}, ${other} ${await bgSwatch(other)}, page ${pageBg})`);
+    // editing only the Dark swatch changes only the dark side of the printed block
+    const lightBg = await bgSwatch("light");
+    await page.locator('input[data-token="bg"][data-scheme="dark"]').fill("#123456");
+    check((await out()).includes(`--bv-bg: light-dark(${lightBg}, #123456);`), `theme ${scheme}: editing the Dark swatch changes only the dark side`);
+    await page.locator("#reset").click();
+
     await page.locator("#c-accent").fill(s.accent);
     for (const [i, which] of ["light", "dark"].entries()) {
       await page.locator(`input[data-token="bg"][data-scheme="${which}"]`).fill(s.bg[i]);

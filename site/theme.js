@@ -19,7 +19,19 @@
   const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
   const num = (n) => String(+n.toFixed(2));
   const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-  const pair = (name) => { const m = token(name).match(/^light-dark\((.+?),\s*([^,]+)\)$/); return m ? { light: resolve(m[1]), dark: resolve(m[2]) } : { light: resolve(`var(${name})`), dark: resolve(`var(${name})`) }; }; // a theme colour is light-dark(day, night) or one plain value
+  // The computed value of a light-dark() token is already the current scheme's side, so read the authored text from the stylesheet
+  // (the build turns light-dark() into var(--lightningcss-light, day) var(--lightningcss-dark, night)); the last plain :root rule wins.
+  const authored = (name) => {
+    let found = "";
+    const walk = (rules) => { for (const r of rules) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText === ":root") { const v = r.style.getPropertyValue(name).trim(); if (v) found = v; } } };
+    for (const sheet of document.styleSheets) { try { walk(sheet.cssRules); } catch { /* cross-origin sheet */ } }
+    return found;
+  };
+  const pair = (name) => {
+    const text = authored(name);
+    const m = text.match(/^light-dark\((.+?),\s*([^,]+)\)$/) || text.match(/--lightningcss-light,\s*([^)]+)\)\s*var\(--lightningcss-dark,\s*([^)]+)\)/);
+    return m ? { light: resolve(m[1]), dark: resolve(m[2]) } : { light: resolve(`var(${name})`), dark: resolve(`var(${name})`) }; // a theme colour is light-dark(day, night) or one plain value
+  };
   const firstNumber = (s) => Number.parseFloat(s.match(/[\d.]+/)[0]);
 
   const COLOR_TOKENS = ["bg", "panel", "ink", "muted", "line"];
