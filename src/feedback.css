@@ -114,6 +114,9 @@
   background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: var(--bv-radius-pill); accent-color: var(--bv-accent);
 }
 .bv-progress--sm { block-size: .5rem; }
+/* A div bar: <div class="bv-progress" role="progressbar" data-value="62">. bv.js turns data-value into --value (set through the CSSOM, so no style="" and a strict CSP works). */
+.bv-progress:not(progress) { position: relative; }
+.bv-progress:not(progress)::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--value, 0%); background: var(--bv-accent); border-inline-end: calc(1.5 * var(--bv-u)) solid var(--bv-soft-line); border-radius: var(--bv-radius-pill); transition: inline-size var(--bv-med) var(--bv-ease); }
 :where(progress)::-webkit-progress-bar { background: transparent; }
 :where(progress)::-webkit-progress-value { background: var(--bv-accent); border-inline-end: calc(1.5 * var(--bv-u)) solid var(--bv-soft-line); border-radius: var(--bv-radius-pill); transition: inline-size var(--bv-med) var(--bv-ease); }
 :where(progress)::-moz-progress-bar { background: var(--bv-accent); border-radius: var(--bv-radius-pill); }

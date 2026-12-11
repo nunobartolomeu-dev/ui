@@ -25,7 +25,7 @@
   :where(input[type="range"])::-webkit-slider-runnable-track { background: linear-gradient(90deg, Highlight var(--_fill), Field var(--_fill)); }
   :where(input[type="range"])::-moz-range-track { background: Field; }
   .bv-progress, :where(progress) { forced-color-adjust: none; border-color: ButtonText; background: Field; }
-  :where(progress)::-webkit-progress-value, :where(progress)::-moz-progress-bar { background: Highlight; }
+  :where(progress)::-webkit-progress-value, :where(progress)::-moz-progress-bar, .bv-progress:not(progress)::before { background: Highlight; }
   .bv-spinner { border-color: GrayText; border-block-start-color: Highlight; forced-color-adjust: none; }
   /* badges, tooltips and tiles keep an edge, since their fills collapse to the page colour */
   .bv-badge, [data-bv-tip]::after, .bv-avatar { border: var(--bv-border-width) solid CanvasText; }

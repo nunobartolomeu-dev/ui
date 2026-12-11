@@ -10,7 +10,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
-Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
+Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
 - `bv.js` also does toggle groups (`data-bv-toggle` / `data-bv-single`), dismissible banners/alerts (`.bv-close`) and `bvToast(msg, {title, type, timeout})`.
 
 - Classes are `bv-*` (`.bv-btn.bv-btn--primary`), tokens `--bv-*`; bare elements (headings, links, inputs, tables) are styled too.
@@ -120,9 +120,27 @@ Evergreen browsers only, tested on every check (a11y, keyboard, interactive stat
 - Progressive enhancement: `appearance: base-select` (styled open select list, Chromium only; other engines show the native list), popover and `commandfor` (polyfilled by `bv.js` where missing).
 - Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 9.5KB gzip, CLS <= 0.01 on the demo pages (`tests/budget.json`).
 
+## Behaviour (bv.js)
+One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (classic `<script>`, sets `window.bvToast` etc.), `v1/bv.mjs` (ES module: `import { bvToast, bvBanner, bvThemeSwitch, bvLangPicker, bvTheme, wire } from "./bv.mjs"`) and `v1/bv.d.ts` (types from the JSDoc; `tsc --checkJs` is part of the build). It touches `document` on import: in SSR frameworks import it on the client only (`onMount`, `useEffect`, `import()`).
+- **Auto-wiring:** everything is wired on load, and markup added later (SPA routes, Svelte/React re-renders) is wired by a `MutationObserver`. Each element is wired once, so `wire()` (also `window.bvWire`) is safe to call again; it returns how many elements were new (0 = nothing to do). Click/keyboard behaviour is delegated on `document`, so it never needs re-attaching.
+- **Tabs:** `[role=tablist] > [role=tab][aria-controls]` (bv.js moves `aria-selected` and shows/hides the panels).
+- **No inline styles needed:** bv.js only sets custom properties through the CSSOM, which `style-src 'self'` allows. `<div class="bv-progress" role="progressbar" data-value="62">` is sized by `data-value` (bv.js sets `--value: 62%`; change the attribute to update it). The kit's own markup never needs `style=""`. `site/csp/` is the proof: served with `style-src 'self'; script-src 'self'` (`_headers` and a `<meta>`), and the gate fails on any violation.
+- **Events:** every interactive component fires a bubbling `CustomEvent` named `bv:*` from its root element, typed in `bv.d.ts` (`BvEventMap`). Listen on the element or on `document`. Selection events fire when the selection changes (picking the already-selected tab or segment is silent); menu picks always fire.
+
+| Event | From | `detail` |
+| --- | --- | --- |
+| `bv:select` | tabs (`[role=tablist]`), `data-bv-single` group, menu item, theme switch, language picker, combobox | `{ kind: "tab" \| "segment" \| "menu" \| "theme" \| "lang" \| "combo", value, label }` |
+| `bv:change` | `.bv-switch`, `input[type=range]`, `.bv-stepper` input, `data-bv-toggle` button group | `{ kind: "switch" \| "slider" \| "stepper" \| "toggle", value: boolean \| number, name }` |
+| `bv:dismiss` | toast, banner, alert (close button, timeout), dialog/sheet (Esc, backdrop) | `{ kind: "toast" \| "banner" \| "alert" \| "dialog" \| "sheet", reason: "close-button" \| "timeout" \| "backdrop" \| "escape" }` |
+| `bv:open` | `.bv-dialog`, `.bv-sheet`, `.bv-menu[popover]` | `{ kind: "dialog" \| "sheet" \| "menu" }` |
+| `bv:close` | same, however it closed | `{ kind, returnValue? }` (dialogs) |
+
+The older `bv-lang-change` and `bv-combo-change` events still fire. Native `<select>` keeps its native `change`.
+- **Frameworks:** `examples/react` and `examples/sveltekit` are tiny Vite apps (built in Docker by `scripts/examples.sh`, tested by `scripts/gate-browser.sh examples`). Let the framework render the markup and leave the state bv.js owns (`aria-selected`, `aria-pressed`, `open`, `hidden` on panels) uncontrolled; React re-renders and Svelte updates keep it.
+
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.
 
 ## Layout
-`src/` sources, `site/` deployed static site (`v1/bv.css`, `v1/bv.js`, demo `index.html`), `scripts/` kit scripts + `build.sh`, `vendor.sh`.
+`src/` sources, `site/` deployed static site (`v1/bv.css`, `v1/bv.js` + `bv.mjs` + `bv.d.ts` built from `src/bv.js`, demo `index.html`, strict-CSP demo `csp/`), `scripts/` kit scripts + `build.sh`, `vendor.sh`.
 `v1` stays backwards compatible; breaking changes go to `v2/`.

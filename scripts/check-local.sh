@@ -42,6 +42,14 @@ for m in a11y keyboard contrast scale layers forced motion rtl anchor; do
 done
 wait
 
+# shellcheck disable=SC2329  # called through step "$@"
+build_examples() { scripts/examples.sh && OUT="$GATE/examples" scripts/gate-browser.sh examples; }
+# Behaviour: bv.js wiring (late markup, wired once, ES module), every bv:* event fires exactly once with its detail, strict CSP page has 0 violations.
+step behaviour "scripts/gate-browser.sh behaviour" env OUT="$GATE/behaviour" scripts/gate-browser.sh behaviour &
+# Framework examples (React, SvelteKit): built in Docker, then a browser test clicks tabs/dialog/menu after a re-render and in a late-mounted section.
+step examples "scripts/examples.sh && scripts/gate-browser.sh examples" build_examples &
+wait
+
 # Sequential last (timing-sensitive, the machine is quiet by now): visual regression (every demo page x light/dark x phone/desktop against
 # the pixel-hash manifest tests/visual/manifest.json; intended change? scripts/update-baselines.sh, review, commit) and the size/CLS budget.
 step visual "scripts/gate-browser.sh visual   (diffs in $GATE)" gate visual

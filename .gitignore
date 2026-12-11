@@ -5,6 +5,8 @@
 # tooling
 node_modules/
 dist/
+examples/*/build/
+examples/*/.svelte-kit/
 .wrangler/
 .cache/
 *.log

@@ -1,0 +1,78 @@
+export type BvSelectDetail = {
+    kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo";
+    value: string;
+    label: string;
+};
+export type BvChangeDetail = {
+    kind: "switch" | "slider" | "stepper" | "toggle";
+    value: boolean | number;
+    name: string;
+};
+export type BvDismissDetail = {
+    kind: "toast" | "banner" | "alert" | "dialog" | "sheet";
+    reason: "close-button" | "timeout" | "backdrop" | "escape";
+};
+export type BvOpenDetail = {
+    kind: "dialog" | "sheet" | "menu";
+};
+export type BvCloseDetail = {
+    kind: "dialog" | "sheet" | "menu";
+    returnValue?: string;
+};
+export type BvEventMap = {
+    "bv:select": CustomEvent<BvSelectDetail>;
+    "bv:change": CustomEvent<BvChangeDetail>;
+    "bv:dismiss": CustomEvent<BvDismissDetail>;
+    "bv:open": CustomEvent<BvOpenDetail>;
+    "bv:close": CustomEvent<BvCloseDetail>;
+};
+export type BvTheme = "system" | "light" | "dark";
+export type BvLangOption = {
+    value: string;
+    label: string;
+    flag?: string;
+};
+/** @returns {string} */
+declare const get: () => string;
+declare const set: (/** @type {string} */ t: string) => void;
+export declare const bvTheme: {
+    get: typeof get;
+    set: typeof set;
+};
+/** Build the segmented System/Light/Dark control inside `el`. */
+export declare const bvThemeSwitch: (/** @type {HTMLElement} */ el: HTMLElement, /** @type {{ label?: string, labels?: { system?: string, light?: string, dark?: string }, iconsOnly?: boolean }} */ { label, labels, iconsOnly }?: {
+    label?: string;
+    labels?: {
+        system?: string;
+        light?: string;
+        dark?: string;
+    };
+    iconsOnly?: boolean;
+}) => void;
+/** Build the flag + name language dropdown inside `el`; fires bv-lang-change / bv:select on pick. */
+export declare const bvLangPicker: (/** @type {HTMLElement} */ el: HTMLElement, /** @type {{ label?: string, value?: string, options?: BvLangOption[] }} */ { label, value, options }?: {
+    label?: string;
+    value?: string;
+    options?: BvLangOption[];
+}) => void;
+/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
+export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {
+    title?: string;
+    type?: "info" | "success" | "warning" | "danger";
+    timeout?: number;
+}) => HTMLDivElement;
+/** Slide a full-width banner down from under the header. timeout 0 = stays until closed. */
+export declare const bvBanner: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {
+    title?: string;
+    type?: "info" | "success" | "warning" | "danger";
+    timeout?: number;
+}) => HTMLDivElement;
+/**
+ * Wire every not-yet-wired bv element inside `scope` (default: the whole document) and return how many were new.
+ * Runs on load and, through a MutationObserver, for markup added later (SPAs, SvelteKit, React); calling it again is a no-op.
+ */
+export declare function wire(/** @type {ParentNode} */ scope?: ParentNode): number;
+export {};
+
+/** Typed bv:* events: addEventListener("bv:select", (e) => e.detail.value). */
+declare global { interface GlobalEventHandlersEventMap extends BvEventMap {} }

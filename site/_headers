@@ -5,3 +5,6 @@
 /v1/*
   Cache-Control: public, max-age=300
   Access-Control-Allow-Origin: *
+
+/csp/*
+  Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:
