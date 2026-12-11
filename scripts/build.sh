@@ -20,3 +20,5 @@ for f in bv.css bv.js; do
 done
 # Compose twin: tokens.css -> compose/src/com/bonavulpes/ui/BvTokens.kt (commit the output)
 scripts/node.sh node scripts/gen-compose-tokens.mjs
+# README token table: src/tokens.css -> README.md (between the tokens:start/end markers; commit the output)
+scripts/node.sh node scripts/gen-token-docs.mjs

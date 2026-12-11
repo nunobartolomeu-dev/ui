@@ -4,8 +4,9 @@
 # every failure prints the tail of its log plus the exact command to rerun it.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-LOGS="${LOGS:-$HOME/.cache/review/ui-check}"; rm -rf "$LOGS"; mkdir -p "$LOGS"
-GATE="$HOME/.cache/review/ui-gate"
+WT=$(basename "$PWD") # one log/out dir per worktree: parallel worktrees must not overwrite each other
+LOGS="${LOGS:-$HOME/.cache/review/ui-check-$WT}"; rm -rf "$LOGS"; mkdir -p "$LOGS"
+GATE="${GATE:-$HOME/.cache/review/ui-gate-$WT}"
 RES="$LOGS/results"; : > "$RES"
 
 # step <name> <rerun command shown on failure> <command...>: runs the command (output -> $LOGS/<name>.log), records "name|status|seconds|rerun".
@@ -15,7 +16,14 @@ step() {
   if "$@" > "$LOGS/$name.log" 2>&1; then st=ok; else st=FAIL; fi
   echo "$name|$st|$(($(date +%s) - t0))|$rerun" >> "$RES"
 }
-# Run the given steps' commands in parallel (each already wrapped in step) and wait for all of them.
+# par <step args...>: like step, in the background, but at most $GATE_JOBS at once (a token pipe is the semaphore).
+GATE_JOBS="${GATE_JOBS:-3}"
+TOK=$(mktemp -u); mkfifo "$TOK"; exec 3<>"$TOK"; rm -f "$TOK"
+i=0; while [ "$i" -lt "$GATE_JOBS" ]; do echo >&3; i=$((i + 1)); done
+# shellcheck disable=SC2329  # called below
+par() { read -r _ <&3; ( "$@"; echo >&3 ) & }
+
+# (par steps run in the background; wait collects them.)
 # shellcheck disable=SC2329  # called through step "$@"
 gate() { scripts/gate-browser.sh "$1"; }
 # shellcheck disable=SC2329
@@ -30,26 +38,32 @@ step build "scripts/build.sh" scripts/build.sh
 # bv.format unit tests per locale (node, no browser)
 step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs
 
-# Interactive state tests (hover/click/focus/select/toasts/banners/theming, light + dark) on Chromium, Firefox and WebKit, in parallel.
-step states-chromium "scripts/states.sh" states chromium &
-step states-firefox "BROWSER=firefox scripts/states.sh" states firefox -firefox &
-step states-webkit "BROWSER=webkit scripts/states.sh" states webkit -webkit &
-wait
+# Browser part: one gate at a time on the machine (waits for another worktree's check, scripts/gate-lock.sh).
+. scripts/gate-lock.sh
 
-# Browser gate (Playwright image): axe a11y + keyboard (Chromium, Firefox, WebKit), AA contrast over the token pairs, --bv-scale.
+# One wave (#481), each browser its own container, at most $GATE_JOBS (default 3) containers at once:
+#  - interactive state tests (hover/click/focus/select/toasts/banners/theming, light + dark) on Chromium, Firefox, WebKit; every theme preset on Chromium, the default theme on all three;
+#  - axe a11y + keyboard on Chromium, Firefox, WebKit (the same default-theme coverage on every engine; presets on Chromium);
+#  - Chromium-only modes: AA contrast over the token pairs, --bv-scale, and the platform modes
+#    (layers, forced-colors, reduced motion, RTL, anchor positioning).
 # Separate out dirs so the parallel runs do not share gate.txt.
-# layers, forced, motion, rtl, anchor: platform modes (cascade layers, forced-colors, reduced motion, RTL, anchor positioning).
-for m in a11y keyboard contrast scale layers forced motion rtl anchor; do
-  step "$m" "scripts/gate-browser.sh $m" env OUT="$GATE/$m" scripts/gate-browser.sh "$m" &
+par step states-chromium "scripts/states.sh" states chromium
+par step states-firefox "BROWSER=firefox scripts/states.sh" states firefox -firefox
+par step states-webkit "BROWSER=webkit scripts/states.sh" states webkit -webkit
+for b in chromium firefox webkit; do
+  for m in a11y keyboard; do
+    par step "$m-$b" "BROWSERS=$b scripts/gate-browser.sh $m" env BROWSERS=$b OUT="$GATE/$m-$b" scripts/gate-browser.sh "$m"
+  done
 done
-wait
-
+for m in contrast scale theme layers forced motion rtl anchor; do
+  par step "$m" "scripts/gate-browser.sh $m" env BROWSERS=chromium OUT="$GATE/$m" scripts/gate-browser.sh "$m"
+done
 # shellcheck disable=SC2329  # called through step "$@"
 build_examples() { scripts/examples.sh && OUT="$GATE/examples" scripts/gate-browser.sh examples; }
-# Behaviour: bv.js wiring (late markup, wired once, ES module), every bv:* event fires exactly once with its detail, strict CSP page has 0 violations.
-step behaviour "scripts/gate-browser.sh behaviour" env OUT="$GATE/behaviour" scripts/gate-browser.sh behaviour &
+# Behaviour + examples join the same wave (#481). Behaviour: bv.js wiring (late markup, wired once, ES module), every bv:* event fires exactly once with its detail, strict CSP page has 0 violations.
+par step behaviour "scripts/gate-browser.sh behaviour" env OUT="$GATE/behaviour" scripts/gate-browser.sh behaviour
 # Framework examples (React, SvelteKit): built in Docker, then a browser test clicks tabs/dialog/menu after a re-render and in a late-mounted section.
-step examples "scripts/examples.sh && scripts/gate-browser.sh examples" build_examples &
+par step examples "scripts/examples.sh && scripts/gate-browser.sh examples" build_examples
 wait
 
 # Sequential last (timing-sensitive, the machine is quiet by now): visual regression (every demo page x light/dark x phone/desktop against

@@ -71,19 +71,131 @@ Every colour and style choice is a token. An app overrides them on `:root` **aft
 ```
 `document.documentElement.dataset.appTheme = "olive"` (empty = the kit's own look). Live presets with snippets: the "Theming" section of the demo.
 
-| Token | Controls | Default |
+**Token tiers** (all defined in `src/tokens.css`, listed below; nothing renamed, old names stay as aliases):
+1. **Base**: raw values (brand palette, `--bv-scale`/`--bv-u`, font stacks). Components never use the palette (`--bv-orange`...): stylelint fails on it.
+2. **Semantic**: what a value means (`--bv-bg`, `--bv-ink`, `--bv-accent`, status, shape, space, radius...). This is the theme contract apps override on `:root`.
+3. **Component**: sizes/colours of one part (`--bv-switch-*`, `--bv-control*`, `--bv-popup-width`...), built from semantic tokens.
+
+The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (run by `scripts/build.sh`; edit the CSS comments, not the table). The theme builder (`site/theme.html`) produces a ready-to-paste `:root` block.
+
+<!-- tokens:start (generated from src/tokens.css by scripts/gen-token-docs.mjs: do not edit) -->
+
+**Base tier: raw palette, scale and font stacks (never used by components directly)**
+
+| Token | Default | Note |
 |---|---|---|
-| `--bv-accent`, `--bv-on-accent` | brand colour, text on it (pick AA contrast) | orange, near-black |
-| `--bv-bg`, `--bv-panel` | page, card/panel surface | cream / neutral dark grey |
-| `--bv-raised`, `--bv-sunken` | menus/popovers, wells/code (derived from panel + ink) | derived |
-| `--bv-ink`, `--bv-muted` | text, secondary text | near-black / light |
-| `--bv-line` | outlines + hard shadow colour (`--bv-edge`, `--bv-shadow-color` follow it) | near-black / black |
-| `--bv-success`, `--bv-warning`, `--bv-danger`, `--bv-info`, `--bv-on-status` | status colours (alerts, toasts, banners, badges, success/danger buttons), text on them | green, yellow, red, blue |
-| `--bv-scale` | one knob (set on `:root`, unitless, `1` = as designed): rescales every size, px and rem (borders, shadows, radii, space, type, controls) | `1` |
-| `--bv-border-width`, `--bv-border-width-soft` | pressable outline, passive outline (1px = thin look) | `2px`, `1.5px` |
-| `--bv-shadow-offset` | hard shadow size; `0px` = flat (hover/press movement scales with it) | `3px` |
-| `--bv-radius-base` | one knob: xs/sm/lg radii derive from it; `--bv-radius-pill` for pills | `.75rem`, `999px` |
-| `--bv-font-display`, `--bv-font-body`, `--bv-mono` | headings/titles/big numbers, body, code | Fredoka, rounded system, mono |
+| `--bv-orange` | `#ffa649` | brand palette: the defaults of the accent and status tokens |
+| `--bv-yellow` | `#ffe44a` | brand palette: the defaults of the accent and status tokens |
+| `--bv-green` | `#73da8c` | brand palette: the defaults of the accent and status tokens |
+| `--bv-red` | `#ff7a70` | brand palette: the defaults of the accent and status tokens |
+| `--bv-blue` | `#7ab8ff` | brand palette: the defaults of the accent and status tokens |
+| `--bv-scale` | `1` | SIZE KNOB: --bv-scale (unitless, 1 = as designed) rescales every size. |
+| `--bv-u` | `calc(1px * var(--bv-scale))` | one scaled pixel; write px as calc(N * var(--bv-u)) |
+| `--bv-font-body` | `ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | type stacks: self-host the files, swap the two families to re-font the kit |
+| `--bv-font-display` | `"Fredoka", var(--bv-font-body)` | headings, titles, big numbers; self-hosted in fonts/ |
+| `--bv-mono` | `ui-monospace, "SF Mono", Menlo, Consolas, monospace` | type stacks: self-host the files, swap the two families to re-font the kit |
+
+**Semantic tier: the theme contract (colours as light-dark(day, night)), shape, space, type sizes, motion**
+
+| Token | Default | Note |
+|---|---|---|
+| `--bv-bg` | `light-dark(#fff1d6, #17171a)` | page background |
+| `--bv-panel` | `light-dark(#fffaf0, #26272b)` | card / panel surface |
+| `--bv-ink` | `light-dark(#1d1a16, #f1f0ec)` | text |
+| `--bv-muted` | `light-dark(#5b5348, #a6a7ad)` | secondary text |
+| `--bv-line` | `light-dark(#1d1a16, #000)` | outlines, hard shadow colour, text-on-accent borders |
+| `--bv-raised` | `light-dark(var(--bv-panel), color-mix(in oklab, var(--bv-ink) 6%, var(--bv-panel)))` | menus, popovers: the panel in light, a neutral lift in dark |
+| `--bv-sunken` | `color-mix(in oklab, var(--bv-ink) 7%, var(--bv-panel))` | wells, code, inactive segments |
+| `--bv-accent` | `var(--bv-orange)` | brand colour: buttons, focus, selection, markers, slider fill |
+| `--bv-on-accent` | `#1d1a16` | text on the accent (needs AA contrast) |
+| `--bv-tint-accent` | `light-dark(var(--bv-accent), var(--bv-raised))` | what accent/warning washes tint a surface with: the colour itself in light, nothing in dark (a tint of orange/yellow on dark surfaces turns brown; there the colour shows as a bar/stripe and the surfac |
+| `--bv-tint-warning` | `light-dark(var(--bv-warning), var(--bv-raised))` | what accent/warning washes tint a surface with: the colour itself in light, nothing in dark (a tint of orange/yellow on dark surfaces turns brown; there the colour shows as a bar/stripe and the surfac |
+| `--bv-link-shade` | `light-dark(var(--bv-ink), color-mix(in oklab, var(--bv-accent) 27%, var(--bv-ink)))` | what accents/status colours are pulled toward to become readable text or a 3:1 ring: ink in light, (almost) themselves in dark |
+| `--bv-focus-shade` | `light-dark(var(--bv-line), var(--bv-accent))` | what accents/status colours are pulled toward to become readable text or a 3:1 ring: ink in light, (almost) themselves in dark |
+| `--bv-shade-success` | `light-dark(var(--bv-ink), var(--bv-success))` | what accents/status colours are pulled toward to become readable text or a 3:1 ring: ink in light, (almost) themselves in dark |
+| `--bv-shade-danger` | `light-dark(var(--bv-ink), var(--bv-danger))` | what accents/status colours are pulled toward to become readable text or a 3:1 ring: ink in light, (almost) themselves in dark |
+| `--bv-success` | `var(--bv-green)` | status colours (same in both themes) and the text that sits on them |
+| `--bv-warning` | `var(--bv-yellow)` | status colours (same in both themes) and the text that sits on them |
+| `--bv-danger` | `var(--bv-red)` | status colours (same in both themes) and the text that sits on them |
+| `--bv-info` | `var(--bv-blue)` | status colours (same in both themes) and the text that sits on them |
+| `--bv-on-status` | `#1d1a16` | status colours (same in both themes) and the text that sits on them |
+| `--bv-gold` | `#ffd34d` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
+| `--bv-silver` | `#d3d8df` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
+| `--bv-bronze` | `#e0a272` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
+| `--bv-on-medal` | `#1d1a16` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
+| `--bv-border-width` | `calc(2 * var(--bv-u))` | chunky outline on pressable things; 1px for a thin look |
+| `--bv-border-width-soft` | `calc(1.5 * var(--bv-u))` | passive things (cards, inputs, tables) |
+| `--bv-shadow-offset` | `calc(3 * var(--bv-u))` | hard shadow size; 0px = flat |
+| `--bv-radius-base` | `.75rem` | one knob: xs/sm/lg radii derive from it |
+| `--bv-radius-pill` | `calc(999 * var(--bv-u))` | pills: badges, switches, header nav; set to var(--bv-radius) for no pills |
+| `--bv-edge` | `var(--bv-line)` | strong outline on neutral surfaces: pressable things |
+| `--bv-shadow-color` | `var(--bv-line)` |  |
+| `--bv-scrim` | `color-mix(in oklch, var(--bv-shadow-color) 70%, transparent)` | dialog/sheet backdrop, .bv-scrim |
+| `--bv-soft-line` | `color-mix(in oklab, var(--bv-ink) 24%, transparent)` |  |
+| `--bv-hover` | `color-mix(in oklab, var(--bv-ink) 9%, var(--bv-panel))` |  |
+| `--bv-hover-strong` | `color-mix(in oklab, var(--bv-ink) 17%, var(--bv-panel))` |  |
+| `--bv-disabled` | `color-mix(in oklab, var(--bv-ink) 22%, var(--bv-panel))` | neutral grey, never accent-tinted |
+| `--bv-disabled-surface` | `color-mix(in oklab, var(--bv-ink) 3%, var(--bv-panel))` |  |
+| `--bv-link` | `color-mix(in oklab, var(--bv-accent) 38%, var(--bv-link-shade))` |  |
+| `--bv-away` | `oklch(from var(--bv-on-accent) clamp(0, calc(1.5 - 2 * l), 1) none none)` | hover/pressed shift the accent's LIGHTNESS only (hue and chroma stay: no muddy tan), away from the text on it (--bv-away = lightness pole opposite --bv-on-accent, hue/chroma left to the accent), so co |
+| `--bv-accent-hover` | `color-mix(in oklch, var(--bv-accent) 85%, var(--bv-away))` | hover/pressed shift the accent's LIGHTNESS only (hue and chroma stay: no muddy tan), away from the text on it (--bv-away = lightness pole opposite --bv-on-accent, hue/chroma left to the accent), so co |
+| `--bv-accent-pressed` | `color-mix(in oklch, var(--bv-accent) 70%, var(--bv-away))` | hover/pressed shift the accent's LIGHTNESS only (hue and chroma stay: no muddy tan), away from the text on it (--bv-away = lightness pole opposite --bv-on-accent, hue/chroma left to the accent), so co |
+| `--bv-focus` | `color-mix(in oklab, var(--bv-accent) 65%, var(--bv-focus-shade))` | focus ring: always the accent in dark, pulled toward line in light for 3:1 |
+| `--bv-cream` | `color-mix(in oklab, var(--bv-accent) 14%, white)` | the white-ish partner of the accent (stripes) |
+| `--bv-accent-soft` | `color-mix(in oklab, var(--bv-tint-accent) 30%, var(--bv-raised))` | soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) |
+| `--bv-warning-soft` | `color-mix(in oklab, var(--bv-tint-warning) 35%, var(--bv-raised))` | soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) |
+| `--bv-success-soft` | `color-mix(in oklab, var(--bv-success) 24%, var(--bv-panel))` | soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) |
+| `--bv-danger-soft` | `color-mix(in oklab, var(--bv-danger) 24%, var(--bv-panel))` | soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) |
+| `--bv-info-soft` | `color-mix(in oklab, var(--bv-info) 24%, var(--bv-panel))` | soft tints (accent/warning: neutral in dark via --bv-tint-*, never a brown wash) |
+| `--bv-success-ink` | `color-mix(in oklab, var(--bv-success) 50%, var(--bv-shade-success))` | readable status text on panels (AA) |
+| `--bv-danger-ink` | `color-mix(in oklab, var(--bv-danger) 50%, var(--bv-shade-danger))` | readable status text on panels (AA) |
+| `--bv-border` | `var(--bv-border-width) solid var(--bv-edge)` | shape scale |
+| `--bv-border-soft` | `var(--bv-border-width-soft) solid var(--bv-soft-line)` | shape scale |
+| `--bv-radius-xs` | `calc(var(--bv-radius-base) * .4)` | shape scale |
+| `--bv-radius-sm` | `calc(var(--bv-radius-base) * .67)` | shape scale |
+| `--bv-radius` | `var(--bv-radius-base)` | shape scale |
+| `--bv-radius-lg` | `calc(var(--bv-radius-base) * 1.5)` | shape scale |
+| `--bv-shadow-sm` | `calc(var(--bv-shadow-offset) * .67) calc(var(--bv-shadow-offset) * .67) 0 var(--bv-shadow-color)` | shape scale |
+| `--bv-shadow` | `var(--bv-shadow-offset) var(--bv-shadow-offset) 0 var(--bv-shadow-color)` | shape scale |
+| `--bv-shadow-lg` | `calc(var(--bv-shadow-offset) * 2) calc(var(--bv-shadow-offset) * 2) 0 var(--bv-shadow-color)` | shape scale |
+| `--bv-shadow-hover` | `calc(var(--bv-shadow-offset) + var(--bv-u)) calc(var(--bv-shadow-offset) + var(--bv-u)) 0 var(--bv-shadow-color)` | shape scale |
+| `--bv-lift` | `calc(var(--bv-shadow-offset) * -.34)` | hover nudge |
+| `--bv-press` | `var(--bv-shadow-offset)` | pressed: sinks into the shadow |
+| `--bv-space-1` | `.25rem` | space scale: rem, so --bv-scale reaches it through the root font size |
+| `--bv-space-2` | `.5rem` | space scale: rem, so --bv-scale reaches it through the root font size |
+| `--bv-space-3` | `1rem` | space scale: rem, so --bv-scale reaches it through the root font size |
+| `--bv-space-4` | `1.5rem` | space scale: rem, so --bv-scale reaches it through the root font size |
+| `--bv-space-5` | `3rem` | space scale: rem, so --bv-scale reaches it through the root font size |
+| `--bv-text-sm` | `.875rem` | type sizes |
+| `--bv-text` | `1rem` | type sizes |
+| `--bv-text-lg` | `1.125rem` | type sizes |
+| `--bv-font` | `var(--bv-font-body)` | alias, kept for existing apps |
+| `--bv-orange-soft` | `var(--bv-accent-soft)` | aliases kept for apps that used the old names |
+| `--bv-yellow-soft` | `var(--bv-warning-soft)` | aliases kept for apps that used the old names |
+| `--bv-green-soft` | `var(--bv-success-soft)` | aliases kept for apps that used the old names |
+| `--bv-red-soft` | `var(--bv-danger-soft)` | aliases kept for apps that used the old names |
+| `--bv-blue-soft` | `var(--bv-info-soft)` | aliases kept for apps that used the old names |
+| `--bv-ease` | `var(--ease-out-3)` | motion |
+| `--bv-ease-spring` | `var(--ease-spring-3, cubic-bezier(.5, 1.5, .5, 1))` | motion |
+| `--bv-fast` | `120ms` | motion |
+| `--bv-med` | `220ms` | motion |
+
+**Component tier: sizes and colours of single parts, built from semantic tokens (the touch block below resizes the controls)**
+
+| Token | Default | Note |
+|---|---|---|
+| `--bv-control-sm` | `2rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-control` | `2.5rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-control-lg` | `3.125rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-card-pad` | `var(--bv-space-4)` | .bv-card / .bv-stat inner padding (smaller on phones) |
+| `--bv-popup-width` | `calc(320 * var(--bv-u))` | .bv-popup (extension popups) |
+| `--bv-switch-track` | `color-mix(in oklab, var(--bv-ink) 8%, var(--bv-raised))` | switch |
+| `--bv-switch-track-hover` | `color-mix(in oklab, var(--bv-ink) 17%, var(--bv-raised))` | switch |
+| `--bv-switch-on` | `var(--bv-success)` | switch |
+| `--bv-switch-knob` | `color-mix(in oklab, white 80%, var(--bv-raised))` | near-white on any track |
+| `--bv-switch-knob-on` | `color-mix(in oklab, white 90%, var(--bv-raised))` | switch |
+
+<!-- tokens:end -->
 
 **Swapping fonts = two tokens** (self-host the files, copy `@font-face` + the two lines; `scripts/vendor.sh` ships Fredoka as the example):
 ```css
@@ -113,7 +225,7 @@ Not adjustable by token: icon artwork, animation shapes, the selectable `bv-card
 - **Container queries:** cards, the wide card (its parent becomes the container) and stat tiles answer to their own width, so they reflow in a 280px sidebar (`gate-browser.sh anchor`, demo "Narrow slot").
 
 ## Browser support
-Evergreen browsers only, tested on every check (a11y, keyboard, interactive states) in **Chromium, Firefox and WebKit** (Playwright image); visual baselines are Chromium-only.
+Evergreen browsers only, tested on every check (a11y, keyboard, interactive states, default theme) in **Chromium, Firefox and WebKit** (Playwright image; the extra theme presets run on Chromium only); visual baselines are Chromium-only.
 - Chrome / Edge **123+** (light-dark, container queries, @starting-style; relative colour syntax needs 119+)
 - Firefox **128+** (relative colour syntax is the newest requirement; light-dark needs 120+)
 - Safari / iOS Safari **17.5+** (light-dark, @starting-style; relative colour syntax needs 16.4+)
