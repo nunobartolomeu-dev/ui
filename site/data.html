@@ -7,8 +7,8 @@
   <meta name="description" content="Data parts of Bona Vulpes UI: formatting, four states, stat cards with deltas and sparks, data tables.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=19f16797"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=9c00bf5c">
+  <script src="v1/bv.js?v=608d736e"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=d94ab581">
   <style>
     @layer app {
       .doc-sticky { position: sticky; inset-block-start: 0; z-index: 20; }
@@ -43,7 +43,7 @@
 <div class="doc-sticky">
   <header class="bv-header">
     <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links" aria-label="Data sections"><a href="index.html">Components</a><a href="#format">Format</a><a href="#stats">Stats</a><a href="#states">States</a><a href="#tables">Tables</a></nav>
+    <nav class="doc-links" aria-label="Data sections"><a href="index.html">Components</a><a href="#format">Format</a><a href="#stats">Stats</a><a href="#cues">Cues</a><a href="#states">States</a><a href="#tables">Tables</a></nav>
     <span class="bv-header__spacer"></span>
     <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
       <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
@@ -59,13 +59,13 @@
       <div class="bv-table-wrap"><table class="bv-table">
         <thead><tr><th>Kind</th><th class="bv-num">pt-PT</th><th class="bv-num">en</th><th class="bv-num">es-ES</th><th class="bv-num">ru</th></tr></thead>
         <tbody>
-          <tr><td>number</td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="pt-PT"></td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="en"></td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="es-ES"></td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="ru"></td></tr>
-          <tr><td>compact</td><td data-bv-format="compact" data-value="48200" data-locale="pt-PT"></td><td data-bv-format="compact" data-value="48200" data-locale="en"></td><td data-bv-format="compact" data-value="48200" data-locale="es-ES"></td><td data-bv-format="compact" data-value="48200" data-locale="ru"></td></tr>
-          <tr><td>percent</td><td data-bv-format="percent" data-value="0.084" data-locale="pt-PT"></td><td data-bv-format="percent" data-value="0.084" data-locale="en"></td><td data-bv-format="percent" data-value="0.084" data-locale="es-ES"></td><td data-bv-format="percent" data-value="0.084" data-locale="ru"></td></tr>
-          <tr><td>currency</td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="pt-PT"></td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="en"></td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="es-ES"></td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="ru"></td></tr>
-          <tr><td>currency, compact</td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="pt-PT"></td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="en"></td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="es-ES"></td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="ru"></td></tr>
-          <tr><td>date</td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="pt-PT"></td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="en"></td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="es-ES"></td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="ru"></td></tr>
-          <tr><td>relative (3 days ago)</td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="pt-PT"></td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="en"></td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="es-ES"></td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="ru"></td></tr>
+          <tr><td>number</td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="pt-PT">1 234 567,89</td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="en">1,234,567.89</td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="es-ES">1.234.567,89</td><td data-bv-format="number" data-value="1234567.891" data-decimals="2" data-locale="ru">1 234 567,89</td></tr>
+          <tr><td>compact</td><td data-bv-format="compact" data-value="48200" data-locale="pt-PT">48,2 mil</td><td data-bv-format="compact" data-value="48200" data-locale="en">48.2K</td><td data-bv-format="compact" data-value="48200" data-locale="es-ES">48,2 mil</td><td data-bv-format="compact" data-value="48200" data-locale="ru">48,2 тыс.</td></tr>
+          <tr><td>percent</td><td data-bv-format="percent" data-value="0.084" data-locale="pt-PT">8,4%</td><td data-bv-format="percent" data-value="0.084" data-locale="en">8.4%</td><td data-bv-format="percent" data-value="0.084" data-locale="es-ES">8,4 %</td><td data-bv-format="percent" data-value="0.084" data-locale="ru">8,4 %</td></tr>
+          <tr><td>currency</td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="pt-PT">1234,50 €</td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="en">€1,234.50</td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="es-ES">1234,50 €</td><td data-bv-format="currency" data-currency="EUR" data-value="1234.5" data-locale="ru">1 234,50 €</td></tr>
+          <tr><td>currency, compact</td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="pt-PT">48,2 mil €</td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="en">€48.2K</td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="es-ES">48,2 mil €</td><td data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200" data-locale="ru">48,2 тыс. €</td></tr>
+          <tr><td>date</td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="pt-PT">11/12/2026</td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="en">Dec 11, 2026</td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="es-ES">11 dic 2026</td><td data-bv-format="date" data-value="2026-12-11T12:00:00Z" data-locale="ru">11 дек. 2026 г.</td></tr>
+          <tr><td>relative (3 days ago)</td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="pt-PT">há 3 dias</td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="en">3 days ago</td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="es-ES">hace 3 días</td><td data-bv-format="relative" data-value="2026-12-08T12:00:00Z" data-locale="ru">3 дня назад</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -77,14 +77,34 @@
     <div class="doc-demo">
       <div class="doc-grid">
         <div class="bv-stat" data-trend="down" data-judgement="good"><span class="bv-stat__label">Open bugs</span><span class="bv-stat__value">12</span><span class="bv-stat__delta">18% fewer than last week</span><span class="bv-spark" data-values="31,28,30,24,22,19,15,12" data-label="Open bugs, last 8 weeks"></span></div>
-        <div class="bv-stat" data-trend="up" data-judgement="good"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value" data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200"></span><span class="bv-stat__delta">8.2% more than last week</span><span class="bv-spark" data-values="30,32,31,36,35,40,44,48" data-label="Revenue, last 8 weeks"></span></div>
-        <div class="bv-stat" data-trend="up" data-judgement="bad"><span class="bv-stat__label">Error rate</span><span class="bv-stat__value" data-bv-format="percent" data-value="0.012" data-decimals="1"></span><span class="bv-stat__delta">0.4 points higher</span><span class="bv-spark" data-values="2,3,2,3,5,6,9,12" data-label="Error rate, last 8 weeks"></span></div>
-        <div class="bv-stat" data-trend="flat" data-judgement="neutral"><span class="bv-stat__label">Players online</span><span class="bv-stat__value" data-bv-format="number" data-value="1204"></span><span class="bv-stat__delta">Same as yesterday</span><span class="bv-spark" data-values="10,11,10,12,11,10,11,11" data-label="Players, last 8 days"></span></div>
+        <div class="bv-stat" data-trend="up" data-judgement="good"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value" data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200">€48.2K</span><span class="bv-stat__delta">8.2% more than last week</span><span class="bv-spark" data-values="30,32,31,36,35,40,44,48" data-label="Revenue, last 8 weeks"></span></div>
+        <div class="bv-stat" data-trend="up" data-judgement="bad"><span class="bv-stat__label">Error rate</span><span class="bv-stat__value" data-bv-format="percent" data-value="0.012" data-decimals="1">1.2%</span><span class="bv-stat__delta">0.4 points higher</span><span class="bv-spark" data-values="2,3,2,3,5,6,9,12" data-label="Error rate, last 8 weeks"></span></div>
+        <div class="bv-stat" data-trend="flat" data-judgement="neutral"><span class="bv-stat__label">Players online</span><span class="bv-stat__value" data-bv-format="number" data-value="1204">1,204</span><span class="bv-stat__delta">Same as yesterday</span><span class="bv-spark" data-values="10,11,10,12,11,10,11,11" data-label="Players, last 8 days"></span></div>
       </div>
       <p class="doc-log">The same card in a 280px slot (it answers to its own width, not the screen):</p>
       <div class="doc-slot" id="narrow-stat">
         <div class="bv-stat" data-trend="down" data-judgement="good"><span class="bv-stat__label">Open bugs</span><span class="bv-stat__value">12</span><span class="bv-stat__delta">18% fewer than last week</span><span class="bv-spark" data-values="31,28,30,24,22,19,15,12" data-label="Open bugs, last 8 weeks"></span></div>
       </div>
+    </div>
+  </section>
+
+  <section class="doc-section" id="cues">
+    <h2>Honest-data cues</h2>
+    <p>Small, never banners. <code>bv-tag bv-tag--demo</code> next to a title when the data is not real, <code>bv-demo</code> (dashed outline, optional <code>data-label</code>) around a demo block inside a live page, <code>bv-tag bv-tag--ai</code> on generated content, and one source pill <code>bv-source</code> with <code>data-state="live|stale|broken"</code> (or <code>data-time</code> + <code>data-stale-after</code> minutes), <code>data-source</code>; the word is always written, the source and how long ago show in the tooltip (hover or focus).</p>
+    <div class="doc-demo bv-stack" id="cues-demo">
+      <div class="bv-cluster">
+        <h3>Revenue <span class="bv-tag bv-tag--demo">Demo</span></h3>
+        <span class="bv-source" data-state="live" data-source="Billing API" data-time="2026-12-11T11:55:00Z"></span>
+        <span class="bv-source" data-source="Warehouse export" data-time="2026-12-09T08:00:00Z" data-stale-after="60"></span>
+        <span class="bv-source" data-state="broken" data-source="Payments feed" data-time="2026-12-10T22:00:00Z"></span>
+      </div>
+      <div class="bv-demo" data-label="Demo data">
+        <div class="doc-grid">
+          <div class="bv-stat" data-trend="up" data-judgement="good"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value">48 200</span><span class="bv-stat__delta">12% up on last week</span></div>
+          <div class="bv-stat" data-trend="down" data-judgement="bad"><span class="bv-stat__label">Orders</span><span class="bv-stat__value">1 240</span><span class="bv-stat__delta">3% down on last week</span></div>
+        </div>
+      </div>
+      <p>Summary <span class="bv-tag bv-tag--ai">AI</span> Sales are up this week, led by the weekend orders.</p>
     </div>
   </section>
 
@@ -125,7 +145,7 @@
     <div class="doc-demo">
       <p class="doc-log" id="table-log" role="status"></p>
       <div class="bv-datatable" id="big" data-sortable data-filter data-selectable data-sticky data-filter-label="Filter 200 players">
-        <div class="bv-datatable__bulk" hidden><button class="bv-btn" type="button">Export</button><button class="bv-btn" type="button">Delete</button></div>
+        <div class="bv-datatable__bulk" hidden><button class="bv-btn" type="button">Export</button><button class="bv-btn bv-btn--danger" type="button">Delete</button></div>
         <div class="bv-table-wrap"><table class="bv-table">
           <thead><tr><th>Player</th><th>Region</th><th>Joined</th><th>Score</th><th>Spent</th></tr></thead>
           <tbody>
@@ -337,18 +357,18 @@
         <div class="bv-table-wrap"><table class="bv-table">
           <thead><tr><th>App</th><th>Kind</th><th>Players</th><th>Updated</th></tr></thead>
           <tbody>
-            <tr><td>Sumo Duel</td><td>Game</td><td>1,204</td><td data-value="2026-12-09T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>FightGrid</td><td>PWA</td><td>86</td><td data-value="2026-12-03T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Bicharada</td><td>Android</td><td>12</td><td data-value="2026-11-20T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Receitas</td><td>PWA</td><td>41</td><td data-value="2026-12-10T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Moni</td><td>PWA</td><td>3</td><td data-value="2026-10-02T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Rato</td><td>Extension</td><td>1</td><td data-value="2026-12-01T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Tricky Snatchers</td><td>Game</td><td>230</td><td data-value="2026-12-06T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Cookbook</td><td>Android</td><td>19</td><td data-value="2026-11-02T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>SoundBooster</td><td>Extension</td><td>7</td><td data-value="2026-09-14T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Durak</td><td>Game</td><td>2</td><td data-value="2026-08-21T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>SvgMaker</td><td>Web</td><td>55</td><td data-value="2026-11-28T10:00:00Z" data-bv-format="relative"></td></tr>
-            <tr><td>Mines</td><td>Desktop</td><td>4</td><td data-value="2026-07-30T10:00:00Z" data-bv-format="relative"></td></tr>
+            <tr><td>Sumo Duel</td><td>Game</td><td>1,204</td><td data-value="2026-12-09T10:00:00Z" data-bv-format="relative">2 days ago</td></tr>
+            <tr><td>FightGrid</td><td>PWA</td><td>86</td><td data-value="2026-12-03T10:00:00Z" data-bv-format="relative">last week</td></tr>
+            <tr><td>Bicharada</td><td>Android</td><td>12</td><td data-value="2026-11-20T10:00:00Z" data-bv-format="relative">3 weeks ago</td></tr>
+            <tr><td>Receitas</td><td>PWA</td><td>41</td><td data-value="2026-12-10T10:00:00Z" data-bv-format="relative">yesterday</td></tr>
+            <tr><td>Moni</td><td>PWA</td><td>3</td><td data-value="2026-10-02T10:00:00Z" data-bv-format="relative">2 months ago</td></tr>
+            <tr><td>Rato</td><td>Extension</td><td>1</td><td data-value="2026-12-01T10:00:00Z" data-bv-format="relative">last week</td></tr>
+            <tr><td>Tricky Snatchers</td><td>Game</td><td>230</td><td data-value="2026-12-06T10:00:00Z" data-bv-format="relative">5 days ago</td></tr>
+            <tr><td>Cookbook</td><td>Android</td><td>19</td><td data-value="2026-11-02T10:00:00Z" data-bv-format="relative">last month</td></tr>
+            <tr><td>SoundBooster</td><td>Extension</td><td>7</td><td data-value="2026-09-14T10:00:00Z" data-bv-format="relative">3 months ago</td></tr>
+            <tr><td>Durak</td><td>Game</td><td>2</td><td data-value="2026-08-21T10:00:00Z" data-bv-format="relative">4 months ago</td></tr>
+            <tr><td>SvgMaker</td><td>Web</td><td>55</td><td data-value="2026-11-28T10:00:00Z" data-bv-format="relative">2 weeks ago</td></tr>
+            <tr><td>Mines</td><td>Desktop</td><td>4</td><td data-value="2026-07-30T10:00:00Z" data-bv-format="relative">4 months ago</td></tr>
           </tbody>
         </table></div>
       </div>

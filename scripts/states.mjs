@@ -360,7 +360,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const card = await page.locator("#auth .bv-auth__card").first().boundingBox();
   const scr = await page.locator("#auth .doc-screen").first().boundingBox();
   check(Math.abs((card.x + card.width / 2) - (scr.x + scr.width / 2)) < 3, `${tag}: auth card centred`);
-  const [prov, sub] = [await page.locator("#auth .bv-auth__card > .bv-btn").first().boundingBox(), await page.locator("#auth form .bv-btn--primary").first().boundingBox()];
+  const [prov, sub] = [await page.locator("#auth .bv-auth__card > :is(.bv-btn, .bv-provider)").first().boundingBox(), await page.locator("#auth form .bv-btn--primary").first().boundingBox()];
   check(Math.abs(prov.width - sub.width) < 2 && sub.width > card.width * .8, `${tag}: auth buttons span the card`);
   // chat: theirs on the left, mine on the right, composer at the bottom of the screen
   const chat = await page.locator(".doc-screen--chat").boundingBox();

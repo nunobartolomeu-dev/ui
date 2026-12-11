@@ -17,7 +17,7 @@
 .bv-spark__area { fill: currentColor; stroke: none; opacity: .14; }
 
 /* four states: [data-bv-state] on any container */
-:is([data-bv-state="empty"], [data-bv-state="error"], [data-bv-state="noaccess"]) > :not(.bv-state) { display: none; }
+:is([data-bv-state="empty"], [data-bv-state="error"], [data-bv-state="noaccess"], [data-bv-state="signedout"]) > :not(.bv-state) { display: none; }
 [data-bv-state="error"] .bv-empty__icon { color: var(--bv-danger-ink); }
 .bv-state__ref { font-size: var(--bv-text-sm); font-variant-numeric: tabular-nums; user-select: all; }
 .bv-state--note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-1) var(--bv-space-2); margin-block-end: var(--bv-space-3); padding: var(--bv-space-2) var(--bv-space-3); background: var(--bv-sunken); border: var(--bv-border-soft); border-radius: var(--bv-radius); font-size: var(--bv-text-sm); font-weight: 700; }
@@ -45,7 +45,15 @@
 .bv-datatable__bulk .bv-btn--ghost { color: var(--bv-on-accent); }
 .bv-datatable__count { margin-inline-end: auto; }
 .bv-datatable__none { margin: 0; padding: var(--bv-space-3); text-align: center; color: var(--bv-muted); }
-.bv-datatable__check { inline-size: 1%; padding-inline-end: 0; white-space: nowrap; border-inline-start: calc(4 * var(--bv-u)) solid transparent; }
+.bv-datatable :is(th, td) { font-variant-numeric: tabular-nums; } /* bv.js adds this to number columns later: set from the start so the column widths do not change */
+.bv-datatable__check > input { display: block; } /* no inline baseline gap: the checkbox row is as tall as a plain row */
+.bv-datatable__check { box-sizing: border-box; inline-size: var(--bv-datatable-check); padding-inline-end: 0; white-space: nowrap; border-inline-start: calc(4 * var(--bv-u)) solid transparent; }
+/* no layout shift: bv.js (which sets data-bv-ready when done) adds the checkbox column, sort buttons, filter box and pager after the first paint, so until then CSS reserves exactly their space */
+.bv-datatable[data-selectable]:not([data-bv-ready]) :is(th, td):first-child { padding-inline-start: calc(var(--bv-datatable-check) + .85rem); }
+.bv-datatable[data-sortable]:not([data-bv-ready]) thead th:not([data-nosort]) { padding-block: calc(.6rem + (var(--bv-control-sm) - 1lh) / 2); }
+.bv-datatable[data-sortable]:not([data-bv-ready]) thead th:not([data-nosort])::after { content: ""; display: inline-block; inline-size: 1em; }
+.bv-datatable[data-filter]:not([data-bv-ready])::before { content: ""; block-size: var(--bv-control); }
+.bv-datatable[data-page-size]:not([data-bv-ready])::after { content: ""; block-size: var(--bv-control-sm); }
 .bv-datatable tbody tr:has(.bv-datatable__check input:checked) { background: var(--bv-hover); }
 .bv-datatable tbody tr:has(.bv-datatable__check input:checked) > .bv-datatable__check { border-inline-start-color: var(--bv-accent); }
 .bv-datatable[data-sticky] .bv-table-wrap { max-block-size: var(--bv-datatable-height, 24rem); overflow: auto; }

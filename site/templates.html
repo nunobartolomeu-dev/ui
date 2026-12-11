@@ -7,8 +7,8 @@
   <meta name="description" content="Page templates built from Bona Vulpes UI parts: sign in, register, reset password, chat, settings.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=19f16797"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=9c00bf5c">
+  <script src="v1/bv.js?v=608d736e"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=d94ab581">
   <style>
     @layer app {
       .doc-main { padding-block: var(--bv-space-5) 6rem; display: grid; gap: 4rem; }
@@ -69,7 +69,7 @@
 <div class="doc-sticky" style="position:sticky;top:0;z-index:20">
   <header class="bv-header">
     <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links" aria-label="Templates"><a href="index.html">Components</a><a href="#auth">Sign in</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
+    <nav class="doc-links" aria-label="Templates"><a href="index.html">Components</a><a href="#auth">Sign in</a><a href="#form">Form</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
     <span class="bv-header__spacer"></span>
     <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
       <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
@@ -79,14 +79,14 @@
 <main class="bv-container doc-main" id="top">
   <section class="doc-section" id="auth">
     <h2>Sign in, register, reset</h2>
-    <p>The page is <code>&lt;main class="bv-auth"&gt;</code> (centred on the screen) around one <code>bv-card bv-auth__card</code>. Provider button first, an "or" <code>bv-divider</code>, then the email form with <code>bv-error-text</code> lines.</p>
+    <p>The page is <code>&lt;main class="bv-auth"&gt;</code> (centred on the screen) around one <code>bv-card bv-auth__card</code>. Provider button first (<code>bv-provider</code>, Google's branding rules), an "or" <code>bv-divider</code>, then the email form with <code>bv-error-text</code> lines.</p>
     <div class="doc-screens">
       <div class="doc-pair"><div class="doc-screen">
         <main class="bv-auth">
           <div class="bv-card bv-auth__card">
             <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
             <h1 class="bv-auth__title">Welcome back</h1>
-            <button class="bv-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285f4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34a853"/><path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z" fill="#fbbc05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z" fill="#ea4335"/></svg> Continue with Google</button>
+            <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signin"></button>
             <div class="bv-divider">or</div>
             <form novalidate>
               <div class="bv-field"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="rita@" aria-invalid="true" aria-describedby="li-email-err"><p class="bv-error-text" id="li-email-err"><svg><use href="#i-warn"/></svg> Enter a full email, like rita@example.com.</p></div>
@@ -103,7 +103,7 @@
             <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
             <h1 class="bv-auth__title">Create an account</h1>
             <p class="bv-auth__sub">Save recipes and cook with your family.</p>
-            <button class="bv-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285f4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34a853"/><path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z" fill="#fbbc05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z" fill="#ea4335"/></svg> Sign up with Google</button>
+            <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signup"></button>
             <div class="bv-divider">or</div>
             <form>
               <div class="bv-field"><label for="rg-name">Name</label><input id="rg-name" autocomplete="name"></div>
@@ -128,6 +128,28 @@
             </form>
             <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Check your inbox</span>The link works for one hour.</div></div>
             <div class="bv-auth__links"><a href="#auth">Back to sign in</a></div>
+          </div>
+        </main>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="doc-section" id="form">
+    <h2>Form with validation</h2>
+    <p>Add <code>data-bv-validate</code> and <code>novalidate</code> to a <code>&lt;form&gt;</code>: the browser's own constraint validation (<code>required</code>, <code>type</code>, <code>pattern</code>, <code>min</code>...) shows an error under each field once you leave it, then live while you fix it. On submit with problems an error summary appears on top and takes focus; its links jump to the fields. Add <code>data-bv-continue</code> for a "Continue with N problems?" button.</p>
+    <div class="doc-screens">
+      <div class="doc-pair"><div class="doc-screen">
+        <main class="bv-auth">
+          <div class="bv-card bv-auth__card">
+            <h1 class="bv-auth__title">New recipe</h1>
+            <form id="demo-form" data-bv-validate data-bv-continue novalidate>
+              <div class="bv-field"><label for="fm-title">Title</label><input id="fm-title" name="title" required minlength="3" data-error-value-missing="Give the recipe a title."></div>
+              <div class="bv-field"><label for="fm-email">Contact email</label><input id="fm-email" name="email" type="email" required data-error-type-mismatch="Enter a full email, like rita@example.com."></div>
+              <div class="bv-field"><label for="fm-serv">Servings</label><input id="fm-serv" name="servings" type="number" min="1" max="50" required></div>
+              <label class="bv-check"><input type="checkbox" name="terms" required data-error-value-missing="Accept the terms to continue."> I agree to the terms</label>
+              <button class="bv-btn bv-btn--primary">Save recipe</button>
+            </form>
+            <p class="bv-muted" id="demo-form-out" role="status"></p>
           </div>
         </main>
       </div></div>
@@ -364,5 +386,6 @@
   });
   bvLangPicker(document.getElementById("st-lang-pick"), { label: "Language", value: "pt", options: [{ value: "pt", label: "Português" }, { value: "en", label: "English", flag: "gb" }, { value: "es", label: "Español" }] });
 </script>
+<script src="forms.js"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+/* ---------- honest-data cues: small, never banners. Status is always a word, colour only supports it ---------- */
+
+/* "Demo" / "AI" tag next to a title: <h2>Revenue <span class="bv-tag bv-tag--demo">Demo</span></h2> */
+.bv-tag--demo { border-style: dashed; border-color: var(--bv-muted); color: var(--bv-ink); }
+.bv-tag--ai { background: var(--bv-info-soft); border-color: var(--bv-info); color: var(--bv-ink); font-weight: 700; }
+.bv-tag--ai::before { content: ""; inline-size: .5em; block-size: .5em; background: currentColor; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+
+/* demo block inside a live page: a dashed outline around data that is not real. data-label puts the word on the outline */
+.bv-demo { position: relative; padding: var(--bv-space-3); border: var(--bv-border-width-soft) dashed var(--bv-muted); border-radius: var(--bv-radius); }
+.bv-demo[data-label]::before { content: attr(data-label); position: absolute; inset-block-start: calc(-1 * var(--bv-space-3)); inset-inline-start: var(--bv-space-3); padding-inline: var(--bv-space-2); background: var(--bv-bg); color: var(--bv-muted); font-size: var(--bv-text-sm); font-weight: 800; line-height: var(--bv-space-4); }
+
+/* source / freshness pill: <span class="bv-source" data-state="live|stale|broken" data-source="Billing API" data-time="2026-12-11T10:00Z">; bv.js adds the word, the tooltip and the screen-reader text */
+.bv-source {
+  --_c: var(--bv-success);
+  display: inline-flex; align-items: center; gap: .4em; padding: .15em .7em; white-space: nowrap;
+  font-size: var(--bv-text-sm); font-weight: 800; line-height: 1.5; color: var(--bv-ink);
+  background: color-mix(in oklab, var(--_c) 24%, var(--bv-panel)); border: var(--bv-border-width-soft) solid var(--_c); border-radius: var(--bv-radius-pill);
+}
+.bv-source::before { content: ""; flex: none; inline-size: .55em; block-size: .55em; border-radius: 50%; background: var(--_c); }
+.bv-source[data-state="stale"] { --_c: var(--bv-warning); }
+.bv-source[data-state="stale"]::before { border-radius: 0; rotate: 45deg; }
+.bv-source[data-state="broken"] { --_c: var(--bv-danger); }
+.bv-source[data-state="broken"]::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.bv-source:focus-visible { outline: calc(2 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
+@media (forced-colors: active) { .bv-source, .bv-tag--demo, .bv-tag--ai, .bv-demo { border-color: CanvasText; } .bv-source::before { forced-color-adjust: none; background: CanvasText; } }
+/* its tooltip must not widen the page while hidden (a pill at the screen edge on a phone would make it scroll sideways) */
+.bv-source[data-bv-tip]:not(:hover, :focus-visible)::after { display: none; }

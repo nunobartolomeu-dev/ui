@@ -27,11 +27,13 @@ import { format, bvLocale } from "./format.js";
  * @typedef {{ column: string, index: number, direction: "ascending" | "descending" | "none" }} BvSortDetail
  * @typedef {{ value: string, count: number }} BvFilterDetail
  * @typedef {{ state: "error", reference: string }} BvRetryDetail
- * @typedef {{ state: "empty", label: string }} BvActionDetail
+ * @typedef {{ state: "empty" | "signedout", label: string }} BvActionDetail
+ * @typedef {{ count: number, fields: string[] }} BvInvalidDetail
+ * @typedef {{ problems: number }} BvContinueDetail
  * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" }} BvDismissDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
- * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail> }} BvEventMap
+ * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail> }} BvEventMap
  * @typedef {"system" | "light" | "dark"} BvTheme
  * @typedef {{ value: string, label: string, flag?: string }} BvLangOption
  */
@@ -529,8 +531,9 @@ const STATE_ICON = {
   empty: [["path", { d: "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" }]],
   error: [["path", { d: "M12 3L2 20h20z" }], ["path", { d: "M12 10v5M12 17.5v.1" }]],
   noaccess: [["rect", { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ["path", { d: "M8 11V8a4 4 0 018 0v3" }]],
+  signedout: [["circle", { cx: 12, cy: 8, r: 4 }], ["path", { d: "M4 21c0-4 3.5-6 8-6s8 2 8 6" }]],
 };
-const STATE_TEXT = { loading: ["Loading"], empty: ["Nothing here yet"], error: ["Something went wrong", "We could not load this. Try again in a moment."], noaccess: ["You do not have access"], readonly: ["You can view this, but not edit it."] };
+const STATE_TEXT = { loading: ["Loading"], empty: ["Nothing here yet"], error: ["Something went wrong", "We could not load this. Try again in a moment."], noaccess: ["You do not have access"], signedout: ["You are signed out", "Sign in to see this."], readonly: ["You can view this, but not edit it."] };
 const setState = (/** @type {HTMLElement} */ el) => {
   el.querySelector(":scope > .bv-state")?.remove();
   const s = el.dataset.bvState;
@@ -555,7 +558,7 @@ const setState = (/** @type {HTMLElement} */ el) => {
     if (more) p.append(line(more));
     if (s === "noaccess" && d.noaccessWho) p.append(line(d.noaccessWho));
     if (s === "error") p.append(line(`${d.errorRefLabel || "Reference"}: ${d.errorRef || Date.now().toString(36).slice(-6).toUpperCase()}`, "bv-state__ref"));
-    const label = s === "error" ? d.errorAction || "Try again" : s === "empty" ? d.emptyAction : "";
+    const label = s === "error" ? d.errorAction || "Try again" : s === "empty" ? d.emptyAction : s === "signedout" ? d.signedoutAction : "";
     if (label) { const b = document.createElement("button"); b.type = "button"; b.className = `bv-btn${s === "error" ? " bv-btn--primary" : ""}`; b.dataset.bvStateAction = s; b.textContent = label; p.append(b); }
   }
   if (s === "readonly") el.prepend(p); else el.append(p);
@@ -564,7 +567,7 @@ document.addEventListener("click", (e) => {
   const b = up(e, "[data-bv-state] > .bv-state [data-bv-state-action]"); if (!b) return;
   const box = b.closest("[data-bv-state]");
   if (b.dataset.bvStateAction === "error") emit(box, "retry", { state: "error", reference: text(b.parentElement.querySelector(".bv-state__ref")).split(": ").pop() });
-  else emit(box, "action", { state: "empty", label: text(b) });
+  else emit(box, "action", { state: b.dataset.bvStateAction, label: text(b) });
 });
 
 // ---- stat: [data-judgement] gets its verdict as a word; .bv-spark[data-values="3,5,4"] is drawn as an SVG line (aria-hidden) plus a text summary ----
@@ -700,6 +703,172 @@ const dataTable = (/** @type {HTMLElement} */ root) => {
     search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { e.preventDefault(); search.value = ""; search.dispatchEvent(new Event("input")); } });
   }
   render();
+  root.dataset.bvReady = ""; // CSS stops reserving the space of what was just added
+};
+
+// ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----
+// Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the browser's own, or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.
+// Texts: data-summary-title. data-bv-continue on the form adds a "Continue with {n} problems?" button (data-continue-label) that fires bv:continue (cancelable) and then submits without validating.
+const WARN_ICON = [["path", { d: "M12 3L2 20h20zM12 10v5M12 17.5v.1" }]];
+const touched = new WeakSet();
+const skipCheck = new WeakSet();
+let fieldUid = 0;
+const fieldsOf = (/** @type {HTMLFormElement} */ f) => /** @type {any[]} */ ([...f.elements]).filter((c) => c.willValidate && c.type !== "hidden" && !(c.type === "radio" && c.name && f.elements[c.name][0] !== c));
+const fieldMsg = (/** @type {any} */ c) => {
+  for (const k in c.validity) if (c.validity[k] && k !== "valid" && c.dataset[`error${k[0].toUpperCase()}${k.slice(1)}`]) return c.dataset[`error${k[0].toUpperCase()}${k.slice(1)}`];
+  return c.dataset.error || c.validationMessage;
+};
+const labelText = (/** @type {any} */ c) => {
+  const l = c.labels?.[0]; if (!l) return c.getAttribute("aria-label") || c.name || "";
+  const k = /** @type {HTMLElement} */ (l.cloneNode(true)); for (const x of k.querySelectorAll("input, select, textarea, button, .bv-error-text")) x.remove();
+  return text(k);
+};
+const errOf = (/** @type {any} */ c) => (c.id ? document.getElementById(`${c.id}-err`) : null);
+const clearErr = (/** @type {any} */ c) => {
+  const p = errOf(c); if (!p) return;
+  p.remove(); c.removeAttribute("aria-invalid");
+  const rest = (c.getAttribute("aria-describedby") || "").split(" ").filter((x) => x && x !== p.id).join(" ");
+  if (rest) c.setAttribute("aria-describedby", rest); else c.removeAttribute("aria-describedby");
+};
+const showErr = (/** @type {any} */ c, /** @type {string} */ msg) => {
+  if (!c.id) c.id = `bv-f${++fieldUid}`;
+  let p = errOf(c);
+  if (!p) {
+    p = mk("p", "bv-error-text"); p.id = `${c.id}-err`;
+    (c.closest("label") || c).after(p);
+    c.setAttribute("aria-describedby", `${c.getAttribute("aria-describedby") || ""} ${p.id}`.trim());
+  }
+  p.replaceChildren(icon(WARN_ICON), msg); c.setAttribute("aria-invalid", "true");
+};
+/** Validate one control; true when valid. */
+const checkField = (/** @type {any} */ c) => { if (c.checkValidity()) { clearErr(c); return true; } showErr(c, fieldMsg(c)); return false; };
+const summary = (/** @type {HTMLFormElement} */ f) => {
+  let s = /** @type {HTMLElement | null} */ (f.querySelector(":scope > .bv-error-summary"));
+  if (!s) { s = mk("div", "bv-error-summary"); f.prepend(s); }
+  if (!s.firstElementChild) {
+    const h = mk("h2", "bv-error-summary__title", f.dataset.summaryTitle || "There is a problem"); if (!f.id) f.id = `bv-form${++fieldUid}`; h.id = `${f.id}-sum`;
+    s.append(h, mk("ul", "bv-error-summary__list")); s.tabIndex = -1; s.setAttribute("role", "alert"); s.setAttribute("aria-labelledby", h.id);
+  }
+  return s;
+};
+const refreshSummary = (/** @type {HTMLFormElement} */ f) => {
+  const s = /** @type {HTMLElement | null} */ (f.querySelector(":scope > .bv-error-summary")); if (!s || s.hidden) return;
+  const errs = fieldsOf(f).filter(errOf);
+  // update in place: a rebuilt link or button under the pointer would swallow the click that caused the blur
+  const ul = s.querySelector("ul");
+  const want = errs.map((c) => `${labelText(c)}: ${text(errOf(c))}`);
+  const have = [...ul.querySelectorAll("a")];
+  if (want.length !== have.length || want.some((t, i) => t !== text(have[i]) || have[i].getAttribute("href") !== `#${errs[i].id}`)) {
+    ul.replaceChildren(...errs.map((c, i) => { const a = mk("a", "", want[i]); a.href = `#${c.id}`; const li = document.createElement("li"); li.append(a); return li; }));
+  }
+  const label = (f.dataset.continueLabel || "Continue with {n} problems?").replace("{n}", format("number", errs.length, { locale: f.dataset.locale }));
+  let b = /** @type {HTMLButtonElement | null} */ (s.querySelector("button[data-bv-continue]"));
+  if ("bvContinue" in f.dataset && errs.length) { if (!b) { b = mk("button", "bv-btn"); b.type = "button"; b.dataset.bvContinue = ""; s.append(b); } if (text(b) !== label) b.textContent = label; } else b?.remove();
+  s.hidden = !errs.length;
+};
+const validated = (/** @type {any} */ c) => c.form?.hasAttribute?.("data-bv-validate");
+document.addEventListener("input", (e) => { const c = /** @type {any} */ (e.target); if (!validated(c)) return; touched.add(c); if (errOf(c)) { checkField(c); refreshSummary(c.form); } });
+// pressing a button inside the form must not validate the field being left: an error line appearing under the pointer moves the button and the click is lost
+let pressing = false;
+document.addEventListener("pointerdown", (e) => { pressing = !!T(e).closest?.("form[data-bv-validate] button"); }, true);
+document.addEventListener("pointerup", () => setTimeout(() => { pressing = false; }, 50), true);
+document.addEventListener("focusout", (e) => { const c = /** @type {any} */ (e.target); if (!pressing && validated(c) && touched.has(c) && c.willValidate) { checkField(c); refreshSummary(c.form); } });
+document.addEventListener("submit", (e) => {
+  const f = /** @type {HTMLFormElement} */ (e.target); if (!f.hasAttribute?.("data-bv-validate") || skipCheck.has(f)) return;
+  const bad = fieldsOf(f).filter((c) => !checkField(c));
+  if (!bad.length) { f.querySelector(":scope > .bv-error-summary")?.setAttribute("hidden", ""); return; }
+  e.preventDefault();
+  const s = summary(f); s.hidden = false; refreshSummary(f); s.focus();
+  emit(f, "invalid", { count: bad.length, fields: bad.map((c) => c.name || c.id) });
+}, true);
+document.addEventListener("click", (e) => {
+  const a = up(e, ".bv-error-summary a[href^='#']");
+  if (a) { const c = document.getElementById(a.getAttribute("href").slice(1)); if (c) { e.preventDefault(); c.focus(); c.scrollIntoView({ block: "center" }); } return; }
+  const b = up(e, "button[data-bv-continue]"); if (!b) return;
+  const f = /** @type {HTMLFormElement} */ (b.closest("form"));
+  if (f.dispatchEvent(new CustomEvent("bv:continue", { bubbles: true, cancelable: true, detail: { problems: fieldsOf(f).filter(errOf).length } }))) { skipCheck.add(f); f.requestSubmit(); skipCheck.delete(f); }
+});
+
+// ---- honest-data cues: .bv-source[data-state="live|stale|broken"][data-source][data-time][data-stale-after="minutes"] gets its word, a tooltip (source + how long ago) and screen-reader text ----
+const SOURCE_WORD = { live: "Live", stale: "Stale", broken: "Broken" };
+const sourcePill = (/** @type {HTMLElement} */ el) => {
+  const d = el.dataset;
+  const t = d.time ? new Date(d.time) : null; const when = t && !Number.isNaN(+t) ? t : null;
+  const state = d.state || (when && d.staleAfter && (Date.now() - +when) / 60000 > Number(d.staleAfter) ? "stale" : "live");
+  if (d.state !== state) d.state = state;
+  const tip = [d.source, when && format("relative", when, { locale: d.locale })].filter(Boolean).join(" · ");
+  if (tip) { d.bvTip = tip; el.tabIndex = 0; }
+  if (!text(el) || "bvGen" in d) {
+    d.bvGen = "";
+    const word = d[`label${state[0].toUpperCase()}${state.slice(1)}`] || SOURCE_WORD[state] || state;
+    el.replaceChildren(word);
+    if (tip) { const s = mk("span", "bv-sr-only", `, ${tip}`); el.append(s); }
+  }
+};
+
+// ---- provider sign-in button: <button class="bv-provider" data-bv-provider="google" [data-intent="signup|continue"]> ----
+// Google's branding rules (developers.google.com/identity/branding-guidelines): the standard-colour G unchanged, text "Sign in with / Sign up with / Continue with Google" (translate by writing your own text inside), light/dark fills from tokens.
+const GOOGLE_G = [
+  ["path", { d: "M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z", fill: "#4285f4" }],
+  ["path", { d: "M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z", fill: "#34a853" }],
+  ["path", { d: "M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z", fill: "#fbbc05" }],
+  ["path", { d: "M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z", fill: "#ea4335" }],
+];
+const GOOGLE_TEXT = { signin: "Sign in with Google", signup: "Sign up with Google", continue: "Continue with Google" };
+const provider = (/** @type {HTMLElement} */ b) => {
+  if (b.dataset.bvProvider !== "google") return;
+  const g = icon(GOOGLE_G); g.removeAttribute("fill"); g.removeAttribute("stroke");
+  const label = text(b) || GOOGLE_TEXT[b.dataset.intent] || GOOGLE_TEXT.signin;
+  b.replaceChildren(g, mk("span", "bv-provider__text", label));
+  b.classList.add("bv-provider");
+};
+
+// ---- identity: one source fills every [data-bv-slot="name|email|avatar|app|env"] ----
+// bvIdentity(data, { adapter: "me" | "supabase" | "cf-access" }): data = the JSON of /api/me, a Supabase session object (the app passes it; no SDK here) or Cloudflare Access get-identity; null = signed out;
+// { state: "signedout" | "noaccess" | "error" } sets that state directly. Elements with [data-bv-identity-gate] get data-bv-state (the kit's four states plus "signedout") while not signed in.
+// [data-bv-identity="/api/me"] fetches and applies it (401 = signed out, 403 = no access); data-bv-identity-adapter picks the adapter ("cf-access" is guessed from /cdn-cgi/access/).
+// The env slot is hidden on prod: env = its data-env, else data.env, else the host (localhost, dev., staging. ... = that word; anything else = prod).
+/** @typedef {{ name?: string, email?: string, avatar?: string, app?: string, env?: string, state?: string }} BvWho */
+/** @type {Record<string, (j: any) => BvWho>} */
+const ADAPTERS = {
+  me: (j) => ({ name: j.name ?? j.displayName ?? j.username, email: j.email, avatar: j.avatar ?? j.avatar_url ?? j.picture, app: j.app, env: j.env }),
+  supabase: (s) => { const u = s.user ?? s; const m = u.user_metadata ?? {}; return { name: m.full_name ?? m.name, email: u.email, avatar: m.avatar_url ?? m.picture }; },
+  "cf-access": (j) => ({ name: j.name, email: j.email }),
+};
+/** The environment a host name suggests: "dev" for localhost, "staging"/"dev"/"test"/"preview" as a name part (dev.x.com, x-staging.y.com), else "prod". */
+export const bvHostEnv = (/** @type {string} */ h = location.hostname) => (/^(localhost|127\.|\[::1\])|\.(local|localhost|test)$/.test(h) ? "dev" : /(^|[.-])(dev|staging|test|preview)([.-]|$)/.exec(h)?.[2] || "prod");
+const initials = (/** @type {string} */ n) => n.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
+const envSlot = (/** @type {HTMLElement} */ el, /** @type {string | undefined} */ env) => { const e = el.dataset.env || env || bvHostEnv(); el.hidden = e === "prod"; el.textContent = e === "prod" ? "" : e; };
+/** @type {WeakMap<Element, Node[]>} */
+const slotOrig = new WeakMap();
+/** @param {any} data @param {{ adapter?: string }} [o] */
+export const bvIdentity = (data, { adapter = "me" } = {}) => {
+  const state = data?.state ?? (data ? "signedin" : "signedout");
+  /** @type {BvWho} */
+  const who = state === "signedin" ? ADAPTERS[adapter](data) : {};
+  root.dataset.bvUser = state;
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-bv-slot]"))) {
+    const kind = el.dataset.bvSlot;
+    if (kind === "env") { envSlot(el, data?.env || who.env); continue; }
+    if (!slotOrig.has(el)) slotOrig.set(el, [...el.childNodes]);
+    const v = kind === "name" ? who.name || who.email : who[kind];
+    if (kind === "avatar" && v === undefined && who.name) { el.replaceChildren(initials(who.name).toUpperCase()); continue; }
+    if (kind === "avatar" && v) { const i = document.createElement("img"); i.src = v; i.alt = ""; el.replaceChildren(i); continue; }
+    if (v) el.textContent = v; else el.replaceChildren(...slotOrig.get(el));
+  }
+  for (const gate of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-bv-identity-gate]"))) {
+    if (state === "signedin") delete gate.dataset.bvState; else gate.dataset.bvState = state;
+  }
+  return { state, ...who };
+};
+g.bvIdentity = bvIdentity;
+g.bvHostEnv = bvHostEnv;
+const identityLoad = async (/** @type {HTMLElement} */ el) => {
+  const url = el.dataset.bvIdentity; const adapter = el.dataset.bvIdentityAdapter || (url.includes("/cdn-cgi/access/") ? "cf-access" : "me");
+  try {
+    const r = await fetch(url, { credentials: "same-origin", headers: { accept: "application/json" } });
+    bvIdentity(r.status === 401 ? null : r.status === 403 ? { state: "noaccess" } : r.ok ? await r.json() : { state: "error" }, { adapter });
+  } catch { bvIdentity({ state: "error" }); }
 };
 
 // ---- auto-wiring: elements that need set-up (not just a delegated listener) are wired once, now and whenever markup is added later ----
@@ -745,6 +914,10 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("stat", ".bv-stat[data-judgement]", statWire);
   each("spark", ".bv-spark[data-values]", spark);
   each("datatable", ".bv-datatable", dataTable);
+  each("source", ".bv-source", sourcePill);
+  each("provider", "[data-bv-provider]", provider);
+  each("env", '[data-bv-slot="env"]', (el) => envSlot(el, undefined));
+  each("identity", "[data-bv-identity]", identityLoad);
   if (n) { apply(get()); navSet(navGet()); }
   return n;
 }
@@ -758,11 +931,12 @@ const kickoff = () => {
       if (r.type === "childList") { for (const node of r.addedNodes) if (node instanceof Element) wire(node); }
       else if (r.attributeName === "data-value" && t.matches(BARS)) sizeBar(t);
       else if (r.attributeName === "lang" && t === root) for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(FMT))) fmtEl(el);
+      else if (r.attributeName === "data-state" || r.attributeName === "data-time") { if (t.matches(".bv-source")) sourcePill(t); }
       else if (r.attributeName === "data-bv-state") setState(t);
       else if (r.attributeName === "data-values") spark(t);
       else if (t.matches(FMT)) fmtEl(t);
       else if (r.attributeName === "open" && r.oldValue === null && t.matches(SHEETS) && t.hasAttribute("open")) emit(t, "open", { kind: dlgKind(t) });
     }
-  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format"] });
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();

@@ -6,8 +6,8 @@
   <title>App shell example, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=19f16797"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=9c00bf5c">
+  <script src="v1/bv.js?v=608d736e"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=d94ab581">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,7 +29,7 @@
 
 <div class="bv-app">
   <nav class="bv-app__nav" aria-label="Main">
-    <a class="bv-app__brand" href="#"><svg><use href="#i-fox"/></svg><span>Foxbook</span></a>
+    <a class="bv-app__brand" href="#"><svg><use href="#i-fox"/></svg><span data-bv-slot="app">Foxbook</span></a>
     <a class="bv-app__nav-item" href="#home" aria-current="page"><svg><use href="#i-home"/></svg><span>Home</span></a>
     <a class="bv-app__nav-item" href="#orders"><svg><use href="#i-box"/></svg><span>Orders</span><b class="bv-badge bv-badge--orange">3</b></a>
     <a class="bv-app__nav-item" href="#customers"><svg><use href="#i-users"/></svg><span>Customers</span></a>
@@ -40,7 +40,7 @@
     </div>
     <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
     <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="bv-app__nav-footer"><span class="bv-badge bv-badge--orange">NB</span><span class="bv-list__main">Nuno<small class="bv-list__sub">Owner</small></span></div>
+    <div class="bv-app__nav-footer"><span class="bv-badge bv-badge--orange" data-bv-slot="avatar">NB</span><span class="bv-list__main"><span data-bv-slot="name">Nuno</span><small class="bv-list__sub" data-bv-slot="email">Owner</small></span></div>
   </nav>
 
   <div class="bv-app__body">
@@ -48,12 +48,19 @@
       <button class="bv-btn bv-btn--ghost bv-btn--icon bv-app__back" type="button" aria-label="Back"><svg width="20" height="20"><use href="#i-back"/></svg></button>
       <h1 class="bv-app__title" id="title">Home</h1>
       <div class="bv-app__actions">
+        <span class="bv-badge bv-badge--yellow" data-bv-slot="env" title="Environment" hidden></span>
         <button class="bv-btn bv-btn--ghost bv-btn--icon" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
         <button class="bv-btn bv-btn--primary" type="button" id="dlg-btn" aria-label="New order"><svg width="18" height="18"><use href="#i-plus"/></svg><span class="bv-hide-phone">New order</span></button>
       </div>
     </header>
 
     <main class="bv-app__main bv-app__main--contained bv-stack" style="--bv-gap: var(--bv-space-4)">
+      <div class="bv-toolbar bv-toolbar--scroll" role="toolbar" aria-label="Identity source (demo)" id="identity-demo">
+        <div class="bv-group" data-bv-single>
+          <button class="bv-btn bv-btn--sm" type="button" data-source="me" aria-pressed="false">/api/me</button><button class="bv-btn bv-btn--sm" type="button" data-source="supabase" aria-pressed="false">Supabase</button><button class="bv-btn bv-btn--sm" type="button" data-source="cf-access" aria-pressed="false">Cloudflare Access</button><button class="bv-btn bv-btn--sm" type="button" data-source="signedout" aria-pressed="false">Signed out</button><button class="bv-btn bv-btn--sm" type="button" data-source="noaccess" aria-pressed="false">No access</button>
+        </div>
+      </div>
+      <div class="bv-stack" data-bv-identity-gate id="identity-gate">
       <div class="bv-grid" style="--bv-grid-min: 6.5rem">
         <div class="bv-stat"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value">4 280</span><span class="bv-stat__delta">+12%</span></div>
         <div class="bv-stat"><span class="bv-stat__label">Orders</span><span class="bv-stat__value">128</span><span class="bv-stat__delta bv-stat__delta--down">-3%</span></div>
@@ -96,6 +103,7 @@
       </section>
 
       <div class="bv-actionbar"><button class="bv-btn" type="button">Cancel</button><button class="bv-btn bv-btn--primary" type="button">Save</button></div>
+      </div>
     </main>
   </div>
 </div>
@@ -117,5 +125,6 @@
   const tabs = document.querySelector(".bv-tabs");
   tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) for (const x of tabs.children) x.setAttribute("aria-selected", String(x === t)); });
 </script>
+<script src="shell.js"></script>
 </body>
 </html>

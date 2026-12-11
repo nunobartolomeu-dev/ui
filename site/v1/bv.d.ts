@@ -46,8 +46,15 @@ export type BvRetryDetail = {
     reference: string;
 };
 export type BvActionDetail = {
-    state: "empty";
+    state: "empty" | "signedout";
     label: string;
+};
+export type BvInvalidDetail = {
+    count: number;
+    fields: string[];
+};
+export type BvContinueDetail = {
+    problems: number;
 };
 export type BvDismissDetail = {
     kind: "toast" | "banner" | "alert" | "dialog" | "sheet";
@@ -70,6 +77,8 @@ export type BvEventMap = {
     "bv:filter": CustomEvent<BvFilterDetail>;
     "bv:retry": CustomEvent<BvRetryDetail>;
     "bv:action": CustomEvent<BvActionDetail>;
+    "bv:invalid": CustomEvent<BvInvalidDetail>;
+    "bv:continue": CustomEvent<BvContinueDetail>;
 };
 export type BvTheme = "system" | "light" | "dark";
 export type BvLangOption = {
@@ -113,6 +122,27 @@ export declare const bvBanner: (/** @type {string} */ message: string, /** @type
     timeout?: number;
 }) => HTMLDivElement;
 export declare const bvFormat: typeof format;
+export type BvWho = {
+    name?: string;
+    email?: string;
+    avatar?: string;
+    app?: string;
+    env?: string;
+    state?: string;
+};
+/** The environment a host name suggests: "dev" for localhost, "staging"/"dev"/"test"/"preview" as a name part (dev.x.com, x-staging.y.com), else "prod". */
+export declare const bvHostEnv: (/** @type {string} */ h?: string) => string;
+/** @param {any} data @param {{ adapter?: string }} [o] */
+export declare const bvIdentity: (data: any, { adapter }?: {
+    adapter?: string;
+}) => {
+    name?: string;
+    email?: string;
+    avatar?: string;
+    app?: string;
+    env?: string;
+    state: any;
+};
 /**
  * Wire every not-yet-wired bv element inside `scope` (default: the whole document) and return how many were new.
  * Runs on load and, through a MutationObserver, for markup added later (SPAs, SvelteKit, React); calling it again is a no-op.

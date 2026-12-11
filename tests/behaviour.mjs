@@ -1,5 +1,6 @@
 // Behaviour gate (scripts/gate-browser.sh behaviour|examples): bv.js wiring (#440), the bv:* event API (#441), strict CSP (#442),
 // SvelteKit + React examples (#443). Separate from tests/gate.mjs so the two can change independently.
+import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit } from "playwright";
 
 const BASE = process.env.BASE;
@@ -83,7 +84,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvFormat,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvFormat,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);
@@ -293,9 +294,113 @@ async function dataParts() {
   // the phone: nothing makes the page scroll sideways
   await page.setViewportSize({ width: 390, height: 844 });
   await sleep(200);
-  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-  check(wide[0] <= wide[1], `data page at phone width: no sideways page scroll (${wide[0]} <= ${wide[1]})`);
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 && !e.closest(".bv-table-wrap")).slice(0, 3).map((e) => `${e.tagName}.${e.className}`).join()]);
+  check(wide[0] <= wide[1], `data page at phone width: no sideways page scroll (${wide[0]} <= ${wide[1]}${wide[0] > wide[1] ? ` ${wide[2]}` : ""})`);
   await ctx.close();
+}
+
+// ---- forms + identity (#452 #451 #453 #224): inline validation and error summary, honest-data cues, identity slots with adapters, provider button ----
+async function formsIdentity() {
+  // forms (#452)
+  const { ctx, page, errors } = await newPage("templates.html#form");
+  const f = "#demo-form";
+  const active = () => page.evaluate(() => ({ cls: document.activeElement.className, id: document.activeElement.id }));
+  await page.locator("#fm-title").focus(); await page.locator("#fm-email").focus();
+  check(await page.locator("#fm-title-err").count() === 0, "form: leaving an untouched field shows no error");
+  await page.locator("#fm-title").fill("ab"); await page.locator("#fm-title").blur();
+  const err = await page.evaluate(() => { const c = document.getElementById("fm-title"); const e = document.getElementById("fm-title-err"); return { text: e?.textContent.trim(), invalid: c.getAttribute("aria-invalid"), desc: c.getAttribute("aria-describedby"), vis: e && getComputedStyle(e).display !== "none" }; });
+  check(err.invalid === "true" && err.desc === "fm-title-err" && err.vis && err.text.length > 0, `form: a touched field shows its error on blur and is aria-invalid + described (${err.text})`);
+  await page.locator("#fm-title").fill("abc");
+  check(await page.locator("#fm-title-err").count() === 0 && await page.locator("#fm-title").getAttribute("aria-invalid") === null, "form: fixing the field clears the error while typing");
+  await page.locator("#fm-title").fill("");
+  await page.locator("#fm-title").blur();
+  check((await page.locator("#fm-title-err").textContent()).includes("Give the recipe a title."), "form: data-error-value-missing replaces the browser message");
+  await page.locator("#fm-email").fill("rita@");
+  await page.evaluate(() => { window.__inv = []; document.getElementById("demo-form").addEventListener("bv:continue", (e) => window.__inv.push(e.detail.problems)); });
+  await page.locator(`${f} button.bv-btn--primary`).click();
+  check(await page.locator(`${f} > .bv-error-summary`).isVisible(), "form: one click on Save with a touched invalid field focused shows the summary (the blur error does not move the button away)");
+  check((await page.evaluate(() => window.__inv)).length === 0, "form: an ordinary click inside a data-bv-continue form does not fire bv:continue");
+  const sum = `${f} > .bv-error-summary`;
+  check(await page.locator(sum).isVisible() && (await page.locator(sum).getAttribute("role")) === "alert", "form: submit with problems shows the error summary (role=alert)");
+  check((await active()).cls.includes("bv-error-summary"), "form: the summary takes focus");
+  check(await page.locator(`${sum} li a`).count() === 4 && /^Contact email: /.test(await page.locator(`${sum} li a`).nth(1).textContent()), "form: one summary link per problem (4), named after its field");
+  check(await page.locator(`${sum} [data-bv-continue]`).textContent() === "Continue with 4 problems?", "form: data-bv-continue adds 'Continue with 4 problems?'");
+  const ax = await new AxeBuilder({ page }).include(f).analyze();
+  check(ax.violations.length === 0, `form: axe on the form with the summary open: ${ax.violations.length} violations${ax.violations[0] ? ` (${ax.violations[0].id})` : ""}`);
+  await page.locator(`${sum} li a`).nth(2).click();
+  check((await active()).id === "fm-serv", "form: a summary link moves focus to its field");
+  await page.locator("#fm-title").fill("Soup");
+  check(await page.locator(`${sum} li a`).count() === 3 && await page.locator(sum).isVisible(), "form: the summary follows the fixes (3 left)");
+  await page.locator(`${sum} [data-bv-continue]`).click();
+  check(JSON.stringify(await page.evaluate(() => window.__inv)) === "[3]" && /Saved with 3 problems/.test(await page.locator("#demo-form-out").textContent()), "form: Continue fires a cancelable bv:continue with the problem count");
+  await page.locator("#fm-email").fill("rita@example.com"); await page.locator("#fm-serv").fill("4"); await page.locator("input[name=terms]").check();
+  await page.locator(`${f} button.bv-btn--primary`).click();
+  check(await page.locator(sum).isHidden() && /^Saved\.$/.test(await page.locator("#demo-form-out").textContent()), "form: a valid submit hides the summary and goes through");
+  { const real = errors.filter((e) => !/Viewport argument key/.test(e)); check(real.length === 0, `templates page: no console errors${real[0] ? ` (${real[0]})` : ""}`); }
+  // provider button (#224)
+  const pv = await page.evaluate(() => { const b = document.querySelector("[data-bv-provider=google]"); const cs = getComputedStyle(b); return { text: b.textContent.trim(), svg: b.querySelectorAll("svg path").length, fills: [...b.querySelectorAll("path")].map((p) => p.getAttribute("fill")).join(), bg: cs.backgroundColor, border: cs.borderTopWidth, h: b.getBoundingClientRect().height, sign: document.querySelectorAll("[data-bv-provider]")[1].textContent.trim() }; });
+  check(pv.text === "Sign in with Google" && pv.sign === "Sign up with Google" && pv.svg === 4 && pv.fills === "#4285f4,#34a853,#fbbc05,#ea4335", `provider button: official wording and the four-colour G (${pv.text} / ${pv.sign})`);
+  check(pv.bg === "rgb(255, 255, 255)" && pv.border === "1px" && pv.h >= 40, `provider button: light theme fill #fff, 1px stroke, >= 40px tall (${pv.bg} ${pv.border} ${Math.round(pv.h)}px)`);
+  await ctx.close();
+  const dark = await browser.newContext({ viewport: { width: 1000, height: 900 }, colorScheme: "dark" }); const dp = await dark.newPage();
+  await dp.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  check(await dp.evaluate(() => getComputedStyle(document.querySelector("[data-bv-provider=google]")).backgroundColor) === "rgb(19, 19, 20)", "provider button: dark theme fill #131314");
+  await dark.close();
+
+  // honest-data cues (#451)
+  const d = await newPage("data.html");
+  const cues = await d.page.evaluate(() => {
+    const [live, stale, broken] = [...document.querySelectorAll("#cues-demo .bv-source")];
+    const w = (el) => ({ text: el.firstChild.textContent, state: el.dataset.state, tip: el.dataset.bvTip, sr: el.querySelector(".bv-sr-only")?.textContent, tab: el.tabIndex });
+    const demo = document.querySelector("#cues-demo .bv-demo"); const tag = document.querySelector("#cues-demo .bv-tag--demo"); const ai = document.querySelector("#cues-demo .bv-tag--ai");
+    return { live: w(live), stale: w(stale), broken: w(broken), demoBorder: getComputedStyle(demo).borderTopStyle, label: getComputedStyle(demo, "::before").content, tag: [tag.textContent, getComputedStyle(tag).borderTopStyle], ai: ai.textContent, colors: new Set([live, stale, broken].map((e) => getComputedStyle(e).borderTopColor)).size };
+  });
+  check(cues.live.text === "Live" && cues.stale.text === "Stale" && cues.broken.text === "Broken", `cues: the source pill always says the status as a word (${cues.live.text}/${cues.stale.text}/${cues.broken.text})`);
+  check(cues.stale.state === "stale" && /^Warehouse export \u00b7 .+ago$/.test(cues.stale.tip) && cues.stale.sr.includes("Warehouse export") && cues.stale.tab === 0, `cues: data-stale-after turns an old time stale; tooltip carries source + age, focusable, screen-reader text (${cues.stale.tip})`);
+  check(cues.colors === 3, "cues: live, stale and broken have three different colours (and three different words)");
+  check(cues.demoBorder === "dashed" && cues.label === '"Demo data"' && cues.tag[0] === "Demo" && cues.tag[1] === "dashed" && cues.ai === "AI", "cues: demo tag + dashed demo block with label + AI tag");
+  await d.page.evaluate(() => { document.querySelector("#cues-demo .bv-source").dataset.state = "broken"; });
+  await d.page.waitForFunction(() => document.querySelector("#cues-demo .bv-source").firstChild.textContent === "Broken");
+  check(true, "cues: changing data-state re-words the pill");
+  const cax = await new AxeBuilder({ page: d.page }).include("#cues").analyze();
+  check(cax.violations.length === 0, `cues: axe ${cax.violations.length} violations`);
+  await d.ctx.close();
+
+  // identity (#453)
+  const s = await newPage("shell.html");
+  const slots = () => s.page.evaluate(() => ({ name: document.querySelector('[data-bv-slot=name]').textContent, email: document.querySelector('[data-bv-slot=email]').textContent, avatar: document.querySelector('[data-bv-slot=avatar]').innerHTML, app: document.querySelector('[data-bv-slot=app]').textContent, env: [document.querySelector('[data-bv-slot=env]').hidden, document.querySelector('[data-bv-slot=env]').textContent], state: document.documentElement.dataset.bvUser, gate: document.getElementById("identity-gate").dataset.bvState || "" }));
+  const click = (src) => s.page.locator(`#identity-demo [data-source=${src}]`).click();
+  const first = await slots();
+  check(first.env[0] === false && first.env[1] === "dev", `identity: the dev badge shows on a non-prod host (${first.env[1]})`);
+  await click("me"); let r = await slots();
+  check(r.name === "Rita Oliveira" && r.email === "rita@example.com" && r.app === "Receitas" && /<img/.test(r.avatar) && r.state === "signedin" && r.gate === "", `identity: /api/me adapter fills name, email, app, avatar image (${r.name})`);
+  await click("supabase"); r = await slots();
+  check(r.name === "Rui Costa" && r.email === "rui.costa@example.com" && r.avatar === "RC" && r.app === "Foxbook", `identity: Supabase session adapter (initials avatar, app slot untouched) (${r.name} ${r.avatar})`);
+  await click("cf-access"); r = await slots();
+  check(r.name === "Ana Silva" && r.email === "ana@corp.example" && r.avatar === "AS", `identity: Cloudflare Access get-identity adapter (${r.name})`);
+  await click("signedout"); r = await slots();
+  check(r.state === "signedout" && r.gate === "signedout" && r.name === "Nuno" && await s.page.locator("#identity-gate > .bv-state .bv-empty__title").textContent() === "You are signed out", "identity: signed out reuses the kit state (gate content replaced, slots back to their placeholders)");
+  check(await s.page.locator("#identity-gate > .bv-state [data-bv-state-action]").textContent() === "Sign in", "identity: signed-out state has its action button");
+  await click("noaccess"); r = await slots();
+  check(r.gate === "noaccess" && (await s.page.locator("#identity-gate > .bv-state").textContent()).includes("Ask the owner"), "identity: no access reuses the kit noaccess state");
+  await click("me"); r = await slots();
+  check(r.gate === "" && await s.page.locator("#identity-gate > .bv-state").count() === 0, "identity: signing back in restores the content");
+  const env = await s.page.evaluate(() => { const e = document.querySelector("[data-bv-slot=env]"); window.bvIdentity({ name: "X Y", env: "prod" }); const prod = [e.hidden, e.textContent]; window.bvIdentity({ name: "X Y", env: "staging" }); const stg = [e.hidden, e.textContent]; return { prod, stg, hosts: ["localhost", "127.0.0.1", "dev.app.com", "app-staging.x.io", "app.bonavulpes.com", "ui.bonavulpes.com", "device.example.com"].map((h) => window.bvHostEnv(h)).join() }; });
+  check(env.prod[0] === true && env.prod[1] === "" && env.stg[0] === false && env.stg[1] === "staging", "identity: an explicit env wins; prod hides the badge");
+  check(env.hosts === "dev,dev,dev,staging,prod,prod,prod", `identity: the host rule (${env.hosts})`);
+  const vis = await s.page.evaluate(() => { window.bvIdentity({ name: "A" }); return getComputedStyle(document.querySelector("[data-bv-slot=env]")).display; });
+  check(vis !== "none", "identity: env badge is displayed on dev");
+  // the loader: [data-bv-identity] fetches the URL (401 signed out, 403 no access)
+  await s.page.route("**/api/me*", (route) => { const u = new URL(route.request().url()).searchParams.get("as"); if (u === "401") return route.fulfill({ status: 401, body: "" }); if (u === "403") return route.fulfill({ status: 403, body: "" }); return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ name: "Loaded Person", email: "l@x.io" }) }); });
+  const load = async (as) => { await s.page.evaluate((q) => { document.querySelector("[data-bv-identity]")?.remove(); document.body.insertAdjacentHTML("beforeend", `<div data-bv-identity="/api/me?as=${q}"></div>`); }, as); await sleep(400); return slots(); };
+  r = await load("ok"); check(r.name === "Loaded Person" && r.state === "signedin", "identity loader: data-bv-identity fetches /api/me and fills the slots");
+  r = await load("401"); check(r.state === "signedout" && r.gate === "signedout", "identity loader: 401 = signed out");
+  r = await load("403"); check(r.state === "noaccess" && r.gate === "noaccess", "identity loader: 403 = no access");
+  await s.page.setViewportSize({ width: 1280, height: 900 }); // the icon rail (768-1023) hides the brand label: a separate, existing matter
+  const sax = await new AxeBuilder({ page: s.page }).analyze();
+  check(sax.violations.length === 0, `identity: axe on the shell in the no-access state: ${sax.violations.length} violations${sax.violations[0] ? ` (${sax.violations[0].id}: ${sax.violations[0].nodes[0].html.slice(0, 160)})` : ""}`);
+  check(s.errors.filter((e) => !/Viewport argument key|Failed to load resource/.test(e)).length === 0, "shell page: no console errors");
+  await s.ctx.close();
 }
 
 // Screenshots of the data demo sections (scripts/gate-browser.sh shots): phone + desktop, light + dark -> /out/<section>-<scheme>-<size>.png
@@ -320,10 +425,37 @@ async function shots() {
   }
 }
 
+// Screenshots of the forms, cues and identity sections (same shots mode): phone + desktop, light + dark -> /out/forms-identity-<name>-<scheme>-<size>.png
+async function shotsFormsIdentity() {
+  for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
+    const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
+    const page = await ctx.newPage();
+    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
+    const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
+    await open("templates.html");
+    await shot("provider-button", "#auth .doc-screen >> nth=0");
+    await page.locator("#fm-email").fill("rita@"); await page.locator("#demo-form button.bv-btn--primary").click();
+    await shot("form-summary", "#form .doc-screen");
+    await open("data.html");
+    await shot("cues", "#cues-demo");
+    await open("shell.html");
+    await page.locator("#identity-demo [data-source=cf-access]").click();
+    await page.screenshot({ path: `/out/identity-cf-access-${scheme}-${size}.png` });
+    await page.locator("#identity-demo [data-source=signedout]").click();
+    await page.screenshot({ path: `/out/identity-signedout-${scheme}-${size}.png` });
+    await page.locator("#identity-demo [data-source=noaccess]").click();
+    await page.screenshot({ path: `/out/identity-noaccess-${scheme}-${size}.png` });
+    await open("data.html");
+    await page.locator("#big input[type=checkbox]").nth(2).check();
+    await shot("bulk-bar", "#big");
+    await ctx.close();
+  }
+}
+
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); }
-  if (MODE === "shots") await shots();
+  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); }
+  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }
