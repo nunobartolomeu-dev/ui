@@ -2,6 +2,19 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [1.0.0-alpha](https://github.com/nunobartolomeu-dev/ui/compare/v0.8.0...v1.0.0-alpha) (2026-12-11)
+
+
+### Documentation
+
+* session log, kit 1.0.0 ([78117c6](https://github.com/nunobartolomeu-dev/ui/commit/78117c6afadeb5cc3418023d66bd9799dbf0e843))
+
+
+### Miscellaneous Chores
+
+* release as 1.0.0-a (pre-release; user's call) ([6e367ad](https://github.com/nunobartolomeu-dev/ui/commit/6e367ad1c26286bbbe6ffb84600e372d84691827))
+* release as 1.0.0-alpha ([a869736](https://github.com/nunobartolomeu-dev/ui/commit/a8697363d36bae7ecda9f82713d57273c731dec2))
+
 ## [0.8.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.7.0...v0.8.0) (2026-12-11)
 
 
