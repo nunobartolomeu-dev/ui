@@ -7,6 +7,7 @@ import pixelmatch from "pixelmatch";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
+import { themeGate } from "./theme-gate.mjs";
 
 const BASE = process.env.BASE;
 const MODE = process.env.MODE || "all";
@@ -395,6 +396,7 @@ async function perfMode() {
   }
 }
 
+if (want("theme")) await themeGate({ open, check, SCHEMES }); // site/theme.html: the printed :root block reproduces the live preview
 if (want("visual")) await visualMode();
 if (want("perf")) await perfMode();
 

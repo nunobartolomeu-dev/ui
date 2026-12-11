@@ -42,7 +42,7 @@ for b in chromium firefox webkit; do
     step "$m-$b" "BROWSERS=$b scripts/gate-browser.sh $m" env BROWSERS=$b OUT="$GATE/$m-$b" scripts/gate-browser.sh "$m" &
   done
 done
-for m in contrast scale layers forced motion rtl anchor; do
+for m in contrast scale theme layers forced motion rtl anchor; do
   step "$m" "scripts/gate-browser.sh $m" env BROWSERS=chromium OUT="$GATE/$m" scripts/gate-browser.sh "$m" &
 done
 wait
