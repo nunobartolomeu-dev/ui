@@ -1,4 +1,36 @@
 {
+ "charts-light-phone": {
+  "width": 390,
+  "height": 6574,
+  "strips": [
+   "db7d234f4324",
+   "9f4ec192d5ce",
+   "15b29c331d67",
+   "7e12a119e8ae",
+   "621b79f2227e",
+   "c845a2c6539a",
+   "d98e307fa1dd",
+   "0e184074ec7d",
+   "096ba9bb7c75",
+   "280137ca28de",
+   "1581d9203e30",
+   "942a31a12cf8",
+   "bb7b30d3356b",
+   "26fb53e3236d",
+   "6ad5323ed64f",
+   "23383b11625e",
+   "a566a6f05e19",
+   "622b007316e7",
+   "8f6357185fa9",
+   "4c068ea93fca",
+   "ebcba7ac1e0f",
+   "a2a2cfc4cd98",
+   "42476d135a9d",
+   "2182d175fde0",
+   "9ae9d966140f",
+   "8417203013e4"
+  ]
+ },
  "data-light-phone": {
   "width": 390,
   "height": 6804,
@@ -256,6 +288,29 @@
    "f906232f1913"
   ]
  },
+ "charts-light-desktop": {
+  "width": 1280,
+  "height": 4307,
+  "strips": [
+   "c151faeee483",
+   "fc74d67a2a88",
+   "9db1074731b4",
+   "d25e3db1b591",
+   "eb509954e389",
+   "c7304926fff0",
+   "4886f9844e3b",
+   "48e50df1c4dd",
+   "9d655dbd22dc",
+   "b5a180449db8",
+   "d93ee30ef762",
+   "8af78c673e7d",
+   "3b01371bb8db",
+   "aafb3cbc5564",
+   "bda234835162",
+   "5dcf365ebaa2",
+   "e34954f6aa7d"
+  ]
+ },
  "data-light-desktop": {
   "width": 1280,
   "height": 4692,
@@ -454,6 +509,38 @@
    "3c395a96116b",
    "5bc25ea6b0f8",
    "6ae74e937633"
+  ]
+ },
+ "charts-dark-phone": {
+  "width": 390,
+  "height": 6574,
+  "strips": [
+   "160a92ebe184",
+   "b07d979ddc8a",
+   "17d3144617a4",
+   "751026956a53",
+   "bfe56fe4569c",
+   "467ff8239475",
+   "e6fbe3747b5d",
+   "2bf06a5dee1f",
+   "9f49180caa83",
+   "711c27000ebb",
+   "3a7fc175ce75",
+   "f14f362e1c54",
+   "28352b24a0e1",
+   "d123310123b2",
+   "5984d7b26897",
+   "b0255c5f80dc",
+   "718393926df8",
+   "5994b4240bf2",
+   "90bde8d15ac4",
+   "3630f91145ff",
+   "41063a3bd71e",
+   "27f692bd0b46",
+   "7e6d9eeafb65",
+   "e3e09855ae03",
+   "8e4a0d1efcf0",
+   "b18a67bd465d"
   ]
  },
  "data-dark-phone": {
@@ -711,6 +798,29 @@
    "3f7ed6571ba5",
    "f50c39130581",
    "6e4aa262ca59"
+  ]
+ },
+ "charts-dark-desktop": {
+  "width": 1280,
+  "height": 4307,
+  "strips": [
+   "b61c945b703e",
+   "697061d5f3c1",
+   "593ede99b1e3",
+   "962dc05cde66",
+   "bf77e3c2a48a",
+   "06615ef04775",
+   "ca6352681bc2",
+   "14abedf288d9",
+   "56ef7f8efa2c",
+   "bc1a702592ea",
+   "16e5002cd145",
+   "4ec30631a6e8",
+   "9c2d15a351b8",
+   "cf31c1055e6b",
+   "5227f4b79e0d",
+   "1265c3a3ba11",
+   "3d10905c1def"
   ]
  },
  "data-dark-desktop": {
