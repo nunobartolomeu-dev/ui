@@ -6,6 +6,6 @@ export default [
   js.configs.recommended,
   { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } }, // best-effort localStorage etc.
   { files: ["site/app.js", "site/theme.js"], languageOptions: { sourceType: "script", globals: globals.browser } },
-  { files: ["src/bv.js", "site/csp/app.js", "examples/**/*.js"], languageOptions: { sourceType: "module", globals: globals.browser } },
+  { files: ["src/bv.js", "src/format.js", "site/data.js", "site/csp/app.js", "examples/**/*.js"], languageOptions: { sourceType: "module", globals: globals.browser } },
   { files: ["scripts/**/*.mjs", "tests/**/*.mjs"], languageOptions: { sourceType: "module", globals: { ...globals.node, ...globals.browser } } },
 ];

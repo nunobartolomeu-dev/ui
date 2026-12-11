@@ -1,4 +1,34 @@
 {
+ "data-light-phone": {
+  "width": 390,
+  "height": 5981,
+  "strips": [
+   "d4d903cef083",
+   "2e833967061b",
+   "029857120c6a",
+   "441cc4c85fec",
+   "9a1766b80f72",
+   "6b0117713446",
+   "80e1ed3494ef",
+   "7d4e290ce351",
+   "23101dee5b75",
+   "aecb11ccd325",
+   "29193024693e",
+   "de7e825b34a9",
+   "ac0d3b3b5889",
+   "fe891aa3bc93",
+   "dd166dc26ba7",
+   "47015ece8a05",
+   "b62ddc7df511",
+   "364ba4e7eaeb",
+   "6d0f82f1f5d1",
+   "9a4fae84e410",
+   "b1a3342c7e80",
+   "27fe08818429",
+   "9c3c337ae6db",
+   "e82d1c23f65b"
+  ]
+ },
  "fonts-light-phone": {
   "width": 390,
   "height": 3334,
@@ -219,6 +249,29 @@
    "f906232f1913"
   ]
  },
+ "data-light-desktop": {
+  "width": 1280,
+  "height": 4115,
+  "strips": [
+   "2e0949335710",
+   "c344c10fa0c6",
+   "5d65cfdf5760",
+   "76536a005dff",
+   "5f05b7a8dbbd",
+   "4a4d518f46d8",
+   "618edba546f9",
+   "96972a287062",
+   "0ae3a6b3485e",
+   "8cda19f8946f",
+   "a67af704aee4",
+   "acff188a490a",
+   "ab3bfdcc2971",
+   "8810c7a0ea12",
+   "e4f1ca205515",
+   "13212584cc4a",
+   "059aa47ff8fe"
+  ]
+ },
  "fonts-light-desktop": {
   "width": 1280,
   "height": 2048,
@@ -381,13 +434,43 @@
   "width": 1280,
   "height": 1747,
   "strips": [
-   "7914e17e1369",
+   "ddb518b52619",
    "68131908d9c5",
    "71c09038bb8b",
    "3e8a7f641a97",
    "3c395a96116b",
    "5bc25ea6b0f8",
    "6ae74e937633"
+  ]
+ },
+ "data-dark-phone": {
+  "width": 390,
+  "height": 5981,
+  "strips": [
+   "c7ecdea60e83",
+   "7b08e5ca5c78",
+   "19733d35cb51",
+   "9390f102635e",
+   "584bfb9cbd76",
+   "0e97cb337a19",
+   "32c757279f75",
+   "696a9a5d9b53",
+   "4454bdc31380",
+   "d01ff4731085",
+   "b3cccffc13ac",
+   "97de9c35692f",
+   "27bacd66bb06",
+   "7f4ba1730deb",
+   "dc0fb20f88ee",
+   "4da34c1a297d",
+   "044db0af7f11",
+   "9204f182a72e",
+   "5aa8024658bf",
+   "49b29cd517ff",
+   "d2c962e87177",
+   "4473a88d4005",
+   "c061bdda3f78",
+   "7740ef629123"
   ]
  },
  "fonts-dark-phone": {
@@ -610,6 +693,29 @@
    "6e4aa262ca59"
   ]
  },
+ "data-dark-desktop": {
+  "width": 1280,
+  "height": 4115,
+  "strips": [
+   "852080e16ca6",
+   "b8db77e39102",
+   "2c10f074ef41",
+   "f55a51af24ae",
+   "6b582a3ed4f8",
+   "11d6ed20b18d",
+   "d09925c3db01",
+   "1d5a90acad04",
+   "2dd4b454735b",
+   "61cf1cc9bf90",
+   "d6e6f7db4f70",
+   "3b6d2d56cef4",
+   "bcc1f493a47d",
+   "ac24fc6acd8f",
+   "ffd1b602a960",
+   "32ee583de2a9",
+   "dfc7da86e2dd"
+  ]
+ },
  "fonts-dark-desktop": {
   "width": 1280,
   "height": 2048,
@@ -772,7 +878,7 @@
   "width": 1280,
   "height": 1747,
   "strips": [
-   "a9881ba70b1e",
+   "5a18c41c0017",
    "360b871b9c6c",
    "6abf283ba98a",
    "d82a9fadf9df",

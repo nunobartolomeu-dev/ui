@@ -35,6 +35,8 @@ step npm-ci "scripts/node.sh npm ci" scripts/node.sh npm ci --no-audit --no-fund
 step stylelint 'scripts/node.sh npx stylelint "src/*.css"' scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
 step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-warnings 0
 step build "scripts/build.sh" scripts/build.sh
+# bv.format unit tests per locale (node, no browser)
+step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs
 
 # Browser part: one gate at a time on the machine (waits for another worktree's check, scripts/gate-lock.sh).
 . scripts/gate-lock.sh
