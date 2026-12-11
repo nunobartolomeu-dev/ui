@@ -96,13 +96,17 @@ for (const scheme of ["light", "dark"]) {
   // toasts
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator("#feedback").evaluate((el) => el.scrollIntoView());
+  /* the kit auto-dismisses each toast after 4s (setTimeout): freeze the clock while the toasts are counted, so a slow runner cannot lose one; resumed below */
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
   for (const t of ["success", "danger", "info"]) await page.locator(`[data-toast=${t}]`).click();
-  await settle(page);
+  await page.clock.runFor(100); /* advance a frame, dismisses nothing */
   const n = await page.locator(".bv-toast").count();
   check(n === 3 && (await page.locator(".bv-toast").first().isVisible()), `${scheme}: 3 toasts visible (${n})`);
   const tb = await page.locator(".bv-toasts").boundingBox();
   check(tb.x + tb.width <= 1200 && tb.y + tb.height <= 900 && tb.y > 0, `${scheme}: toasts inside viewport`);
   await page.screenshot({ path: `${OUT}/${scheme}-07a-toasts.png`, clip: { x: 700, y: 520, width: 500, height: 380 } });
+  await page.clock.resume();
   await page.locator(".bv-toast .bv-close").first().click(); await page.waitForFunction(() => document.querySelectorAll(".bv-toast").length === 2, null, { timeout: 4000 }).catch(() => {}); /* removal is animated: poll, a loaded machine is slower than a fixed wait */
   check((await page.locator(".bv-toast").count()) === 2, `${scheme}: toast close button removes it`);
   await page.waitForFunction(() => document.querySelectorAll(".bv-toast").length === 0, null, { timeout: 9000 }).catch(() => {}); // auto-dismiss: poll, never a fixed wait
