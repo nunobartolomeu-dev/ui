@@ -767,7 +767,11 @@ const refreshSummary = (/** @type {HTMLFormElement} */ f) => {
 };
 const validated = (/** @type {any} */ c) => c.form?.hasAttribute?.("data-bv-validate");
 document.addEventListener("input", (e) => { const c = /** @type {any} */ (e.target); if (!validated(c)) return; touched.add(c); if (errOf(c)) { checkField(c); refreshSummary(c.form); } });
-document.addEventListener("focusout", (e) => { const c = /** @type {any} */ (e.target); if (validated(c) && touched.has(c) && c.willValidate) { checkField(c); refreshSummary(c.form); } });
+// pressing a button inside the form must not validate the field being left: an error line appearing under the pointer moves the button and the click is lost
+let pressing = false;
+document.addEventListener("pointerdown", (e) => { pressing = !!T(e).closest?.("form[data-bv-validate] button"); }, true);
+document.addEventListener("pointerup", () => setTimeout(() => { pressing = false; }, 50), true);
+document.addEventListener("focusout", (e) => { const c = /** @type {any} */ (e.target); if (!pressing && validated(c) && touched.has(c) && c.willValidate) { checkField(c); refreshSummary(c.form); } });
 document.addEventListener("submit", (e) => {
   const f = /** @type {HTMLFormElement} */ (e.target); if (!f.hasAttribute?.("data-bv-validate") || skipCheck.has(f)) return;
   const bad = fieldsOf(f).filter((c) => !checkField(c));

@@ -315,8 +315,10 @@ async function formsIdentity() {
   await page.locator("#fm-title").fill("");
   await page.locator("#fm-title").blur();
   check((await page.locator("#fm-title-err").textContent()).includes("Give the recipe a title."), "form: data-error-value-missing replaces the browser message");
+  await page.locator("#fm-email").fill("rita@");
   await page.evaluate(() => { window.__inv = []; document.getElementById("demo-form").addEventListener("bv:continue", (e) => window.__inv.push(e.detail.problems)); });
   await page.locator(`${f} button.bv-btn--primary`).click();
+  check(await page.locator(`${f} > .bv-error-summary`).isVisible(), "form: one click on Save with a touched invalid field focused shows the summary (the blur error does not move the button away)");
   check((await page.evaluate(() => window.__inv)).length === 0, "form: an ordinary click inside a data-bv-continue form does not fire bv:continue");
   const sum = f + " > .bv-error-summary";
   check(await page.locator(sum).isVisible() && (await page.locator(sum).getAttribute("role")) === "alert", "form: submit with problems shows the error summary (role=alert)");
