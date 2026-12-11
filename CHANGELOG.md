@@ -2,6 +2,21 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.8.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.7.0...v0.8.0) (2026-12-11)
+
+
+### Features
+
+* kit v1 charts (bv-data split, chart palette, charts from a table) ([#18](https://github.com/nunobartolomeu-dev/ui/issues/18)) ([c4221fe](https://github.com/nunobartolomeu-dev/ui/commit/c4221feb358b0ef7d68ddb38a1761b5e35d3a294))
+* kit v1 docs + app conventions (version stamp, conventions test, component reference, migration, Compose data twins, kit-screen skill) ([#24](https://github.com/nunobartolomeu-dev/ui/issues/24)) ([1752766](https://github.com/nunobartolomeu-dev/ui/commit/1752766d70a40c7109bc349703e6ecb5c92998ed))
+* kit v1 forms + identity (validation, cues, identity slots, Google button, table CLS) ([#21](https://github.com/nunobartolomeu-dev/ui/issues/21)) ([5f281df](https://github.com/nunobartolomeu-dev/ui/commit/5f281df8cb8b08f25f561798a115a024c49c9e19))
+* kit v1 templates (mock data, six page templates, scaffold, forms polish, flaky states) ([#22](https://github.com/nunobartolomeu-dev/ui/issues/22)) ([73f4d3f](https://github.com/nunobartolomeu-dev/ui/commit/73f4d3fc790a223ba8a01d2c16dfecc821428356))
+
+
+### Bug Fixes
+
+* visual gate serves a fixed version.json so a release never changes the baselines ([#19](https://github.com/nunobartolomeu-dev/ui/issues/19)) ([376d88c](https://github.com/nunobartolomeu-dev/ui/commit/376d88cea18db0428d18fef5de6c8c58f36ddff5))
+
 ## [0.7.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 
