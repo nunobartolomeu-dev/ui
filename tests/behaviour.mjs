@@ -401,6 +401,8 @@ async function formsIdentity() {
   check(sax.violations.length === 0, `identity: axe on the shell in the no-access state: ${sax.violations.length} violations${sax.violations[0] ? ` (${sax.violations[0].id}: ${sax.violations[0].nodes[0].html.slice(0, 160)})` : ""}`);
   check(s.errors.filter((e) => !/Viewport argument key|Failed to load resource/.test(e)).length === 0, "shell page: no console errors");
   await s.ctx.close();
+}
+
 // ---- Charts (#449 #450): every type draws from its table, the table is the fallback, limits warn, marks emit bv:select ----
 async function charts() {
   const { ctx, page } = await newPage("charts.html");
