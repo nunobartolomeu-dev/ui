@@ -15,7 +15,7 @@ export default {
       message: "Colours are tokens: use var(--bv-*) (literals live in src/tokens.css only)",
     }],
     // literal colours anywhere in a value (also inside color-mix() etc.): the old grep, now a rule
-    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/"], "/^(text-align|float|clear)$/": ["/^(left|right)$/"] }, { message: "Literal colour or px size (use a token; px = calc(N * var(--bv-u)); literals live in src/tokens.css only), or text-align/float/clear left|right (use start|end)" }],
+    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\(/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/", "/var\\(--bv-(orange|yellow|green|red|blue)\\b/"], "/^(text-align|float|clear)$/": ["/^(left|right)$/"] }, { message: "Literal colour or px size (use a token; px = calc(N * var(--bv-u)); literals live in src/tokens.css only), raw palette token (tier 1: use the semantic token, e.g. --bv-accent / --bv-success), or text-align/float/clear left|right (use start|end)" }],
     // RTL: logical properties only (inset-inline-*, margin-inline-*, border-start-start-radius...), no physical left/right
     "property-disallowed-list": [["/^(margin|padding|scroll-margin|scroll-padding)-(left|right)$/", "/^border-(left|right)(-|$)/", "/^border-(top|bottom)-(left|right)-radius$/", "left", "right"], { message: "Physical left/right property: use the logical one (margin-inline-start, inset-inline-end, border-start-start-radius...) so RTL mirrors" }],
     // compact one-line rules and flat blocks are the kit style
