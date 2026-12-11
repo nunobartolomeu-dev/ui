@@ -315,7 +315,9 @@ async function formsIdentity() {
   await page.locator("#fm-title").fill("");
   await page.locator("#fm-title").blur();
   check((await page.locator("#fm-title-err").textContent()).includes("Give the recipe a title."), "form: data-error-value-missing replaces the browser message");
+  await page.evaluate(() => { window.__inv = []; document.getElementById("demo-form").addEventListener("bv:continue", (e) => window.__inv.push(e.detail.problems)); });
   await page.locator(`${f} button.bv-btn--primary`).click();
+  check((await page.evaluate(() => window.__inv)).length === 0, "form: an ordinary click inside a data-bv-continue form does not fire bv:continue");
   const sum = f + " > .bv-error-summary";
   check(await page.locator(sum).isVisible() && (await page.locator(sum).getAttribute("role")) === "alert", "form: submit with problems shows the error summary (role=alert)");
   check((await active()).cls.includes("bv-error-summary"), "form: the summary takes focus");
@@ -327,7 +329,6 @@ async function formsIdentity() {
   check((await active()).id === "fm-serv", "form: a summary link moves focus to its field");
   await page.locator("#fm-title").fill("Soup");
   check(await page.locator(`${sum} li a`).count() === 3 && await page.locator(sum).isVisible(), "form: the summary follows the fixes (3 left)");
-  await page.evaluate(() => { window.__inv = []; document.getElementById("demo-form").addEventListener("bv:continue", (e) => window.__inv.push(e.detail.problems)); });
   await page.locator(`${sum} [data-bv-continue]`).click();
   check(JSON.stringify(await page.evaluate(() => window.__inv)) === "[3]" && /Saved with 3 problems/.test(await page.locator("#demo-form-out").textContent()), "form: Continue fires a cancelable bv:continue with the problem count");
   await page.locator("#fm-email").fill("rita@example.com"); await page.locator("#fm-serv").fill("4"); await page.locator("input[name=terms]").check();
@@ -430,7 +431,7 @@ async function shotsFormsIdentity() {
     const open = async (url) => { await page.goto(BASE + url, { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
     await open("templates.html");
-    await shot("provider-button", "#auth .doc-screen");
+    await shot("provider-button", "#auth .doc-screen >> nth=0");
     await page.locator("#fm-email").fill("rita@"); await page.locator("#demo-form button.bv-btn--primary").click();
     await shot("form-summary", "#form .doc-screen");
     await open("data.html");

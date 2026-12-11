@@ -779,7 +779,7 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const a = up(e, ".bv-error-summary a[href^='#']");
   if (a) { const c = document.getElementById(a.getAttribute("href").slice(1)); if (c) { e.preventDefault(); c.focus(); c.scrollIntoView({ block: "center" }); } return; }
-  const b = up(e, "[data-bv-continue]"); if (!b) return;
+  const b = up(e, "button[data-bv-continue]"); if (!b) return;
   const f = /** @type {HTMLFormElement} */ (b.closest("form"));
   if (f.dispatchEvent(new CustomEvent("bv:continue", { bubbles: true, cancelable: true, detail: { problems: fieldsOf(f).filter(errOf).length } }))) { skipCheck.add(f); f.requestSubmit(); skipCheck.delete(f); }
 });
