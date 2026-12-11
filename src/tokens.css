@@ -150,6 +150,12 @@
   --bv-control-lg: 3.125rem;
   --bv-card-pad: var(--bv-space-4); /* .bv-card / .bv-stat inner padding (smaller on phones) */
   --bv-popup-width: calc(320 * var(--bv-u)); /* .bv-popup (extension popups) */
+  --bv-datatable-check: 2.75rem; /* data table checkbox column (reserved in CSS before bv.js adds it) */
+  /* provider sign-in button (Google's three themes: light in a light page, dark in a dark one) */
+  --bv-provider-fill: light-dark(#fff, #131314);
+  --bv-provider-stroke: light-dark(#747775, #8e918f);
+  --bv-provider-ink: light-dark(#1f1f1f, #e3e3e3);
+  --bv-provider-font: "Google Sans", Roboto, var(--bv-font-body);
   /* switch */
   --bv-switch-track: color-mix(in oklab, var(--bv-ink) 8%, var(--bv-raised));
   --bv-switch-track-hover: color-mix(in oklab, var(--bv-ink) 17%, var(--bv-raised));

@@ -58,6 +58,26 @@
 .bv-error-text { display: flex; align-items: flex-start; gap: .4rem; margin: 0; color: var(--bv-danger-ink); font-size: var(--bv-text-sm); font-weight: 600; }
 .bv-error-text:empty { display: none; }
 .bv-error-text > svg { flex: none; inline-size: 1.1em; block-size: 1.1em; margin-block-start: .1em; }
+/* error summary (GOV.UK pattern): on a failed submit bv.js shows it at the top of the form, role=alert, and moves focus to it; its links jump to the fields */
+.bv-error-summary { display: grid; gap: var(--bv-space-2); justify-items: start; padding: var(--bv-space-3) var(--bv-space-4); background: var(--bv-danger-soft); color: var(--bv-ink); border: var(--bv-border-soft); border-inline-start: calc(8 * var(--bv-u)) solid var(--bv-danger); border-radius: var(--bv-radius); }
+.bv-error-summary[hidden] { display: none; }
+.bv-error-summary:focus-visible { outline: calc(3 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
+.bv-error-summary__title { margin: 0; font-size: var(--bv-text-lg); }
+.bv-error-summary__list { margin: 0; padding-inline-start: 1.2em; font-weight: 700; }
+.bv-error-summary__list a { color: var(--bv-danger-ink); }
+[data-bv-slot][hidden] { display: none; }
+
+/* provider sign-in button (Google branding rules: unchanged G, light/dark fill + 1px stroke from tokens, 12/10/12 padding, 14/20 medium text) */
+.bv-provider {
+  display: inline-flex; align-items: center; justify-content: center; gap: calc(10 * var(--bv-u)); box-sizing: border-box; min-block-size: max(calc(40 * var(--bv-u)), var(--bv-control));
+  padding-block: 0; padding-inline: calc(12 * var(--bv-u)); color: var(--bv-provider-ink); background: var(--bv-provider-fill); border: calc(1 * var(--bv-u)) solid var(--bv-provider-stroke);
+  border-radius: var(--bv-radius-sm); font: 500 var(--bv-text-sm)/1.4286 var(--bv-provider-font); cursor: pointer; transition: background-color var(--bv-fast);
+}
+.bv-provider:hover:not(:disabled) { background: color-mix(in oklab, var(--bv-provider-ink) 8%, var(--bv-provider-fill)); }
+.bv-provider:active:not(:disabled) { background: color-mix(in oklab, var(--bv-provider-ink) 12%, var(--bv-provider-fill)); }
+.bv-provider:focus-visible { outline: calc(3 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
+.bv-provider:disabled { opacity: .55; cursor: not-allowed; }
+.bv-provider > svg { flex: none; inline-size: calc(20 * var(--bv-u)); block-size: calc(20 * var(--bv-u)); }
 
 /* ======================= page-template pieces (site/templates.html) ======================= */
 
@@ -69,7 +89,7 @@
 .bv-auth__title { margin: 0; text-align: center; font-size: 1.6rem; }
 .bv-auth__sub { margin: 0; text-align: center; color: var(--bv-muted); }
 .bv-auth__card form { display: grid; gap: var(--bv-space-3); }
-.bv-auth__card > .bv-btn, .bv-auth__card form > .bv-btn { inline-size: 100%; }
+.bv-auth__card > :is(.bv-btn, .bv-provider), .bv-auth__card form > .bv-btn { inline-size: 100%; }
 .bv-auth__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bv-space-2); font-size: var(--bv-text-sm); }
 .bv-auth__links:has(> :only-child) { justify-content: center; }
 
