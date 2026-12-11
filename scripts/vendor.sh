@@ -17,7 +17,10 @@ done
 [ $# -eq 1 ] || { echo "usage: $0 [--template <name>] [--mock] <dest-dir>"; exit 1; }
 src="$here/site/v1"
 if [ -n "$tpl" ]; then
-  [ -f "$here/site/templates/$tpl.html" ] || { echo "no template '$tpl' (have: $(cd "$here/site/templates" && ls ./*.html | sed 's#./##; s#.html##' | tr '\n' ' '))"; exit 1; }
+  if [ ! -f "$here/site/templates/$tpl.html" ]; then
+    have=""; for f in "$here"/site/templates/*.html; do b=${f##*/}; have="$have ${b%.html}"; done
+    echo "no template '$tpl' (have:$have)"; exit 1
+  fi
 fi
 mkdir -p "$1/fonts" "$1/flags"
 cp "$src/bv.css" "$src/bv-tokens.css" "$src/bv-scoped.css" "$src/bv.js" "$src/bv.mjs" "$src/bv.d.ts" "$src/bv-data.js" "$src/bv-data.mjs" "$src/bv-data.d.ts" "$src/format.d.ts" "$src/charts.d.ts" "$1/"
