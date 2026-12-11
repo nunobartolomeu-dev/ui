@@ -8,7 +8,7 @@ import { format } from "./format.js";
  */
 const NS = "http://www.w3.org/2000/svg";
 /** @type {(tag: string, a?: Record<string, any>, p?: Element, txt?: string) => SVGElement} */
-const el = (tag, a = {}, p, txt) => {
+const el = (tag, a, p, txt) => {
   const e = document.createElementNS(NS, tag);
   for (const k in a) if (a[k] != null) e.setAttribute(k, String(a[k]));
   if (txt != null) e.textContent = txt;
@@ -18,8 +18,8 @@ const el = (tag, a = {}, p, txt) => {
 const r2 = (/** @type {number} */ n) => Math.round(n * 100) / 100;
 const MAX_SERIES = 5;
 const MAX_BARS = 12;
-const nice = (/** @type {number} */ lo, /** @type {number} */ hi, n = 4) => {
-  if (hi === lo) hi = lo + 1;
+const nice = (/** @type {number} */ lo, /** @type {number} */ top, n = 4) => {
+  const hi = top === lo ? lo + 1 : top;
   const raw = (hi - lo) / n; const p = 10 ** Math.floor(Math.log10(raw)); const k = raw / p;
   const step = (k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10) * p;
   const out = [];
@@ -169,7 +169,7 @@ export function draw(/** @type {HTMLElement} */ fig, /** @type {BvChartData} */ 
   for (const r of o.refs || []) vals.push(r.value);
   const bars = type === "bar" || type === "waterfall";
   const yMin = pct ? 0 : bars || type === "area" ? Math.min(0, ...vals) : Math.min(...vals);
-  const ticks = pct ? [0, 0.25, 0.5, 0.75, 1] : nice(yMin, Math.max(...vals, bars || type === "area" ? 0 : -Infinity));
+  const ticks = pct ? [0, 0.25, 0.5, 0.75, 1] : nice(yMin, Math.max(...vals, bars || type === "area" ? 0 : Number.NEGATIVE_INFINITY));
   const top = fs * 0.8; const bot = h - fs * 2.3; const yLo = ticks[0]; const yHi = ticks[ticks.length - 1];
   const fy = (/** @type {number} */ x) => (pct ? format("percent", x, { locale: o.locale, decimals: 0 }) : f(x, true));
   const lw = Math.max(...ticks.map((t) => fy(t).length)) * fs * 0.58 + fs; const x0 = lw; const x1 = W - fs * 0.6; const pw = x1 - x0;
