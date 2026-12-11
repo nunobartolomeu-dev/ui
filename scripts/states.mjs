@@ -95,7 +95,7 @@ for (const scheme of ["light", "dark"]) {
   const tb = await page.locator(".bv-toasts").boundingBox();
   check(tb.x + tb.width <= 1200 && tb.y + tb.height <= 900 && tb.y > 0, `${scheme}: toasts inside viewport`);
   await page.screenshot({ path: `${OUT}/${scheme}-07a-toasts.png`, clip: { x: 700, y: 520, width: 500, height: 380 } });
-  await page.locator(".bv-toast .bv-close").first().click(); await page.waitForTimeout(500);
+  await page.locator(".bv-toast .bv-close").first().click(); await page.waitForFunction(() => document.querySelectorAll(".bv-toast").length === 2, null, { timeout: 4000 }).catch(() => {}); /* removal is animated: poll, a loaded machine is slower than a fixed wait */
   check((await page.locator(".bv-toast").count()) === 2, `${scheme}: toast close button removes it`);
   await page.waitForTimeout(4600);
   check((await page.locator(".bv-toast").count()) === 0, `${scheme}: toasts auto-dismiss`);
@@ -171,7 +171,7 @@ for (const scheme of ["light", "dark"]) {
   });
   const shots = { showcase: ".doc-showcase", theming: "#theming", buttons: "#buttons", forms: "#forms", surfaces: "#surfaces", data: "#data" };
   const base = {};
-  for (const preset of ["", "olive", "mono"]) {
+  for (const preset of ENGINE === "chromium" ? ["", "olive", "mono"] : [""]) { // every preset on Chromium, the default theme on all engines (#481)
     const name = preset || "default";
     await page.locator(`#presets [data-preset="${preset}"]`).click(); await page.mouse.move(2, 2); await page.waitForTimeout(700);
     check((await page.evaluate(() => document.documentElement.dataset.preset || "")) === preset, `${scheme}/${name}: preset applied`);
@@ -321,7 +321,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await at(".bv-carousel");
   const dots = page.locator(".bv-carousel__dots > button");
   check((await dots.count()) === 4, `${tag}: carousel has 4 dots`);
-  await dots.nth(2).click(); await page.waitForTimeout(700);
+  await dots.nth(2).click(); await dots.nth(2).evaluate((b) => new Promise((ok) => { const t0 = Date.now(); (function w() { if (b.getAttribute("aria-current") === "true" || Date.now() - t0 > 4000) ok(); else setTimeout(w, 100); })(); })); /* smooth scroll: poll, do not wait a fixed time */
   check((await dots.nth(2).getAttribute("aria-current")) === "true", `${tag}: carousel dot moves to slide 3`);
   await page.locator(".bv-carousel").screenshot({ path: `${OUT}/add-${scheme}-${label}-carousel.png` });
   if (label === "desk") {

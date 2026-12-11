@@ -37,7 +37,7 @@ async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
 // ---- axe: every demo page, light + dark (+ every preset on the index) ----
 async function a11yMode() {
   const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "index.html" ? PRESETS : [""]) {
+  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "index.html" && engine === "chromium" ? PRESETS : [""]) {
     const { ctx, page } = await open(scheme, file);
     if (preset) await page.evaluate((p) => { document.documentElement.dataset.preset = p; }, preset);
     const res = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -376,7 +376,7 @@ async function perfMode() {
   }
   // CLS: sum of layout-shift entries (no recent input) from load until the page has settled and been scrolled top to bottom.
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
-  for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) {
+  for (const scheme of ["light"]) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) { // layout does not depend on the scheme (#481)
     const ctx = await browser.newContext({ colorScheme: scheme, viewport: vp, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     await page.addInitScript(() => {

@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 LOGS="${LOGS:-$HOME/.cache/review/ui-check}"; rm -rf "$LOGS"; mkdir -p "$LOGS"
-GATE="$HOME/.cache/review/ui-gate"
+GATE="${GATE:-$HOME/.cache/review/ui-gate}"
 RES="$LOGS/results"; : > "$RES"
 
 # step <name> <rerun command shown on failure> <command...>: runs the command (output -> $LOGS/<name>.log), records "name|status|seconds|rerun".
@@ -28,17 +28,22 @@ step stylelint 'scripts/node.sh npx stylelint "src/*.css"' scripts/node.sh npx s
 step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-warnings 0
 step build "scripts/build.sh" scripts/build.sh
 
-# Interactive state tests (hover/click/focus/select/toasts/banners/theming, light + dark) on Chromium, Firefox and WebKit, in parallel.
+# One parallel wave (#481), each browser its own container so the long steps shrink:
+#  - interactive state tests (hover/click/focus/select/toasts/banners/theming, light + dark) on Chromium, Firefox, WebKit; every theme preset on Chromium, the default theme on all three;
+#  - axe a11y + keyboard on Chromium, Firefox, WebKit (the same default-theme coverage on every engine; presets on Chromium);
+#  - Chromium-only modes: AA contrast over the token pairs, --bv-scale, and the platform modes
+#    (layers, forced-colors, reduced motion, RTL, anchor positioning).
+# Separate out dirs so the parallel runs do not share gate.txt.
 step states-chromium "scripts/states.sh" states chromium &
 step states-firefox "BROWSER=firefox scripts/states.sh" states firefox -firefox &
 step states-webkit "BROWSER=webkit scripts/states.sh" states webkit -webkit &
-wait
-
-# Browser gate (Playwright image): axe a11y + keyboard (Chromium, Firefox, WebKit), AA contrast over the token pairs, --bv-scale.
-# Separate out dirs so the parallel runs do not share gate.txt.
-# layers, forced, motion, rtl, anchor: platform modes (cascade layers, forced-colors, reduced motion, RTL, anchor positioning).
-for m in a11y keyboard contrast scale layers forced motion rtl anchor; do
-  step "$m" "scripts/gate-browser.sh $m" env OUT="$GATE/$m" scripts/gate-browser.sh "$m" &
+for b in chromium firefox webkit; do
+  for m in a11y keyboard; do
+    step "$m-$b" "BROWSERS=$b scripts/gate-browser.sh $m" env BROWSERS=$b OUT="$GATE/$m-$b" scripts/gate-browser.sh "$m" &
+  done
+done
+for m in contrast scale layers forced motion rtl anchor; do
+  step "$m" "scripts/gate-browser.sh $m" env BROWSERS=chromium OUT="$GATE/$m" scripts/gate-browser.sh "$m" &
 done
 wait
 
