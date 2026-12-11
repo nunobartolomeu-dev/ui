@@ -4,3 +4,4 @@ const out = document.getElementById("demo-form-out");
 form.addEventListener("submit", (e) => { if (e.defaultPrevented) return; e.preventDefault(); out.textContent = "Saved."; }); // the kit stopped it when fields have problems
 form.addEventListener("bv:continue", (e) => { e.preventDefault(); out.textContent = `Saved with ${e.detail.problems} problems.`; });
 form.addEventListener("input", () => { out.textContent = ""; });
+form.addEventListener("bv:invalid", () => { out.textContent = ""; }); // a submit with problems must not leave an old "Saved." on screen

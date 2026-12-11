@@ -53,7 +53,7 @@ a.bv-card:active, .bv-card--interactive:active { transform: translate(var(--bv-p
   display: flex; align-items: center; gap: var(--bv-space-3); padding: .6rem var(--bv-space-3);
   background: var(--bv-panel); border-block-end: var(--bv-border-soft);
 }
-.bv-header__logo { font-family: var(--bv-font-display); display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.15rem; color: inherit; text-decoration: none; }
+.bv-header__logo { flex: none; white-space: nowrap; font-family: var(--bv-font-display); display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.15rem; color: inherit; text-decoration: none; }
 .bv-header__logo > :is(img, svg) { inline-size: 2rem; block-size: 2rem; border-radius: var(--bv-radius-sm); }
 .bv-header__nav { display: flex; gap: .25rem; margin-inline-start: var(--bv-space-3); }
 .bv-header__nav a { padding: .35em .8em; border-radius: var(--bv-radius-pill); font-weight: 700; color: var(--bv-muted); text-decoration: none; transition: background-color var(--bv-fast), color var(--bv-fast); }
