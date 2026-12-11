@@ -28,3 +28,6 @@ Numbered, grouped by screen, each a small task with a "done when". This list bec
 ## Risks
 What could break, what needs the user (decisions, visual calls).
 ```
+
+## Scanner
+Per-app measurement: `python3 -I scripts/kit-adoption.py <repo-dir> [--json]` (read-only, under 1 s per repo) scans kit copy and version, stack, kit parts used and unused, own CSS, theme overrides, conventions, own behaviour JS, states and data, shell,, a11y smells and gaps (style= on SVG, JS-built dialogs, generic errors, hand-drawn sign-in, whether check scripts run the kit checks and skip them in CI, CSP), each with file:line evidence and a one-line score table; it reuses `kit-audit.py` and `app-conventions.py`.
