@@ -2,6 +2,12 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-11 · Kit 1.0.0 shipped  _(session 2f96697f)_
+- What: all v1 chunks merged (gate, theming 1+2, platform, behaviour, data, charts, forms+identity, templates, docs+conventions); 0.7.0 and 0.8.0 released; user said "go" → Release-As 1.0.0.
+- Why: user's bar "sell it to Google"; plan in docs/data-and-app-patterns.md §5.
+- Lessons (user): checks must earn their time (visual diffs are a report, not a gate); one browser gate at a time (lock); full check once per PR.
+- Open: toast clock fix PR #25; polish #497, #498; #468 first real use; #493 MineSweeper forced loss (confirm scope); #326 Sumo Duel ideas (user).
+
 ## 2026-12-11 · Kit v1.0.0 plan and first merged chunks  _(session 2f96697f, claude-opus-5-5)_
 - **Asked:** Build UI-Kit v1.0.0 to "sell to Google" quality: easy theming (colours, fonts, sizes), keep premade pages and mocks, and a much stronger check.sh.
 - **Decided:** Plan of about 50 tasks, one PR per group, Checks first (Claude: proof matters more than component count; user approved scope).
