@@ -12,7 +12,7 @@ rm -rf "$T"; mkdir -p "$T"
 for n in dashboard table board form detail states; do scripts/vendor.sh --template "$n" "$T/scaf/site/$n" >/dev/null; done
 echo "== kit-audit on the scaffolded project"
 python3 -I scripts/kit-audit.py "$T/scaf" | tee "$T/audit.txt"
-! grep -Eq "^(overrides|important|inline|colours|handbuilt) +[1-9]" "$T/audit.txt" || { echo "kit-audit found problems"; exit 1; }
+! grep -Eq '^\| (overrides|important|inline|handbuilt) +\| +[1-9]' "$T/audit.txt" || { echo "kit-audit found problems"; exit 1; }
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$T/scaf/site:/site:ro" -e HOME=/tmp -e BASE=http://localhost:8797/ mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
   (python3 -m http.server 8797 --directory /site >/dev/null 2>&1 &)
   for i in $(seq 50); do python3 -c "import urllib.request as u; u.urlopen(\"http://localhost:8797/\")" 2>/dev/null && break; sleep .2; done

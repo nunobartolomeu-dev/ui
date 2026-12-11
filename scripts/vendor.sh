@@ -30,7 +30,7 @@ cp "$src"/flags/* "$1/flags/"
 if [ -n "$tpl" ]; then
   cp "$here/site/templates/$tpl.js" "$1/"
   # the page sits beside the kit files; sibling templates are not copied, so their nav entries (and the empty "More" menu) go
-  sed -E -e 's#\.\./v1/##g' -e 's#\?v=[0-9a-f]+##g' -e '/data-tpl="/{/data-tpl="'"$tpl"'"/!d}' -e '/<div class="bv-app__nav-more">/,/^    <\/div>$/d' -e '/data-bv-more/d' -e 's#href="dashboard.html"#href="/"#' \
+  sed -E -e 's#\.\./v1/##g' -e 's#\?v=[0-9a-f]+##g' -e '/data-tpl="/{/data-tpl="'"$tpl"'"/!d}' -e '/<div class="bv-app__nav-more">/d' -e '/^    <\/div>$/d' -e '/data-bv-more/d' -e 's#href="dashboard.html"#href="/"#' \
     "$here/site/templates/$tpl.html" > "$1/$tpl.html"
 fi
 echo "vendored bv.css + bv-tokens.css + bv-scoped.css + bv.js + bv.mjs + bv.d.ts + bv-data.* + app-conventions.py + fonts + flags$([ "$mock" -eq 0 ] || echo ' + bv-mock.js')$([ -z "$tpl" ] || echo " + template $tpl") ($(cat "$here/VERSION")) into $1"
