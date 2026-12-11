@@ -320,7 +320,7 @@ async function formsIdentity() {
   await page.locator(`${f} button.bv-btn--primary`).click();
   check(await page.locator(`${f} > .bv-error-summary`).isVisible(), "form: one click on Save with a touched invalid field focused shows the summary (the blur error does not move the button away)");
   check((await page.evaluate(() => window.__inv)).length === 0, "form: an ordinary click inside a data-bv-continue form does not fire bv:continue");
-  const sum = f + " > .bv-error-summary";
+  const sum = `${f} > .bv-error-summary`;
   check(await page.locator(sum).isVisible() && (await page.locator(sum).getAttribute("role")) === "alert", "form: submit with problems shows the error summary (role=alert)");
   check((await active()).cls.includes("bv-error-summary"), "form: the summary takes focus");
   check(await page.locator(`${sum} li a`).count() === 4 && /^Contact email: /.test(await page.locator(`${sum} li a`).nth(1).textContent()), "form: one summary link per problem (4), named after its field");

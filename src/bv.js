@@ -745,7 +745,7 @@ const summary = (/** @type {HTMLFormElement} */ f) => {
   let s = /** @type {HTMLElement | null} */ (f.querySelector(":scope > .bv-error-summary"));
   if (!s) { s = mk("div", "bv-error-summary"); f.prepend(s); }
   if (!s.firstElementChild) {
-    const h = mk("h2", "bv-error-summary__title", f.dataset.summaryTitle || "There is a problem"); h.id = `${f.id || (f.id = `bv-form${++fieldUid}`)}-sum`;
+    const h = mk("h2", "bv-error-summary__title", f.dataset.summaryTitle || "There is a problem"); if (!f.id) f.id = `bv-form${++fieldUid}`; h.id = `${f.id}-sum`;
     s.append(h, mk("ul", "bv-error-summary__list")); s.tabIndex = -1; s.setAttribute("role", "alert"); s.setAttribute("aria-labelledby", h.id);
   }
   return s;
