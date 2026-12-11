@@ -14,7 +14,7 @@ scripts/node.sh node scripts/scoped.mjs site/v1/bv.css site/v1/bv-scoped.css
 printf 'bv-scoped.css: %s bytes, %s gzip\n' "$(wc -c < site/v1/bv-scoped.css)" "$(gzip -9c site/v1/bv-scoped.css | wc -c)"
 scripts/build-js.sh
 # Cache-bust the demo pages: stamp a content hash on bv.css/bv.js links (Cloudflare tells browsers to cache /v1/* for hours).
-for f in bv.css bv.js; do
+for f in bv.css bv.js bv-data.js; do
   h=$(sha256sum "site/v1/$f" | cut -c1-8)
   sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html
 done

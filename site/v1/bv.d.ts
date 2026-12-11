@@ -1,26 +1,3 @@
-/*! Bona Vulpes UI: theme toggle, range fill (--val), toggle groups, dismissible banners/alerts, toasts. Load in <head> to avoid a flash.
-   Theme: [data-bv-theme-toggle] cycles system -> light -> dark. [data-bv-theme-switch] = segmented System/Light/Dark
-   (bvThemeSwitch(el, { label, labels: {system, light, dark}, iconsOnly }) or data-label / data-label-system|light|dark on an empty element).
-   Language picker: bvLangPicker(el, { label, value, options: [{ value, label, flag }] }) (or data-options JSON on [data-bv-lang]);
-   fires "bv-lang-change" (detail.value) on the element. Keep this script in <head>, synchronous: it sets data-theme before first paint.
-   Footer: [data-bv-year] gets the current year.
-   Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
-   Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
-   Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
-   App shell: [data-bv-nav-toggle] button collapses the desktop sidebar to the icon rail (remembered). [data-bv-more] button opens the phone "More" sheet (see README, Responsive).
-   Dialog/sheet: a click on the backdrop of an open .bv-dialog/.bv-sheet closes it (closedby="none" opts out).
-   <button commandfor="id" command="show-modal|close"> works in browsers without native invoker commands.
-   Menu: <button popovertarget="m" aria-haspopup="menu"> + <div class="bv-menu" id="m" popover role="menu"> (role="menuitem" items):
-   placed under its button (flips up when there is no room), arrow keys/Home/End move, picking an item closes it.
-   Stepper: .bv-stepper button[data-bv-step="-1|1"] steps its number input (min/max respected, fires input + change).
-   Combobox: .bv-combo > input[role=combobox] + ul.bv-combo__list[role=listbox] > li[role=option][data-value]: filters while typing
-   (accents/case ignored), arrows + Enter/Esc, click; fires "bv-combo-change" (detail {value, label}) on the .bv-combo.
-   Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
-   message and stays pinned to the bottom when messages are added while you are there.
-   Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
-   bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
-   Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
-import { format } from "./format.js";
 export type BvSelectDetail = {
     kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows";
     value: string;
@@ -121,7 +98,6 @@ export declare const bvBanner: (/** @type {string} */ message: string, /** @type
     type?: "info" | "success" | "warning" | "danger";
     timeout?: number;
 }) => HTMLDivElement;
-export declare const bvFormat: typeof format;
 export type BvWho = {
     name?: string;
     email?: string;

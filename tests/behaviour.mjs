@@ -84,7 +84,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvFormat,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);

@@ -20,7 +20,7 @@
    Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
    bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
-import { format, bvLocale } from "./format.js";
+import { format } from "./format.js";
 /**
  * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows", value: string, label: string, rows?: string[] }} BvSelectDetail
  * @typedef {{ kind: "switch" | "slider" | "stepper" | "toggle" | "page", value: boolean | number, name: string }} BvChangeDetail
@@ -509,203 +509,6 @@ export const bvBanner = (/** @type {string} */ message, /** @type {{ title?: str
 g.bvToast = bvToast;
 g.bvBanner = bvBanner;
 
-// ---- data: formatting by attribute, four states, stat spark + verdict, data tables ----
-export const bvFormat = format;
-g.bvFormat = format;
-const FMT = "[data-bv-format]";
-/** @type {WeakMap<Element, string>} */
-const rawVal = new WeakMap();
-/** data-bv-format="currency" data-currency="EUR" data-value="48200" [data-notation=compact] [data-decimals] [data-signed] [data-locale]: the text becomes the formatted value. */
-const fmtEl = (/** @type {HTMLElement} */ el) => {
-  const d = el.dataset;
-  if (!rawVal.has(el)) rawVal.set(el, d.value ?? text(el));
-  const out = format(/** @type {any} */ (d.bvFormat), d.value ?? rawVal.get(el), { locale: d.locale, currency: d.currency, decimals: d.decimals === undefined ? undefined : Number(d.decimals), notation: /** @type {any} */ (d.notation), signed: "signed" in d, dateStyle: /** @type {any} */ (d.dateStyle) });
-  if (el.textContent !== out) el.textContent = out;
-};
-
-// ---- four states: data-bv-state="loading|empty|error|noaccess|readonly" on any container ----
-// loading = the content stays and is painted as skeleton shapes (CSS), inert; empty/error/noaccess hide the content (CSS) and show a generated panel;
-// readonly keeps the content and adds a note. Texts: data-empty-title|text|action, data-error-title|text|action|ref, data-noaccess-title|text|who,
-// data-readonly-text|who, data-loading-text; elements marked data-bv-edit go inert in readonly. Retry button -> bv:retry, empty action -> bv:action.
-const STATE_ICON = {
-  empty: [["path", { d: "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" }]],
-  error: [["path", { d: "M12 3L2 20h20z" }], ["path", { d: "M12 10v5M12 17.5v.1" }]],
-  noaccess: [["rect", { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ["path", { d: "M8 11V8a4 4 0 018 0v3" }]],
-  signedout: [["circle", { cx: 12, cy: 8, r: 4 }], ["path", { d: "M4 21c0-4 3.5-6 8-6s8 2 8 6" }]],
-};
-const STATE_TEXT = { loading: ["Loading"], empty: ["Nothing here yet"], error: ["Something went wrong", "We could not load this. Try again in a moment."], noaccess: ["You do not have access"], signedout: ["You are signed out", "Sign in to see this."], readonly: ["You can view this, but not edit it."] };
-const setState = (/** @type {HTMLElement} */ el) => {
-  el.querySelector(":scope > .bv-state")?.remove();
-  const s = el.dataset.bvState;
-  const loading = s === "loading";
-  for (const c of el.children) c.toggleAttribute("inert", loading);
-  for (const c of el.querySelectorAll("[data-bv-edit]")) c.toggleAttribute("inert", s === "readonly");
-  if (s) el.setAttribute("aria-busy", String(loading)); else el.removeAttribute("aria-busy");
-  if (!s || !(s in STATE_TEXT)) return;
-  const d = /** @type {Record<string, string>} */ (el.dataset);
-  const [title, body] = STATE_TEXT[s];
-  const line = (/** @type {string} */ t, cls = "") => { const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = t; return p; };
-  const p = document.createElement("div");
-  p.className = loading ? "bv-state bv-sr-only" : s === "readonly" ? "bv-state bv-state--note" : "bv-state bv-empty";
-  p.setAttribute("role", s === "error" ? "alert" : "status");
-  if (STATE_ICON[s]) { const i = document.createElement("span"); i.className = "bv-empty__icon"; i.append(icon(STATE_ICON[s])); p.append(i); }
-  const main = (s === "readonly" ? d.readonlyText : d[`${s}Title`]) || title;
-  if (s === "readonly") p.append(line(main), ...(d.readonlyWho ? [line(d.readonlyWho)] : []));
-  else if (loading) p.textContent = d.loadingText || title;
-  else {
-    p.append(line(main, "bv-empty__title"));
-    const more = d[`${s}Text`] || body;
-    if (more) p.append(line(more));
-    if (s === "noaccess" && d.noaccessWho) p.append(line(d.noaccessWho));
-    if (s === "error") p.append(line(`${d.errorRefLabel || "Reference"}: ${d.errorRef || Date.now().toString(36).slice(-6).toUpperCase()}`, "bv-state__ref"));
-    const label = s === "error" ? d.errorAction || "Try again" : s === "empty" ? d.emptyAction : s === "signedout" ? d.signedoutAction : "";
-    if (label) { const b = document.createElement("button"); b.type = "button"; b.className = `bv-btn${s === "error" ? " bv-btn--primary" : ""}`; b.dataset.bvStateAction = s; b.textContent = label; p.append(b); }
-  }
-  if (s === "readonly") el.prepend(p); else el.append(p);
-};
-document.addEventListener("click", (e) => {
-  const b = up(e, "[data-bv-state] > .bv-state [data-bv-state-action]"); if (!b) return;
-  const box = b.closest("[data-bv-state]");
-  if (b.dataset.bvStateAction === "error") emit(box, "retry", { state: "error", reference: text(b.parentElement.querySelector(".bv-state__ref")).split(": ").pop() });
-  else emit(box, "action", { state: b.dataset.bvStateAction, label: text(b) });
-});
-
-// ---- stat: [data-judgement] gets its verdict as a word; .bv-spark[data-values="3,5,4"] is drawn as an SVG line (aria-hidden) plus a text summary ----
-const VERDICT = { good: "Good", bad: "Bad", neutral: "Neutral" };
-const statWire = (/** @type {HTMLElement} */ s) => {
-  const dl = /** @type {HTMLElement} */ (s.querySelector(".bv-stat__delta"));
-  if (!dl || dl.querySelector(".bv-stat__verdict")) return;
-  const v = document.createElement("span"); v.className = "bv-stat__verdict"; v.textContent = dl.dataset.verdict || VERDICT[s.dataset.judgement] || ""; dl.append(v);
-};
-const spark = (/** @type {HTMLElement} */ el) => {
-  el.replaceChildren();
-  const v = (el.dataset.values || "").split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
-  if (v.length < 2) return;
-  const lo = Math.min(...v); const hi = Math.max(...v); const W = 100; const H = 28; const pad = 2;
-  const pts = v.map((n, i) => `${(i * W / (v.length - 1)).toFixed(1)} ${(H - pad - (n - lo) / (hi - lo || 1) * (H - 2 * pad)).toFixed(1)}`);
-  const line = `M${pts.join("L")}`;
-  const svg = icon([["path", { class: "bv-spark__area", d: `${line}L${W} ${H}L0 ${H}Z` }], ["path", { class: "bv-spark__line", d: line }]]);
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "none"); svg.removeAttribute("fill"); svg.removeAttribute("stroke");
-  const f = (/** @type {number} */ n) => format("number", n, { locale: el.dataset.locale, notation: "compact" });
-  const sum = document.createElement("span"); sum.className = "bv-sr-only";
-  sum.textContent = el.dataset.summary || `${el.dataset.label || "Trend"}: ${v.length} points, from ${f(v[0])} to ${f(v[v.length - 1])}, low ${f(lo)}, high ${f(hi)}`;
-  el.append(svg, sum);
-};
-
-// ---- data table: <div class="bv-datatable" data-sortable data-filter data-selectable data-page-size="20" data-sticky> around a .bv-table-wrap > table.bv-table ----
-// Sort: header buttons (aria-sort, numbers/dates/text by column; th data-type overrides; cells may carry data-sort). Filter: search box. Select: checkbox column +
-// .bv-datatable__bulk (author's action buttons; shown with a count while rows are selected). Pager: prev/next + "1-20 of 200". Events: bv:sort, bv:filter, bv:select (kind "rows"), bv:change (kind "page").
-const plain = (/** @type {string} */ s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const cellKey = (/** @type {HTMLElement} */ c) => (c ? c.dataset.sort ?? c.dataset.value ?? text(c) : "");
-const asNum = (/** @type {string} */ k) => {
-  const t = k.replace(/[\s\u00a0\u202f%€$£+]/g, "");
-  return t !== "" && /^-?\d{1,3}(,\d{3})+(\.\d+)?$|^-?\d*\.?\d+$/.test(t) ? Number(t.replace(/,/g, "")) : Number.NaN;
-};
-const DATE = /^\d{4}-\d{2}-\d{2}/;
-/** @returns {any} */
-const mk = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {string} */ txt = "") => { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; };
-const dataTable = (/** @type {HTMLElement} */ root) => {
-  const d = root.dataset;
-  const table = root.querySelector("table"); const body = table.tBodies[0]; const head = table.tHead.rows[0];
-  const rows = [...body.rows]; let order = [...rows];
-  const sel = "selectable" in d;
-  const size = Number(d.pageSize) || 0;
-  const coll = new Intl.Collator(bvLocale(d.locale), { numeric: true, sensitivity: "base" });
-  /** @type {Map<Element, string>} */
-  const hay = new Map(rows.map((r) => [r, plain(r.textContent)]));
-  let q = ""; let page = 1; let sortTh = /** @type {HTMLElement | null} */ (null); let dir = "none";
-  const box = (/** @type {string} */ label) => { const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("aria-label", label); return i; };
-  let all = /** @type {HTMLInputElement | null} */ (null);
-  if (sel) {
-    const th = mk("th", "bv-datatable__check"); th.scope = "col"; all = box(d.selectAllLabel || "Select all rows"); th.append(all); head.prepend(th);
-    rows.forEach((r, n) => { const td = mk("td", "bv-datatable__check"); td.append(box(`${d.selectLabel || "Select row"} ${n + 1}`)); r.prepend(td); });
-  }
-  const off = sel ? 1 : 0;
-  // columns: kind (number/date/text) from th data-type, .bv-num, or the cells; numeric columns get .bv-num (right-aligned, tabular figures)
-  const cols = [...head.cells].slice(off).map((th, c) => {
-    const keys = rows.map((r) => cellKey(/** @type {HTMLElement} */ (r.cells[c + off]))).filter(Boolean);
-    const kind = th.dataset.type || (th.classList.contains("bv-num") || (keys.length && keys.every((k) => !Number.isNaN(asNum(k)))) ? "number" : keys.length && keys.every((k) => DATE.test(k) && !Number.isNaN(Date.parse(k))) ? "date" : "text");
-    if (kind === "number") for (const r of [th, ...rows.map((x) => x.cells[c + off])]) r.classList.add("bv-num");
-    return { th, kind };
-  });
-  const sortable = (/** @type {HTMLElement} */ th) => "sortable" in d && !("nosort" in th.dataset) || "sortable" in th.dataset;
-  for (const { th } of cols) if (sortable(th)) {
-    const b = mk("button", "bv-th-sort"); b.type = "button"; b.append(...th.childNodes); th.append(b); th.setAttribute("aria-sort", "none");
-  }
-  const tools = mk("div", "bv-datatable__tools");
-  /** @type {HTMLInputElement | null} */
-  let search = null;
-  if ("filter" in d) {
-    search = document.createElement("input"); search.type = "search"; search.className = "bv-input"; search.placeholder = d.filterLabel || "Filter"; search.setAttribute("aria-label", search.placeholder); tools.append(search);
-    root.prepend(tools);
-  }
-  const bulk = /** @type {HTMLElement | null} */ (root.querySelector(".bv-datatable__bulk"));
-  const count = mk("span", "bv-datatable__count"); count.setAttribute("role", "status");
-  if (bulk) {
-    const clear = mk("button", "bv-btn bv-btn--ghost", d.clearLabel || "Clear"); clear.type = "button"; clear.dataset.bvClear = "";
-    bulk.prepend(count); bulk.append(clear);
-  }
-  const none = mk("p", "bv-datatable__none", d.noneLabel || "No matching rows"); none.hidden = true; none.setAttribute("role", "status");
-  const wrap = root.querySelector(".bv-table-wrap"); wrap.after(none);
-  const pager = mk("nav", "bv-pager"); pager.setAttribute("aria-label", d.pagerLabel || "Pages");
-  const prev = mk("button", "bv-btn", d.prevLabel || "Previous"); prev.type = "button";
-  const next = mk("button", "bv-btn", d.nextLabel || "Next"); next.type = "button";
-  const info = mk("span", "bv-pager__info"); info.setAttribute("role", "status");
-  pager.append(prev, info, next);
-  if (size) root.append(pager);
-  const checks = () => rows.map((r) => /** @type {HTMLInputElement} */ (r.querySelector(".bv-datatable__check input")));
-  const sync = () => {
-    const on = rows.filter((_, i) => checks()[i]?.checked); const shown = rows.filter((r) => !r.hidden);
-    if (all) { const n = shown.filter((r) => on.includes(r)).length; all.checked = !!shown.length && n === shown.length; all.indeterminate = n > 0 && n < shown.length; }
-    if (bulk) { bulk.hidden = !on.length; count.textContent = `${format("number", on.length, { locale: d.locale })} ${d.selectedLabel || "selected"}`; }
-    return on;
-  };
-  const render = () => {
-    const vis = order.filter((r) => !q || hay.get(r).includes(q));
-    const pages = size ? Math.max(1, Math.ceil(vis.length / size)) : 1;
-    page = Math.min(page, pages);
-    const show = new Set(size ? vis.slice((page - 1) * size, page * size) : vis);
-    for (const r of rows) r.hidden = !show.has(r);
-    none.hidden = vis.length > 0;
-    if (size) {
-      const from = vis.length ? (page - 1) * size + 1 : 0; const n = (/** @type {number} */ v) => format("number", v, { locale: d.locale });
-      info.textContent = `${n(from)}–${n(Math.min(vis.length, page * size))} ${d.ofLabel || "of"} ${n(vis.length)}`;
-      prev.disabled = page <= 1; next.disabled = page >= pages;
-    }
-    sync();
-    return vis.length;
-  };
-  const sortBy = (/** @type {HTMLElement} */ th) => {
-    dir = sortTh === th ? { none: "ascending", ascending: "descending", descending: "none" }[dir] : "ascending";
-    for (const c of cols) c.th.setAttribute("aria-sort", c.th === th && dir !== "none" ? dir : "none");
-    sortTh = dir === "none" ? null : th;
-    const c = cols.findIndex((x) => x.th === th) + off; const kind = cols[c - off].kind; const k = dir === "descending" ? -1 : 1;
-    const key = (/** @type {any} */ r) => cellKey(/** @type {HTMLElement} */ (r.cells[c]));
-    order = dir === "none" ? [...rows] : [...rows].sort((a, b) => k * (kind === "number" ? asNum(key(a)) - asNum(key(b)) || 0 : kind === "date" ? Date.parse(key(a)) - Date.parse(key(b)) || 0 : coll.compare(key(a), key(b))));
-    body.append(...order); page = 1; render();
-    emit(root, "sort", { column: text(th), index: c - off, direction: dir });
-  };
-  root.addEventListener("click", (e) => {
-    const t = /** @type {HTMLElement} */ (e.target);
-    const sb = t.closest(".bv-th-sort"); if (sb) return sortBy(/** @type {HTMLElement} */ (sb.closest("th")));
-    if (t.closest("[data-bv-clear]")) { for (const c of checks()) c.checked = false; sync(); return emit(root, "select", { kind: "rows", value: "0", label: count.textContent, rows: [] }); }
-    if (t === prev || t === next) { page += t === next ? 1 : -1; render(); emit(root, "change", { kind: "page", value: page, name: d.name || "" }); }
-  });
-  root.addEventListener("change", (e) => {
-    const c = /** @type {HTMLInputElement} */ (e.target);
-    if (c.closest(".bv-datatable__check") === null) return;
-    if (c === all) for (const r of rows) if (!r.hidden) /** @type {HTMLInputElement} */ (r.querySelector(".bv-datatable__check input")).checked = c.checked;
-    const on = sync();
-    emit(root, "select", { kind: "rows", value: String(on.length), label: count.textContent || `${on.length}`, rows: on.map((r) => r.dataset.id ?? String(rows.indexOf(r))) });
-  });
-  if (search) {
-    search.addEventListener("input", () => { q = plain(search.value.trim()); page = 1; emit(root, "filter", { value: search.value, count: render() }); });
-    search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { e.preventDefault(); search.value = ""; search.dispatchEvent(new Event("input")); } });
-  }
-  render();
-  root.dataset.bvReady = ""; // CSS stops reserving the space of what was just added
-};
-
 // ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----
 // Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the browser's own, or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.
 // Texts: data-summary-title. data-bv-continue on the form adds a "Continue with {n} problems?" button (data-continue-label) that fires bv:continue (cancelable) and then submits without validating.
@@ -883,6 +686,15 @@ const once = (/** @type {string} */ kind, /** @type {Element} */ el) => {
 /** Size a div progress bar: data-value="62" -> --value: 62% (no inline style needed, so a strict CSP stays possible). */
 const sizeBar = (/** @type {HTMLElement} */ el) => el.style.setProperty("--value", `${Math.min(100, Math.max(0, Number.parseFloat(el.dataset.value) || 0))}%`);
 const BARS = ".bv-progress[data-value]:not(progress)";
+/** @type {{ kind: string, sel: string, fn: (el: HTMLElement) => void }[]} */
+const exts = [];
+/** @type {((r: MutationRecord, t: HTMLElement) => boolean)[]} */
+const muts = [];
+/** Extension point for bv-data.js: wire `sel` with `fn` (now and for later markup) and offer attribute mutations to `mut` (true = handled). */
+const ext = (/** @type {string} */ kind, /** @type {string} */ sel, /** @type {(el: HTMLElement) => void} */ fn, /** @type {(r: MutationRecord, t: HTMLElement) => boolean} */ mut) => { exts.push({ kind, sel, fn }); if (mut) muts.push(mut); if (document.readyState !== "loading") wire(); };
+/** @returns {any} */
+const mk = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {string} */ txt = "") => { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; };
+g.bvKit = { emit, text, icon, up, mk, ext };
 /**
  * Wire every not-yet-wired bv element inside `scope` (default: the whole document) and return how many were new.
  * Runs on load and, through a MutationObserver, for markup added later (SPAs, SvelteKit, React); calling it again is a no-op.
@@ -909,11 +721,7 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("rove", '[role="tablist"], .bv-group[data-bv-single]', rove);
   each("navtoggle", "[data-bv-nav-toggle]", () => {});
   each("bar", BARS, sizeBar);
-  each("format", FMT, fmtEl);
-  each("state", "[data-bv-state]", setState);
-  each("stat", ".bv-stat[data-judgement]", statWire);
-  each("spark", ".bv-spark[data-values]", spark);
-  each("datatable", ".bv-datatable", dataTable);
+  for (const x of exts) each(x.kind, x.sel, x.fn);
   each("source", ".bv-source", sourcePill);
   each("provider", "[data-bv-provider]", provider);
   each("env", '[data-bv-slot="env"]', (el) => envSlot(el, undefined));
@@ -928,13 +736,10 @@ const kickoff = () => {
   new MutationObserver((records) => {
     for (const r of records) {
       const t = /** @type {HTMLElement} */ (r.target);
+      if (muts.some((m) => m(r, t))) continue;
       if (r.type === "childList") { for (const node of r.addedNodes) if (node instanceof Element) wire(node); }
       else if (r.attributeName === "data-value" && t.matches(BARS)) sizeBar(t);
-      else if (r.attributeName === "lang" && t === root) for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(FMT))) fmtEl(el);
       else if (r.attributeName === "data-state" || r.attributeName === "data-time") { if (t.matches(".bv-source")) sourcePill(t); }
-      else if (r.attributeName === "data-bv-state") setState(t);
-      else if (r.attributeName === "data-values") spark(t);
-      else if (t.matches(FMT)) fmtEl(t);
       else if (r.attributeName === "open" && r.oldValue === null && t.matches(SHEETS) && t.hasAttribute("open")) emit(t, "open", { kind: dlgKind(t) });
     }
   }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });

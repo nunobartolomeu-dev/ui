@@ -8,6 +8,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```html
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
+<script src="https://ui.bonavulpes.com/v1/bv-data.js"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
@@ -235,7 +236,10 @@ Evergreen browsers only, tested on every check (a11y, keyboard, interactive stat
 - Firefox **128+** (relative colour syntax is the newest requirement; light-dark needs 120+)
 - Safari / iOS Safari **17.5+** (light-dark, @starting-style; relative colour syntax needs 16.4+)
 - Progressive enhancement: `appearance: base-select` (styled open select list, Chromium only; other engines show the native list), popover and `commandfor` (polyfilled by `bv.js` where missing).
-- Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 9.5KB gzip, CLS <= 0.01 on the demo pages (`tests/budget.json`).
+- Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 10.1KB gzip, `bv-data.js` per `tests/budget.json`, CLS <= 0.01 on the demo pages (`tests/budget.json`).
+
+## Data module (bv-data.js)
+`bv.js` is the core (theme, menus, dialogs, tabs, toasts...). `bv-data.js` (`.mjs`, `.d.ts`) adds the data parts: `data-bv-format`/`bvFormat`, four states (`data-bv-state`), stat verdict + `.bv-spark`, `.bv-datatable` and charts (`figure.bv-chart`, `bv.chart()`). Include it, **after `bv.js`**, only on pages that use one of those; pages without them don't pay its bytes. ES modules: `import "./bv.mjs"; import { bvChart } from "./bv-data.mjs"`. `scripts/vendor.sh` copies both.
 
 ## Behaviour (bv.js)
 One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (classic `<script>`, sets `window.bvToast` etc.), `v1/bv.mjs` (ES module: `import { bvToast, bvBanner, bvThemeSwitch, bvLangPicker, bvTheme, wire } from "./bv.mjs"`) and `v1/bv.d.ts` (types from the JSDoc; `tsc --checkJs` is part of the build). It touches `document` on import: in SSR frameworks import it on the client only (`onMount`, `useEffect`, `import()`).
