@@ -1,7 +1,7 @@
 // ui-specific phone interactions on the shell demo (More sheet, dialog sheet, tab bar). Called by the kit responsive gate.
 export default async ({ page, scheme, name, w, h, BASE, OUT, fail }) => {
   if (name === "phone") {
-      await page.goto(`${BASE}shell.html`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}shell.html`, { waitUntil: "load" });
       await page.click("[data-bv-more]"); await page.waitForTimeout(400);
       if (!(await page.locator(".bv-app__nav-more").isVisible())) fail(`more-sheet-${scheme}: did not open`);
       await page.screenshot({ path: `${OUT}/shell-phone-more-${scheme}.png` });

@@ -22,7 +22,7 @@ export async function examples({ browser, check, sleep }) {
     await page.addInitScript(RECORDER);
     const html = await (await fetch(url)).text();
     if (name === "sveltekit") check(html.includes("Overview panel"), `${name}: the prerendered HTML already contains the markup (hydration, not client render)`);
-    await page.goto(url, { waitUntil: "networkidle" });
+    await page.goto(url, { waitUntil: "load" });
     await page.waitForFunction(() => typeof window.bvWire === "function");
     const events = async (action, wait = 150) => { await page.evaluate(() => { window.__ev.length = 0; }); await action(); await sleep(wait); return page.evaluate(() => window.__ev); };
     const same = (got, want, msg) => check(JSON.stringify(got) === JSON.stringify(want), `${name}: ${msg} -> ${want.join(" + ") || "no event"}${JSON.stringify(got) === JSON.stringify(want) ? "" : ` (got ${got.join(", ") || "none"})`}`);

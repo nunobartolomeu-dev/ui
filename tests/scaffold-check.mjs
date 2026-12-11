@@ -14,7 +14,7 @@ for (const name of NAMES) {
   page.on("pageerror", (e) => bad.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") bad.push(m.text()); });
   page.on("response", (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
-  await page.goto(`${BASE}${name}/${name}.html`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}${name}/${name}.html`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   const s = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), kids: document.querySelectorAll("main *").length, loading: document.querySelectorAll("main [data-bv-state='loading']").length, links: [...document.querySelectorAll("a[data-tpl]")].length, sw: document.documentElement.scrollWidth, cw: innerWidth }));
   check(!!s.h1 && s.kids > 10 && (name === "states" || s.loading === 0), `scaffold ${name}: renders (${s.kids} elements, h1 "${s.h1}")`);

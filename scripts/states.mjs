@@ -13,13 +13,14 @@ const settle = async (pg) => {
   await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await pg.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)), null, { timeout: 8000 }).catch(() => {});
 };
-const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
+const failed = [];
+const check = (ok, msg) => { if (!ok) { fails++; failed.push(msg); } console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
 
 for (const scheme of ["light", "dark"]) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.5 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${scheme} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(BASE, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   const snap = async (loc, name) => {
@@ -137,7 +138,7 @@ for (const scheme of ["light", "dark"]) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `theming ${scheme} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(BASE, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   const probe = () => page.evaluate(() => {
@@ -233,7 +234,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}`;
   page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.goto(BASE, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   const shot = (name) => page.screenshot({ path: `${OUT}/add-${scheme}-${label}-${name}.png` });
@@ -354,7 +355,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}/templates`;
   page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
-  await page.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}templates.html`, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
@@ -395,7 +396,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}/templates2`;
   page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
-  await page.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}templates.html`, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
@@ -443,5 +444,6 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await ctx.close();
 }
 await browser.close();
+if (fails) console.log(`FAILED checks:\n  ${failed.join("\n  ")}`); // last lines: check.sh shows only a log tail
 console.log(fails ? `${fails} FAILED` : "all checks passed");
 process.exit(fails ? 1 : 0);

@@ -32,7 +32,7 @@ async function newPage(url, viewport = { width: 1000, height: 900 }) {
   page.on("pageerror", (e) => { errors.push(e.message); check(false, `${url} page error: ${e.message}`); });
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(RECORDER);
-  await page.goto(BASE + url, { waitUntil: "networkidle" });
+  await page.goto(BASE + url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, errors };
 }
@@ -343,7 +343,7 @@ async function formsIdentity() {
   check(pv.bg === "rgb(255, 255, 255)" && pv.border === "1px" && pv.h >= 40, `provider button: light theme fill #fff, 1px stroke, >= 40px tall (${pv.bg} ${pv.border} ${Math.round(pv.h)}px)`);
   await ctx.close();
   const dark = await browser.newContext({ viewport: { width: 1000, height: 900 }, colorScheme: "dark" }); const dp = await dark.newPage();
-  await dp.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await dp.goto(`${BASE}templates.html`, { waitUntil: "load" });
   check(await dp.evaluate(() => getComputedStyle(document.querySelector("[data-bv-provider=google]")).backgroundColor) === "rgb(19, 19, 20)", "provider button: dark theme fill #131314");
   await dark.close();
 
@@ -465,7 +465,7 @@ async function shots() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
-    await page.goto(`${BASE}data.html`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}data.html`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
@@ -535,7 +535,7 @@ async function shotsTemplates() {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
     for (const name of TEMPLATES) {
-      await page.goto(`${BASE}templates/${name}.html`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE}templates/${name}.html`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
       await page.screenshot({ path: `/out/template-${name}-${scheme}-${size}.png`, fullPage: true });
@@ -549,7 +549,7 @@ async function shotsFormsIdentity() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
-    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
+    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
     await open("templates.html");
     await shot("provider-button", "#auth .doc-screen >> nth=0");
