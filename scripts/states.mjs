@@ -6,6 +6,13 @@ const OUT = "/out";
 const ENGINE = process.env.BROWSER || "chromium"; // chromium | firefox | webkit (scripts/states.sh passes BROWSER)
 const browser = await { chromium, firefox, webkit }[ENGINE].launch();
 let fails = 0;
+
+// Wait for what the last action started to finish (hover/focus transitions, enter/leave animations), never a fixed time (#490: a loaded CI machine is slower than any number):
+// two frames so the style change has begun its transition, then until no finite animation is still running (a spinner that loops forever does not count).
+const settle = async (pg) => {
+  await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await pg.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)), null, { timeout: 8000 }).catch(() => {});
+};
 const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
 
 for (const scheme of ["light", "dark"]) {
@@ -17,7 +24,7 @@ for (const scheme of ["light", "dark"]) {
   await page.evaluate(() => document.fonts.ready);
   const snap = async (loc, name) => {
     await loc.evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(350);
+    await settle(page);
     await loc.screenshot({ path: `${OUT}/${scheme}-${name}.png` });
   };
   const pressed = (loc) => loc.getAttribute("aria-pressed");
@@ -37,39 +44,39 @@ for (const scheme of ["light", "dark"]) {
   const bold = grp.getByRole("button", { name: "Bold" });
   const ital = grp.getByRole("button", { name: "Italic" });
   await snap(grp, "02a-group-before");
-  await week.hover(); await page.waitForTimeout(250); await snap(grp, "02b-group-hover-week");
-  await week.click(); await away(); await page.waitForTimeout(250);
+  await week.hover(); await settle(page); await snap(grp, "02b-group-hover-week");
+  await week.click(); await away(); await settle(page);
   check((await pressed(week)) === "true" && (await pressed(day)) === "false", `${scheme}: segmented click moves aria-pressed`);
   await snap(grp, "02c-group-after-click-week");
-  await bold.click(); await ital.hover(); await page.waitForTimeout(250);
+  await bold.click(); await ital.hover(); await settle(page);
   check((await pressed(bold)) === "true", `${scheme}: toggle Bold -> pressed`);
   await snap(grp, "02d-group-bold-on-hover-italic");
-  await bold.click(); await away(); await page.waitForTimeout(200);
+  await bold.click(); await away(); await settle(page);
   check((await pressed(bold)) === "false", `${scheme}: toggle Bold again -> unpressed`);
   await snap(page.locator("#ic-seg, .bv-group[aria-label=View]").first(), "02e-segmented-showcase");
 
   // forms
-  const f1 = page.locator("#f1"); await f1.click(); await page.waitForTimeout(250);
+  const f1 = page.locator("#f1"); await f1.click(); await settle(page);
   await snap(demo("forms", 0), "03a-forms-focus-input");
   const ring = await f1.evaluate((el) => { const c = getComputedStyle(el); return { shadow: c.boxShadow, outline: `${c.outlineStyle} ${c.outlineWidth}`, border: c.borderColor }; });
   console.log(`     ${scheme} focus ring: ${JSON.stringify(ring)}`);
   check(!/(11, 91, 211|158, 201, 255|0, 0, 255)/.test(JSON.stringify(ring)), `${scheme}: focus ring not blue`);
-  await page.locator("#f5").click(); await page.waitForTimeout(250); await snap(page.locator("#f5"), "03b-focus-textarea");
+  await page.locator("#f5").click(); await settle(page); await snap(page.locator("#f5"), "03b-focus-textarea");
   // open select
   const sel = page.locator("#f3");
-  await sel.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(200);
-  await sel.click(); await page.waitForTimeout(500);
+  await sel.evaluate((el) => el.scrollIntoView({ block: "center" })); await settle(page);
+  await sel.click(); await settle(page);
   const bb = await sel.boundingBox();
   await page.screenshot({ path: `${OUT}/${scheme}-03c-select-open.png`, clip: { x: Math.max(0, bb.x - 20), y: Math.max(0, bb.y - 230), width: 380, height: 380 } });
-  await page.keyboard.press("ArrowDown"); await page.waitForTimeout(250);
+  await page.keyboard.press("ArrowDown"); await settle(page);
   await page.screenshot({ path: `${OUT}/${scheme}-03d-select-open-kbd.png`, clip: { x: Math.max(0, bb.x - 20), y: Math.max(0, bb.y - 230), width: 380, height: 380 } });
   await page.keyboard.press("Escape"); await away();
   await snap(sel, "03e-select-closed");
 
   // checkbox / radio / switch / range
   await snap(demo("forms", 1), "04-check-radio-switch-range");
-  await page.getByLabel("Remember me").hover(); await page.waitForTimeout(150);
-  await page.getByLabel("Sound").check(); await away(); await page.waitForTimeout(300);
+  await page.getByLabel("Remember me").hover(); await settle(page);
+  await page.getByLabel("Sound").check(); await away(); await settle(page);
   await snap(demo("forms", 1), "04b-after-checks");
 
   // cards (stripes) + tabs
@@ -77,8 +84,8 @@ for (const scheme of ["light", "dark"]) {
   const tabsWrap = demo("surfaces", 2);
   const tabs = page.locator("#tabs");
   await snap(tabsWrap, "06a-tabs");
-  await tabs.getByRole("tab", { name: "Details" }).hover(); await page.waitForTimeout(250); await snap(tabsWrap, "06b-tabs-hover");
-  await tabs.getByRole("tab", { name: "Settings" }).click(); await away(); await page.waitForTimeout(250);
+  await tabs.getByRole("tab", { name: "Details" }).hover(); await settle(page); await snap(tabsWrap, "06b-tabs-hover");
+  await tabs.getByRole("tab", { name: "Settings" }).click(); await away(); await settle(page);
   check(await page.locator("#p3").isVisible(), `${scheme}: tab click shows panel`);
   await snap(tabsWrap, "06c-tabs-after-click");
   const tabBox = await tabs.getByRole("tab", { name: "Settings" }).boundingBox();
@@ -89,7 +96,7 @@ for (const scheme of ["light", "dark"]) {
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator("#feedback").evaluate((el) => el.scrollIntoView());
   for (const t of ["success", "danger", "info"]) await page.locator(`[data-toast=${t}]`).click();
-  await page.waitForTimeout(500);
+  await settle(page);
   const n = await page.locator(".bv-toast").count();
   check(n === 3 && (await page.locator(".bv-toast").first().isVisible()), `${scheme}: 3 toasts visible (${n})`);
   const tb = await page.locator(".bv-toasts").boundingBox();
@@ -97,28 +104,28 @@ for (const scheme of ["light", "dark"]) {
   await page.screenshot({ path: `${OUT}/${scheme}-07a-toasts.png`, clip: { x: 700, y: 520, width: 500, height: 380 } });
   await page.locator(".bv-toast .bv-close").first().click(); await page.waitForFunction(() => document.querySelectorAll(".bv-toast").length === 2, null, { timeout: 4000 }).catch(() => {}); /* removal is animated: poll, a loaded machine is slower than a fixed wait */
   check((await page.locator(".bv-toast").count()) === 2, `${scheme}: toast close button removes it`);
-  await page.waitForTimeout(4600);
+  await page.waitForFunction(() => document.querySelectorAll(".bv-toast").length === 0, null, { timeout: 9000 }).catch(() => {}); // auto-dismiss: poll, never a fixed wait
   check((await page.locator(".bv-toast").count()) === 0, `${scheme}: toasts auto-dismiss`);
 
   // banners
   await snap(page.locator("#banners"), "08a-banners-inline");
-  await page.locator("#banners .bv-close").first().click(); await page.waitForTimeout(100);
+  await page.locator("#banners .bv-close").first().click(); await settle(page);
   check(!(await page.locator("#banners .bv-banner").first().isVisible()), `${scheme}: inline banner dismisses`);
   await page.locator("#banners-reset").click();
-  await page.locator('[data-banner="info"]').click(); await page.locator('[data-banner="warning"]').click(); await page.waitForTimeout(400);
+  await page.locator('[data-banner="info"]').click(); await page.locator('[data-banner="warning"]').click(); await settle(page);
   check(await page.locator(".bv-banners .bv-banner").count() === 2, `${scheme}: floating banners stack`);
   const hb = (await page.locator(".bv-header").boundingBox()).y + (await page.locator(".bv-header").boundingBox()).height;
   const fb = (await page.locator(".bv-banners .bv-banner").first().boundingBox()).y;
   check(Math.abs(fb - Math.max(0, hb)) < 3, `${scheme}: floating banner sits right under the navbar`);
   await page.screenshot({ path: `${OUT}/${scheme}-08b-banner-page.png`, clip: { x: 0, y: 0, width: 1200, height: 220 } });
-  await page.locator(".bv-banners .bv-close").first().click(); await page.waitForTimeout(400);
+  await page.locator(".bv-banners .bv-close").first().click(); await settle(page);
   check(await page.locator(".bv-banners .bv-banner").count() === 1, `${scheme}: floating banner dismisses`);
-  await page.locator(".bv-banners .bv-close").first().click(); await page.waitForTimeout(400);
+  await page.locator(".bv-banners .bv-close").first().click(); await settle(page);
 
   // lists + menu + bare html
   const lm = page.locator("#data .doc-demo").nth(1);
   await snap(lm, "09a-list-menu");
-  await lm.locator(".bv-list__item").nth(1).hover(); await lm.locator(".bv-menu button").first().hover(); await page.waitForTimeout(250);
+  await lm.locator(".bv-list__item").nth(1).hover(); await lm.locator(".bv-menu button").first().hover(); await settle(page);
   await snap(lm, "09b-list-menu-hover");
   await snap(page.locator("#layout .doc-demo--panel"), "09c-bare-lists");
 
@@ -151,10 +158,10 @@ for (const scheme of ["light", "dark"]) {
     out.switchOn = snapEl(pick(".bv-switch"));
     return out;
   });
-  const focusProbe = async () => { await page.locator("#f1").click(); await page.waitForTimeout(400);
+  const focusProbe = async () => { await page.locator("#f1").click(); await settle(page);
     const r = await page.locator("#f1").evaluate((el) => { const c = getComputedStyle(el); return { sh: c.boxShadow, bc: c.borderTopColor }; });
     await page.mouse.click(2, 2); return r; };
-  const toastProbe = async () => { await page.evaluate(() => bvToast("probe", { title: "probe", type: "info" })); await page.waitForTimeout(500);
+  const toastProbe = async () => { await page.evaluate(() => bvToast("probe", { title: "probe", type: "info" })); await settle(page);
     const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".bv-toast")); return { bg: c.backgroundColor, bw: c.borderTopWidth, r: c.borderTopLeftRadius, sh: c.boxShadow, bl: c.borderLeftColor }; });
     await page.evaluate(() => { for (const t of document.querySelectorAll(".bv-toast")) t.remove(); }); return r; };
   const orangeScan = () => page.evaluate(() => {
@@ -173,10 +180,10 @@ for (const scheme of ["light", "dark"]) {
   const base = {};
   for (const preset of ENGINE === "chromium" ? ["", "olive", "mono"] : [""]) { // every preset on Chromium, the default theme on all engines (#481)
     const name = preset || "default";
-    await page.locator(`#presets [data-preset="${preset}"]`).click(); await page.mouse.move(2, 2); await page.waitForTimeout(700);
+    await page.locator(`#presets [data-preset="${preset}"]`).click(); await page.mouse.move(2, 2); await settle(page);
     check((await page.evaluate(() => document.documentElement.dataset.preset || "")) === preset, `${scheme}/${name}: preset applied`);
     const r = { ...(await probe()), focus: await focusProbe(), toast: await toastProbe() };
-    for (const [k, sel] of Object.entries(shots)) { const loc = page.locator(sel).first(); await loc.evaluate((el) => el.scrollIntoView({ block: "start" })); await page.waitForTimeout(300); await loc.screenshot({ path: `${OUT}/theme-${scheme}-${name}-${k}.png` }); }
+    for (const [k, sel] of Object.entries(shots)) { const loc = page.locator(sel).first(); await loc.evaluate((el) => el.scrollIntoView({ block: "start" })); await settle(page); await loc.screenshot({ path: `${OUT}/theme-${scheme}-${name}-${k}.png` }); }
     if (!preset) {
       Object.assign(base, r);
       const o = await orangeScan(); console.log(`     ${scheme}/default fredoka elements: ${o.fred}, orange hits (detector sanity, must be > 0): ${o.bad.length}`);
@@ -232,23 +239,23 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const shot = (name) => page.screenshot({ path: `${OUT}/add-${scheme}-${label}-${name}.png` });
   // sheet: opens via commandfor, side panel on desktop / bottom sheet on phone, closes on backdrop click
   const sheet = page.locator("#sheet");
-  await page.locator('[commandfor="sheet"][command="show-modal"]').click(); await page.waitForTimeout(400);
+  await page.locator('[commandfor="sheet"][command="show-modal"]').click(); await settle(page);
   check(await sheet.evaluate((d) => d.open), `${tag}: sheet opens via commandfor`);
   const sb = await sheet.boundingBox(); const cw = await page.evaluate(() => document.documentElement.clientWidth);
   if (label === "desk") check(sb.x + sb.width >= cw - 16 && sb.height >= vh - 2 && sb.width < vw / 2, `${tag}: sheet is a full-height side panel at the end edge`);
   else check(Math.abs(sb.y + sb.height - vh) < 2 && sb.width >= cw - 1 && sb.y > 0, `${tag}: sheet is a bottom sheet (box ${JSON.stringify(sb)}, viewport ${vw}x${vh})`);
   await shot("sheet-open");
-  await page.mouse.click(label === "desk" ? 50 : vw / 2, label === "desk" ? vh / 2 : 20); await page.waitForTimeout(400);
+  await page.mouse.click(label === "desk" ? 50 : vw / 2, label === "desk" ? vh / 2 : 20); await settle(page);
   check(!(await sheet.evaluate((d) => d.open)), `${tag}: sheet closes on backdrop click`);
-  await page.locator("#dlg-btn").click(); await page.waitForTimeout(400);
+  await page.locator("#dlg-btn").click(); await settle(page);
   const db = await page.locator("#dlg").boundingBox();
   await page.mouse.move(db.x + 20, db.y + db.height - 10); await page.mouse.down(); await page.mouse.move(5, 5); await page.mouse.up();
   check(await page.locator("#dlg").evaluate((d) => d.open), `${tag}: drag from inside the dialog to the backdrop keeps it open`);
-  await page.mouse.click(5, 5); await page.waitForTimeout(400);
+  await page.mouse.click(5, 5); await settle(page);
   check(!(await page.locator("#dlg").evaluate((d) => d.open)), `${tag}: dialog closes on backdrop click`);
   // page header: back, title and actions on one row on desktop; actions may wrap below on phones but never overlap the title
   const ph = page.locator("#app .bv-page-head");
-  await ph.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(200);
+  await ph.evaluate((el) => el.scrollIntoView({ block: "center" })); await settle(page);
   const [bk, tt, ac] = await Promise.all([".bv-page-head__back", ".bv-page-head__text", ".bv-page-head__actions"].map((q) => ph.locator(q).boundingBox()));
   check(bk.x < tt.x && Math.abs((bk.y + bk.height / 2) - (tt.y + tt.height / 2)) < 12, `${tag}: page head back sits left of the title block, centred`);
   check(ac.y >= tt.y + tt.height - 2 || ac.x >= tt.x + tt.width, `${tag}: page head actions do not overlap the title`);
@@ -261,7 +268,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   // popover menu: opens under its button, inside the screen, arrow keys, picking closes it, Esc closes it
   check(await page.locator("#menu-demo").evaluate((m) => getComputedStyle(m).display === "none"), `${tag}: a closed popover menu is display:none (never catches clicks)`);
   const mb = page.locator('[popovertarget="menu-demo"]'); const menu = page.locator("#menu-demo");
-  await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await page.waitForTimeout(250);
+  await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await settle(page);
   check(await menu.evaluate((m) => m.matches(":popover-open")), `${tag}: menu opens`);
   const [bb2, mm] = [await mb.boundingBox(), await menu.boundingBox()];
   check(mm.y >= bb2.y + bb2.height && mm.y - (bb2.y + bb2.height) < 12 && mm.x >= 0 && mm.x + mm.width <= vw, `${tag}: menu sits under its button, inside the screen`);
@@ -270,20 +277,20 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.evaluate(() => document.activeElement?.textContent.trim()) === "Delete", `${tag}: ArrowUp wraps to the last item`);
   await page.locator("#app .doc-demo").nth(2).screenshot({ path: `${OUT}/add-${scheme}-${label}-menu.png` }).catch(() => {});
   await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-menu-open.png`, clip: { x: Math.max(0, bb2.x - 20), y: Math.max(0, bb2.y - 20), width: Math.min(320, vw - Math.max(0, bb2.x - 20)), height: 260 } });
-  await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+  await page.keyboard.press("Escape"); await settle(page);
   check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: Esc closes the menu`);
-  await mb.click(); await page.waitForTimeout(200); await menu.getByText("Share").click(); await page.waitForTimeout(200);
+  await mb.click(); await settle(page); await menu.getByText("Share").click(); await settle(page);
   check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: picking an item closes the menu`);
   // empty state + error lines
   const ee = page.locator("#app .doc-demo").nth(3);
-  await ee.evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(200);
+  await ee.evaluate((el) => el.scrollIntoView({ block: "center" })); await settle(page);
   await ee.screenshot({ path: `${OUT}/add-${scheme}-${label}-empty-error.png` });
   const ec = await page.evaluate(() => getComputedStyle(document.querySelector("#err1-msg")).color !== getComputedStyle(document.body).color);
   check(ec, `${tag}: error line uses the danger colour`);
   // 0.5: choice cards, rank/podium, stepper, combobox, disclosure, carousel, footer, print
   const at = (sel) => page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
   await at(".bv-choices");
-  await page.locator(".bv-choice").nth(1).click(); await page.waitForTimeout(400);
+  await page.locator(".bv-choice").nth(1).click(); await settle(page);
   const ch = await page.evaluate(() => [...document.querySelectorAll(".bv-choice")].map((l) => getComputedStyle(l).borderTopColor));
   check(ch[1] !== ch[0] && ch[0] === ch[2], `${tag}: picked choice card gets the accent outline`);
   await page.locator(".bv-choices").screenshot({ path: `${OUT}/add-${scheme}-${label}-choices.png` });
@@ -300,22 +307,22 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await page.locator('.bv-stepper [data-bv-step="-1"]').click();
   check((await page.locator("#servings").inputValue()) === "11" && !(await plus.isDisabled()), `${tag}: stepper steps down`);
   const cat = page.locator("#cat");
-  await at("#cat"); await cat.click(); await cat.fill("cafe"); await page.waitForTimeout(150);
+  await at("#cat"); await cat.click(); await cat.fill("cafe"); await settle(page);
   const shown = await page.locator('#cat-list [role="option"]:not([hidden])').allTextContents();
   check(shown.length === 1 && shown[0] === "Café and snacks", `${tag}: combobox filters ignoring accents (${shown})`);
   { const b = await cat.boundingBox(); await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-combo-open.png`, clip: { x: Math.max(0, b.x - 10), y: b.y - 10, width: Math.min(b.width + 20, vw - Math.max(0, b.x - 10)), height: 260 } }); }
-  await cat.fill("a"); await page.waitForTimeout(100);
+  await cat.fill("a"); await settle(page);
   { const b = await cat.boundingBox(); await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-combo-many.png`, clip: { x: Math.max(0, b.x - 10), y: b.y - 10, width: Math.min(b.width + 20, vw - Math.max(0, b.x - 10)), height: 300 } }); }
   await page.evaluate(() => { window.__combo = null; document.getElementById("combo-demo").addEventListener("bv-combo-change", (e) => { window.__combo = e.detail.value; }, { once: true }); });
   await cat.fill(""); await cat.press("ArrowDown"); await cat.press("ArrowDown"); await cat.press("Enter");
   check((await cat.inputValue()) === "Rent" && (await page.evaluate(() => window.__combo)) === "rent" && (await page.locator("#cat-list").isHidden()), `${tag}: combobox keyboard pick fires bv-combo-change`);
-  await cat.fill("zzz"); await page.waitForTimeout(100);
+  await cat.fill("zzz"); await settle(page);
   check(await page.locator("#cat-list .bv-combo__empty").isVisible(), `${tag}: combobox shows the empty message`);
   await cat.press("Escape");
   check(await page.locator("#cat-list").isHidden(), `${tag}: Esc closes the combobox`);
   await at(".bv-disclosure");
   const d2 = page.locator(".bv-disclosure").nth(1);
-  await d2.locator("summary").click(); await page.waitForTimeout(350);
+  await d2.locator("summary").click(); await settle(page);
   check(await d2.evaluate((d) => d.open), `${tag}: disclosure opens`);
   await d2.locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-disclosure.png` });
   await at(".bv-carousel");
@@ -353,7 +360,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
   const screens = page.locator(".doc-screen");
   for (let i = 0; i < await screens.count(); i++) {
-    const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await page.waitForTimeout(150);
+    const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await settle(page);
     await sc.screenshot({ path: `${OUT}/tpl-${scheme}-${label}-${i}.png` });
   }
   // auth: card centred, primary + provider buttons full card width
@@ -369,7 +376,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(theirs.x < chat.x + chat.width / 3 && mine.x + mine.width > chat.x + chat.width * .8, `${tag}: chat bubbles: theirs left, mine right`);
   const comp = await page.locator(".bv-chat__composer").boundingBox();
   check(Math.abs(comp.y + comp.height - (chat.y + chat.height)) < 3, `${tag}: composer sits at the bottom`);
-  const mb = page.locator('[popovertarget="msg-menu"]'); await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await page.waitForTimeout(250);
+  const mb = page.locator('[popovertarget="msg-menu"]'); await mb.evaluate((el) => el.scrollIntoView({ block: "center" })); await mb.click(); await settle(page);
   const mm = await page.locator("#msg-menu").boundingBox();
   check(mm && mm.x >= 0 && mm.x + mm.width <= vw, `${tag}: message menu opens inside the screen`);
   await page.keyboard.press("Escape");
@@ -396,7 +403,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   for (const id of ids) {
     const screens = page.locator(`#${id} .doc-screen`);
     for (let i = 0; i < await screens.count(); i++) {
-      const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await page.waitForTimeout(100);
+      const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await settle(page);
       await sc.screenshot({ path: `${OUT}/tpl2-${scheme}-${label}-${id}-${i}.png` });
     }
   }
