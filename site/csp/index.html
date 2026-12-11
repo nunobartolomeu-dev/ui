@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>Bona Vulpes UI: strict CSP</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../v1/bv.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<!-- No inline styles, inline style elements, inline scripts or event-handler attributes: served with style-src 'self'; script-src 'self'.
+     tests/behaviour.mjs loads it, clicks through every behaviour and fails on any CSP violation. -->
+<svg width="0" height="0" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol></svg>
+<main class="bv-container bv-stack" id="main">
+  <h1>Strict CSP</h1>
+  <div class="bv-cluster">
+    <div data-bv-theme-switch data-label="Theme"></div>
+    <div id="lang" data-bv-lang data-label="Language" data-value="en" data-options='[{"value":"en","label":"English","flag":"gb"},{"value":"pt","label":"Português"}]'></div>
+  </div>
+
+  <div id="tabs-box">
+    <div class="bv-tabs" role="tablist" id="tabs">
+      <button class="bv-tab" role="tab" aria-selected="true" aria-controls="p1">Overview</button>
+      <button class="bv-tab" role="tab" aria-selected="false" aria-controls="p2">Details</button>
+    </div>
+    <div class="bv-tabpanel" id="p1" role="tabpanel">Overview panel</div>
+    <div class="bv-tabpanel" id="p2" role="tabpanel" hidden>Details panel</div>
+  </div>
+
+  <div class="bv-cluster">
+    <div class="bv-group" role="group" aria-label="View" id="seg" data-bv-single><button class="bv-btn" aria-pressed="true" data-value="day">Day</button><button class="bv-btn" aria-pressed="false" data-value="week">Week</button></div>
+    <div class="bv-group" role="group" aria-label="Format" id="tog" data-bv-toggle><button class="bv-btn" aria-pressed="false" data-value="bold">Bold</button></div>
+    <label class="bv-check"><input class="bv-switch" id="sw" type="checkbox" role="switch" name="notify"> Notifications</label>
+  </div>
+
+  <div class="bv-field"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="20" name="volume"></div>
+  <div class="bv-stepper"><button class="bv-btn bv-btn--icon" type="button" data-bv-step="-1" aria-label="Fewer">-</button><input id="servings" type="number" min="1" max="12" value="4" aria-label="Servings"><button class="bv-btn bv-btn--icon" type="button" data-bv-step="1" aria-label="More">+</button></div>
+  <div class="bv-field"><label for="cat">Category</label>
+    <div class="bv-combo" id="combo">
+      <input id="cat" role="combobox" aria-expanded="false" aria-controls="cat-list" aria-autocomplete="list" autocomplete="off" placeholder="Type to search...">
+      <ul class="bv-combo__list" id="cat-list" role="listbox" aria-label="Categories" hidden>
+        <li role="option" data-value="groceries">Groceries</li><li role="option" data-value="rent">Rent</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bv-stack">
+    <div class="bv-progress" id="bar" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" data-value="62"></div>
+    <progress id="native" max="100" value="40" aria-label="Native"></progress>
+  </div>
+
+  <div class="bv-cluster">
+    <button class="bv-btn" id="menu-btn" popovertarget="menu" aria-haspopup="menu">Menu</button>
+    <div class="bv-menu" id="menu" popover role="menu"><button role="menuitem" data-value="edit">Edit</button><button role="menuitem" data-value="share">Share</button></div>
+    <button class="bv-btn" id="dlg-open" commandfor="dlg" command="show-modal">Dialog</button>
+    <button class="bv-btn" id="sheet-open" commandfor="sheet" command="show-modal">Sheet</button>
+    <button class="bv-btn" id="toast-btn" data-toast="info">Toast</button>
+    <button class="bv-btn" id="toast-timeout" data-toast="success">Timed toast</button>
+    <button class="bv-btn" id="banner-btn" data-banner="info">Banner</button>
+  </div>
+
+  <div class="bv-banner" id="inline-banner"><span class="bv-banner__text">Inline banner</span><button class="bv-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+
+  <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-title">
+    <div class="bv-dialog__head"><span id="dlg-title">Dialog</span> <button class="bv-window__btn" aria-label="Close" commandfor="dlg" command="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="bv-dialog__body"><p>Hello</p></div>
+  </dialog>
+  <dialog class="bv-sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="bv-dialog__head"><span id="sheet-title">Sheet</span> <button class="bv-window__btn" aria-label="Close" commandfor="sheet" command="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="bv-dialog__body"><p>Hello</p></div>
+  </dialog>
+</main>
+</body>
+</html>
