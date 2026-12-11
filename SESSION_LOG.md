@@ -154,3 +154,8 @@ What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, la
 - What: stylelint (standard + literal-colour rule) and eslint replace the colour grep; `scripts/gate-browser.sh` runs axe (all demo pages, light/dark, presets), AA token contrast and visual regression (`tests/visual/*.png`, 20 baselines, Docker image only; `scripts/update-baselines.sh`). All wired in `scripts/check-local.sh`.
 - Fixes the gate found: carousel track focusable, theme switch labels (empty when data-label-* unset; aria-label when icon-only), shell New order aria-label, selected list row sub-text in ink, quiet-danger button lighter tint (AA in dark).
 - Open: hover/pressed accent states are tested at 3:1 only (olive/mono presets fall short of 4.5); outlines and accent fills have no 3:1 rule.
+
+## 2026-12-11 · Kit v1 Data part 1 (#444, #445, #446, #447)
+- What: `bvFormat` (Intl, pt-PT/en/es-ES/ru, `data-bv-format`), `data-bv-state` four states (loading paints the content as skeleton shapes), stat delta (`data-trend` + `data-judgement`, verdict as a word) with `.bv-spark`, `.bv-datatable` (sort, filter, select + bulk bar, pager, sticky head, numeric columns). New demo page `site/data.html`; `bv.js` now bundles `src/format.js` (esbuild `--bundle`).
+- Decided: new demo page instead of editing index.html (existing visual baselines untouched); budgets raised once (bv.js 9500 -> 14600, bv.css 20400 -> 22500, scoped 17700 -> 19500) because four features landed in one chunk.
+- Open: tables read their rows once at load (re-render the wrapper to change data); `bv-table--stack` is not combined with the select column; `scripts/gate-browser.sh shots` writes the review screenshots.

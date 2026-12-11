@@ -1,4 +1,34 @@
 {
+ "data-light-phone": {
+  "width": 390,
+  "height": 5960,
+  "strips": [
+   "d4d903cef083",
+   "2e833967061b",
+   "029857120c6a",
+   "441cc4c85fec",
+   "9a1766b80f72",
+   "6b0117713446",
+   "80e1ed3494ef",
+   "7d4e290ce351",
+   "23101dee5b75",
+   "aecb11ccd325",
+   "29193024693e",
+   "de7e825b34a9",
+   "ac0d3b3b5889",
+   "fe891aa3bc93",
+   "dd166dc26ba7",
+   "47015ece8a05",
+   "b62ddc7df511",
+   "364ba4e7eaeb",
+   "6d0f82f1f5d1",
+   "51e6b98f1590",
+   "0eee7d3a99f7",
+   "7f649bd18a0d",
+   "627d44e71c13",
+   "1b30c5e5511d"
+  ]
+ },
  "fonts-light-phone": {
   "width": 390,
   "height": 3334,
@@ -199,6 +229,29 @@
    "37413be0b450"
   ]
  },
+ "data-light-desktop": {
+  "width": 1280,
+  "height": 4105,
+  "strips": [
+   "2e0949335710",
+   "c344c10fa0c6",
+   "5d65cfdf5760",
+   "76536a005dff",
+   "5f05b7a8dbbd",
+   "4a4d518f46d8",
+   "618edba546f9",
+   "96972a287062",
+   "0ae3a6b3485e",
+   "8cda19f8946f",
+   "a67af704aee4",
+   "acff188a490a",
+   "a8ab16ff919c",
+   "17a16f27395f",
+   "285ed783ee9f",
+   "ee719548747f",
+   "e96a21b5d7c2"
+  ]
+ },
  "fonts-light-desktop": {
   "width": 1280,
   "height": 2048,
@@ -355,6 +408,36 @@
    "b4b09ec7b783",
    "8ee8b242bda0",
    "7e42011fbd7c"
+  ]
+ },
+ "data-dark-phone": {
+  "width": 390,
+  "height": 5960,
+  "strips": [
+   "c7ecdea60e83",
+   "7b08e5ca5c78",
+   "19733d35cb51",
+   "9390f102635e",
+   "584bfb9cbd76",
+   "0e97cb337a19",
+   "32c757279f75",
+   "696a9a5d9b53",
+   "4454bdc31380",
+   "d01ff4731085",
+   "b3cccffc13ac",
+   "97de9c35692f",
+   "27bacd66bb06",
+   "7f4ba1730deb",
+   "dc0fb20f88ee",
+   "4da34c1a297d",
+   "044db0af7f11",
+   "9204f182a72e",
+   "5aa8024658bf",
+   "7246f8cb9781",
+   "7f8c6c55f48c",
+   "0714b6072550",
+   "540ce029fb51",
+   "beccad615517"
   ]
  },
  "fonts-dark-phone": {
@@ -555,6 +638,29 @@
    "6e17bbe77c81",
    "7a4f8cb84d25",
    "5dbaf8bf7b39"
+  ]
+ },
+ "data-dark-desktop": {
+  "width": 1280,
+  "height": 4105,
+  "strips": [
+   "852080e16ca6",
+   "b8db77e39102",
+   "2c10f074ef41",
+   "f55a51af24ae",
+   "6b582a3ed4f8",
+   "11d6ed20b18d",
+   "d09925c3db01",
+   "1d5a90acad04",
+   "2dd4b454735b",
+   "61cf1cc9bf90",
+   "d6e6f7db4f70",
+   "3b6d2d56cef4",
+   "a2cd7ba00fb7",
+   "7882a503121e",
+   "1aa480da82b8",
+   "842690f43eb4",
+   "c1adb80e7a87"
   ]
  },
  "fonts-dark-desktop": {
