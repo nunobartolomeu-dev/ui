@@ -2,6 +2,43 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-11 · Kit v1.0.0 plan and first merged chunks  _(session 2f96697f, claude-opus-5-5)_
+- **Asked:** Build UI-Kit v1.0.0 to "sell to Google" quality: easy theming (colours, fonts, sizes), keep premade pages and mocks, and a much stronger check.sh.
+- **Decided:** Plan of about 50 tasks, one PR per group, Checks first (Claude: proof matters more than component count; user approved scope).
+- **Decided:** One browser check at a time, max 3 containers, no npm install inside containers, after the PC slowed (user approved).
+- **Decided:** Full check once per PR, quick checks per commit; merge once the PR's pipeline is green (user approved).
+- **Decided:** Release screenshot check uses a fixed version number, so a release can't shift pixels (Claude fix, user asked for it first).
+- **Decided:** Release PR merged after each chunk so the public site keeps up (Claude).
+- **User said / committed to:** Approved scope. Asked for a fix to the release blocker first. Stop the `receitas-dev2` dev server (done).
+- **Claude said / flagged:** Dark mode must not mix orange into surfaces (turns brown), so the old themes PR was closed.
+- **Claude said / flagged:** Main's pipeline went red because CI did not install npm packages; fixed.
+- **Claude said / flagged:** Screenshot check is slightly flaky under load; SvelteKit example has 4 advisories ignored until February.
+- **Claude said / flagged:** Earlier wrongly said 0.7.0 was going out before the deploy; now confirmed live.
+- **Disagreed:** User felt checks were too slow. Claude kept the checks and cut how often they run, not their coverage. Resolved: frequency cut, coverage kept.
+- **Disagreed:** User said MineSweeper is a forced loss. Claude checked the code: mines placed randomly after first click, not rigged. User's call: task filed to make guesses always hit the mine. Still open.
+- **Done:** Merged: checks (lint, accessibility, contrast, screenshots, keyboard, three browsers, size limits), Theming parts 1 and 2 with theme builder, Platform, Behaviour (bv.js), Data part 1, check speed fixes.
+- **Done:** Release 0.7.0 live on the public site after the version fix.
+- **Done:** 33 of 50 tasks merged at last count.
+- **Open:** Charts PR: rebase onto version fix, merge, release 0.8.0 (Claude).
+- **Open:** Forms + Identity: final full check and PR (Claude).
+- **Open:** Premade pages, mock data and copy-into-app command; Docs and rules test for apps (Claude).
+- **Open:** Fix `responsive-check.sh` npm install, and screenshot flake under load (Claude, to file).
+- **Open:** MineSweeper: confirm whether no-guess fix applies to all difficulties or only Hard (user).
+- **Open:** Look through the demo and give the go for 1.0.0 (user).
+- **Commits:**
+  - de13b0f feat: widget part for the Compose twin (Glance colours, container, header, tick row, add button) (#8)
+  - 32c9fa3 docs: kit v1.0.0 plan (data views, app patterns, task map)
+  - d4e60ec test: kit v1 gate chunk 1 (stylelint/eslint, axe + contrast, visual regression) (#10)
+  - 4b891bf fix: check-local installs node deps (static kind never ran npm ci; CI could not find stylelint) (#11)
+  - 0dab2fe docs: session log
+  - 70dcf75 feat: kit theming part 1 (#317 #475 #432 #433) (#12)
+  - 2e35fb3 feat: kit v1 platform (layers test, forced-colors, RTL/motion gates, anchor positioning, container queries) (#13)
+  - 134a3d0 test: kit v1 gate part 2 (PR checks, hash baselines, keyboard, 3 browsers, budget, timed check) (#14)
+  - 2667ea9 feat: kit v1 behaviour (ES module + types, events, strict CSP, framework examples, tab keyboard) (#15)
+  - cc3a395 feat: kit v1 data part 1 (format, four states, stat delta + spark, data table) (#17)
+  - 47dff0c feat: kit v1 theming part 2 (token tiers, theme builder, faster gate) (#16)
+  - 6b62d50 chore(main): release 0.7.0 (#9)
+
 ## 2026-12-10 · Kit v1 behaviour chunk (#440 #441 #442 #443)
 - **What:** `src/bv.js` is now the one source (ES module, JSDoc types, `tsc --checkJs`), built by `scripts/build-js.sh` into `v1/bv.js` (classic), `v1/bv.mjs` and `v1/bv.d.ts`. MutationObserver auto-wiring (`wire()`, each element once), tabs moved from the demo page into bv.js, `bv:*` event API (README table), div progress bar sized by `data-value`, strict-CSP page `site/csp/`, React + SvelteKit examples (`examples/`, `scripts/examples.sh`). Gates: `scripts/gate-browser.sh behaviour|examples` (`tests/behaviour.mjs`, `tests/examples.mjs`), both run by check-local.
 - **Why:** plan tasks #440-#443 of the v1 behaviour group; apps in SvelteKit/React and under strict CSP need late wiring, events and no inline styles.
