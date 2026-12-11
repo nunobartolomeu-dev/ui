@@ -6,11 +6,11 @@
 (() => {
   const NOW = "2026-12-11T12:00:00Z"; // fixed "today" so renders never drift
   const DAY = 864e5;
-  const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rng = (seed) => { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const r = rng(20261211);
   const pick = (a) => a[Math.floor(r() * a.length)];
   const ago = (days, hours = 0) => new Date(Date.parse(NOW) - days * DAY - hours * 36e5).toISOString();
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
   const NAMES = ["Rita Oliveira", "João Mendes", "Ana Silva", "Marta Costa", "Rui Costa", "Inês Pereira", "Tiago Santos", "Beatriz Almeida", "Miguel Ferreira", "Carolina Ramos", "Duarte Lopes", "Sofia Marques", "Emma Clarke", "Oliver Hughes", "Grace Patel", "Jack Turner", "Lily Evans", "Harry Walker"];
   const ROLES = ["owner", "admin", "member", "member", "member", "viewer"];
