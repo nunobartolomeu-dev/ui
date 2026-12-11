@@ -107,15 +107,32 @@ async function keyboardMode() {
     check(await activeIs(page, "[data-bv-theme-switch] [data-value]"), "keyboard theme switch: arrows wrap and keep focus inside the group");
   });
 
-  // 3. Tabs (demo markup, no kit JS: plain buttons): Tab reaches the selected tab, Tab again the next, Enter and Space activate it.
+  // 3. Tabs (WAI-ARIA tabs pattern, bv.js): Tab reaches the selected tab only (roving tabindex); arrows move + select, Home/End jump, wrap.
   await scenario("tabs", async (page) => {
     check(await tabTo(page, '#tabs [role=tab][aria-selected="true"]'), "keyboard tabs: Tab reaches the selected tab");
+    check((await page.evaluate(() => [...document.querySelectorAll("#tabs [role=tab]")].map((t) => t.tabIndex).join())) === "0,-1,-1", "keyboard tabs: roving tabindex (only the selected tab is a Tab stop)");
+    await page.keyboard.press("ArrowRight");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(2)") && (await val(page, "#p2", "hidden")) === false && (await val(page, "#p1", "hidden")) === true, "keyboard tabs: ArrowRight focuses and shows the next tab");
+    await page.keyboard.press("End");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(3)") && (await val(page, "#p3", "hidden")) === false, "keyboard tabs: End jumps to the last tab");
+    await page.keyboard.press("ArrowRight");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(1)"), "keyboard tabs: ArrowRight wraps to the first");
+    await page.keyboard.press("ArrowLeft");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(3)"), "keyboard tabs: ArrowLeft wraps to the last");
+    await page.keyboard.press("Home");
+    check(await activeIs(page, "#tabs [role=tab]:nth-child(1)") && (await val(page, "#p1", "hidden")) === false, "keyboard tabs: Home jumps to the first tab");
     await page.keyboard.press("Tab");
-    check(await activeIs(page, "#tabs [role=tab]:nth-child(2)"), "keyboard tabs: Tab moves to the next tab");
-    await page.keyboard.press("Enter");
-    check((await val(page, "#p2", "hidden")) === false && (await val(page, "#p1", "hidden")) === true, "keyboard tabs: Enter shows the panel");
-    await page.keyboard.press("Tab"); await page.keyboard.press("Space");
-    check((await val(page, "#p3", "hidden")) === false, "keyboard tabs: Space shows the panel");
+    check(!(await activeIs(page, "#tabs [role=tab]")), "keyboard tabs: Tab leaves the tab list");
+  });
+
+  // 3b. Segmented control (data-bv-single group of aria-pressed buttons): same roving + arrows.
+  await scenario("segmented", async (page) => {
+    check(await tabTo(page, ".bv-group[data-bv-single] > [aria-pressed=true]"), "keyboard segmented: Tab reaches the pressed segment");
+    const pressed = () => page.evaluate(() => document.activeElement.getAttribute("aria-pressed"));
+    await page.keyboard.press("ArrowRight");
+    check((await pressed()) === "true" && (await activeIs(page, ".bv-group[data-bv-single] > button")), "keyboard segmented: ArrowRight moves focus and presses the next segment");
+    await page.keyboard.press("Home");
+    check((await pressed()) === "true" && (await page.evaluate(() => document.activeElement.previousElementSibling === null)), "keyboard segmented: Home presses the first segment");
   });
 
   // 4. Modal dialog / sheet: Enter opens, focus moves inside and stays (Tab cycle), Esc closes, focus returns to the opener.
