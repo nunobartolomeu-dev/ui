@@ -11,7 +11,7 @@
     const st = document.getElementById("rec-status"); st.textContent = m.t(`rs_${r.status}`); if (BADGE[r.status]) st.classList.add(BADGE[r.status]);
     document.getElementById("method").textContent = m.t("method");
     document.getElementById("notes").textContent = m.t("notes");
-    const fact = (label, value) => `<li><div class="bv-list__item"><span class="bv-list__main">${value}<span class="bv-list__sub">${m.esc(m.t(label))}</span></span></div></li>`;
+    const fact = (label, value) => `<ul class="bv-list"><li><div class="bv-list__item"><span class="bv-list__main">${value}<span class="bv-list__sub">${m.esc(m.t(label))}</span></span></div></li></ul>`;
     document.getElementById("facts").innerHTML = [
       fact("fact_course", m.esc(m.t(`course_${r.course}`))), fact("fact_time", m.esc(m.t("min", { n: r.minutes }))), fact("fact_serves", r.serves),
       fact("fact_owner", m.esc(m.person(r.owner).name)), fact("fact_updated", `<span data-bv-format="relative" data-value="${r.updated}">${r.updated}</span>`),

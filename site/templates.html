@@ -7,8 +7,8 @@
   <meta name="description" content="Page templates built from Bona Vulpes UI parts: sign in, register, reset password, chat, settings.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=65e174ae"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=1d81884f">
+  <script src="v1/bv.js?v=e5e606a0"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=76adf6ba">
   <style>
     @layer app {
       .doc-main { padding-block: var(--bv-space-5) 6rem; display: grid; gap: 4rem; }
@@ -69,7 +69,7 @@
 <div class="doc-sticky" style="position:sticky;top:0;z-index:20">
   <header class="bv-header">
     <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links bv-scroll-fade" aria-label="Templates"><a href="templates/dashboard.html">Page templates</a><a href="index.html">Components</a><a href="#auth">Sign in</a><a href="#form">Form</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
+    <nav class="doc-links bv-scroll-fade" aria-label="Templates"><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a><a href="#auth">Sign in</a><a href="#form">Form</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
     <span class="bv-header__spacer"></span>
     <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
       <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
@@ -378,6 +378,7 @@
     </div></div>
   </section>
 </main>
+<footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
 <script>
   const dedent = (s) => { const L = s.replace(/^\n+|\s+$/g, "").split("\n"); const n = Math.min(...L.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length)); return L.map((l) => l.slice(n)).join("\n"); };
   document.querySelectorAll(".doc-screen").forEach((d) => {
