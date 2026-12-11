@@ -7,7 +7,7 @@ hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.s
 `responsive.conf` and `scripts/responsive-extra.mjs` (kit responsive gate inputs).
 
 ## How to check
-`scripts/check.sh` must be green before every commit/push (it is what CI runs). Fix the cause, never skip a step.
+`scripts/check.sh` must be green once before the PR/push (it is what CI runs; `nice -n 10`, it takes the cross-worktree gate lock, at most `GATE_JOBS`=3 containers). Per commit run `scripts/check-quick.sh [gate modes]` (lint, build, Chromium-only a11y + theme by default). Fix the cause, never skip a step.
 
 ## Rules
 - main only; pushing main deploys **dev** only. Prod ships when the release-please PR is merged (same CI run).
