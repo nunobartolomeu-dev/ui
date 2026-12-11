@@ -68,22 +68,25 @@ wait
 
 # Sequential last (timing-sensitive, the machine is quiet by now): visual regression (every demo page x light/dark x phone/desktop against
 # the pixel-hash manifest tests/visual/manifest.json; intended change? scripts/update-baselines.sh, review, commit) and the size/CLS budget.
-step visual "scripts/gate-browser.sh visual   (diffs in $GATE)" gate visual
+# Visual is a report, never a blocker (#496): the step passes; "changed" shows in the table when the log has a "visual: N pages changed" line.
+step visual "scripts/gate-browser.sh visual   (diffs in $GATE/visual)" env OUT="$GATE/visual" scripts/gate-browser.sh visual
 step perf "scripts/gate-browser.sh perf" gate perf
 
 # Summary
 echo
 echo "== check-local summary"
-printf '%-18s %-5s %6s\n' step result secs
+printf '%-18s %-7s %6s\n' step result secs
 fails=0; total=0
 while IFS='|' read -r name st secs rerun; do
-  printf '%-18s %-5s %5ss\n' "$name" "$st" "$secs"; total=$((total + secs))
-  [ "$st" = ok ] || fails=$((fails + 1))
+  [ "$name" = visual ] && grep -q '^visual: [0-9]* pages changed' "$LOGS/visual.log" && st=changed
+  printf '%-18s %-7s %5ss\n' "$name" "$st" "$secs"; total=$((total + secs))
+  [ "$st" = FAIL ] && fails=$((fails + 1))
 done < "$RES"
-printf '%-18s %-5s %5ss  (sum of steps; parallel steps overlap)\n' total "" "$total"
+if [ -f "$LOGS/visual.log" ]; then grep '^visual: [0-9]* pages changed' "$LOGS/visual.log" | sed 's/^/REPORT /' | cut -c1-400; fi
+printf '%-18s %-7s %5ss  (sum of steps; parallel steps overlap)\n' total "" "$total"
 if [ "$fails" -gt 0 ]; then
   while IFS='|' read -r name st secs rerun; do
-    [ "$st" = ok ] && continue
+    [ "$st" = FAIL ] || continue
     echo; echo "== FAILED: $name (log: $LOGS/$name.log)"; tail -n 25 "$LOGS/$name.log"
     echo ">> rerun: $rerun"
   done < "$RES"

@@ -321,7 +321,9 @@ if (want("scale")) {
 // screenshot (a few KB instead of 15MB of PNGs; a change of a single pixel changes its strip's hash, so it fails).
 // On a failure the failing strips (y ranges) are printed and the screenshot is written to the out dir; if a local copy of the
 // old screenshot exists (every UPDATE writes them under <out>/baselines) a diff image is written too.
+// Visual diffs are a REPORT for review, never a failure (#496): changed pages are collected and summarised at the end.
 async function visualMode() {
+  const changed = [];
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
   const STRIP = 256;
   const MANIFEST = "/w/tests/visual/manifest.json";
@@ -354,14 +356,15 @@ async function visualMode() {
     next[name] = entry;
     if (UPDATE) { fs.writeFileSync(`/out/baselines/${name}.png`, buf); console.log(`wrote ${name} (${entry.strips.length} strips)`); continue; }
     const base = old[name];
-    if (!base) { check(false, `visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
+    if (!base) { changed.push(name); console.log(`chng visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
     if (base.width !== entry.width || base.height !== entry.height) {
-      check(false, `visual ${name}: size ${entry.width}x${entry.height} differs from baseline ${base.width}x${base.height}`);
+      changed.push(name); console.log(`chng visual ${name}: size ${entry.width}x${entry.height} differs from baseline ${base.width}x${base.height}`);
       fs.writeFileSync(`/out/actual-${name}.png`, buf); continue;
     }
     const bad = entry.strips.flatMap((h, i) => (h === base.strips[i] ? [] : [i]));
-    check(!bad.length, `visual ${name}: ${bad.length ? `strips differ at y=${bad.map((i) => `${i * STRIP}-${Math.min(png.height, (i + 1) * STRIP)}`).join(", ")}` : "identical"}`);
+    console.log(`${bad.length ? "chng" : "ok  "} visual ${name}: ${bad.length ? `strips differ at y=${bad.map((i) => `${i * STRIP}-${Math.min(png.height, (i + 1) * STRIP)}`).join(", ")}` : "identical"}`);
     if (!bad.length) continue;
+    changed.push(name);
     fs.writeFileSync(`/out/actual-${name}.png`, buf);
     const cached = `/out/baselines/${name}.png`;
     if (fs.existsSync(cached)) {
@@ -374,7 +377,8 @@ async function visualMode() {
     }
   }
   if (UPDATE) fs.writeFileSync(MANIFEST, `${JSON.stringify(next, null, 1)}\n`);
-  else for (const n of Object.keys(old)) if (!next[n]) check(false, `visual: stale baseline ${n} (page removed? run scripts/update-baselines.sh)`);
+  else for (const n of Object.keys(old)) if (!next[n]) { changed.push(n); console.log(`chng visual: stale baseline ${n} (page removed? run scripts/update-baselines.sh)`); }
+  if (changed.length) console.log(`visual: ${changed.length} pages changed: ${changed.join(", ")} (diff images in /out = the step's gate dir: diff-<name>.png, actual-<name>.png; intended? scripts/update-baselines.sh)`);
 }
 // ---- perf: gzip budgets for the shipped CSS/JS and cumulative layout shift on every demo page (tests/budget.json) ----
 async function perfMode() {
