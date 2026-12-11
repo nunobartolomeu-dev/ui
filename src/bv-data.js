@@ -1,6 +1,7 @@
 /*! Bona Vulpes UI data module: formatting (data-bv-format, bvFormat), four states (data-bv-state), stat verdict + spark, data tables, charts.
    Load AFTER bv.js, only on pages that use these parts (README "Data module"). Everything is wired like the core: now and for markup added later. */
 import { format, bvLocale } from "./format.js";
+import { draw } from "./charts.js";
 /** @typedef {import("./bv.js").BvSelectDetail} BvSelectDetail */
 const g = /** @type {any} */ (window);
 const kit = g.bvKit;
@@ -208,3 +209,73 @@ ext("state", "[data-bv-state]", setState, (r, t) => { if (r.attributeName !== "d
 ext("stat", ".bv-stat[data-judgement]", statWire);
 ext("spark", ".bv-spark[data-values]", spark, (r, t) => { if (r.attributeName !== "data-values") return false; spark(t); return true; });
 ext("datatable", ".bv-datatable", dataTable);
+
+// ---- charts: <figure class="bv-chart" data-type="line|area|bar|ranked|donut|spark|heat|waterfall|funnel|gauge|scatter"> around a <table> (see README "Charts") ----
+// First column = labels, header row = series. Options: data-stacked|percent|select|highlight="Label"|refs="Goal=500, Average=320"|format|currency|decimals|axis="time"|max|target
+// (th data-c = series colour, tr data-c = row colour, tr data-total = waterfall total, td data-target = target tick). The table stays as the accessible text and the
+// "View as table" view; marks with data-select are buttons and emit bv:select {kind: "chart", value, label, rows: selected labels}.
+const OPTS = ["format", "currency", "decimals", "locale", "axis", "max", "target", "highlight", "refs", "otherLabel", "totalLabel", "upLabel", "downLabel"];
+/** @type {WeakMap<HTMLElement, any>} */
+const charts = new WeakMap();
+const num = (/** @type {string | undefined} */ v) => { const n = v === undefined || v === "" ? Number.NaN : Number(v); return Number.isFinite(n) ? n : null; };
+const chartData = (/** @type {HTMLElement} */ fig, /** @type {Set<string>} */ sel) => {
+  const t = fig.querySelector("table"); const d = fig.dataset;
+  const heads = [.../** @type {HTMLTableRowElement} */ (t.tHead.rows[0]).cells].slice(1); const rows = [...t.tBodies[0].rows];
+  /** @type {Record<string, any>} */
+  const o = { select: "select" in d, stacked: "stacked" in d, percent: "percent" in d };
+  for (const k of OPTS) if (d[k] !== undefined) o[k] = d[k];
+  o.decimals = d.decimals === undefined ? undefined : Number(d.decimals);
+  o.refs = (d.refs || "").split(",").map((r) => { const i = r.lastIndexOf("="); return { label: r.slice(0, i).trim(), value: Number(r.slice(i + 1)) }; }).filter((r) => r.label && Number.isFinite(r.value));
+  return {
+    type: d.type || "bar", sel, o, caption: text(fig.querySelector("figcaption") || fig),
+    labels: rows.map((r) => text(r.cells[0])), rowC: rows.map((r) => r.dataset.c), total: rows.map((r) => "total" in r.dataset),
+    series: heads.map((h, j) => ({ name: text(h), c: h.dataset.c || d.c, values: rows.map((r) => { const k = asNum(cellKey(r.cells[j + 1])); return Number.isNaN(k) ? null : k; }), targets: rows.map((r) => num(r.cells[j + 1].dataset.target)) })),
+  };
+};
+const chartRender = (/** @type {HTMLElement} */ fig) => {
+  const st = charts.get(fig); const leg = /** @type {HTMLElement} */ (fig.querySelector(".bv-chart__legend"));
+  const D = chartData(fig, st.sel); st.w = st.plot.clientWidth;
+  const items = draw(fig, D); st.labels = D.labels;
+  leg.replaceChildren(...items.map((i) => { const li = mk("li", "bv-chart__key"); const sw = mk("span", "bv-chart__swatch"); sw.dataset.c = i.c; sw.setAttribute("aria-hidden", "true"); li.append(sw, i.name + (i.value ? ` ${i.value}` : "")); return li; }));
+  leg.hidden = !items.length;
+};
+const chartWire = (/** @type {HTMLElement} */ fig) => {
+  const table = fig.querySelector("table"); if (!table) return;
+  if (!charts.has(fig)) {
+    const d = fig.dataset; const plot = mk("div", "bv-chart__plot"); const leg = mk("ul", "bv-chart__legend"); const wrap = mk("div", "bv-chart__table");
+    table.classList.add("bv-table"); const tw = mk("div", "bv-table-wrap"); table.replaceWith(wrap); tw.append(table); wrap.append(tw);
+    const cap = fig.querySelector("figcaption"); const head = mk("div", "bv-chart__head"); const btn = mk("button", "bv-btn bv-btn--sm bv-chart__toggle", d.tableLabel || "View as table");
+    btn.type = "button"; btn.setAttribute("aria-pressed", "false"); head.append(...(cap ? [cap] : []), ...(d.type === "spark" ? [] : [btn])); leg.hidden = true;
+    fig.prepend(head); fig.append(plot, leg, wrap); fig.dataset.bvChart = "";
+    const st = { plot, sel: new Set(), w: 0, raf: 0 }; charts.set(fig, st);
+    btn.addEventListener("click", () => { const on = fig.dataset.view !== "table"; if (on) fig.dataset.view = "table"; else delete fig.dataset.view; btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? d.chartLabel || "View as chart" : d.tableLabel || "View as table"; if (!on) chartRender(fig); });
+    const later = () => { cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(() => chartRender(fig)); };
+    new ResizeObserver(() => { if (plot.clientWidth && plot.clientWidth !== st.w) later(); }).observe(plot);
+    new MutationObserver(later).observe(table, { childList: true, subtree: true, characterData: true });
+    const pick = (/** @type {HTMLElement} */ g) => {
+      const label = st.labels[Number(g.dataset.i)];
+      if (st.sel.has(label)) st.sel.delete(label); else st.sel.add(label);
+      g.classList.toggle("is-on", st.sel.has(label)); g.setAttribute("aria-pressed", String(st.sel.has(label)));
+      emit(fig, "select", { kind: "chart", value: label, label, rows: [...st.sel] });
+    };
+    fig.addEventListener("click", (e) => { const g = up(e, ".bv-chart__pt"); if (g && "select" in fig.dataset) pick(g); });
+    fig.addEventListener("keydown", (e) => { const g = up(e, ".bv-chart__pt"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+  }
+  chartRender(fig);
+};
+/** Draw a chart from data: `el` becomes a .bv-chart whose table is built from `labels` + `series` ([{ name, values, color?, targets? }]); call again to update it.
+ * Options as the data-* attributes above, camelCase: { type, caption, labels, series, totals: [indexes], stacked, percent, select, highlight, refs: [{ label, value }], format, currency, ... }. */
+export const bvChart = (/** @type {HTMLElement} */ el, /** @type {{ type?: string, caption?: string, labels: string[], series: { name: string, values: (number | null)[], color?: string, targets?: (number | null)[] }[], totals?: number[], refs?: { label: string, value: number }[], [option: string]: any }} */ spec) => {
+  const { type = "bar", caption, labels, series, totals = [], refs, ...opts } = spec;
+  charts.delete(el); el.className = "bv-chart"; el.replaceChildren(); el.dataset.type = type;
+  for (const [k, v] of Object.entries(opts)) if (v !== false && v != null) el.dataset[k] = v === true ? "" : String(v);
+  if (refs) el.dataset.refs = refs.map((r) => `${r.label}=${r.value}`).join(", ");
+  if (caption) el.append(mk("figcaption", "", caption));
+  const t = document.createElement("table"); const hr = t.createTHead().insertRow(); hr.append(mk("th", "", " "), ...series.map((s) => { const th = mk("th", "", s.name); if (s.color) th.dataset.c = s.color; return th; }));
+  const b = t.createTBody();
+  labels.forEach((l, i) => { const r = b.insertRow(); r.append(mk("th", "", l)); if (totals.includes(i)) r.dataset.total = ""; for (const s of series) { const td = mk("td", "", s.values[i] == null ? "" : String(s.values[i])); if (s.targets?.[i] != null) td.dataset.target = String(s.targets[i]); r.append(td); } });
+  el.append(t); chartWire(el);
+  return el;
+};
+g.bvChart = bvChart;
+ext("chart", ".bv-chart[data-type]", chartWire);

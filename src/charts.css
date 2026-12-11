@@ -1,0 +1,53 @@
+/* ---------- charts: figure.bv-chart around a table; bv-data.js draws the SVG (colours from the --bv-chart-* tokens, sizes from the font) ---------- */
+.bv-chart { --c: var(--bv-chart-neutral); --cl: var(--bv-chart-neutral-line); --cm: var(--bv-chart-neutral-mark); display: grid; gap: var(--bv-space-2); margin: 0; min-inline-size: 0; }
+.bv-chart [data-c="1"] { --c: var(--bv-chart-1); --cl: var(--bv-chart-1-line); --cm: var(--bv-chart-1-mark); }
+.bv-chart [data-c="2"] { --c: var(--bv-chart-2); --cl: var(--bv-chart-2-line); --cm: var(--bv-chart-2-mark); }
+.bv-chart [data-c="3"] { --c: var(--bv-chart-3); --cl: var(--bv-chart-3-line); --cm: var(--bv-chart-3-mark); }
+.bv-chart [data-c="4"] { --c: var(--bv-chart-4); --cl: var(--bv-chart-4-line); --cm: var(--bv-chart-4-mark); }
+.bv-chart [data-c="5"] { --c: var(--bv-chart-5); --cl: var(--bv-chart-5-line); --cm: var(--bv-chart-5-mark); }
+.bv-chart [data-c="6"] { --c: var(--bv-chart-6); --cl: var(--bv-chart-6-line); --cm: var(--bv-chart-6-mark); }
+.bv-chart [data-c="good"] { --c: var(--bv-chart-good); --cl: var(--bv-chart-good-line); --cm: var(--bv-chart-good-mark); }
+.bv-chart [data-c="progress"] { --c: var(--bv-chart-progress); --cl: var(--bv-chart-progress-line); --cm: var(--bv-chart-progress-mark); }
+.bv-chart [data-c="bad"] { --c: var(--bv-chart-bad); --cl: var(--bv-chart-bad-line); --cm: var(--bv-chart-bad-mark); }
+.bv-chart [data-c="neutral"] { --c: var(--bv-chart-neutral); --cl: var(--bv-chart-neutral-line); --cm: var(--bv-chart-neutral-mark); }
+.bv-chart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--bv-space-2); flex-wrap: wrap; }
+.bv-chart figcaption { font-family: var(--bv-font-display); font-weight: 600; }
+.bv-chart__plot { min-inline-size: 0; }
+.bv-chart__svg { display: block; max-inline-size: 100%; block-size: auto; font-size: var(--bv-text-sm); overflow: visible; }
+.bv-chart__legend { display: flex; flex-wrap: wrap; gap: var(--bv-space-1) var(--bv-space-3); margin: 0; padding: 0; list-style: none; font-size: var(--bv-text-sm); color: var(--bv-muted); }
+.bv-chart__key { display: inline-flex; align-items: center; gap: var(--bv-space-1); }
+.bv-chart__swatch { inline-size: .9em; block-size: .9em; border-radius: var(--bv-radius-xs); background: var(--c); border: var(--bv-border-width-soft) solid var(--cl); }
+/* the table is the accessible text: read by screen readers, shown on "View as table" (and when scripts are off) */
+.bv-chart[data-bv-chart] .bv-chart__table { position: absolute; inline-size: calc(1 * var(--bv-u)); block-size: calc(1 * var(--bv-u)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bv-chart[data-view="table"] .bv-chart__table { position: static; inline-size: auto; block-size: auto; overflow: auto; clip-path: none; white-space: normal; }
+.bv-chart[data-view="table"] :is(.bv-chart__plot, .bv-chart__legend) { display: none; }
+.bv-chart__tick, .bv-chart__reflabel { fill: var(--bv-muted); font-size: var(--bv-text-sm); }
+.bv-chart__reflabel { paint-order: stroke; stroke: var(--bv-panel); stroke-width: calc(3 * var(--bv-u)); }
+.bv-chart__val { fill: var(--bv-ink); font-size: var(--bv-text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bv-chart__center { fill: var(--bv-ink); font-family: var(--bv-font-display); font-weight: 700; font-size: var(--bv-text-lg); }
+.bv-chart__grid { stroke: var(--bv-chart-grid); stroke-width: calc(1 * var(--bv-u)); }
+.bv-chart__axis { stroke: var(--bv-ink); stroke-width: calc(1.5 * var(--bv-u)); }
+.bv-chart__ref { stroke: var(--bv-ink); stroke-width: calc(1.5 * var(--bv-u)); stroke-dasharray: calc(6 * var(--bv-u)) calc(4 * var(--bv-u)); }
+.bv-chart__target { stroke: var(--bv-ink); stroke-width: calc(3 * var(--bv-u)); stroke-linecap: round; }
+.bv-chart__bar, .bv-chart__cell { fill: var(--c); stroke: var(--cl); stroke-width: calc(1.5 * var(--bv-u)); }
+.bv-chart__cell { stroke: none; }
+.bv-chart__track { fill: var(--bv-chart-grid); stroke: none; }
+.bv-chart__line { fill: none; stroke: var(--cm); stroke-width: calc(2.5 * var(--bv-u)); stroke-linejoin: round; stroke-linecap: round; }
+.bv-chart__area { fill: var(--c); fill-opacity: .35; stroke: none; }
+.bv-chart__dot { fill: var(--bv-panel); stroke: var(--cm); stroke-width: calc(2 * var(--bv-u)); }
+.bv-chart__hit { fill: transparent; }
+.bv-chart__pt { outline: none; }
+.bv-chart[data-select] .bv-chart__pt { cursor: pointer; }
+.bv-chart__pt:is(:hover, :focus-visible) .bv-chart__hit { fill: var(--bv-hover); }
+.bv-chart__pt:focus-visible { outline: calc(2 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(1 * var(--bv-u)); }
+.bv-chart__pt.is-on :is(.bv-chart__bar, .bv-chart__dot) { stroke: var(--bv-ink); stroke-width: calc(3 * var(--bv-u)); }
+.bv-chart[data-hl] .bv-chart__pt:not(.is-hl) :is(.bv-chart__bar, .bv-chart__dot) { opacity: .45; }
+.bv-chart__pt.is-hl .bv-chart__dot { stroke-width: calc(4 * var(--bv-u)); }
+@media (forced-colors: active) {
+  .bv-chart__bar, .bv-chart__cell, .bv-chart__area { fill: Highlight; stroke: CanvasText; }
+  .bv-chart__swatch { background: Highlight; border-color: CanvasText; }
+  .bv-chart__line, .bv-chart__dot { stroke: Highlight; }
+  .bv-chart__grid { stroke: GrayText; }
+  .bv-chart__track { fill: GrayText; }
+  .bv-chart__tick, .bv-chart__reflabel, .bv-chart__val, .bv-chart__center { fill: CanvasText; }
+}

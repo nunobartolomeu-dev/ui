@@ -3,3 +3,22 @@
 import { format } from "./format.js";
 export type BvSelectDetail = import("./bv.js").BvSelectDetail;
 export declare const bvFormat: typeof format;
+/** Draw a chart from data: `el` becomes a .bv-chart whose table is built from `labels` + `series` ([{ name, values, color?, targets? }]); call again to update it.
+ * Options as the data-* attributes above, camelCase: { type, caption, labels, series, totals: [indexes], stacked, percent, select, highlight, refs: [{ label, value }], format, currency, ... }. */
+export declare const bvChart: (/** @type {HTMLElement} */ el: HTMLElement, /** @type {{ type?: string, caption?: string, labels: string[], series: { name: string, values: (number | null)[], color?: string, targets?: (number | null)[] }[], totals?: number[], refs?: { label: string, value: number }[], [option: string]: any }} */ spec: {
+    type?: string;
+    caption?: string;
+    labels: string[];
+    series: {
+        name: string;
+        values: (number | null)[];
+        color?: string;
+        targets?: (number | null)[];
+    }[];
+    totals?: number[];
+    refs?: {
+        label: string;
+        value: number;
+    }[];
+    [option: string]: any;
+}) => HTMLElement;

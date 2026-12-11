@@ -22,7 +22,7 @@
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 import { format } from "./format.js";
 /**
- * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows", value: string, label: string, rows?: string[] }} BvSelectDetail
+ * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart", value: string, label: string, rows?: string[] }} BvSelectDetail
  * @typedef {{ kind: "switch" | "slider" | "stepper" | "toggle" | "page", value: boolean | number, name: string }} BvChangeDetail
  * @typedef {{ column: string, index: number, direction: "ascending" | "descending" | "none" }} BvSortDetail
  * @typedef {{ value: string, count: number }} BvFilterDetail

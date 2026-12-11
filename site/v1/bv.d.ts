@@ -1,5 +1,5 @@
 export type BvSelectDetail = {
-    kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows";
+    kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart";
     value: string;
     label: string;
     rows?: string[];
