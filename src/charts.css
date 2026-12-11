@@ -17,6 +17,7 @@
 .bv-chart__legend { display: flex; flex-wrap: wrap; gap: var(--bv-space-1) var(--bv-space-3); margin: 0; padding: 0; list-style: none; font-size: var(--bv-text-sm); color: var(--bv-muted); }
 .bv-chart__key { display: inline-flex; align-items: center; gap: var(--bv-space-1); }
 .bv-chart__swatch { inline-size: .9em; block-size: .9em; border-radius: var(--bv-radius-xs); background: var(--c); border: var(--bv-border-width-soft) solid var(--cl); }
+.bv-chart[data-bv-chart]:not([data-view="table"]) .bv-chart__table .bv-table-wrap { overflow: hidden; }
 /* the table is the accessible text: read by screen readers, shown on "View as table" (and when scripts are off) */
 .bv-chart[data-bv-chart] .bv-chart__table { position: absolute; inline-size: calc(1 * var(--bv-u)); block-size: calc(1 * var(--bv-u)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bv-chart[data-view="table"] .bv-chart__table { position: static; inline-size: auto; block-size: auto; overflow: auto; clip-path: none; white-space: normal; }

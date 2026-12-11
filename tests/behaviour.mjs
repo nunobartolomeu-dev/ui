@@ -442,6 +442,8 @@ async function charts() {
   });
   check(r.slices === 5 && r.last.startsWith("Other"), `donut with 8 slices folds into 5 incl. "Other" (${r.last})`);
   check(warns.some((w) => w.includes("8 slices")) && warns.some((w) => w.includes("14 bars")) && warns.some((w) => w.includes("6 series")), `limits warn in the console (${warns.length} warnings)`);
+  await page.evaluate(() => { for (const id of ["c-donut", "c-bars", "c-series"]) document.getElementById(id).remove(); });
+  await sleep(200);
   warns.length = 0;
   await page.evaluate(() => { const d = document.createElement("div"); document.body.append(d); window.bvChart(d, { type: "bar", axis: "time", labels: Array.from({ length: 14 }, (_, i) => `D${i + 1}`), series: [{ name: "v", values: Array.from({ length: 14 }, (_, i) => i + 1) }] }); });
   await sleep(200);
