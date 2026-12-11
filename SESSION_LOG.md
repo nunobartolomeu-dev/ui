@@ -2,6 +2,32 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-11 · Continued: kit v1 build to 1.0.0-alpha release  _(session 2f96697f, claude-opus-5-5)_
+- **Asked:** User pressed for status and wanted the v1 kit finished, shipped, and shown to them for review.
+- **Decided:** Screenshot comparison becomes a report, not a merge/release gate (user agreed: "projects waste time on checks"). Release goes out as 1.0.0-alpha, not 1.0.0, until user reviews (user: "1.0.0.a", read as alpha).
+- **User said / committed to:** Will review the demo site on phone and desktop, then say "go" for 1.0.0. The first major version number is the user's call.
+- **Claude said / flagged:** Charts, premade pages, and Docs/rules test merged; 0.8.0 released after flaky Safari test and Docker Hub outage. Known bug: CSS version comment shows release-tool marker text (harmless, filed). Toast-test fix pauses page clock; Claude said the earlier wait-longer fix was not sound.
+- **Disagreed:** Claude doubted the first toast-test fix (waiting longer), sent the worker back to pause the clock instead. Resolved by the worker's second approach, merged.
+- **Done:** Charts (11 types, data views) merged. Screenshot comparison made report-only (PR #23). Premade pages (dashboard, table, board, form, detail, states) merged. Docs, component reference (21 pages), Android Compose parts, versioning promise and upgrade guide, build-a-screen skill merged. Compose token generator bug fixed (switch-knob colours). Release 0.8.0 live, then 1.0.0-alpha live at ui.bonavulpes.com.
+- **Open:**
+  - User: review the demo site and report changes, then say "go" for 1.0.0.
+  - Claude: small fixes, recipe facts grid and icon on premade pages; link component pages from nav; CSS version comment marker text.
+  - Claude: build-a-screen skill's first real use, waiting on the first app adopting the kit.
+  - User: "Sumo Duel ideas" decision.
+- **Commits:**
+  - 376d88c fix: visual gate serves a fixed version.json so a release never changes the baselines (#19)
+  - 5f281df feat: kit v1 forms + identity (validation, cues, identity slots, Google button, table CLS) (#21)
+  - c4221fe feat: kit v1 charts (bv-data split, chart palette, charts from a table) (#18)
+  - 8ac3101 docs: session log
+  - d82388e test: visual comparison reports changes instead of failing; charts polish (#23)
+  - 1752766 feat: kit v1 docs + app conventions (version stamp, conventions test, component reference, migration, Compose data twins, kit-screen skill) (#24)
+  - 73f4d3f feat: kit v1 templates (mock data, six page templates, scaffold, forms polish, flaky states) (#22)
+  - c8fda61 chore(main): release 0.8.0 (#20)
+  - 78117c6 docs: session log, kit 1.0.0
+  - 6e367ad chore: release as 1.0.0-a (pre-release; user's call)
+  - 837a306 test: toast count check survives slow runners (#25)
+  - a869736 chore: release as 1.0.0-alpha
+
 ## 2026-12-11 · Kit 1.0.0 shipped  _(session 2f96697f)_
 - What: all v1 chunks merged (gate, theming 1+2, platform, behaviour, data, charts, forms+identity, templates, docs+conventions); 0.7.0 and 0.8.0 released; user said "go" → Release-As 1.0.0.
 - Why: user's bar "sell it to Google"; plan in docs/data-and-app-patterns.md §5.

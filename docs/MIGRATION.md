@@ -15,5 +15,7 @@ current, but 1.0 stops carrying the aliases.
 9. **Page structure.** Start from the nearest template (`templates.html`, `shell.html`); replace own top bars, tab bars, sheets and avatars with the kit parts (`kit-audit.py` lists the hand-built ones).
 10. **Compose apps:** re-run `vendor-compose.sh`; the README parity table lists which web parts have a twin.
 
+Anything the app can't do with kit parts: file a request per `docs/KIT-REQUESTS.md`, don't hand-build it.
+
 ## Deprecation policy in practice
 A class or attribute that will go away is added to `DEPRECATED` in `src/bv.js`; the console warns once per page with the replacement and the version of removal. It stays for at least one minor release. The warning is how an app finds out; fix it when you see it, before the next major upgrade.

@@ -27,4 +27,6 @@ Open `~/personal/ui/site/templates.html` and `shell.html` (sections: sign in, fo
 3. Done list, looked at for real (screenshots you actually view, headless Firefox/Playwright, audio muted, never Chrome): every changed page at **phone (390 px) and desktop (1440 px)**, **light and dark**, in **all four states**, plus a click on every control you touched (state changes, no page errors); **no console errors or chart warnings**.
 4. Report which pages and states you checked. Anything you could not check goes in the report, not in silence.
 
+Missing part or kit bug: file it the way `~/personal/ui/docs/KIT-REQUESTS.md` says (one task per gap, in project `ui`), use the closest kit part meanwhile, never hand-build it.
+
 Out of scope: restyling the kit, adding style variants, new components without a kit task.
