@@ -61,7 +61,8 @@ for (const [i, e] of entries.entries()) {
     <h2>Accessibility</h2><p>${md(e.a11y)}</p>
     <div class="doc-dd"><div><h2>Do</h2>${list(e.dos, "")}</div><div><h2>Don't</h2>${list(e.donts, "")}</div></div>
     <p>Demo: <a href="../${e.see}">${e.see}</a></p>`;
-  const prev = entries[i - 1], next = entries[i + 1];
+  const prev = entries[i - 1];
+  const next = entries[i + 1];
   const nav = `    <nav class="bv-cluster" aria-label="Components">${prev ? `<a href="${prev.id}.html">&larr; ${esc(prev.name)}</a>` : ""}<a href="index.html">All components</a>${next ? `<a href="${next.id}.html">${esc(next.name)} &rarr;</a>` : ""}</nav>`;
   writeFileSync(`site/components/${e.id}.html`, page(e.name, body, nav));
 }
