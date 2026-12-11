@@ -2,6 +2,23 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [0.7.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* kit theming part 1 ([#317](https://github.com/nunobartolomeu-dev/ui/issues/317) [#475](https://github.com/nunobartolomeu-dev/ui/issues/475) [#432](https://github.com/nunobartolomeu-dev/ui/issues/432) [#433](https://github.com/nunobartolomeu-dev/ui/issues/433)) ([#12](https://github.com/nunobartolomeu-dev/ui/issues/12)) ([70dcf75](https://github.com/nunobartolomeu-dev/ui/commit/70dcf75c0f1b848fe0e10393b8e760e0634254e8))
+* kit v1 behaviour (ES module + types, events, strict CSP, framework examples, tab keyboard) ([#15](https://github.com/nunobartolomeu-dev/ui/issues/15)) ([2667ea9](https://github.com/nunobartolomeu-dev/ui/commit/2667ea9ed3b22c100a64d86112f3e03918881326))
+* kit v1 data part 1 (format, four states, stat delta + spark, data table) ([#17](https://github.com/nunobartolomeu-dev/ui/issues/17)) ([cc3a395](https://github.com/nunobartolomeu-dev/ui/commit/cc3a395b3bd5ae0f1d7ed214a431c74d63221254))
+* kit v1 platform (layers test, forced-colors, RTL/motion gates, anchor positioning, container queries) ([#13](https://github.com/nunobartolomeu-dev/ui/issues/13)) ([2e35fb3](https://github.com/nunobartolomeu-dev/ui/commit/2e35fb308424bed37300cabc8641ba9f41286a25))
+* kit v1 theming part 2 (token tiers, theme builder, faster gate) ([#16](https://github.com/nunobartolomeu-dev/ui/issues/16)) ([47dff0c](https://github.com/nunobartolomeu-dev/ui/commit/47dff0c74eaf04028e9098ef30d3c64a73e102fe))
+* widget part for the Compose twin (Glance colours, container, header, tick row, add button) ([#8](https://github.com/nunobartolomeu-dev/ui/issues/8)) ([de13b0f](https://github.com/nunobartolomeu-dev/ui/commit/de13b0fe645370df4f261bb4029b76f516189dd6))
+
+
+### Bug Fixes
+
+* check-local installs node deps (static kind never ran npm ci; CI could not find stylelint) ([#11](https://github.com/nunobartolomeu-dev/ui/issues/11)) ([4b891bf](https://github.com/nunobartolomeu-dev/ui/commit/4b891bf3a81dfc184e5143910f0d202aacc19ffe))
+
 ## [0.6.0](https://github.com/nunobartolomeu-dev/ui/compare/v0.5.0...v0.6.0) (2026-12-06)
 
 
