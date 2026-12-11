@@ -60,6 +60,27 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 ## Compose Multiplatform
 `compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
 
+Data parts (`BvDataParts.kt`): `BvStat` (label, value, delta with trend glyph, judgement, verdict), `BvTag` (plain, demo, AI), the four states `BvLoadingState` / `BvEmpty` / `BvErrorState` / `BvNoAccessState`, `BvReadOnlyNote`, `BvSkeleton`. `scripts/compose-preview.sh` renders `components`, `parts`, `games` and `data` sheets (light + dark).
+
+**Parity table** (web part -> Compose twin; "planned" = wanted, not built; "web-only" = no native equivalent intended, the platform has its own):
+
+| Web part | Compose | | Web part | Compose |
+|---|---|---|---|---|
+| Button (`bv-btn`) | twin `BvButton` | | Menu, popup | web-only (use the platform menu) |
+| Card, surface | twin `BvCard` | | Dialog | web-only (system dialog); sheet: twin `BvSheet` |
+| Badge | twin `BvBadge` | | Disclosure, carousel | planned |
+| Tag, demo/AI cues | twin `BvTag` | | Tabs, segmented, group | planned (`BvSeg`, needed by bicharada) |
+| Alert, banner, toast | planned | | Combobox | web-only (use the platform picker) |
+| Field, input, hint | planned | | List, table, data table | planned (list row: `BvSettingRow`); data table web-only |
+| Switch | twin `BvSwitch` | | Stat card (`bv-stat`) | twin `BvStat` |
+| Slider | twin `BvSlider` | | Spark, charts | planned |
+| Choice (radio/check card) | twin `BvChoice` | | Four states | twin `BvLoadingState`, `BvEmpty`, `BvErrorState`, `BvNoAccessState`, `BvReadOnlyNote` |
+| Stepper | twin `BvStepper` | | Avatar, rank, podium | twin `BvAvatar`, `BvRankRow`, `BvPodium` |
+| Settings rows | twin `BvSettingsGroup`, `BvSettingRow` | | Language picker, flag | twin `BvLanguagePicker`, `BvFlag` |
+| Page head, empty, error text, divider | twin `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider` | | App shell, toolbar, window | web-only (the app's own navigation) |
+| Chat, seats, lobby, profile, notif | planned | | Layout and text helpers, utilities | web-only (Compose layouts) |
+
+
 ## Theming
 Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. 
 

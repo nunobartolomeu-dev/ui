@@ -38,7 +38,7 @@ const asText = (p) => p.map((x) => (typeof x === 'string' ? x : '')).join('').tr
 const asColor = (p) => {
   const c = p.find((x) => typeof x === 'object');
   if (c) return c;
-  const t = asText(p);
+  const t = asText(p).replace(/[\d.]+%/, '').trim();
   if (t === 'transparent') return { mode: 'rgb', r: 0, g: 0, b: 0, alpha: 0, __transparent: true };
   return parse(t);
 };

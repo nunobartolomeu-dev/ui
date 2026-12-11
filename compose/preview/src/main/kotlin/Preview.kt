@@ -28,6 +28,15 @@ import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
 import com.bonavulpes.ui.BvChoice
 import com.bonavulpes.ui.BvDivider
+import com.bonavulpes.ui.BvJudgement
+import com.bonavulpes.ui.BvLoadingState
+import com.bonavulpes.ui.BvNoAccessState
+import com.bonavulpes.ui.BvReadOnlyNote
+import com.bonavulpes.ui.BvErrorState
+import com.bonavulpes.ui.BvStat
+import com.bonavulpes.ui.BvTag
+import com.bonavulpes.ui.BvTagKind
+import com.bonavulpes.ui.BvTrend
 import com.bonavulpes.ui.BvEmpty
 import com.bonavulpes.ui.BvErrorText
 import com.bonavulpes.ui.BvFonts
@@ -177,6 +186,44 @@ private fun Games(
   }
 }
 
+@Composable
+private fun DataParts(
+  dark: Boolean,
+  fredoka: FontFamily,
+) {
+  BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
+    Column(Modifier.fillMaxSize().background(Bv.colors.bg).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        BvStat("Open bugs", "12", Modifier.width(225.dp), delta = "18% fewer than last week", trend = BvTrend.Down, judgement = BvJudgement.Good, verdict = "Better")
+        BvStat("Revenue", "\u20ac4 210", Modifier.width(225.dp), delta = "6% more", trend = BvTrend.Up, judgement = BvJudgement.Good)
+        BvStat("Churn", "3.1%", Modifier.width(225.dp), delta = "0.4 pts more", trend = BvTrend.Up, judgement = BvJudgement.Bad, verdict = "Worse")
+        BvStat("Sessions", "980", Modifier.width(225.dp), delta = "no change", trend = BvTrend.Flat)
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        BvBadge("Done")
+        BvBadge("Live", color = BvBadgeColor.Accent)
+        BvBadge("Careful", color = BvBadgeColor.Warning)
+        BvBadge("Error", color = BvBadgeColor.Danger)
+        BvBadge("Info", color = BvBadgeColor.Info)
+        BvTag("vegan")
+        BvTag("sample data", kind = BvTagKind.Demo)
+        BvTag("AI summary", kind = BvTagKind.Ai)
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        BvCard(Modifier.width(225.dp)) { BvLoadingState() }
+        BvCard(Modifier.width(225.dp)) {
+          BvEmpty("No recipes yet", text = "Add the first one.", action = { BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Add recipe") } })
+        }
+        BvCard(Modifier.width(225.dp)) {
+          BvErrorState("We could not load your recipes", text = "The server did not answer. Your data is safe.", reference = "RX-4F2K9", retry = { BvButton(onClick = {}) { Text("Try again") } })
+        }
+        BvCard(Modifier.width(225.dp)) { BvNoAccessState("You need the Cook role", text = "This book is shared with cooks only.", who = "Ask Rita, the book owner.") }
+      }
+      BvReadOnlyNote("You can view this book, but not edit it.", who = "Ask Rita for edit access.")
+    }
+  }
+}
+
 fun main(args: Array<String>) {
   val out = File(args[0]).apply { mkdirs() }
   val fredoka =
@@ -213,6 +260,9 @@ fun main(args: Array<String>) {
     val scene3 = ImageComposeScene(width = 1900, height = 760, density = Density(1.5f)) { Games(dark, fredoka) }
     File(out, if (dark) "games-dark.png" else "games-light.png").writeBytes(scene3.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
     scene3.close()
+    val scene4 = ImageComposeScene(width = 1500, height = 1250, density = Density(1.5f)) { DataParts(dark, fredoka) }
+    File(out, if (dark) "data-dark.png" else "data-light.png").writeBytes(scene4.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
+    scene4.close()
   }
   println("rendered to $out")
 }
