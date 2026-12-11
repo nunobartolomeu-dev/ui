@@ -153,7 +153,7 @@ export function draw(/** @type {HTMLElement} */ fig, /** @type {BvChartData} */ 
 
   // ---- cartesian: line, area, bar (grouped, stacked, 100%), waterfall, scatter ----
   const stacked = !!(o.stacked || o.percent) && (type === "bar" || type === "area") && S.length > 1; const pct = !!o.percent && stacked;
-  const h = Math.max(fs * 14, Math.min(W * 0.55, fs * 22));
+  const h = fs * 16; // fixed in font units: a width change (scrollbar) re-draws without moving the page
   /** @type {number[]} */ let vals; /** @type {number[][]} */ let lo0 = []; /** @type {number[][]} */ let hi0 = [];
   if (type === "waterfall") {
     let run = 0; lo0 = [[]]; hi0 = [[]];
