@@ -703,6 +703,7 @@ const dataTable = (/** @type {HTMLElement} */ root) => {
     search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { e.preventDefault(); search.value = ""; search.dispatchEvent(new Event("input")); } });
   }
   render();
+  root.dataset.bvReady = ""; // CSS stops reserving the space of what was just added
 };
 
 // ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----

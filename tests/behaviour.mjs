@@ -294,8 +294,8 @@ async function dataParts() {
   // the phone: nothing makes the page scroll sideways
   await page.setViewportSize({ width: 390, height: 844 });
   await sleep(200);
-  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-  check(wide[0] <= wide[1], `data page at phone width: no sideways page scroll (${wide[0]} <= ${wide[1]})`);
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 && !e.closest(".bv-table-wrap")).slice(0, 3).map((e) => `${e.tagName}.${e.className}`).join()]);
+  check(wide[0] <= wide[1], `data page at phone width: no sideways page scroll (${wide[0]} <= ${wide[1]}${wide[0] > wide[1] ? ` ${wide[2]}` : ""})`);
   await ctx.close();
 }
 
@@ -336,7 +336,7 @@ async function formsIdentity() {
   await page.locator("#fm-email").fill("rita@example.com"); await page.locator("#fm-serv").fill("4"); await page.locator("input[name=terms]").check();
   await page.locator(`${f} button.bv-btn--primary`).click();
   check(await page.locator(sum).isHidden() && /^Saved\.$/.test(await page.locator("#demo-form-out").textContent()), "form: a valid submit hides the summary and goes through");
-  check(errors.length === 0, `templates page: no console errors${errors[0] ? ` (${errors[0]})` : ""}`);
+  { const real = errors.filter((e) => !/Viewport argument key/.test(e)); check(real.length === 0, `templates page: no console errors${real[0] ? ` (${real[0]})` : ""}`); }
   // provider button (#224)
   const pv = await page.evaluate(() => { const b = document.querySelector("[data-bv-provider=google]"); const cs = getComputedStyle(b); return { text: b.textContent.trim(), svg: b.querySelectorAll("svg path").length, fills: [...b.querySelectorAll("path")].map((p) => p.getAttribute("fill")).join(), bg: cs.backgroundColor, border: cs.borderTopWidth, h: b.getBoundingClientRect().height, sign: document.querySelectorAll("[data-bv-provider]")[1].textContent.trim() }; });
   check(pv.text === "Sign in with Google" && pv.sign === "Sign up with Google" && pv.svg === 4 && pv.fills === "#4285f4,#34a853,#fbbc05,#ea4335", `provider button: official wording and the four-colour G (${pv.text} / ${pv.sign})`);

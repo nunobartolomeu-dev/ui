@@ -23,3 +23,5 @@
 .bv-source[data-state="broken"]::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .bv-source:focus-visible { outline: calc(2 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
 @media (forced-colors: active) { .bv-source, .bv-tag--demo, .bv-tag--ai, .bv-demo { border-color: CanvasText; } .bv-source::before { forced-color-adjust: none; background: CanvasText; } }
+/* its tooltip must not widen the page while hidden (a pill at the screen edge on a phone would make it scroll sideways) */
+.bv-source[data-bv-tip]:not(:hover, :focus-visible)::after { display: none; }
