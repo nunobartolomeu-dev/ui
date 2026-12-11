@@ -36,7 +36,7 @@ const page = (title, body, nav) => `<!doctype html>
   <link rel="stylesheet" href="doc.css">
 </head>
 <body>
-  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
+  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><a href="../layouts.html">Layouts</a><a href="../data.html">Data</a><a href="../charts.html">Charts</a><a href="../templates.html">Templates</a><a href="../templates/dashboard.html">Page templates</a><a href="../theme.html">Theme builder</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
   <main class="bv-container bv-stack bv-gap-3 doc-ref">
 ${body}
 ${nav}
