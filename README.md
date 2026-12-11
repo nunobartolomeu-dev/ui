@@ -134,9 +134,22 @@ One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (
 | `bv:dismiss` | toast, banner, alert (close button, timeout), dialog/sheet (Esc, backdrop) | `{ kind: "toast" \| "banner" \| "alert" \| "dialog" \| "sheet", reason: "close-button" \| "timeout" \| "backdrop" \| "escape" }` |
 | `bv:open` | `.bv-dialog`, `.bv-sheet`, `.bv-menu[popover]` | `{ kind: "dialog" \| "sheet" \| "menu" }` |
 | `bv:close` | same, however it closed | `{ kind, returnValue? }` (dialogs) |
+| `bv:select` (table) | `.bv-datatable` row checkboxes | `{ kind: "rows", value: "3", label, rows: string[] }` (`tr[data-id]`, else the row's original index) |
+| `bv:sort` | `.bv-datatable` header button | `{ column, index, direction: "ascending" \| "descending" \| "none" }` |
+| `bv:filter` | `.bv-datatable` filter box | `{ value, count }` (rows matching) |
+| `bv:change` (page) | `.bv-datatable` pager | `{ kind: "page", value: page, name }` |
+| `bv:retry` | Try again button of `data-bv-state="error"` | `{ state: "error", reference }` |
+| `bv:action` | action button of `data-bv-state="empty"` | `{ state: "empty", label }` |
 
 The older `bv-lang-change` and `bv-combo-change` events still fire. Native `<select>` keeps its native `change`.
 - **Frameworks:** `examples/react` and `examples/sveltekit` are tiny Vite apps (built in Docker by `scripts/examples.sh`, tested by `scripts/gate-browser.sh examples`). Let the framework render the markup and leave the state bv.js owns (`aria-selected`, `aria-pressed`, `open`, `hidden` on panels) uncontrolled; React re-renders and Svelte updates keep it.
+
+## Data parts (demo: `data.html`)
+All by attributes, wired by bv.js (also for markup added later), no inline styles. Text defaults are English; every label has a `data-*` override for translation.
+- **Format:** `bvFormat(kind, value, { locale, currency, decimals, notation: "compact", signed })` on `Intl`: `number`, `compact`, `percent` (0.084 = 8.4%), `currency`, `date`, `datetime`, `time`, `relative` ("3 days ago"). Locales pt-PT, en, es-ES, ru (bare `pt`/`es` mean the European ones); default = the page `lang`, re-formatted when it changes. By attribute: `<td data-bv-format="currency" data-currency="EUR" data-value="1234.5">` (+ `data-locale`, `data-notation="compact"`, `data-decimals`, `data-signed`). Unit tests: `tests/format.test.mjs`.
+- **Four states:** `data-bv-state="loading|empty|error|noaccess|readonly"` on any container (card, table wrapper, page section). Loading paints the content itself as skeleton shapes and makes it inert; empty/error/noaccess replace it with a generated panel from `data-empty-title|text|action`, `data-error-title|text|action|ref`, `data-noaccess-title|text|who`; readonly keeps the content, adds a note (`data-readonly-text|who`) and makes `[data-bv-edit]` controls inert. Error: Try again fires `bv:retry`; the app reloads and sets the state.
+- **Stat card:** `<div class="bv-stat" data-trend="down" data-judgement="good">`: arrow = direction (`up|down|flat`), colour = verdict (`good|bad|neutral`), and the verdict is also written as a word in the delta (`data-verdict` on `.bv-stat__delta` translates it). `<span class="bv-spark" data-values="3,5,4,8">` draws the SVG line (aria-hidden) and a screen-reader summary (`data-label`, or the whole text with `data-summary`).
+- **Data table:** `<div class="bv-datatable" data-sortable data-filter data-selectable data-page-size="20" data-sticky>` around `.bv-table-wrap > table`. Headers become sort buttons (`aria-sort`; number/date/text per column from `th[data-type]`, `.bv-num` or the cells; a cell's `data-sort` or `data-value` wins over its text, so use it for localised numbers). Select adds a checkbox column and shows `.bv-datatable__bulk` (your action buttons plus a count and Clear) while rows are selected. Numeric columns get `.bv-num` (right-aligned, tabular figures). Rows are read once at load: re-render the whole `.bv-datatable` to change the data.
 
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.
