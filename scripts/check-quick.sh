@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 nice -n 10 scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
 nice -n 10 scripts/node.sh npx eslint . --max-warnings 0
 nice -n 10 scripts/build.sh >/dev/null
-for m in ${*:-a11y theme}; do
+modes="${*:-a11y theme}"
+for m in $modes; do
   echo "== $m (chromium)"
   out=$(BROWSERS=chromium OUT="$HOME/.cache/review/ui-gate-quick-$(basename "$PWD")/$m" nice -n 10 scripts/gate-browser.sh "$m") || { echo "$out" | grep -v '^ok'; exit 1; }
   echo "$out" | grep -v '^ok' || true
