@@ -8,7 +8,7 @@ for (const [vp, viewport] of [["desktop", { width: 1200, height: 900 }], ["phone
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.log(`FAIL page error: ${e.message}`));
     page.on("console", (m) => { if (["error", "warning"].includes(m.type())) console.log(`console ${m.type()}: ${m.text()}`); });
-    await page.goto(`${BASE}charts.html`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}charts.html`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
     for (const id of await page.$$eval("main section[id]", (s) => s.map((x) => x.id))) {

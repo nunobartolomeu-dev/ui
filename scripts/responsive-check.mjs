@@ -49,7 +49,7 @@ for (const scheme of ["light", "dark"]) for (const [name, w, h, mobile] of SIZES
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: mobile, isMobile: mobile && name === "phone", deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   for (const p of PAGES) {
-    await page.goto(BASE + p, { waitUntil: "networkidle" });
+    await page.goto(BASE + p, { waitUntil: "load" });
     await page.addStyleTag({ content: "*{animation:none!important;transition:none!important}" });
     await page.waitForTimeout(250);
     const tag = `${p.replace(/\.html$/, "").replace(/[^\w-]+/g, "_")}-${name}-${scheme}`;

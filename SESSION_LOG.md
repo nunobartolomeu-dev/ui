@@ -39,6 +39,11 @@ Newest first. Written automatically at the end of each Claude Code session (see 
   - 47dff0c feat: kit v1 theming part 2 (token tiers, theme builder, faster gate) (#16)
   - 6b62d50 chore(main): release 0.7.0 (#9)
 
+## 2026-12-11 · Kit v1 templates chunk (#455 #454 #456 #495 #490)
+- **What:** `site/v1/bv-mock.js` (seeded mock data + PT/EN text, `bvMock.get()` = one line to swap for `fetch`); six page templates in `site/templates/` (dashboard, table, board, form, detail, states) in the `bv-app` shell, no CSS of their own; `vendor.sh --template <name> [--mock]` + `scripts/scaffold-test.sh` (fresh kit project, every template loaded); forms: kit messages (data-attribute localisable) instead of the browser's text, no stale "Saved."; `.bv-header__logo` never wraps, templates nav fades instead of overflowing; `states.mjs` fixed waits replaced by `settle()` polling.
+- **Why:** plan tasks #454-#456 (apps start from a template, not a blank page), #495 forms polish, #490 flaky states-firefox/webkit.
+- **Open:** dashboard has stats only until bv-data (charts) lands; gate pages now include `templates/*.html` (new visual baselines); the scaffold test needs the network (copier), so it is not part of check.sh.
+
 ## 2026-12-10 · Kit v1 behaviour chunk (#440 #441 #442 #443)
 - **What:** `src/bv.js` is now the one source (ES module, JSDoc types, `tsc --checkJs`), built by `scripts/build-js.sh` into `v1/bv.js` (classic), `v1/bv.mjs` and `v1/bv.d.ts`. MutationObserver auto-wiring (`wire()`, each element once), tabs moved from the demo page into bv.js, `bv:*` event API (README table), div progress bar sized by `data-value`, strict-CSP page `site/csp/`, React + SvelteKit examples (`examples/`, `scripts/examples.sh`). Gates: `scripts/gate-browser.sh behaviour|examples` (`tests/behaviour.mjs`, `tests/examples.mjs`), both run by check-local.
 - **Why:** plan tasks #440-#443 of the v1 behaviour group; apps in SvelteKit/React and under strict CSP need late wiring, events and no inline styles.

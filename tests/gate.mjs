@@ -18,7 +18,8 @@ const ENGINES = { chromium, firefox, webkit };
 const BROWSERS = (process.env.BROWSERS || "chromium,firefox,webkit").split(",");
 let engine = "chromium";
 const SCHEMES = ["light", "dark"];
-const PAGES = fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")).sort();
+const PAGES = [...fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")), ...fs.readdirSync("/w/site/templates").filter((f) => f.endsWith(".html")).map((f) => `templates/${f}`)].sort(); // the demo pages + the page templates
+const slug = (file) => file.replace(/\.html$/, "").replace(/\//g, "-");
 const PRESETS = ["", "olive", "mono"]; // only index.html has the preset switcher
 let browser;
 let fails = 0;
@@ -36,7 +37,7 @@ async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${url} page error: ${e.message}`));
   await page.clock.setFixedTime(new Date("2026-12-11T12:00:00Z")); // Date is fixed: data.html's relative times ("3 days ago") and [data-bv-year] must not drift with the calendar
-  await page.goto(BASE + url, { waitUntil: "networkidle" });
+  await page.goto(BASE + url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page };
 }
@@ -339,13 +340,13 @@ async function visualMode() {
   };
   fs.mkdirSync("/out/baselines", { recursive: true });
   for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
-    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}`;
+    const name = `${slug(file)}-${scheme}-${size}`;
     const { ctx, page } = await open(scheme, file, vp);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await page.mouse.move(0, 0);
     // embedded previews (layouts.html) are lazy iframes: load them all and let them settle before the shot
     await page.evaluate(() => { for (const f of document.querySelectorAll("iframe")) f.loading = "eager"; });
-    for (const f of page.frames()) { await f.waitForLoadState("networkidle"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
+    for (const f of page.frames()) { await f.waitForLoadState("load"); await f.evaluate(() => document.fonts.ready); await f.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" }); }
     await page.waitForTimeout(800);
     await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 5000 }).catch(() => {}); // nothing mid-transition when the pixels are hashed
     // content that changes by itself (release version, year) is masked out
@@ -397,7 +398,7 @@ async function perfMode() {
       window.__cls = 0; window.__src = [];
       new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.map((x) => `${x.node?.nodeName}.${x.node?.className || ""}`).slice(0, 2).join(",")}`); } } ).observe({ type: "layout-shift", buffered: true });
     });
-    await page.goto(BASE + file, { waitUntil: "networkidle" });
+    await page.goto(BASE + file, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -448,7 +449,7 @@ if (want("forced")) {
   await fixVersion(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `forced page error: ${e.message}`));
-  await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}index.html`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   const look = (sel) => page.evaluate((s) => {
     const el = document.querySelector(s);
@@ -493,7 +494,7 @@ if (want("anchor")) {
     if (mode === "fallback") await ctx.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => (/position-area|anchor-scope/.test(String(a[0])) ? false : s(...a)); });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => check(false, `anchor page error: ${e.message}`));
-    await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}index.html`, { waitUntil: "load" });
     await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
     const tag = `${mode}/${dir}`;
     // menu: opens under its button (start edges aligned) and flips above when the button is at the bottom of the screen
@@ -604,7 +605,7 @@ if (want("rtl")) {
         overflow: document.documentElement.scrollWidth - innerWidth,
         boxes: [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().width < 900).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top]; }),
       }), SEL);
-      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${file.replace(/\.html$/, "")}.png`, fullPage: true });
+      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${slug(file)}.png`, fullPage: true });
       await ctx.close();
     }
     const { ltr, rtl } = shapes;

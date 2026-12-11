@@ -270,6 +270,81 @@
    "56f850a83acb"
   ]
  },
+ "templates-board-light-phone": {
+  "width": 390,
+  "height": 2269,
+  "strips": [
+   "d646e8a484d8",
+   "4ba49adf4b58",
+   "dac84f81769b",
+   "2d0ff4d4888b",
+   "c2c3ab0efbcc",
+   "781627f9622b",
+   "e5b0740a3918",
+   "14b69e715ef5",
+   "2fb5e6a52d9f"
+  ]
+ },
+ "templates-dashboard-light-phone": {
+  "width": 390,
+  "height": 1459,
+  "strips": [
+   "b80958e90fcf",
+   "878c51741a91",
+   "f3f9c39d7839",
+   "d2ae2630062e",
+   "c8f75728c6e6",
+   "6ad00ced1af3"
+  ]
+ },
+ "templates-detail-light-phone": {
+  "width": 390,
+  "height": 844,
+  "strips": [
+   "5527057e39cc",
+   "85b37b9e68f4",
+   "4407e3a6b88f",
+   "bfffaa209412"
+  ]
+ },
+ "templates-form-light-phone": {
+  "width": 390,
+  "height": 844,
+  "strips": [
+   "fe55749d24ac",
+   "5ddb0ed5cc71",
+   "b5ea5eaa0ece",
+   "267a97d6f0f2"
+  ]
+ },
+ "templates-states-light-phone": {
+  "width": 390,
+  "height": 2951,
+  "strips": [
+   "38a137a6e8de",
+   "ef4f53af5a73",
+   "fa2e10421e64",
+   "86ba09a9fac2",
+   "b0511d523e39",
+   "67bb66e96145",
+   "23b88596eb31",
+   "b925159a294a",
+   "9896345becd2",
+   "3269127102b6",
+   "af598f200004",
+   "617b1cf66f89"
+  ]
+ },
+ "templates-table-light-phone": {
+  "width": 390,
+  "height": 992,
+  "strips": [
+   "e772d5f3039f",
+   "24acc2674fdb",
+   "a96a0eba777b",
+   "e725028c7279"
+  ]
+ },
  "theme-light-phone": {
   "width": 390,
   "height": 3205,
@@ -456,7 +531,7 @@
   "width": 1280,
   "height": 10459,
   "strips": [
-   "9760904a4de7",
+   "431bc3f935f3",
    "222c991f5fdd",
    "5e30d5a87cec",
    "3a55d539f5b7",
@@ -497,6 +572,72 @@
    "f682df786f0a",
    "3f65bfa571c6",
    "0f2a94204fc5"
+  ]
+ },
+ "templates-board-light-desktop": {
+  "width": 1280,
+  "height": 1477,
+  "strips": [
+   "abb06d0c0f58",
+   "a1a273d48ca4",
+   "32451a97527e",
+   "baf9dd1e6bda",
+   "f4677d664b8a",
+   "680f6a7e57b0"
+  ]
+ },
+ "templates-dashboard-light-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "b7679652d961",
+   "609023eba151",
+   "708d9361ab81",
+   "5410bfc021b4"
+  ]
+ },
+ "templates-detail-light-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "c3c7c361c788",
+   "83dca6602737",
+   "0ea632fe11d2",
+   "8c4e70d8f3ee"
+  ]
+ },
+ "templates-form-light-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "6d31ec223054",
+   "f1a0502fa38d",
+   "44798a0da308",
+   "8c4e70d8f3ee"
+  ]
+ },
+ "templates-states-light-desktop": {
+  "width": 1280,
+  "height": 1951,
+  "strips": [
+   "406fcedaa923",
+   "87400fc759ab",
+   "9f12313174c5",
+   "ef95020b8124",
+   "0ea79fc85a68",
+   "856d092eda0a",
+   "0ed3f27c0501",
+   "55b348e85bb8"
+  ]
+ },
+ "templates-table-light-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "f7388473bcfe",
+   "a3b852c1d14e",
+   "b113ec9e61de",
+   "8c4e70d8f3ee"
   ]
  },
  "theme-light-desktop": {
@@ -783,6 +924,81 @@
    "ce07334df34b"
   ]
  },
+ "templates-board-dark-phone": {
+  "width": 390,
+  "height": 2269,
+  "strips": [
+   "f904e8494dfc",
+   "c722fa606bb8",
+   "0391e14c539f",
+   "877c83139853",
+   "e8fe1b069ddf",
+   "8f56f236f898",
+   "be20baaa4f15",
+   "4a7ef3cc7734",
+   "9f4ded4c7a83"
+  ]
+ },
+ "templates-dashboard-dark-phone": {
+  "width": 390,
+  "height": 1459,
+  "strips": [
+   "eaf3645cd236",
+   "2e2eff5c3c06",
+   "03af1fd94707",
+   "75cf1dbc2893",
+   "e9d993c72003",
+   "7f20a64aa723"
+  ]
+ },
+ "templates-detail-dark-phone": {
+  "width": 390,
+  "height": 844,
+  "strips": [
+   "b164deb3b54a",
+   "f99681d158d5",
+   "c2d49a325b65",
+   "b05e3922853f"
+  ]
+ },
+ "templates-form-dark-phone": {
+  "width": 390,
+  "height": 844,
+  "strips": [
+   "d55fab907167",
+   "8fff5c4095ee",
+   "7c26565b91dd",
+   "02f7342ff4a4"
+  ]
+ },
+ "templates-states-dark-phone": {
+  "width": 390,
+  "height": 2951,
+  "strips": [
+   "700bf5f32b91",
+   "4c28cf75d5c9",
+   "ac2613270a84",
+   "f0f60127c262",
+   "d079cfa7c630",
+   "411e31919d99",
+   "f7c11acce0a1",
+   "a86d2988b8a5",
+   "f9ea1ee56c15",
+   "6693f9da3a57",
+   "33279eec3f07",
+   "8d14c9c528cc"
+  ]
+ },
+ "templates-table-dark-phone": {
+  "width": 390,
+  "height": 992,
+  "strips": [
+   "4992b69cfed6",
+   "adaa34e22313",
+   "c5421df72f2d",
+   "f69803c39ef8"
+  ]
+ },
  "theme-dark-phone": {
   "width": 390,
   "height": 3205,
@@ -969,7 +1185,7 @@
   "width": 1280,
   "height": 10459,
   "strips": [
-   "36d90cf514de",
+   "fd9b7a74ff06",
    "1dd8a2c0aa28",
    "edcf56ad2f46",
    "adec6077d7a3",
@@ -1010,6 +1226,72 @@
    "14671bbde20e",
    "739e2056434e",
    "af73dfdae3ea"
+  ]
+ },
+ "templates-board-dark-desktop": {
+  "width": 1280,
+  "height": 1477,
+  "strips": [
+   "56614e4e1131",
+   "2dc97fc2d604",
+   "cc6a09dd92bd",
+   "874038df7a7b",
+   "3fcb85920705",
+   "aaf8b2cd8c68"
+  ]
+ },
+ "templates-dashboard-dark-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "61308e172beb",
+   "fbe8826f7fcb",
+   "b786260d421a",
+   "49593355fc43"
+  ]
+ },
+ "templates-detail-dark-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "d2b47f44b306",
+   "1912637f1440",
+   "6b6dc8333c48",
+   "933d62ad3197"
+  ]
+ },
+ "templates-form-dark-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "3514059d2c8b",
+   "dbbf3cad1c69",
+   "c1fe9f3f112b",
+   "933d62ad3197"
+  ]
+ },
+ "templates-states-dark-desktop": {
+  "width": 1280,
+  "height": 1951,
+  "strips": [
+   "5d3350b0d6c6",
+   "fde75352398e",
+   "69f48e53694c",
+   "c13259c3d5ca",
+   "e34d46e3a33c",
+   "4a358c659c1d",
+   "095316721537",
+   "717647e5dc56"
+  ]
+ },
+ "templates-table-dark-desktop": {
+  "width": 1280,
+  "height": 900,
+  "strips": [
+   "ccf597f78888",
+   "3fff11a07980",
+   "b08ecf99d65f",
+   "933d62ad3197"
   ]
  },
  "theme-dark-desktop": {

@@ -510,16 +510,24 @@ g.bvToast = bvToast;
 g.bvBanner = bvBanner;
 
 // ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----
-// Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the browser's own, or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.
+// Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the kit's own (see MSG below), or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.
 // Texts: data-summary-title. data-bv-continue on the form adds a "Continue with {n} problems?" button (data-continue-label) that fires bv:continue (cancelable) and then submits without validating.
 const WARN_ICON = [["path", { d: "M12 3L2 20h20zM12 10v5M12 17.5v.1" }]];
 const touched = new WeakSet();
 const skipCheck = new WeakSet();
 let fieldUid = 0;
 const fieldsOf = (/** @type {HTMLFormElement} */ f) => /** @type {any[]} */ ([...f.elements]).filter((c) => c.willValidate && c.type !== "hidden" && !(c.type === "radio" && c.name && f.elements[c.name][0] !== c));
+// Kit messages, never the browser's own text (that follows the browser's language, not the page's). Reword or translate with data attributes:
+// data-error-value-missing|type-mismatch|pattern-mismatch|too-short|too-long|range-underflow|range-overflow|step-mismatch|bad-input on the control (one field) or on the form (every field);
+// data-error on a control says one thing for all its problems. {min} {max} {minlength} {maxlength} are filled from the control.
+const MSG = { valueMissing: "Fill in this field.", typeMismatch: "Enter a valid value.", patternMismatch: "Use the format asked for.", tooShort: "Use at least {minlength} characters.", tooLong: "Use at most {maxlength} characters.", rangeUnderflow: "Use {min} or more.", rangeOverflow: "Use {max} or less.", stepMismatch: "Use a valid value.", badInput: "Enter a valid value." };
+const TYPE_MSG = { email: "Enter an email address, like name@example.com.", url: "Enter a web address, like https://example.com.", number: "Enter a number." };
 const fieldMsg = (/** @type {any} */ c) => {
-  for (const k in c.validity) if (c.validity[k] && k !== "valid" && c.dataset[`error${k[0].toUpperCase()}${k.slice(1)}`]) return c.dataset[`error${k[0].toUpperCase()}${k.slice(1)}`];
-  return c.dataset.error || c.validationMessage;
+  if (c.validity.customError) return c.validationMessage; // setCustomValidity: the app's own words
+  let k = "valueMissing"; for (const x in c.validity) if (x !== "valid" && c.validity[x]) { k = x; break; }
+  const a = `error${k[0].toUpperCase()}${k.slice(1)}`;
+  const m = c.dataset[a] || c.dataset.error || c.form?.dataset[a] || (k === "typeMismatch" && /** @type {Record<string, string>} */ (TYPE_MSG)[c.type]) || /** @type {Record<string, string>} */ (MSG)[k] || "Check this field.";
+  return m.replace(/\{(\w+)\}/g, (/** @type {string} */ _, /** @type {string} */ n) => c.getAttribute(n) ?? "");
 };
 const labelText = (/** @type {any} */ c) => {
   const l = c.labels?.[0]; if (!l) return c.getAttribute("aria-label") || c.name || "";

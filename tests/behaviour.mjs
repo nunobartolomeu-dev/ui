@@ -32,7 +32,7 @@ async function newPage(url, viewport = { width: 1000, height: 900 }) {
   page.on("pageerror", (e) => { errors.push(e.message); check(false, `${url} page error: ${e.message}`); });
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(RECORDER);
-  await page.goto(BASE + url, { waitUntil: "networkidle" });
+  await page.goto(BASE + url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, errors };
 }
@@ -343,7 +343,7 @@ async function formsIdentity() {
   check(pv.bg === "rgb(255, 255, 255)" && pv.border === "1px" && pv.h >= 40, `provider button: light theme fill #fff, 1px stroke, >= 40px tall (${pv.bg} ${pv.border} ${Math.round(pv.h)}px)`);
   await ctx.close();
   const dark = await browser.newContext({ viewport: { width: 1000, height: 900 }, colorScheme: "dark" }); const dp = await dark.newPage();
-  await dp.goto(`${BASE}templates.html`, { waitUntil: "networkidle" });
+  await dp.goto(`${BASE}templates.html`, { waitUntil: "load" });
   check(await dp.evaluate(() => getComputedStyle(document.querySelector("[data-bv-provider=google]")).backgroundColor) === "rgb(19, 19, 20)", "provider button: dark theme fill #131314");
   await dark.close();
 
@@ -465,7 +465,7 @@ async function shots() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
-    await page.goto(`${BASE}data.html`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}data.html`, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
@@ -482,12 +482,74 @@ async function shots() {
   }
 }
 
+// ---- templates (#454): every template page renders from bv-mock, has no page or console errors, no sideways scroll on a phone, and each button on it can be clicked ----
+const TEMPLATES = ["dashboard", "table", "board", "form", "detail", "states"];
+async function templates() {
+  for (const name of TEMPLATES) {
+    const { ctx, page, errors } = await newPage(`templates/${name}.html`, { width: 1000, height: 900 });
+    await page.waitForFunction(() => !document.querySelector("main [data-bv-state='loading']") || document.title.startsWith("States"), null, { timeout: 5000 }).catch(() => {});
+    const seen = await page.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), kids: document.querySelector("main")?.querySelectorAll("*").length, loading: document.querySelectorAll("main [data-bv-state='loading']").length, error: document.querySelectorAll("main [data-bv-state='error']").length }));
+    check(!!seen.h1 && seen.kids > 10 && (name === "states" || (seen.error === 0 && seen.loading === 0)), `template ${name}: renders from bv-mock (${seen.kids} elements, ${seen.loading} still loading, ${seen.error} errors)`);
+    if (name === "table") { await page.locator(".bv-datatable__check input").nth(1).check(); await page.locator(".bv-datatable__check input").nth(2).check(); }
+    // every enabled, visible button can be clicked (re-queried each time: a click may re-render)
+    let clicked = 0; const bad = [];
+    for (let i = 0; i < 80; i++) {
+      const btn = page.locator("button:visible:not([disabled]):not([data-bv-state=loading] *)").nth(i);
+      if (!(await btn.count())) break;
+      const label = (await btn.textContent().catch(() => ""))?.trim() || (await btn.getAttribute("aria-label").catch(() => "")) || `#${i}`;
+      try { await btn.click({ timeout: 3000 }); clicked++; } catch { bad.push(label); }
+      await page.keyboard.press("Escape");
+    }
+    check(!bad.length && clicked >= 2, `template ${name}: ${clicked} buttons clicked${bad.length ? `, not clickable: ${bad.join(", ")}` : ""}`);
+    const real = errors.filter((e) => !/Viewport argument key/.test(e));
+    check(real.length === 0, `template ${name}: no page or console errors${real[0] ? ` (${real[0]})` : ""}`);
+    await ctx.close();
+    const ph = await newPage(`templates/${name}.html`, { width: 390, height: 844 });
+    await sleep(300);
+    const wide = await ph.page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    check(wide[0] <= wide[1], `template ${name} at phone width: no sideways page scroll (${wide[0]} <= ${wide[1]})`);
+    await ph.ctx.close();
+  }
+  // language: ?lang=pt renders the page in Portuguese from the same data
+  { const { ctx, page } = await newPage("templates/dashboard.html?lang=pt"); await sleep(300);
+    const t = await page.evaluate(() => ({ lang: document.documentElement.lang, h: document.getElementById("headline").textContent, nav: document.querySelector(".bv-app__nav-item span").textContent }));
+    check(t.lang === "pt" && /receita/i.test(t.h) && t.nav === "Painel", `template: ?lang=pt renders Portuguese (${t.nav}, ${t.h.slice(0, 30)})`);
+    await ctx.close(); }
+  // form template (#495): the kit's own messages, and no "Saved." while errors show
+  { const { ctx, page } = await newPage("templates/form.html");
+    const out = page.locator("#out"); const sum = page.locator("#recipe-form > .bv-error-summary");
+    await page.locator("#primary").click();
+    check(await sum.isVisible() && (await out.textContent()) === "", "form template: submit with problems shows the summary and no 'Saved.'");
+    check(/Give the recipe a title\./.test(await page.locator("#f-title-err").textContent()) && !/Please|Fill out/.test(await page.locator("#f-serves-err").textContent()), "form template: kit messages, not the browser's");
+    await page.locator("#f-title").fill("Soup"); await page.locator("#f-email").fill("rita@example.com"); await page.locator("#f-serves").fill("4"); await page.locator("[name=terms]").check();
+    await page.locator("#primary").click();
+    check(/^Saved\.$/.test(await out.textContent()) && await sum.isHidden(), "form template: a valid submit says Saved.");
+    await page.locator("#f-title").fill(""); await page.locator("#primary").click();
+    check(await sum.isVisible() && (await out.textContent()) === "", "form template: Saved. is cleared when the next submit has problems");
+    await ctx.close(); }
+}
+
+// Screenshots of every page template (shots mode): phone + desktop, light + dark, full page -> /out/template-<name>-<scheme>-<size>.png
+async function shotsTemplates() {
+  for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
+    const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
+    const page = await ctx.newPage();
+    for (const name of TEMPLATES) {
+      await page.goto(`${BASE}templates/${name}.html`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+      await page.screenshot({ path: `/out/template-${name}-${scheme}-${size}.png`, fullPage: true });
+    }
+    await ctx.close();
+  }
+}
+
 // Screenshots of the forms, cues and identity sections (same shots mode): phone + desktop, light + dark -> /out/forms-identity-<name>-<scheme>-<size>.png
 async function shotsFormsIdentity() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
-    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
+    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
     await open("templates.html");
     await shot("provider-button", "#auth .doc-screen >> nth=0");
@@ -511,8 +573,8 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); }
-  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); }
+  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }
