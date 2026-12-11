@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Form field, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="../v1/bv.js"></script>
+  <script src="../v1/bv-data.js" defer></script>
+  <link rel="stylesheet" href="../v1/bv.css">
+  <link rel="stylesheet" href="doc.css">
+</head>
+<body>
+  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
+  <main class="bv-container bv-stack bv-gap-3 doc-ref">
+    <h1>Form field</h1>
+    <p>Label + control + hint + error as one <code>bv-field</code>. Inputs, checkboxes (<code>bv-check</code>), switches, radio/checkbox cards (<code>bv-choice</code>), number stepper and progress bars. <code>bv-error-summary</code> lists the invalid fields on submit.</p>
+    <h2>When</h2><p>Any data entry. Validation runs on submit and on blur from native constraints (<code>required</code>, <code>type</code>, <code>pattern</code>).</p>
+    <h2>Example</h2>
+    <div class="bv-card doc-live"><div class="bv-field"><label for="n">Name</label><input class="bv-input" id="n" required autocomplete="name"><span class="bv-hint">As on your card.</span></div>
+<label class="bv-check"><input type="checkbox"> I agree</label>
+<label><input class="bv-switch" type="checkbox" role="switch"> Notifications</label></div>
+    <pre class="bv-code"><code>&lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;n&quot;&gt;Name&lt;/label&gt;&lt;input class=&quot;bv-input&quot; id=&quot;n&quot; required autocomplete=&quot;name&quot;&gt;&lt;span class=&quot;bv-hint&quot;&gt;As on your card.&lt;/span&gt;&lt;/div&gt;
+&lt;label class=&quot;bv-check&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; I agree&lt;/label&gt;
+&lt;label&gt;&lt;input class=&quot;bv-switch&quot; type=&quot;checkbox&quot; role=&quot;switch&quot;&gt; Notifications&lt;/label&gt;</code></pre>
+    <h2>Classes</h2><p><code>bv-field</code> <code>bv-input</code> <code>bv-input-group</code> <code>bv-label</code> <code>bv-hint</code> <code>bv-error-text</code> <code>bv-error-summary</code> <code>bv-form-row</code> <code>bv-check</code> <code>bv-switch</code> <code>bv-choice</code> <code>bv-choices</code> <code>bv-stepper</code> <code>bv-progress</code></p>
+    <h2>Parts and modifiers</h2><p><code>bv-choice__hint</code> <code>bv-choice__text</code> <code>bv-choice__title</code> <code>bv-error-summary__list</code> <code>bv-error-summary__title</code> <code>bv-field--error</code> <code>bv-progress--sm</code></p>
+    <h2>Tokens</h2><p><code>--bv-switch-knob</code> <code>--bv-switch-knob-on</code> <code>--bv-switch-on</code> <code>--bv-switch-track</code> <code>--bv-switch-track-hover</code></p>
+    <h2>Events</h2><ul><li>bv:invalid (form; detail.count, detail.fields)</li><li>bv:change (switch, stepper; detail.kind, value)</li></ul>
+    <h2>Accessibility</h2><p>Visible <code>&lt;label for&gt;</code>; errors set <code>aria-invalid</code> and <code>aria-describedby</code> to the <code>bv-error-text</code>; the error summary takes focus on a failed submit. Switches use <code>role=&quot;switch&quot;</code>.</p>
+    <div class="doc-dd"><div><h2>Do</h2><ul><li>Native validation attributes</li><li>Hint text before the error appears</li></ul></div><div><h2>Don't</h2><ul><li>Placeholder as the label</li><li>Red border without text</li></ul></div></div>
+    <p>Demo: <a href="../templates.html">templates.html</a></p>
+    <nav class="bv-cluster" aria-label="Components"><a href="alert.html">&larr; Alert, banner and toast</a><a href="index.html">All components</a><a href="combo.html">Combobox &rarr;</a></nav>
+  </main>
+</body>
+</html>

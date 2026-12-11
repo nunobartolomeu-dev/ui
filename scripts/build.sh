@@ -28,3 +28,5 @@ done
 scripts/node.sh node scripts/gen-compose-tokens.mjs
 # README token table: src/tokens.css -> README.md (between the tokens:start/end markers; commit the output)
 scripts/node.sh node scripts/gen-token-docs.mjs
+# Component reference pages: docs/components.mjs + src/*.css -> site/components/*.html (fails when a .bv-* class has no entry)
+scripts/node.sh node scripts/gen-components.mjs
