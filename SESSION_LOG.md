@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-10 · Kit v1 behaviour chunk (#440 #441 #442 #443)
+- **What:** `src/bv.js` is now the one source (ES module, JSDoc types, `tsc --checkJs`), built by `scripts/build-js.sh` into `v1/bv.js` (classic), `v1/bv.mjs` and `v1/bv.d.ts`. MutationObserver auto-wiring (`wire()`, each element once), tabs moved from the demo page into bv.js, `bv:*` event API (README table), div progress bar sized by `data-value`, strict-CSP page `site/csp/`, React + SvelteKit examples (`examples/`, `scripts/examples.sh`). Gates: `scripts/gate-browser.sh behaviour|examples` (`tests/behaviour.mjs`, `tests/examples.mjs`), both run by check-local.
+- **Why:** plan tasks #440-#443 of the v1 behaviour group; apps in SvelteKit/React and under strict CSP need late wiring, events and no inline styles.
+- **Open:** examples pin `@sveltejs/kit` 2.x (kit 3 needs TypeScript 7.1, not released); its 4 advisories are ignored in `osv-scanner.toml` until 2027-02-03. bv.js gzip grew 8848 -> ~9.7 KB (tabs, events, wiring).
+
 ## 2026-12-09 · UI kit rollout across extensions, ColorPicker download restored  _(session 9810a106)_
 - **Asked:** Restore the ColorPicker download on bonavulpes.com for testing, then move each extension's UI onto the shared UI kit, checking every element against the kit.
 - **Decided:**
