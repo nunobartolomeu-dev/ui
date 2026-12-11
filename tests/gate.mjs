@@ -24,12 +24,18 @@ let browser;
 let fails = 0;
 const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${engine === "chromium" ? "" : `[${engine}] `}${msg}`); };
 
+// The release version (site/version.json) changes on every release and would change the pixels around #ver: every context serves
+// a fixed one, so a release never moves the baselines (the mask in visualMode hides the text itself).
+const fixVersion = (ctx) => ctx.route("**/version.json", (r) => r.fulfill({ json: { version: "0.0.0" } }));
+
 async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport, reducedMotion: "reduce", deviceScaleFactor: 1 });
+  await fixVersion(ctx);
   // offline on purpose: fonts.html pulls Google Fonts, whose arrival time changed pixels from run to run (#477)
   await ctx.route((u) => /^https?:$/.test(u.protocol) && u.origin !== new URL(BASE).origin, (r) => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${url} page error: ${e.message}`));
+  await page.clock.setFixedTime(new Date("2026-12-11T12:00:00Z")); // Date is fixed: data.html's relative times ("3 days ago") and [data-bv-year] must not drift with the calendar
   await page.goto(BASE + url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page };
@@ -379,6 +385,7 @@ async function perfMode() {
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
   for (const scheme of ["light"]) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) { // layout does not depend on the scheme (#481)
     const ctx = await browser.newContext({ colorScheme: scheme, viewport: vp, deviceScaleFactor: 1 });
+    await fixVersion(ctx);
     const page = await ctx.newPage();
     await page.addInitScript(() => {
       window.__cls = 0; window.__src = [];
@@ -432,6 +439,7 @@ if (want("layers")) {
 // ---- forced colors (Windows high contrast): selected / checked / disabled / focus stay distinguishable, borders stay ----
 if (want("forced")) {
   const ctx = await browser.newContext({ forcedColors: "active", viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await fixVersion(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `forced page error: ${e.message}`));
   await page.goto(`${BASE}index.html`, { waitUntil: "networkidle" });
@@ -474,6 +482,7 @@ if (want("anchor")) {
   const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
   for (const mode of ["native", "fallback"]) for (const dir of ["ltr", "rtl"]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 }, reducedMotion: "reduce" });
+    await fixVersion(ctx);
     // the fallback run pretends the browser has no anchor positioning, so bv.js does the placement
     if (mode === "fallback") await ctx.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => (/position-area|anchor-scope/.test(String(a[0])) ? false : s(...a)); });
     const page = await ctx.newPage();
