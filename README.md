@@ -12,6 +12,9 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
+Every built kit file starts with `/* Bona Vulpes UI <version> <file> */`; `vendor.sh` also writes `bv.version` (version + sha256 per file) and `app-conventions.py` next to the copy; `kit-audit.py` reports how far behind a vendored copy is.
+
+**Conventions test (one line in an app's `scripts/check.sh`):** `python3 -I <vendor-dir>/app-conventions.py .` prints one `file:line: rule: message` per problem and exits 1 when: a vendored kit file was edited (hash vs `bv.version`), markup or app JS has `style=` / `on*=`, app CSS has a literal colour outside a `--custom-property` or restyles a `.bv-*` class, or an `<img>` has no `alt`. A deliberate exception: `bv-conventions-ok` in a comment on that line.
 - `bv.js` also does toggle groups (`data-bv-toggle` / `data-bv-single`), dismissible banners/alerts (`.bv-close`) and `bvToast(msg, {title, type, timeout})`.
 
 - Classes are `bv-*` (`.bv-btn.bv-btn--primary`), tokens `--bv-*`; bare elements (headings, links, inputs, tables) are styled too.
@@ -56,6 +59,27 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 
 ## Compose Multiplatform
 `compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
+
+Data parts (`BvDataParts.kt`): `BvStat` (label, value, delta with trend glyph, judgement, verdict), `BvTag` (plain, demo, AI), the four states `BvLoadingState` / `BvEmpty` / `BvErrorState` / `BvNoAccessState`, `BvReadOnlyNote`, `BvSkeleton`. `scripts/compose-preview.sh` renders `components`, `parts`, `games` and `data` sheets (light + dark).
+
+**Parity table** (web part -> Compose twin; "planned" = wanted, not built; "web-only" = no native equivalent intended, the platform has its own):
+
+| Web part | Compose | | Web part | Compose |
+|---|---|---|---|---|
+| Button (`bv-btn`) | twin `BvButton` | | Menu, popup | web-only (use the platform menu) |
+| Card, surface | twin `BvCard` | | Dialog | web-only (system dialog); sheet: twin `BvSheet` |
+| Badge | twin `BvBadge` | | Disclosure, carousel | planned |
+| Tag, demo/AI cues | twin `BvTag` | | Tabs, segmented, group | planned (`BvSeg`, needed by bicharada) |
+| Alert, banner, toast | planned | | Combobox | web-only (use the platform picker) |
+| Field, input, hint | planned | | List, table, data table | planned (list row: `BvSettingRow`); data table web-only |
+| Switch | twin `BvSwitch` | | Stat card (`bv-stat`) | twin `BvStat` |
+| Slider | twin `BvSlider` | | Spark, charts | planned |
+| Choice (radio/check card) | twin `BvChoice` | | Four states | twin `BvLoadingState`, `BvEmpty`, `BvErrorState`, `BvNoAccessState`, `BvReadOnlyNote` |
+| Stepper | twin `BvStepper` | | Avatar, rank, podium | twin `BvAvatar`, `BvRankRow`, `BvPodium` |
+| Settings rows | twin `BvSettingsGroup`, `BvSettingRow` | | Language picker, flag | twin `BvLanguagePicker`, `BvFlag` |
+| Page head, empty, error text, divider | twin `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider` | | App shell, toolbar, window | web-only (the app's own navigation) |
+| Chat, seats, lobby, profile, notif | planned | | Layout and text helpers, utilities | web-only (Compose layouts) |
+
 
 ## Theming
 Every colour and style choice is a token. An app overrides them on `:root` **after** `bv.css` (unlayered CSS beats the kit's layers); everything else derives from them, so overriding only `--bv-accent` already re-colours buttons, focus rings, tabs, sliders, bullets, selections and the soft tints. 
@@ -316,6 +340,13 @@ All by attributes, wired by bv.js (also for markup added later), no inline style
 - **Honest-data cues:** `bv-tag bv-tag--demo` ("Demo" next to a title, dashed), `bv-demo` (dashed block, `data-label` writes the word on the outline), `bv-tag bv-tag--ai`, and the source pill `<span class="bv-source" data-source="Billing API" data-time="2026-12-11T10:00Z" [data-state="live|stale|broken"] [data-stale-after="60"]>`: bv.js writes the word (Live / Stale / Broken, `data-label-live|stale|broken` translate), the kit tooltip "source . 5 minutes ago" (hover and keyboard focus) and screen-reader text. Without `data-state`, a `data-time` older than `data-stale-after` minutes is stale.
 - **Identity:** `[data-bv-slot="name|email|avatar|app|env"]` elements are filled by `bvIdentity(data, { adapter })` (`window.bvIdentity`, `import { bvIdentity }`). Adapters turn the source's own JSON into one shape: `"me"` (`/api/me`: `name`, `email`, `avatar`/`avatar_url`/`picture`, `app`, `env`), `"supabase"` (the session object the app already has; no SDK in the kit), `"cf-access"` (Cloudflare Access `/cdn-cgi/access/get-identity`). `bvIdentity(null)` = signed out, `bvIdentity({ state: "noaccess" | "error" })` sets that state. Elements marked `data-bv-identity-gate` get `data-bv-state` (the four states plus the new `signedout`, with `data-signedout-title|text|action`, `data-noaccess-who`...) until someone is signed in; slots without data show their authored placeholder. `<div data-bv-identity="/api/me" [data-bv-identity-adapter]>` fetches and applies it (401 = signed out, 403 = no access). The **env slot** (`<span class="bv-badge" data-bv-slot="env" hidden>`) shows the environment name on anything but prod: `data-env` on the slot, else `env` from the data, else the host (`bvHostEnv`: localhost and `dev.`/`staging.`/`test.`/`preview.` name parts; every other host is prod).
 - **Provider sign-in:** `<button class="bv-provider" data-bv-provider="google" [data-intent="signin|signup|continue"]>` follows Google's branding rules (standard-colour G unchanged, light fill in light pages and dark fill in dark ones, 1px stroke, 12/10/12 padding, text "Sign in with / Sign up with / Continue with Google"; write your own text inside to translate it). The kit only draws the button (the flow, GIS popup/code, is the app's). Colours are the `--bv-provider-*` tokens. Google Sans is not self-hosted: the font falls back to Roboto / the body font.
+
+## Versioning promise
+`Massive.Major.Minor`, read as semver `major.minor.patch`: **Minor** = fixes, no change to markup or tokens an app relies on. **Major** = new parts, new tokens/attributes/events, and deprecations; never removes anything. **Massive** (the owner's call) = may remove or rename: it is the only bump that can break an app, and ships with a `docs/MIGRATION.md` section. Class names, `data-bv-*` attributes, `--bv-*` tokens and `bv:*` events are the public contract; internal DOM that bv.js builds is not.
+**Deprecations warn one minor before removal:** a deprecated class logs `bv: .bv-old is deprecated: use bv-new; removed in X.Y.Z` once per page in the console (registry: `DEPRECATED` in `src/bv.js`) for at least one minor release before it goes. Old token names stay as aliases until the next Massive. Upgrading 0.x to 1.0: [docs/MIGRATION.md](docs/MIGRATION.md).
+
+## Component reference (`site/components/`)
+One generated page per component (what, when, example + snippet, classes, parts and modifiers, tokens, events, accessibility, do/don't). Edit `docs/components.mjs` (one entry per component, listing the `.bv-*` classes it owns); `scripts/gen-components.mjs` (run by `scripts/build.sh`) writes the pages and **fails the build when a `.bv-*` class in `src/*.css` has no entry**.
 
 ## Build
 `scripts/build.sh` bundles `src/*.css` + Open Props (sizes, easings, borders; unused tokens pruned) into `site/v1/bv.css` with lightningcss in Docker. Commit the output. `scripts/check.sh` before committing. Interactive states (hover, click, focus, open select, toast, banner; light + dark, with assertions): `scripts/states.sh [out-dir]` (Playwright in Docker, default `~/.cache/review/ui5`). Review shots: `FULL=1 SCHEME=dark PORT=8796 ~/personal/scripts/shoot.sh site ~/.cache/review/ui`.

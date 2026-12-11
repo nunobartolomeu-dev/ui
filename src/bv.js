@@ -686,6 +686,10 @@ const once = (/** @type {string} */ kind, /** @type {Element} */ el) => {
 /** Size a div progress bar: data-value="62" -> --value: 62% (no inline style needed, so a strict CSP stays possible). */
 const sizeBar = (/** @type {HTMLElement} */ el) => el.style.setProperty("--value", `${Math.min(100, Math.max(0, Number.parseFloat(el.dataset.value) || 0))}%`);
 const BARS = ".bv-progress[data-value]:not(progress)";
+/** Deprecated kit classes: `"bv-old": "use bv-new; removed in 1.2.0"`. A class stays here (warning once in the console) for one minor release before it is removed; see README "Versioning". */
+/** @type {Record<string, string>} */
+const DEPRECATED = {};
+const warned = new Set();
 /** @type {{ kind: string, sel: string, fn: (el: HTMLElement) => void }[]} */
 const exts = [];
 /** @type {((r: MutationRecord, t: HTMLElement) => boolean)[]} */
@@ -705,6 +709,7 @@ export function wire(/** @type {ParentNode} */ scope = document) {
     const all = /** @type {HTMLElement[]} */ ([...(/** @type {Element} */ (scope).matches?.(sel) ? [scope] : []), ...scope.querySelectorAll(sel)]);
     for (const el of all) if (once(kind, el)) { fn(el); n++; }
   };
+  for (const c in DEPRECATED) if (!warned.has(c) && /** @type {Element} */ (scope).querySelector?.(`.${c}`)) { warned.add(c); console.warn(`bv: .${c} is deprecated: ${DEPRECATED[c]}`); }
   each("themeswitch", "[data-bv-theme-switch]:empty", (el) => {
     const d = el.dataset;
     bvThemeSwitch(el, { label: d.label || "Theme", iconsOnly: "iconsOnly" in d, labels: { system: d.labelSystem, light: d.labelLight, dark: d.labelDark } });

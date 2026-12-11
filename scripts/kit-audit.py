@@ -44,6 +44,14 @@ SEL_RE = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
 COLOUR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(")
 
 
+KIT_VERSION = (KIT.parent.parent / "VERSION").read_text().strip() if (KIT.parent.parent / "VERSION").exists() else "?"
+
+
+def behind(ver: str) -> str:
+    a, b = [tuple(int(x) for x in v.split(".")) for v in (ver, KIT_VERSION)]
+    return "behind by " + (f"{b[0] - a[0]} massive" if b[0] != a[0] else f"{b[1] - a[1]} major" if b[1] != a[1] else f"{b[2] - a[2]} minor")
+
+
 def files(root: Path):
     for p in root.rglob("*"):
         if p.is_file() and not SKIP.search("/" + str(p.relative_to(root))) and p.suffix in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT | {".kt"}:
@@ -70,7 +78,17 @@ def audit(root: Path):
         if str(p).startswith(str(KIT)) or re.search(r"node_modules|/\.claude/|/\.output/|/installed/|/android/|/_app/", str(p)):
             continue
         same = hashlib.sha256(p.read_bytes()).hexdigest() == kit_css
-        r["vendored"].append(f"{p.relative_to(root)}: {'current' if same else 'OUT OF DATE vs ui/site/v1/bv.css'}")
+        ver = (re.search(r"Bona Vulpes UI (\d+\.\d+\.\d+)", p.read_text(errors="ignore")[:200]) or [None, None])[1]
+        rec = p.parent / "bv.version"
+        if rec.exists():
+            ver = ver or rec.read_text().split()[1]
+        if same:
+            state = f"current ({KIT_VERSION})"
+        elif ver:
+            state = f"OUT OF DATE: {ver}, kit is {KIT_VERSION} ({behind(ver)})"
+        else:
+            state = "OUT OF DATE vs ui/site/v1/bv.css (no version stamp: pre-0.8 copy)"
+        r["vendored"].append(f"{p.relative_to(root)}: {state}")
     for p in files(root):
         rel = p.relative_to(root)
         try:

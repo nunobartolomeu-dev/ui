@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menu and popup, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="../v1/bv.js"></script>
+  <script src="../v1/bv-data.js" defer></script>
+  <link rel="stylesheet" href="../v1/bv.css">
+  <link rel="stylesheet" href="doc.css">
+</head>
+<body>
+  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
+  <main class="bv-container bv-stack bv-gap-3 doc-ref">
+    <h1>Menu and popup</h1>
+    <p><code>bv-menu</code>: popover action list anchored to its button (<code>popover role=&quot;menu&quot;</code>). <code>bv-popup</code>: the framed extension/widget panel.</p>
+    <h2>When</h2><p>Secondary actions behind a kebab or an account button.</p>
+    <h2>Example</h2>
+    <div class="bv-card doc-live"><button class="bv-btn" type="button" popovertarget="m">Actions</button>
+<div class="bv-menu" id="m" popover role="menu"><button role="menuitem" data-value="edit">Edit</button><button role="menuitem" class="bv-menu__danger" data-value="del">Delete</button></div></div>
+    <pre class="bv-code"><code>&lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; popovertarget=&quot;m&quot;&gt;Actions&lt;/button&gt;
+&lt;div class=&quot;bv-menu&quot; id=&quot;m&quot; popover role=&quot;menu&quot;&gt;&lt;button role=&quot;menuitem&quot; data-value=&quot;edit&quot;&gt;Edit&lt;/button&gt;&lt;button role=&quot;menuitem&quot; class=&quot;bv-menu__danger&quot; data-value=&quot;del&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;</code></pre>
+    <h2>Classes</h2><p><code>bv-menu</code> <code>bv-popup</code></p>
+    <h2>Parts and modifiers</h2><p><code>bv-menu__danger</code> <code>bv-popup__head</code></p>
+    <h2>Tokens</h2><p><code>--bv-popup-width</code></p>
+    <h2>Events</h2><ul><li>bv:open / bv:close (detail.kind &quot;menu&quot;)</li><li>bv:select (detail.value)</li></ul>
+    <h2>Accessibility</h2><p>Arrow keys, Home/End, type-ahead, Esc; focus returns to the trigger.</p>
+    <div class="doc-dd"><div><h2>Do</h2><ul><li>Destructive item last, <code>bv-menu__danger</code></li></ul></div><div><h2>Don't</h2><ul><li>Menus for primary actions</li></ul></div></div>
+    <p>Demo: <a href="../index.html">index.html</a></p>
+    <nav class="bv-cluster" aria-label="Components"><a href="dialog.html">&larr; Dialog and sheet</a><a href="index.html">All components</a><a href="disclosure.html">Disclosure and carousel &rarr;</a></nav>
+  </main>
+</body>
+</html>

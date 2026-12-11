@@ -9,7 +9,10 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": false,
       "include-component-in-tag": false,
-      "extra-files": [{ "type": "json", "path": "site/version.json", "jsonpath": "$.version" }]
+      "extra-files": [{ "type": "json", "path": "site/version.json", "jsonpath": "$.version" },
+        { "type": "generic", "path": "site/v1/bv.css" }, { "type": "generic", "path": "site/v1/bv-tokens.css" }, { "type": "generic", "path": "site/v1/bv-scoped.css" },
+        { "type": "generic", "path": "site/v1/bv.js" }, { "type": "generic", "path": "site/v1/bv.mjs" },
+        { "type": "generic", "path": "site/v1/bv-data.js" }, { "type": "generic", "path": "site/v1/bv-data.mjs" }]
     }
   }
 }

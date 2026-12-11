@@ -99,6 +99,8 @@ class BvColors(
     val switchTrack: Color,
     val switchTrackHover: Color,
     val switchOn: Color,
+    val switchKnob: Color,
+    val switchKnobOn: Color,
 )
 
 val BvLightColors = BvColors(
@@ -194,6 +196,8 @@ val BvLightColors = BvColors(
     switchTrack = Color(0xFFEAE6DC),
     switchTrackHover = Color(0xFFD4CFC6),
     switchOn = Color(0xFF73DA8C),
+    switchKnob = Color(0xFFFFFEFC),
+    switchKnobOn = Color(0xFFFFFFFE),
 )
 
 val BvDarkColors = BvColors(
@@ -289,6 +293,8 @@ val BvDarkColors = BvColors(
     switchTrack = Color(0xFF3D3E42),
     switchTrackHover = Color(0xFF4D4E50),
     switchOn = Color(0xFF73DA8C),
+    switchKnob = Color(0xFFD1D2D3),
+    switchKnobOn = Color(0xFFE8E8E9),
 )
 
 /** Shape tokens (CSS px/rem to dp, 1rem = 16dp). Overridable per app: pass your own BvShape to BvTheme. */
