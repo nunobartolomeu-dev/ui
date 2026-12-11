@@ -15,7 +15,7 @@
     const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
     return `#${hex2(r)}${hex2(g)}${hex2(b)}`;
   };
-  const luminance = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const luminance = (h) => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
   const num = (n) => String(+n.toFixed(2));
   const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();

@@ -5,6 +5,7 @@
 # Baselines (tests/visual/manifest.json: pixel hashes per 256px strip, ~13KB) are only valid from this image (same Chromium + fonts + rasteriser): never generate them anywhere else.
 set -eu
 cd "$(dirname "$0")/.."
+. scripts/gate-lock.sh
 mkdir -p tests/visual  # created by us, not by Docker (it would be root-owned)
 MODE="${1:-all}"; PORT="${PORT:-8795}"
 ENTRY=gate.mjs; case "$MODE" in behaviour|examples) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
