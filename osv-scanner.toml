@@ -14,3 +14,23 @@ reason = "minimatch via eslint/workbox build tooling: dev only, only sees our ow
 id = "GHSA-3g3m-2fjr-6pw4"
 ignoreUntil = 2027-02-03
 reason = "glob via workbox-build (vite-plugin-pwa): build time only, no untrusted input"
+
+[[IgnoredVulns]]
+id = "GHSA-27mw-82g8-phjj"
+ignoreUntil = 2027-02-03
+reason = "@sveltejs/kit 2.x in examples/sveltekit: dev/build only, the example is prerendered static HTML and never runs the kit server; kit 3 needs TypeScript 7.1 (unreleased)"
+
+[[IgnoredVulns]]
+id = "GHSA-3r8g-jcqq-3p5j"
+ignoreUntil = 2027-02-03
+reason = "@sveltejs/kit 2.x in examples/sveltekit: dev/build only, the example is prerendered static HTML and never runs the kit server; kit 3 needs TypeScript 7.1 (unreleased)"
+
+[[IgnoredVulns]]
+id = "GHSA-6cf5-gc4q-fm3x"
+ignoreUntil = 2027-02-03
+reason = "@sveltejs/kit 2.x in examples/sveltekit: dev/build only, the example is prerendered static HTML and never runs the kit server; kit 3 needs TypeScript 7.1 (unreleased)"
+
+[[IgnoredVulns]]
+id = "GHSA-pfhg-q3qv-9q6r"
+ignoreUntil = 2027-02-03
+reason = "@sveltejs/kit 2.x in examples/sveltekit: dev/build only, the example is prerendered static HTML and never runs the kit server; kit 3 needs TypeScript 7.1 (unreleased)"
