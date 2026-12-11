@@ -22,7 +22,7 @@ done
 # Cache-bust the demo pages: stamp a content hash on bv.css/bv.js links (Cloudflare tells browsers to cache /v1/* for hours).
 for f in bv.css bv.js bv-data.js; do
   h=$(sha256sum "site/v1/$f" | cut -c1-8)
-  sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html
+  sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html site/templates/*.html
 done
 # Compose twin: tokens.css -> compose/src/com/bonavulpes/ui/BvTokens.kt (commit the output)
 scripts/node.sh node scripts/gen-compose-tokens.mjs

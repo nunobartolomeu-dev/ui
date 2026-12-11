@@ -18,7 +18,8 @@ const ENGINES = { chromium, firefox, webkit };
 const BROWSERS = (process.env.BROWSERS || "chromium,firefox,webkit").split(",");
 let engine = "chromium";
 const SCHEMES = ["light", "dark"];
-const PAGES = fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")).sort();
+const PAGES = [...fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")), ...fs.readdirSync("/w/site/templates").filter((f) => f.endsWith(".html")).map((f) => `templates/${f}`)].sort(); // the demo pages + the page templates
+const slug = (file) => file.replace(/\.html$/, "").replace(/\//g, "-");
 const PRESETS = ["", "olive", "mono"]; // only index.html has the preset switcher
 let browser;
 let fails = 0;
@@ -339,7 +340,7 @@ async function visualMode() {
   };
   fs.mkdirSync("/out/baselines", { recursive: true });
   for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
-    const name = `${file.replace(/\.html$/, "")}-${scheme}-${size}`;
+    const name = `${slug(file)}-${scheme}-${size}`;
     const { ctx, page } = await open(scheme, file, vp);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
     await page.mouse.move(0, 0);
@@ -604,7 +605,7 @@ if (want("rtl")) {
         overflow: document.documentElement.scrollWidth - innerWidth,
         boxes: [...document.querySelectorAll(sel)].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().width < 900).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top]; }),
       }), SEL);
-      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${file.replace(/\.html$/, "")}.png`, fullPage: true });
+      if (dir === "rtl") await page.screenshot({ path: `/out/rtl-${slug(file)}.png`, fullPage: true });
       await ctx.close();
     }
     const { ltr, rtl } = shapes;
