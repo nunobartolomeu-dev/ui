@@ -52,16 +52,6 @@
     </header>
     <main class="bv-app__main bv-stack">
       <section class="bv-stack">
-        <h2 class="bv-section-title" data-i18n="s_content">Four states</h2>
-        <div class="bv-grid" id="four">
-          <div class="bv-card" data-bv-state="loading"><div class="bv-stack"><h3>Weekly report</h3><p>Visitors, secrets found and the error rate for the week.</p><button class="bv-btn" type="button">Download</button></div></div>
-          <div class="bv-card" data-bv-state="empty" data-empty-title="No recipes yet" data-empty-text="Add the first one, or import a photo of a handwritten card." data-empty-action="Add recipe"><p>hidden content</p></div>
-          <div class="bv-card" data-bv-state="error" data-error-title="We could not load your recipes" data-error-text="The server did not answer. Your data is safe." data-error-ref="RX-4F2K9"><p>hidden content</p></div>
-          <div class="bv-card" data-bv-state="noaccess" data-noaccess-title="You need the Cook role" data-noaccess-text="This book is shared with cooks only." data-noaccess-who="Ask Rita, the book owner, to add you."><p>hidden content</p></div>
-          <div class="bv-card" data-bv-state="readonly" data-readonly-text="You can view this book, but not edit it." data-readonly-who="Ask Rita for edit access."><div class="bv-field"><label for="ro-name">Title</label><input id="ro-name" value="Caldo verde" data-bv-edit></div></div>
-        </div>
-      </section>
-      <section class="bv-stack">
         <h2 class="bv-section-title" data-i18n="s_buttons">Buttons</h2>
         <div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button">Primary</button><button class="bv-btn" type="button">Default</button><button class="bv-btn bv-btn--ghost" type="button">Ghost</button><button class="bv-btn bv-btn--danger" type="button">Danger</button><button class="bv-btn bv-btn--sm" type="button">Small</button><button class="bv-btn" type="button" disabled>Disabled</button></div>
       </section>
@@ -91,6 +81,16 @@
       <section class="bv-stack">
         <h2 class="bv-section-title" data-i18n="s_cues">Honest-data cues</h2>
         <div class="bv-cluster"><span class="bv-tag bv-tag--demo">Demo</span><span class="bv-tag bv-tag--ai">AI</span><span class="bv-source" data-state="live" data-source="Billing API" data-time="2026-12-11T11:55:00Z"></span><span class="bv-source" data-source="Warehouse export" data-time="2026-12-09T08:00:00Z" data-stale-after="60"></span><span class="bv-source" data-state="broken" data-source="Payments feed" data-time="2026-12-10T22:00:00Z"></span></div>
+      </section>
+      <section class="bv-stack">
+        <h2 class="bv-section-title" data-i18n="s_content">Four states</h2>
+        <div class="bv-grid" id="four">
+          <div class="bv-card" data-bv-state="loading"><div class="bv-stack"><h3>Weekly report</h3><p>Visitors, secrets found and the error rate for the week.</p><button class="bv-btn" type="button">Download</button></div></div>
+          <div class="bv-card" data-bv-state="empty" data-empty-title="No recipes yet" data-empty-text="Add the first one, or import a photo of a handwritten card." data-empty-action="Add recipe"><p>hidden content</p></div>
+          <div class="bv-card" data-bv-state="error" data-error-title="We could not load your recipes" data-error-text="The server did not answer. Your data is safe." data-error-ref="RX-4F2K9"><p>hidden content</p></div>
+          <div class="bv-card" data-bv-state="noaccess" data-noaccess-title="You need the Cook role" data-noaccess-text="This book is shared with cooks only." data-noaccess-who="Ask Rita, the book owner, to add you."><p>hidden content</p></div>
+          <div class="bv-card" data-bv-state="readonly" data-readonly-text="You can view this book, but not edit it." data-readonly-who="Ask Rita for edit access."><div class="bv-field"><label for="ro-name">Title</label><input id="ro-name" value="Caldo verde" data-bv-edit></div></div>
+        </div>
       </section>
     </main>
   </div>

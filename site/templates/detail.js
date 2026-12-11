@@ -18,6 +18,7 @@
     ].join("");
     document.getElementById("timeline").innerHTML = events.map((e) => `<li><div class="bv-notif"><span class="bv-avatar" aria-hidden="true">${m.esc(m.person(e.person).initials)}</span><span class="bv-notif__body"><span class="bv-notif__text"><b>${m.esc(m.person(e.person).name)}</b> ${m.esc(m.t(`ev_${e.what}`))}</span><span class="bv-notif__time" data-bv-format="relative" data-value="${e.at}">${e.at}</span></span></div></li>`).join("");
     delete record.dataset.bvState;
+    window.bvWire();
   } catch {
     record.dataset.bvState = "error";
   }

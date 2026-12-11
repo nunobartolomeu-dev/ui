@@ -12,6 +12,7 @@
       return `<section class="bv-stack" aria-labelledby="lane-${lane}"><h2 class="bv-section-title" id="lane-${lane}">${m.esc(m.t(`lane_${lane}`))} <span class="bv-badge">${mine.length}</span></h2>${cards || `<p class="bv-muted">${m.esc(m.t("empty_lane"))}</p>`}</section>`;
     }).join("");
     delete lanes.dataset.bvState;
+    window.bvWire();
   } catch {
     lanes.dataset.bvState = "error";
   }
