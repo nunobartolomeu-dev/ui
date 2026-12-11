@@ -1,4 +1,37 @@
 {
+ "charts-light-phone": {
+  "width": 390,
+  "height": 6770,
+  "strips": [
+   "db7d234f4324",
+   "7ca6707ee828",
+   "26c8eee671d4",
+   "3ed6bfbe0098",
+   "fea16bff0e81",
+   "fb7ae205151a",
+   "2ecb67f7754d",
+   "f334fc84b635",
+   "b64f7ee07b37",
+   "966f93ff3783",
+   "2a41582e3526",
+   "b9afefc18341",
+   "f7b6e88f61d1",
+   "119eb43f1793",
+   "de7de2bbe257",
+   "61edee1346ec",
+   "7aa8f393ea20",
+   "c1d5f0e149f7",
+   "ee25909a2e18",
+   "5bd36de8a176",
+   "706b60e647f6",
+   "249b003ccb30",
+   "c9212a9f193d",
+   "dc32aee3f883",
+   "ae70bfcc2f10",
+   "7e59bc77e975",
+   "b22b2981bd26"
+  ]
+ },
  "data-light-phone": {
   "width": 390,
   "height": 6804,
@@ -256,6 +289,29 @@
    "f906232f1913"
   ]
  },
+ "charts-light-desktop": {
+  "width": 1280,
+  "height": 4170,
+  "strips": [
+   "c151faeee483",
+   "d956e8a35b19",
+   "d1b784700cf0",
+   "cda1e0c9d264",
+   "288ba5b9d826",
+   "3706711dac50",
+   "c06ba86c04b2",
+   "a897af6ea002",
+   "c7938a7fb2e0",
+   "353bfeec968b",
+   "0c3a5a384652",
+   "e4091f60dbfb",
+   "00e28919e72c",
+   "b60fd186ab78",
+   "2253100e5d5a",
+   "0259779f70a4",
+   "e023442fc78d"
+  ]
+ },
  "data-light-desktop": {
   "width": 1280,
   "height": 4692,
@@ -454,6 +510,39 @@
    "3c395a96116b",
    "5bc25ea6b0f8",
    "6ae74e937633"
+  ]
+ },
+ "charts-dark-phone": {
+  "width": 390,
+  "height": 6770,
+  "strips": [
+   "160a92ebe184",
+   "a91060226752",
+   "e1fa8c4dfd7a",
+   "5847e98f55e1",
+   "773c2e2a9ab7",
+   "aec40068ed32",
+   "4c8e2d098fdb",
+   "781213177506",
+   "f9d510179f5a",
+   "0cc33d5246e9",
+   "5c5514144856",
+   "ecec1e74b2ea",
+   "b51bdf1fdc9b",
+   "1853870fec0c",
+   "d367a40d34e7",
+   "0ce1538cf962",
+   "b16ba38066d5",
+   "729d66ac2102",
+   "9951a7a410e3",
+   "4c5d511a1896",
+   "41fa2a157143",
+   "e6998b4546e9",
+   "506715fa3712",
+   "a03cb8d88c55",
+   "9c2b6287987f",
+   "8b90cc808899",
+   "cc9668f44e2a"
   ]
  },
  "data-dark-phone": {
@@ -711,6 +800,29 @@
    "3f7ed6571ba5",
    "f50c39130581",
    "6e4aa262ca59"
+  ]
+ },
+ "charts-dark-desktop": {
+  "width": 1280,
+  "height": 4170,
+  "strips": [
+   "b61c945b703e",
+   "3475bd96df15",
+   "84246b37553c",
+   "6c4b7ff91ef0",
+   "ebb5df4ff8fb",
+   "722383a65de3",
+   "2c66d98efd3f",
+   "22be7e30e5c9",
+   "2f61ea893670",
+   "9f20ca70f156",
+   "7809d1d15b10",
+   "2fc4b2cb746f",
+   "497f4fb92531",
+   "519645450bfb",
+   "7e057c310b3d",
+   "56fca85582f7",
+   "c3a0394668dc"
   ]
  },
  "data-dark-desktop": {

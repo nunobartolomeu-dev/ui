@@ -84,7 +84,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvFormat,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);
@@ -403,6 +403,63 @@ async function formsIdentity() {
   await s.ctx.close();
 }
 
+// ---- Charts (#449 #450): every type draws from its table, the table is the fallback, limits warn, marks emit bv:select ----
+async function charts() {
+  const { ctx, page } = await newPage("charts.html");
+  const warns = [];
+  page.on("console", (m) => { if (m.type() === "warning") warns.push(m.text()); });
+  const types = await page.evaluate(() => [...document.querySelectorAll("figure.bv-chart")].map((f) => [f.dataset.type, f.querySelectorAll(".bv-chart__svg [class^=bv-chart__]").length, !!f.querySelector("table"), f.querySelector(".bv-chart__svg")?.getAttribute("viewBox")]));
+  const seen = [...new Set(types.map((t) => t[0]))].sort().join();
+  check(seen === "area,bar,donut,funnel,gauge,heat,line,ranked,scatter,spark,waterfall", `charts.html draws every type from a table (${seen})`);
+  check(types.every((t) => t[1] >= 3 && t[2] && t[3]), "every chart has marks, a viewBox and keeps its table");
+  const fb = page.locator("figure.bv-chart").first();
+  const sr = await fb.locator(".bv-chart__table").evaluate((e) => e.getBoundingClientRect().width);
+  check(sr <= 2, `table is visually hidden next to the chart (${sr}px wide) but stays in the DOM for screen readers`);
+  await fb.locator(".bv-chart__toggle").click();
+  check(await fb.getAttribute("data-view") === "table" && await fb.locator(".bv-chart__table table").isVisible() && await fb.locator(".bv-chart__plot").isHidden() && await fb.locator(".bv-chart__toggle").getAttribute("aria-pressed") === "true", "View as table shows the table and hides the chart");
+  await fb.locator(".bv-chart__toggle").click();
+  check(await fb.locator(".bv-chart__plot").isVisible() && await fb.locator(".bv-chart__svg").count() === 1, "View as chart brings the chart back");
+  // click-to-filter
+  const sel = page.locator("figure[data-select]").first();
+  await sel.locator(".bv-chart__pt .bv-chart__hit").first().click();
+  let ev = await page.evaluate(() => window.__ev.filter((e) => e.startsWith("bv:select:chart")));
+  check(ev.length === 1 && ev[0] === "bv:select:chart:Food", `clicking a bar emits bv:select (${ev.join()})`);
+  const pressed = await sel.locator(".bv-chart__pt").first().getAttribute("aria-pressed");
+  check(pressed === "true" && (await page.locator("#chart-log").textContent()).includes("selected: Food"), "the mark is pressed and the event carries the selected labels");
+  await sel.locator(".bv-chart__pt").nth(1).focus();
+  await page.keyboard.press("Enter");
+  ev = await page.evaluate(() => window.__ev.filter((e) => e.startsWith("bv:select:chart")));
+  check(ev.length === 2 && (await page.locator("#chart-log").textContent()).includes("Food, Rent"), "Enter on a focused mark selects it too (button semantics)");
+  await sel.locator(".bv-chart__pt .bv-chart__hit").first().click();
+  check((await page.locator("#chart-log").textContent()).endsWith("selected: Rent"), "clicking a selected mark again unselects it");
+  check(await page.locator("figure[data-highlight] .bv-chart__pt.is-hl").count() >= 1 && await page.locator("figure[data-type=bar] [data-target], figure[data-type=bar] .bv-chart__target").count() > 0, "highlight row and target ticks are drawn");
+  // limits (#449): folded into Other / warned; a time axis is exempt
+  const r = await page.evaluate(() => {
+    const mk = (n) => Array.from({ length: n }, (_, i) => `L${i + 1}`);
+    const div = (id) => { const d = document.createElement("div"); d.id = id; document.body.append(d); return d; };
+    window.bvChart(div("c-donut"), { type: "donut", labels: mk(8), series: [{ name: "v", values: [50, 40, 30, 20, 10, 5, 3, 2] }] });
+    window.bvChart(div("c-bars"), { type: "bar", labels: mk(14), series: [{ name: "v", values: mk(14).map((_, i) => i + 1) }] });
+    window.bvChart(div("c-series"), { type: "line", labels: mk(4), series: mk(6).map((n) => ({ name: n, values: [1, 2, 3, 4] })) });
+    return { slices: document.querySelectorAll("#c-donut .bv-chart__pt").length, last: document.querySelector("#c-donut .bv-chart__legend li:last-child")?.textContent, tableRows: document.querySelectorAll("#c-bars tbody tr").length };
+  });
+  check(r.slices === 5 && r.last.startsWith("Other"), `donut with 8 slices folds into 5 incl. "Other" (${r.last})`);
+  check(warns.some((w) => w.includes("8 slices")) && warns.some((w) => w.includes("14 bars")) && warns.some((w) => w.includes("6 series")), `limits warn in the console (${warns.length} warnings)`);
+  await page.evaluate(() => { for (const id of ["c-donut", "c-bars", "c-series"]) document.getElementById(id).remove(); });
+  await sleep(200);
+  warns.length = 0;
+  await page.evaluate(() => { const d = document.createElement("div"); document.body.append(d); window.bvChart(d, { type: "bar", axis: "time", labels: Array.from({ length: 14 }, (_, i) => `D${i + 1}`), series: [{ name: "v", values: Array.from({ length: 14 }, (_, i) => i + 1) }] }); });
+  await sleep(200);
+  check(warns.length === 0, "a time axis is exempt from the 12-bar limit (no warning)");
+  check(r.tableRows === 14, "bvChart builds the table fallback from labels + series");
+  await ctx.close();
+  // strict CSP page: a chart drawn by the ES module raises no violation
+  const m = await newPage("csp/");
+  await m.page.waitForSelector("figure.bv-chart .bv-chart__svg");
+  const csp = await m.page.evaluate(() => ({ v: window.__csp, marks: document.querySelectorAll("figure.bv-chart .bv-chart__bar").length, inline: document.querySelectorAll("figure.bv-chart [style]").length }));
+  check(csp.v.length === 0 && csp.marks === 3 && csp.inline === 0, `strict CSP: chart draws (${csp.marks} bars), 0 violations, 0 inline styles`);
+  await m.ctx.close();
+}
+
 // Screenshots of the data demo sections (scripts/gate-browser.sh shots): phone + desktop, light + dark -> /out/<section>-<scheme>-<size>.png
 async function shots() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
@@ -454,7 +511,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); }
+  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

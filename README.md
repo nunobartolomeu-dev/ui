@@ -8,6 +8,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```html
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
+<script src="https://ui.bonavulpes.com/v1/bv-data.js"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
@@ -119,6 +120,37 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 | `--bv-danger` | `var(--bv-red)` | status colours (same in both themes) and the text that sits on them |
 | `--bv-info` | `var(--bv-blue)` | status colours (same in both themes) and the text that sits on them |
 | `--bv-on-status` | `#1d1a16` | status colours (same in both themes) and the text that sits on them |
+| `--bv-chart-1` | `light-dark(#6aa3ee, #6ea8f0)` | blue |
+| `--bv-chart-1-line` | `light-dark(#1f56a8, #2a5fae)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-1-mark` | `light-dark(#1f56a8, #6ea8f0)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-2` | `light-dark(#ee7db8, #f080bd)` | pink |
+| `--bv-chart-2-line` | `light-dark(#a3226b, #a3306f)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-2-mark` | `light-dark(#a3226b, #f080bd)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-3` | `light-dark(#3fbfae, #45c8b6)` | teal |
+| `--bv-chart-3-line` | `light-dark(#0d6b5f, #14776a)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-3-mark` | `light-dark(#0d6b5f, #45c8b6)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-4` | `light-dark(#9b86e8, #a690ee)` | purple |
+| `--bv-chart-4-line` | `light-dark(#5638b0, #5a43b2)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-4-mark` | `light-dark(#5638b0, #a690ee)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-5` | `light-dark(#e3b32e, #e8be3c)` | gold |
+| `--bv-chart-5-line` | `light-dark(#7d5a00, #85650a)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-5-mark` | `light-dark(#7d5a00, #e8be3c)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-6` | `light-dark(#8b97a8, #98a3b3)` | slate |
+| `--bv-chart-6-line` | `light-dark(#3c4757, #485365)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-6-mark` | `light-dark(#3c4757, #98a3b3)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-good` | `light-dark(#4cc27f, #52ca88)` | green |
+| `--bv-chart-good-line` | `light-dark(#17703f, #1d7845)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-good-mark` | `light-dark(#17703f, #52ca88)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-progress` | `light-dark(#f0b84a, #f2c050)` | amber |
+| `--bv-chart-progress-line` | `light-dark(#85580a, #8c5f12)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-progress-mark` | `light-dark(#85580a, #f2c050)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-bad` | `light-dark(#ec6a62, #f0746c)` | red |
+| `--bv-chart-bad-line` | `light-dark(#a82a22, #ae3128)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-bad-mark` | `light-dark(#a82a22, #f0746c)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-neutral` | `var(--bv-chart-6)` | a single series, or "Other" |
+| `--bv-chart-neutral-line` | `var(--bv-chart-6-line)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-neutral-mark` | `var(--bv-chart-6-mark)` | chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============ Categorical series 1-6 and status good/progress/bad. |
+| `--bv-chart-grid` | `color-mix(in oklab, var(--bv-ink) 18%, transparent)` | gridlines, axes baseline |
 | `--bv-gold` | `#ffd34d` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
 | `--bv-silver` | `#d3d8df` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
 | `--bv-bronze` | `#e0a272` | medals (leaderboards / podium): fills under dark ink, same in light and dark |
@@ -235,7 +267,10 @@ Evergreen browsers only, tested on every check (a11y, keyboard, interactive stat
 - Firefox **128+** (relative colour syntax is the newest requirement; light-dark needs 120+)
 - Safari / iOS Safari **17.5+** (light-dark, @starting-style; relative colour syntax needs 16.4+)
 - Progressive enhancement: `appearance: base-select` (styled open select list, Chromium only; other engines show the native list), popover and `commandfor` (polyfilled by `bv.js` where missing).
-- Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 9.5KB gzip, CLS <= 0.01 on the demo pages (`tests/budget.json`).
+- Budget: `site/v1/bv.css` <= 20.4KB gzip, `bv.js` <= 10.1KB gzip, `bv-data.js` per `tests/budget.json`, CLS <= 0.01 on the demo pages (`tests/budget.json`).
+
+## Data module (bv-data.js)
+`bv.js` is the core (theme, menus, dialogs, tabs, toasts...). `bv-data.js` (`.mjs`, `.d.ts`) adds the data parts: `data-bv-format`/`bvFormat`, four states (`data-bv-state`), stat verdict + `.bv-spark`, `.bv-datatable` and charts (`figure.bv-chart`, `bv.chart()`). Include it, **after `bv.js`**, only on pages that use one of those; pages without them don't pay its bytes. ES modules: `import "./bv.mjs"; import { bvChart } from "./bv-data.mjs"`. `scripts/vendor.sh` copies both.
 
 ## Behaviour (bv.js)
 One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (classic `<script>`, sets `window.bvToast` etc.), `v1/bv.mjs` (ES module: `import { bvToast, bvBanner, bvThemeSwitch, bvLangPicker, bvTheme, wire } from "./bv.mjs"`) and `v1/bv.d.ts` (types from the JSDoc; `tsc --checkJs` is part of the build). It touches `document` on import: in SSR frameworks import it on the client only (`onMount`, `useEffect`, `import()`).
@@ -262,6 +297,12 @@ One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (
 
 The older `bv-lang-change` and `bv-combo-change` events still fire. Native `<select>` keeps its native `change`.
 - **Frameworks:** `examples/react` and `examples/sveltekit` are tiny Vite apps (built in Docker by `scripts/examples.sh`, tested by `scripts/gate-browser.sh examples`). Let the framework render the markup and leave the state bv.js owns (`aria-selected`, `aria-pressed`, `open`, `hidden` on panels) uncontrolled; React re-renders and Svelte updates keep it.
+
+## Charts (bv-data.js, demo: `charts.html`)
+A chart is a table: `<figure class="bv-chart" data-type="line|area|bar|ranked|donut|spark|heat|waterfall|funnel|gauge|scatter"><figcaption>..</figcaption><table>..</table></figure>`; first column = labels, header row = series. `bv-data.js` draws the SVG, the table stays as the accessible text and behind a "View as table" toggle. Fetched data: `bvChart(el, { type, caption, labels, series: [{ name, values, color?, targets? }], totals?, refs?, ...options })`.
+- **Options (data-attributes):** `data-stacked`, `data-percent` (100%), `data-select` (marks become buttons, emit `bv:select` with `kind: "chart"`, `value`, `label`, `rows` = selected labels), `data-highlight="Label"`, `data-refs="Goal=500, Average=320"` (dashed lines), `data-axis="time"` (thinned labels, no bar limit), `data-format|currency|decimals|locale`, `data-max` + `data-target` (gauge). On cells: `td data-target` (tick per bar), `tr data-total` (waterfall totals), `tr data-c` / `th data-c` (colour).
+- **Limits (in code):** about 5 series or slices and 12 bars. Parts of a whole are folded into "Other"; anything else warns in the console.
+- **Colours:** tokens `--bv-chart-1..6`, `-good`, `-progress`, `-bad`, `-neutral`, each with `-line` (darker edge) and `-mark` (thin lines/dots, 3:1 on the panel in both themes); a single series is neutral. Not tied to the accent; override per app like any token. Map is not part of the kit yet.
 
 ## Data parts (demo: `data.html`)
 All by attributes, wired by bv.js (also for markup added later), no inline styles. Text defaults are English; every label has a `data-*` override for translation.

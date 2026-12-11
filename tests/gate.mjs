@@ -268,6 +268,7 @@ if (want("contrast")) {
     ["on-status", "success", 4.5], ["on-status", "warning", 4.5], ["on-status", "danger", 4.5], ["on-status", "info", 4.5],
     ["success-ink", "panel", 4.5], ["danger-ink", "panel", 4.5],
     ["on-medal", "gold", 4.5], ["on-medal", "silver", 4.5], ["on-medal", "bronze", 4.5],
+    ...["1", "2", "3", "4", "5", "6", "good", "progress", "bad"].flatMap((n) => [[`chart-${n}-mark`, "panel", 3], [`chart-${n}-mark`, "bg", 3], [`chart-${n}-line`, "panel", 3, "light"], [`chart-${n}`, "panel", 3, "dark"], [`chart-${n}`, "bg", 3, "dark"]]), // chart palette (#448): thin marks 3:1 both themes, light edge / dark fill 3:1
     ["focus", "panel", 3], ["focus", "bg", 3], // outlines (--bv-line) are deliberately black in dark and accent is a fill, so no 3:1 boundary rule for them
   ];
   for (const scheme of SCHEMES) for (const preset of PRESETS) {
@@ -279,7 +280,8 @@ if (want("contrast")) {
       el.style.color = `var(--bv-${n})`;
       const v = getComputedStyle(el).color; el.remove(); return [n, v];
     })), names);
-    for (const [fg, bg, min] of PAIRS) {
+    for (const [fg, bg, min, only] of PAIRS) {
+      if (only && only !== scheme) continue;
       const f = parse(colours[fg]);
       const b = parse(colours[bg]);
       if (!f || !b) { check(false, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: cannot parse "${colours[fg]}" / "${colours[bg]}"`); continue; }

@@ -84,7 +84,7 @@ function resolve(name, mode, seen = []) {
   return cache[k];
 }
 
-const camel = (s) => s.replace(/^--bv-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const camel = (s) => s.replace(/^--bv-/, '').replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const isColour = (name) => { try { return typeof resolve(name, 'light') === 'object'; } catch { return false; } };
 // brand palette constants (orange...) are colours too, but apps use the roles; keep them for completeness.
 const names = Object.keys(raw).filter(isColour);

@@ -63,6 +63,42 @@
   --bv-info: var(--bv-blue);
   --bv-on-status: #1d1a16;
 
+  /* ============ chart palette (separate from the accent; used by .bv-chart, see README "Charts") ============
+     Categorical series 1-6 and status good/progress/bad. Each colour has three tokens: the fill (bars, areas, slices), the -line
+     (a darker same-hue edge, so a light fill stays visible), and the -mark (thin lines, dots, legend swatches: >= 3:1 on the panel
+     in both themes). Gate: light -line and dark fill >= 3:1 on panel and page, -mark >= 3:1 in both (tests/gate.mjs "contrast"). */
+  --bv-chart-1: light-dark(#6aa3ee, #6ea8f0); /* blue */
+  --bv-chart-1-line: light-dark(#1f56a8, #2a5fae);
+  --bv-chart-1-mark: light-dark(#1f56a8, #6ea8f0);
+  --bv-chart-2: light-dark(#ee7db8, #f080bd); /* pink */
+  --bv-chart-2-line: light-dark(#a3226b, #a3306f);
+  --bv-chart-2-mark: light-dark(#a3226b, #f080bd);
+  --bv-chart-3: light-dark(#3fbfae, #45c8b6); /* teal */
+  --bv-chart-3-line: light-dark(#0d6b5f, #14776a);
+  --bv-chart-3-mark: light-dark(#0d6b5f, #45c8b6);
+  --bv-chart-4: light-dark(#9b86e8, #a690ee); /* purple */
+  --bv-chart-4-line: light-dark(#5638b0, #5a43b2);
+  --bv-chart-4-mark: light-dark(#5638b0, #a690ee);
+  --bv-chart-5: light-dark(#e3b32e, #e8be3c); /* gold */
+  --bv-chart-5-line: light-dark(#7d5a00, #85650a);
+  --bv-chart-5-mark: light-dark(#7d5a00, #e8be3c);
+  --bv-chart-6: light-dark(#8b97a8, #98a3b3); /* slate */
+  --bv-chart-6-line: light-dark(#3c4757, #485365);
+  --bv-chart-6-mark: light-dark(#3c4757, #98a3b3);
+  --bv-chart-good: light-dark(#4cc27f, #52ca88); /* green */
+  --bv-chart-good-line: light-dark(#17703f, #1d7845);
+  --bv-chart-good-mark: light-dark(#17703f, #52ca88);
+  --bv-chart-progress: light-dark(#f0b84a, #f2c050); /* amber */
+  --bv-chart-progress-line: light-dark(#85580a, #8c5f12);
+  --bv-chart-progress-mark: light-dark(#85580a, #f2c050);
+  --bv-chart-bad: light-dark(#ec6a62, #f0746c); /* red */
+  --bv-chart-bad-line: light-dark(#a82a22, #ae3128);
+  --bv-chart-bad-mark: light-dark(#a82a22, #f0746c);
+  --bv-chart-neutral: var(--bv-chart-6); /* a single series, or "Other" */
+  --bv-chart-neutral-line: var(--bv-chart-6-line);
+  --bv-chart-neutral-mark: var(--bv-chart-6-mark);
+  --bv-chart-grid: color-mix(in oklab, var(--bv-ink) 18%, transparent); /* gridlines, axes baseline */
+
   /* medals (leaderboards / podium): fills under dark ink, same in light and dark */
   --bv-gold: #ffd34d;
   --bv-silver: #d3d8df;
