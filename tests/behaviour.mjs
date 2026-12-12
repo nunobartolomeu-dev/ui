@@ -594,7 +594,7 @@ async function navGroups() {
   check(parseFloat(div) > 0, "nav groups, rail: a divider replaces the heading");
   await page.setViewportSize({ width: 390, height: 800 }); await sleep(150);
   r = await info();
-  check(r.bar.length === r.tabs && r.bar.length === 4 && r.bar.join() === "Home,Theme builder,All components,Screen templates", `nav groups, phone: the bar is exactly the data-bv-tab items (${r.bar.join()})`);
+  check(r.bar.length === r.tabs && r.bar.length === 4 && r.bar.join() === "Home,Theme,Components,Templates", `nav groups, phone: the bar is exactly the data-bv-tab items (${r.bar.join()})`);
   check(r.order.join() === `${r.bar.join()},More`, `nav groups, phone: Tab order = bar items then More (${r.order.join()})`);
   await page.locator("[data-bv-more]").click();
   r = await info();

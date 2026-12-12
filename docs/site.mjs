@@ -10,11 +10,11 @@ export const groups = [
     { name: "Adopt an app", href: "index.html", todo: true },
   ] },
   { name: "Foundations", items: [
-    { name: "Theme builder", href: "theme.html", tab: "brush" },
+    { name: "Theme", href: "theme.html", tab: "brush" },
     { name: "Tokens", href: "theme.html", todo: true },
     { name: "Theming", href: "theme.html", todo: true },
   ] },
-  { name: "Components", items: [{ name: "All components", href: "components/index.html", tab: "box" }, ...components.map((c) => ({ name: c.name, href: `components/${c.id}.html` }))] },
+  { name: "Components", items: [{ name: "Components", href: "components/index.html", tab: "box" }, ...components.map((c) => ({ name: c.name, href: `components/${c.id}.html` }))] },
   { name: "Patterns", items: [
     { name: "Layouts", href: "layouts.html" },
     { name: "Forms", href: "templates/form.html", todo: true },
@@ -23,7 +23,7 @@ export const groups = [
     { name: "States", href: "templates/states.html" },
   ] },
   { name: "Templates", items: [
-    { name: "Screen templates", href: "templates.html", tab: "doc" },
+    { name: "Templates", href: "templates.html", tab: "doc" },
     { name: "Dashboard page", href: "templates/dashboard.html" },
     { name: "Table page", href: "templates/table.html" },
     { name: "Board page", href: "templates/board.html" },
