@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Records every bv:* event (and CSP violations) on the page: window.__ev = ["bv:select:tab:p2", ...], window.__csp = [...]
 const RECORDER = () => {
   window.__ev = []; window.__csp = [];
-  for (const t of ["select", "change", "dismiss", "open", "close"]) {
+  for (const t of ["select", "change", "dismiss", "open", "close", "copy"]) {
     document.addEventListener(`bv:${t}`, (e) => {
       const d = e.detail;
       window.__ev.push(`bv:${t}:${d.kind}${d.value !== undefined ? `:${d.value}` : d.reason ? `:${d.reason}` : ""}`);
@@ -35,6 +35,27 @@ async function newPage(url, viewport = { width: 1000, height: 900 }) {
   await page.goto(BASE + url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, errors };
+}
+
+// ---- data-bv-copy: Clipboard API write, "Copied" toast, bubbling bv:copy; refused clipboard = error toast, no event ----
+async function copyButton() {
+  const { ctx, page } = await newPage("templates.html");
+  await page.evaluate(() => {
+    window.__clip = []; window.__clipFail = false;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { if (window.__clipFail) throw new Error("denied"); window.__clip.push(t); } } });
+  });
+  const btn = page.locator('#lobby [data-bv-copy="#room-code"]');
+  await btn.click(); await sleep(200);
+  let st = await page.evaluate(() => ({ clip: window.__clip, ev: window.__ev, toast: document.querySelector(".bv-toast")?.textContent.trim() }));
+  check(JSON.stringify(st.clip) === '["KXRT"]' && st.ev.some((e) => e.startsWith("bv:copy")), `data-bv-copy="#id": copies the element text and fires bv:copy (clip ${st.clip}, events ${st.ev})`);
+  check(st.toast === "Copied", `data-bv-copy: shows a Copied toast (${st.toast})`);
+  const detail = await page.evaluate(() => new Promise((r) => { document.addEventListener("bv:copy", (e) => r(e.detail), { once: true }); document.body.insertAdjacentHTML("beforeend", '<button id="lit" data-bv-copy="npm i bv">x</button>'); document.getElementById("lit").click(); }));
+  check(detail.value === "npm i bv" && (await page.evaluate(() => window.__clip.at(-1))) === "npm i bv", "data-bv-copy=\"text\": copies the literal text, bv:copy detail.value is the text");
+  await page.evaluate(() => { window.__clipFail = true; window.__ev.length = 0; for (const t of document.querySelectorAll(".bv-toast")) t.remove(); });
+  await btn.click(); await sleep(200);
+  st = await page.evaluate(() => ({ ev: window.__ev, toast: document.querySelector(".bv-toast.bv-alert--danger")?.textContent.trim() }));
+  check(!!st.toast && !st.ev.some((e) => e.startsWith("bv:copy")), `data-bv-copy: a refused clipboard shows an error toast and fires no bv:copy (${st.toast}, events ${st.ev})`);
+  await ctx.close();
 }
 
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
@@ -573,7 +594,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

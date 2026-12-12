@@ -33,6 +33,9 @@ export type BvInvalidDetail = {
 export type BvContinueDetail = {
     problems: number;
 };
+export type BvCopyDetail = {
+    value: string;
+};
 export type BvDismissDetail = {
     kind: "toast" | "banner" | "alert" | "dialog" | "sheet";
     reason: "close-button" | "timeout" | "backdrop" | "escape";
@@ -56,6 +59,7 @@ export type BvEventMap = {
     "bv:action": CustomEvent<BvActionDetail>;
     "bv:invalid": CustomEvent<BvInvalidDetail>;
     "bv:continue": CustomEvent<BvContinueDetail>;
+    "bv:copy": CustomEvent<BvCopyDetail>;
 };
 export type BvTheme = "system" | "light" | "dark";
 export type BvLangOption = {

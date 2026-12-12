@@ -20,16 +20,18 @@
     <div class="bv-card doc-live"><button class="bv-btn bv-btn--primary" type="button">Save</button>
 <button class="bv-btn" type="button">Cancel</button>
 <button class="bv-btn bv-btn--danger" type="button">Delete</button>
-<button class="bv-btn bv-btn--icon" type="button" aria-label="Settings" data-bv-tip="Settings">⚙</button></div>
+<button class="bv-btn bv-btn--icon" type="button" aria-label="Settings" data-bv-tip="Settings">⚙</button>
+<code id="key">K7-PQ2</code> <button class="bv-btn" type="button" data-bv-copy="#key">Copy</button></div>
     <pre class="bv-code"><code>&lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Save&lt;/button&gt;
 &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Cancel&lt;/button&gt;
 &lt;button class=&quot;bv-btn bv-btn--danger&quot; type=&quot;button&quot;&gt;Delete&lt;/button&gt;
-&lt;button class=&quot;bv-btn bv-btn--icon&quot; type=&quot;button&quot; aria-label=&quot;Settings&quot; data-bv-tip=&quot;Settings&quot;&gt;⚙&lt;/button&gt;</code></pre>
+&lt;button class=&quot;bv-btn bv-btn--icon&quot; type=&quot;button&quot; aria-label=&quot;Settings&quot; data-bv-tip=&quot;Settings&quot;&gt;⚙&lt;/button&gt;
+&lt;code id=&quot;key&quot;&gt;K7-PQ2&lt;/code&gt; &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; data-bv-copy=&quot;#key&quot;&gt;Copy&lt;/button&gt;</code></pre>
     <h2>Classes</h2><p><code>bv-btn</code> <code>bv-close</code></p>
     <h2>Parts and modifiers</h2><p><code>bv-btn--block</code> <code>bv-btn--danger</code> <code>bv-btn--ghost</code> <code>bv-btn--icon</code> <code>bv-btn--lg</code> <code>bv-btn--primary</code> <code>bv-btn--quiet</code> <code>bv-btn--quiet-danger</code> <code>bv-btn--secondary</code> <code>bv-btn--sm</code> <code>bv-btn--success</code></p>
     <h2>Tokens</h2><p class="bv-muted">No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see the README Theming section).</p>
-    <h2>Events</h2><p class="bv-muted">None.</p>
-    <h2>Accessibility</h2><p>Native <code>&lt;button&gt;</code>: Enter/Space, focus ring, <code>aria-pressed</code> for toggles. Icon-only buttons need <code>aria-label</code>; the kit tooltip (<code>data-bv-tip</code>) is a hint, not the name.</p>
+    <h2>Events</h2><ul><li>bv:copy (button with data-bv-copy; detail.value)</li></ul>
+    <h2>Accessibility</h2><p>Native <code>&lt;button&gt;</code>: Enter/Space, focus ring, <code>aria-pressed</code> for toggles. Icon-only buttons need <code>aria-label</code>; the kit tooltip (<code>data-bv-tip</code>) is a hint, not the name. Copy button: <code>data-bv-copy=&quot;#id&quot;</code> copies that element's text (or an input's value), <code>data-bv-copy=&quot;text&quot;</code> copies the literal text, then a &quot;Copied&quot; toast shows (an error toast if the clipboard is refused).</p>
     <div class="doc-dd"><div><h2>Do</h2><ul><li>One primary button per screen</li><li>Verb labels (&quot;Save recipe&quot;)</li></ul></div><div><h2>Don't</h2><ul><li><code>&lt;div&gt;</code> or <code>&lt;a&gt;</code> as a button</li><li>Restyle <code>.bv-btn</code> in the app</li></ul></div></div>
     <p>Demo: <a href="../index.html">index.html</a></p>
     <nav class="bv-cluster" aria-label="Components"><a href="index.html">All components</a><a href="card.html">Card and surface &rarr;</a></nav>
