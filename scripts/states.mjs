@@ -20,26 +20,27 @@ for (const scheme of ["light", "dark"]) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.5 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${scheme} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "load" });
-  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
-  await page.evaluate(() => document.fonts.ready);
+  let here = "";
+  const go = async (url) => { if (url === here) return; here = url; await page.goto(BASE + url, { waitUntil: "load" }); await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" }); await page.evaluate(() => document.fonts.ready); };
+  await go("index.html");
   const snap = async (loc, name) => {
     await loc.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await settle(page);
     await loc.screenshot({ path: `${OUT}/${scheme}-${name}.png` });
   };
   const pressed = (loc) => loc.getAttribute("aria-pressed");
-  const demo = (section, n = 0) => page.locator(`#${section} .doc-demo`).nth(n);
+  const demo = (n = 0) => page.locator("[data-live]").nth(n); // the live examples of the current page, in order
   const away = () => page.mouse.move(2, 2);
 
   if (ENGINE === "chromium") check(await page.evaluate(() => CSS.supports("appearance", "base-select")), `${scheme}: base-select supported by this Chromium`); // other engines fall back to the native select
   check(await page.evaluate(() => document.fonts.check('16px Fredoka')), `${scheme}: Fredoka loaded`);
 
   // hero
-  await snap(page.locator(".doc-hero"), "01-hero");
+  await snap(page.locator(".bv-page-head"), "01-hero");
 
   // button group: before, hover, after click, toggle
-  const grp = demo("buttons", 1);
+  await go("components/seg.html");
+  const grp = demo(0);
   const week = grp.getByRole("button", { name: "Week" });
   const day = grp.getByRole("button", { name: "Day" });
   const bold = grp.getByRole("button", { name: "Bold" });
@@ -54,11 +55,13 @@ for (const scheme of ["light", "dark"]) {
   await snap(grp, "02d-group-bold-on-hover-italic");
   await bold.click(); await away(); await settle(page);
   check((await pressed(bold)) === "false", `${scheme}: toggle Bold again -> unpressed`);
-  await snap(page.locator("#ic-seg, .bv-group[aria-label=View]").first(), "02e-segmented-showcase");
+  await go("index.html");
+  await snap(page.locator(".bv-group[aria-label=View]").first(), "02e-segmented-showcase");
 
   // forms
+  await go("forms.html");
   const f1 = page.locator("#f1"); await f1.click(); await settle(page);
-  await snap(demo("forms", 0), "03a-forms-focus-input");
+  await snap(demo(0), "03a-forms-focus-input");
   const ring = await f1.evaluate((el) => { const c = getComputedStyle(el); return { shadow: c.boxShadow, outline: `${c.outlineStyle} ${c.outlineWidth}`, border: c.borderColor }; });
   console.log(`     ${scheme} focus ring: ${JSON.stringify(ring)}`);
   check(!/(11, 91, 211|158, 201, 255|0, 0, 255)/.test(JSON.stringify(ring)), `${scheme}: focus ring not blue`);
@@ -75,14 +78,16 @@ for (const scheme of ["light", "dark"]) {
   await snap(sel, "03e-select-closed");
 
   // checkbox / radio / switch / range
-  await snap(demo("forms", 1), "04-check-radio-switch-range");
+  await snap(demo(1), "04-check-radio-switch-range");
   await page.getByLabel("Remember me").hover(); await settle(page);
   await page.getByLabel("Sound").check(); await away(); await settle(page);
-  await snap(demo("forms", 1), "04b-after-checks");
+  await snap(demo(1), "04b-after-checks");
 
   // cards (stripes) + tabs
-  await snap(demo("surfaces", 0), "05-cards");
-  const tabsWrap = demo("surfaces", 2);
+  await go("components/card.html");
+  await snap(demo(0), "05-cards");
+  await go("components/shell.html");
+  const tabsWrap = demo(1);
   const tabs = page.locator("#tabs");
   await snap(tabsWrap, "06a-tabs");
   await tabs.getByRole("tab", { name: "Details" }).hover(); await settle(page); await snap(tabsWrap, "06b-tabs-hover");
@@ -94,8 +99,9 @@ for (const scheme of ["light", "dark"]) {
   check(tabBox.y >= barBox.y + 1, `${scheme}: tab top inside the tab bar (not clipped)`);
 
   // toasts
+  await go("components/alert.html");
   await page.evaluate(() => scrollTo(0, 0));
-  await page.locator("#feedback").evaluate((el) => el.scrollIntoView());
+  await page.locator("#banners").evaluate((el) => el.scrollIntoView());
   /* the kit auto-dismisses each toast after 4s (setTimeout): freeze the clock while the toasts are counted, so a slow runner cannot lose one; resumed below */
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
@@ -119,20 +125,22 @@ for (const scheme of ["light", "dark"]) {
   await page.locator("#banners-reset").click();
   await page.locator('[data-banner="info"]').click(); await page.locator('[data-banner="warning"]').click(); await settle(page);
   check(await page.locator(".bv-banners .bv-banner").count() === 2, `${scheme}: floating banners stack`);
-  const hb = (await page.locator(".bv-header").boundingBox()).y + (await page.locator(".bv-header").boundingBox()).height;
+  const hbb = await page.locator(".bv-app__top").boundingBox(); const hb = hbb.y + hbb.height;
   const fb = (await page.locator(".bv-banners .bv-banner").first().boundingBox()).y;
-  check(Math.abs(fb - Math.max(0, hb)) < 3, `${scheme}: floating banner sits right under the navbar`);
+  check(Math.abs(fb - Math.max(0, hb)) < 3, `${scheme}: floating banner sits right under the top bar`);
   await page.screenshot({ path: `${OUT}/${scheme}-08b-banner-page.png`, clip: { x: 0, y: 0, width: 1200, height: 220 } });
   await page.locator(".bv-banners .bv-close").first().click(); await settle(page);
   check(await page.locator(".bv-banners .bv-banner").count() === 1, `${scheme}: floating banner dismisses`);
   await page.locator(".bv-banners .bv-close").first().click(); await settle(page);
 
   // lists + menu + bare html
-  const lm = page.locator("#data .doc-demo").nth(1);
+  await go("components/list.html");
+  const lm = demo(0);
   await snap(lm, "09a-list-menu");
   await lm.locator(".bv-list__item").nth(1).hover(); await lm.locator(".bv-menu button").first().hover(); await settle(page);
   await snap(lm, "09b-list-menu-hover");
-  await snap(page.locator("#layout .doc-demo--alt"), "09c-bare-lists");
+  await go("components/layout.html");
+  await snap(page.locator("#bare [data-live]"), "09c-bare-lists");
 
   await ctx.close();
 }
@@ -142,7 +150,7 @@ for (const scheme of ["light", "dark"]) {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `theming ${scheme} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "load" });
+  await page.goto(`${BASE}theming.html`, { waitUntil: "load" });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   const probe = () => page.evaluate(() => {
@@ -153,9 +161,9 @@ for (const scheme of ["light", "dark"]) {
     out.primary = snapEl(pick(".bv-btn--primary"));
     out.checkbox = snapEl([...document.querySelectorAll('input[type=checkbox]')].find((e) => e.checked && !e.classList.contains("bv-switch")));
     out.tab = snapEl(pick('.bv-tab[aria-selected="true"]'));
-    out.marker = { color: cs(pick("#layout li"), "::marker").color };
+    out.marker = { color: cs(pick("#try li"), "::marker").color };
     out.slider = { fill: cs(pick('input[type=range]')).getPropertyValue("--_c"), c: cs(pick('input[type=range]'), "::-webkit-slider-thumb").backgroundColor };
-    out.banner = snapEl(pick("#banners .bv-banner"));
+    out.banner = snapEl(pick("#try .bv-banner"));
     out.h1 = snapEl(pick("h1"));
     out.body = { ff: getComputedStyle(document.body).fontFamily };
     out.card = snapEl(pick(".bv-card"));
@@ -165,7 +173,7 @@ for (const scheme of ["light", "dark"]) {
   });
   const focusProbe = async () => { await page.locator("#f1").click(); await settle(page);
     const r = await page.locator("#f1").evaluate((el) => { const c = getComputedStyle(el); return { sh: c.boxShadow, bc: c.borderTopColor }; });
-    await page.mouse.click(2, 2); return r; };
+    await page.locator("#f1").blur(); return r; };
   const toastProbe = async () => { await page.evaluate(() => bvToast("probe", { title: "probe", type: "info" })); await settle(page);
     const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".bv-toast")); return { bg: c.backgroundColor, bw: c.borderTopWidth, r: c.borderTopLeftRadius, sh: c.boxShadow, bl: c.borderLeftColor }; });
     await page.evaluate(() => { for (const t of document.querySelectorAll(".bv-toast")) t.remove(); }); return r; };
@@ -181,7 +189,7 @@ for (const scheme of ["light", "dark"]) {
     }
     return { bad: [...new Set(bad)].slice(0, 12), fred, fredEls: [...new Set(fredEls)].slice(0, 6) };
   });
-  const shots = { showcase: ".doc-showcase", theming: "#theming", buttons: "#buttons", forms: "#forms", surfaces: "#surfaces", data: "#data" };
+  const shots = { presets: "#presets", try: "#try" };
   const base = {};
   for (const preset of ENGINE === "chromium" ? ["", "olive", "mono"] : [""]) { // every preset on Chromium, the default theme on all engines (#481)
     const name = preset || "default";
@@ -214,6 +222,7 @@ for (const scheme of ["light", "dark"]) {
   }
   // extras: language picker (keyboard), theme switch (persist), stacked cards gap, footer year
   await page.evaluate(() => document.documentElement.removeAttribute("data-preset"));
+  await page.goto(`${BASE}components/settings.html`, { waitUntil: "load" });
   const lang = page.locator("#lang-demo");
   await lang.scrollIntoViewIfNeeded();
   await lang.locator(".bv-lang__btn").focus(); await page.keyboard.press("ArrowDown");
@@ -226,8 +235,10 @@ for (const scheme of ["light", "dark"]) {
   check((await page.locator('[data-bv-theme-switch] [data-value="dark"]').getAttribute("aria-checked")) === "true", `${scheme}: theme switch marks checked`);
   await page.locator('[data-bv-theme-switch] [data-value="system"]').click();
   check((await page.evaluate(() => [document.documentElement.dataset.theme ?? "", localStorage.getItem("bv-theme") ?? ""].join())) === ",", `${scheme}: theme switch system clears`);
-  const gap = await page.evaluate(() => { const c = document.querySelectorAll("#extras article.bv-card"); return c[1].getBoundingClientRect().top - c[0].getBoundingClientRect().bottom; });
+  await page.goto(`${BASE}forms.html`, { waitUntil: "load" });
+  const gap = await page.evaluate(() => { const c = document.querySelectorAll("#stacked article.bv-card"); return c[1].getBoundingClientRect().top - c[0].getBoundingClientRect().bottom; });
   check(gap >= 8, `${scheme}: stacked cards do not touch (gap ${gap}px)`);
+  await page.goto(`${BASE}components/shell.html`, { waitUntil: "load" });
   check(/^\d{4}$/.test(await page.locator("[data-bv-year]").first().textContent()), `${scheme}: footer year filled`);
   await ctx.close();
 }
@@ -238,9 +249,10 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}`;
   page.on("pageerror", (e) => check(false, `${tag} page error: ${e.message}`));
-  await page.goto(BASE, { waitUntil: "load" });
-  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
-  await page.evaluate(() => document.fonts.ready);
+  let here = "";
+  const go = async (url) => { if (url === here) return; here = url; await page.goto(BASE + url, { waitUntil: "load" }); await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" }); await page.evaluate(() => document.fonts.ready); };
+  const demo = (n = 0) => page.locator("[data-live]").nth(n);
+  await go("components/dialog.html");
   const shot = (name) => page.screenshot({ path: `${OUT}/add-${scheme}-${label}-${name}.png` });
   // sheet: opens via commandfor, side panel on desktop / bottom sheet on phone, closes on backdrop click
   const sheet = page.locator("#sheet");
@@ -259,17 +271,20 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await page.mouse.click(5, 5); await settle(page);
   check(!(await page.locator("#dlg").evaluate((d) => d.open)), `${tag}: dialog closes on backdrop click`);
   // page header: back, title and actions on one row on desktop; actions may wrap below on phones but never overlap the title
-  const ph = page.locator("#app .bv-page-head");
+  await go("components/shell.html");
+  const ph = page.locator("[data-live] .bv-page-head").first();
   await ph.evaluate((el) => el.scrollIntoView({ block: "center" })); await settle(page);
   const [bk, tt, ac] = await Promise.all([".bv-page-head__back", ".bv-page-head__text", ".bv-page-head__actions"].map((q) => ph.locator(q).boundingBox()));
   check(bk.x < tt.x && Math.abs((bk.y + bk.height / 2) - (tt.y + tt.height / 2)) < 12, `${tag}: page head back sits left of the title block, centred`);
   check(ac.y >= tt.y + tt.height - 2 || ac.x >= tt.x + tt.width, `${tag}: page head actions do not overlap the title`);
   await ph.screenshot({ path: `${OUT}/add-${scheme}-${label}-page-head.png` });
   // avatar sizes + stack
-  const av = await page.evaluate(() => [...document.querySelectorAll("#app .bv-cluster > .bv-avatar")].map((a) => Math.round(a.getBoundingClientRect().width)));
+  await go("components/avatar.html");
+  const av = await page.evaluate(() => [...document.querySelectorAll("[data-live] .bv-cluster > .bv-avatar")].map((a) => Math.round(a.getBoundingClientRect().width)));
   check(av[0] < av[1] && av[1] < av[2], `${tag}: avatar sizes sm < default < lg (${av})`);
-  await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo").scrollIntoView({ block: "center" }));
-  await page.locator("#app .bv-avatar-stack").evaluate((el) => el.closest(".doc-demo")).then(() => page.locator("#app .doc-demo").nth(1).screenshot({ path: `${OUT}/add-${scheme}-${label}-avatars.png` }));
+  await page.locator("[data-live] .bv-avatar-stack").evaluate((el) => el.closest("[data-live]").scrollIntoView({ block: "center" }));
+  await demo(0).screenshot({ path: `${OUT}/add-${scheme}-${label}-avatars.png` });
+  await go("components/menu.html");
   // popover menu: opens under its button, inside the screen, arrow keys, picking closes it, Esc closes it
   check(await page.locator("#menu-demo").evaluate((m) => getComputedStyle(m).display === "none"), `${tag}: a closed popover menu is display:none (never catches clicks)`);
   const mb = page.locator('[popovertarget="menu-demo"]'); const menu = page.locator("#menu-demo");
@@ -280,31 +295,35 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.evaluate(() => document.activeElement?.textContent.trim()) === "Edit", `${tag}: first menu item focused`);
   await page.keyboard.press("ArrowUp");
   check(await page.evaluate(() => document.activeElement?.textContent.trim()) === "Delete", `${tag}: ArrowUp wraps to the last item`);
-  await page.locator("#app .doc-demo").nth(2).screenshot({ path: `${OUT}/add-${scheme}-${label}-menu.png` }).catch(() => {});
+  await demo(0).screenshot({ path: `${OUT}/add-${scheme}-${label}-menu.png` }).catch(() => {});
   await page.screenshot({ path: `${OUT}/add-${scheme}-${label}-menu-open.png`, clip: { x: Math.max(0, bb2.x - 20), y: Math.max(0, bb2.y - 20), width: Math.min(320, vw - Math.max(0, bb2.x - 20)), height: 260 } });
   await page.keyboard.press("Escape"); await settle(page);
   check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: Esc closes the menu`);
   await mb.click(); await settle(page); await menu.getByText("Share").click(); await settle(page);
   check(!(await menu.evaluate((m) => m.matches(":popover-open"))), `${tag}: picking an item closes the menu`);
   // empty state + error lines
-  const ee = page.locator("#app .doc-demo").nth(3);
+  await go("components/state.html");
+  const ee = demo(1);
   await ee.evaluate((el) => el.scrollIntoView({ block: "center" })); await settle(page);
   await ee.screenshot({ path: `${OUT}/add-${scheme}-${label}-empty-error.png` });
   const ec = await page.evaluate(() => getComputedStyle(document.querySelector("#err1-msg")).color !== getComputedStyle(document.body).color);
   check(ec, `${tag}: error line uses the danger colour`);
   // 0.5: choice cards, rank/podium, stepper, combobox, disclosure, carousel, footer, print
   const at = (sel) => page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await go("forms.html");
   await at(".bv-choices");
   await page.locator(".bv-choice").nth(1).click(); await settle(page);
   const ch = await page.evaluate(() => [...document.querySelectorAll(".bv-choice")].map((l) => getComputedStyle(l).borderTopColor));
   check(ch[1] !== ch[0] && ch[0] === ch[2], `${tag}: picked choice card gets the accent outline`);
   await page.locator(".bv-choices").screenshot({ path: `${OUT}/add-${scheme}-${label}-choices.png` });
+  await go("components/avatar.html");
   await at(".bv-podium");
   const pod = await page.evaluate(() => [...document.querySelectorAll(".bv-podium > li")].map((li) => li.getBoundingClientRect().x));
   check(pod[1] < pod[0] && pod[0] < pod[2], `${tag}: podium shows 2nd, 1st, 3rd`);
   const cur = await page.evaluate(() => getComputedStyle(document.querySelector(".bv-rank > li[aria-current]")).boxShadow);
   check(/inset/.test(cur), `${tag}: current rank row has the accent bar`);
-  await page.locator(".bv-podium").evaluate((el) => el.closest(".doc-demo")).then(() => page.locator(".bv-podium").locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-rank.png` }));
+  await page.locator(".bv-podium").evaluate((el) => el.closest("[data-live]")).then(() => page.locator(".bv-podium").locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-rank.png` }));
+  await go("components/combo.html");
   await at(".bv-stepper");
   const plus = page.locator('.bv-stepper [data-bv-step="1"]');
   for (let k = 0; k < 9; k++) if (!(await plus.isDisabled())) await plus.click();
@@ -325,8 +344,9 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.locator("#cat-list .bv-combo__empty").isVisible(), `${tag}: combobox shows the empty message`);
   await cat.press("Escape");
   check(await page.locator("#cat-list").isHidden(), `${tag}: Esc closes the combobox`);
-  await at(".bv-disclosure");
-  const d2 = page.locator(".bv-disclosure").nth(1);
+  await go("components/disclosure.html");
+  await at("[data-live] .bv-disclosure");
+  const d2 = page.locator("[data-live] .bv-disclosure").nth(1);
   await d2.locator("summary").click(); await settle(page);
   check(await d2.evaluate((d) => d.open), `${tag}: disclosure opens`);
   await d2.locator("xpath=..").screenshot({ path: `${OUT}/add-${scheme}-${label}-disclosure.png` });
@@ -337,15 +357,17 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check((await dots.nth(2).getAttribute("aria-current")) === "true", `${tag}: carousel dot moves to slide 3`);
   await page.locator(".bv-carousel").screenshot({ path: `${OUT}/add-${scheme}-${label}-carousel.png` });
   if (label === "desk") {
-    const ft = await page.evaluate(() => { const f = document.querySelector("#extras .bv-footer"); const m = f.children[1].getBoundingClientRect(); const r = f.getBoundingClientRect(); return Math.abs((m.x + m.width / 2) - (r.x + r.width / 2)); });
+    await go("components/shell.html");
+    const ft = await page.evaluate(() => { const f = document.querySelector("[data-live] .bv-footer"); const m = f.children[1].getBoundingClientRect(); const r = f.getBoundingClientRect(); return Math.abs((m.x + m.width / 2) - (r.x + r.width / 2)); });
     check(ft < 3, `${tag}: footer middle part is centred (${ft}px off)`);
     await page.emulateMedia({ media: "print" });
-    check(await page.locator(".bv-header").isHidden(), `${tag}: print hides the header`);
+    check(await page.locator("[data-live] .bv-header").first().isHidden(), `${tag}: print hides the header`);
     await page.emulateMedia({ media: "screen" });
   }
   // touch sizes: phone-width layouts get 44px controls and phone card padding without any app override
   if (label === "phone") {
-    const h = await page.evaluate(() => ["#buttons .bv-btn", "#f1", "#f3", "#data .bv-list__item"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)));
+    const h = [];
+    for (const [url, q] of [["components/button.html", "[data-live] .bv-btn"], ["forms.html", "#f1"], ["forms.html", "#f3"], ["components/list.html", "[data-live] .bv-list__item"]]) { await go(url); h.push(await page.evaluate((q) => Math.round(document.querySelector(q).getBoundingClientRect().height), q)); }
     check(h.every((x) => x >= 44), `${tag}: button/input/select/list row are >= 44px (${h})`);
     const pad = await page.evaluate(() => getComputedStyle(document.querySelector(".bv-card")).paddingTop);
     check(pad === "16px", `${tag}: card padding is 16px on phones (${pad})`);
@@ -363,19 +385,19 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
-  const screens = page.locator(".doc-screen");
+  const screens = page.locator("[data-live]");
   for (let i = 0; i < await screens.count(); i++) {
     const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await settle(page);
     await sc.screenshot({ path: `${OUT}/tpl-${scheme}-${label}-${i}.png` });
   }
   // auth: card centred, primary + provider buttons full card width
   const card = await page.locator("#auth .bv-auth__card").first().boundingBox();
-  const scr = await page.locator("#auth .doc-screen").first().boundingBox();
+  const scr = await page.locator("#auth [data-live]").first().boundingBox();
   check(Math.abs((card.x + card.width / 2) - (scr.x + scr.width / 2)) < 3, `${tag}: auth card centred`);
   const [prov, sub] = [await page.locator("#auth .bv-auth__card > :is(.bv-btn, .bv-provider)").first().boundingBox(), await page.locator("#auth form .bv-btn--primary").first().boundingBox()];
   check(Math.abs(prov.width - sub.width) < 2 && sub.width > card.width * .8, `${tag}: auth buttons span the card`);
   // chat: theirs on the left, mine on the right, composer at the bottom of the screen
-  const chat = await page.locator(".doc-screen--chat").boundingBox();
+  const chat = await page.locator(".doc-frame-chat").boundingBox();
   const theirs = await page.locator(".bv-msg:not(.bv-msg--mine) .bv-msg__bubble").first().boundingBox();
   const mine = await page.locator(".bv-msg--mine .bv-msg__bubble").first().boundingBox();
   check(theirs.x < chat.x + chat.width / 3 && mine.x + mine.width > chat.x + chat.width * .8, `${tag}: chat bubbles: theirs left, mine right`);
@@ -406,7 +428,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: no sideways scroll`);
   const ids = ["status", "profile", "notifications", "master-detail", "onboarding", "lobby", "legal"];
   for (const id of ids) {
-    const screens = page.locator(`#${id} .doc-screen`);
+    const screens = page.locator(`#${id} [data-live]`);
     for (let i = 0; i < await screens.count(); i++) {
       const sc = screens.nth(i); await sc.evaluate((el) => { el.scrollIntoView({ block: "start" }); scrollBy(0, -80); }); await settle(page);
       await sc.screenshot({ path: `${OUT}/tpl2-${scheme}-${label}-${id}-${i}.png` });
@@ -440,7 +462,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(code.fs >= 32 && /fredoka/i.test(code.ff), `${tag}: lobby code is big, display font (${code.fs}px)`);
   const seatsX = await page.locator("#lobby .bv-seat").evaluateAll((l) => new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size);
   check(label === "phone" ? seatsX >= 2 : seatsX >= 1, `${tag}: seats grid wraps (${seatsX} rows)`);
-  const lf = await box("#lobby .doc-screen");
+  const lf = await box("#lobby [data-live]");
   check(await page.locator("#lobby .bv-seat, #lobby .bv-code").evaluateAll((l, r) => l.every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.x - 1 && b.right <= r.x + r.width + 1; }), lf), `${tag}: lobby stays inside its frame`);
   // prose: line length
   const ch = await page.locator("#legal .bv-prose p").first().evaluate((p) => { const m = document.createElement("span"); m.style.cssText = "position:absolute;visibility:hidden;width:100ch"; p.append(m); const w = m.getBoundingClientRect().width; m.remove(); return p.getBoundingClientRect().width / (w / 100); });

@@ -72,7 +72,7 @@ async function joinCodeBox() {
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
 // ---- confirm (G5): bvConfirm promise, busy + inline error, reason, focus back, data-bv-confirm on button and form ----
 async function confirmPart() {
-  const { ctx, page } = await newPage("index.html");
+  const { ctx, page } = await newPage("components/dialog.html");
   const dlg = page.locator("dialog.bv-confirm");
   const trigger = page.locator("#confirm-js");
   await trigger.focus(); await trigger.click();
@@ -114,7 +114,7 @@ async function confirmPart() {
 
 // ---- toast action + key (G12) ----
 async function toastExtras() {
-  const { ctx, page } = await newPage("index.html");
+  const { ctx, page } = await newPage("components/alert.html");
   await page.locator("#toast-key").click(); await page.locator("#toast-key").click(); await page.locator("#toast-key").click();
   const keyed = await page.evaluate(() => [document.querySelectorAll(".bv-toast").length, document.querySelector(".bv-toast").textContent]);
   check(keyed[0] === 1 && keyed[1].includes("3 changes"), `toast key: same key replaces in place (${keyed.join(" / ")})`);
@@ -127,7 +127,7 @@ async function toastExtras() {
   const w = await page.evaluate(() => { const t = document.querySelector(".bv-toast"); return t.scrollWidth <= t.clientWidth; });
   check(w, "toast: no horizontal overflow");
   await ctx.close();
-  const m = await newPage("index.html", { width: 390, height: 800 });
+  const m = await newPage("components/alert.html", { width: 390, height: 800 });
   await m.page.locator("#toast-undo").scrollIntoViewIfNeeded(); await m.page.locator("#toast-undo").click();
   const r = await m.page.evaluate(() => { const t = document.querySelector(".bv-toast").getBoundingClientRect(); const a = document.querySelector(".bv-toast__action").getBoundingClientRect(); return t.right <= innerWidth && a.right <= t.right && a.height >= 30; });
   check(r, "toast action: fits at 390 px");
@@ -137,7 +137,7 @@ async function toastExtras() {
 // ---- dense list rows (G6): one line on desktop; on phones the status/actions wrap below when the text would get under 6rem ----
 async function denseRows() {
   for (const w of [320, 390, 1000]) {
-    const { ctx, page } = await newPage("index.html", { width: w, height: 800 });
+    const { ctx, page } = await newPage("components/list.html", { width: w, height: 800 });
     const r = await page.evaluate(() => [...document.querySelectorAll("#dense-demo .bv-list__item")].map((row) => {
       const b = row.getBoundingClientRect(); const kids = [...row.children].map((c) => c.getBoundingClientRect());
       const main = row.querySelector(".bv-list__main").getBoundingClientRect();
@@ -150,7 +150,7 @@ async function denseRows() {
 
 // ---- swatch + identity dot (G9, G14): data-color via CSSOM under the strict CSP page, states, late markup ----
 async function swatchPart() {
-  const { ctx, page } = await newPage("index.html");
+  const { ctx, page } = await newPage("components/swatch.html");
   const paint = () => page.evaluate(() => [...document.querySelectorAll("#swatch-demo .bv-swatch")].map((b) => getComputedStyle(b).backgroundColor));
   const p1 = await paint();
   check(p1[0] === "rgb(230, 57, 70)" && p1[1] === "rgb(42, 157, 143)" && new Set(p1).size === 6, `swatch: data-color paints each chip (${p1.slice(0, 2).join(" | ")})`);
@@ -329,7 +329,7 @@ async function dataParts() {
 
   // stat delta + spark (#446)
   const stat = await page.evaluate(() => {
-    const [good, , bad] = document.querySelectorAll("#stats .doc-grid .bv-stat");
+    const [good, , bad] = document.querySelectorAll("#stats [data-live] > .bv-grid .bv-stat");
     const cs = (el, pseudo) => getComputedStyle(el, pseudo);
     const sp = good.querySelector(".bv-spark");
     return { verdict: good.querySelector(".bv-stat__verdict")?.textContent, goodColor: cs(good.querySelector(".bv-stat__delta")).color, badColor: cs(bad.querySelector(".bv-stat__delta")).color,
@@ -345,6 +345,7 @@ async function dataParts() {
   const slot = await page.evaluate(() => { const s = document.getElementById("narrow-stat"); const st = s.firstElementChild; return [s.clientWidth, s.scrollWidth, st.scrollWidth <= st.clientWidth, Math.round(st.getBoundingClientRect().width)]; });
   check(slot[2] && slot[3] <= 280 && slot[0] === slot[1], `stat card in a 280px slot does not overflow (${slot[3]}px)`);
 
+  { const sp = await newPage("states.html"); const page = sp.page;
   // four states (#445)
   const demo = "#state-demo";
   const pick = (name) => page.locator(`#state-pick [data-state="${name}"]`).click();
@@ -370,6 +371,7 @@ async function dataParts() {
   check(/view this book, but not edit/.test(ro.note) && /Ask Rita for edit access/.test(ro.note) && ro.edit && ro.content, "read-only: content stays, note says who grants edit, data-bv-edit controls inert");
   await pick("");
   check(await page.locator(`${demo} > .bv-state`).count() === 0 && await page.locator(`${demo} h3`).isVisible() && await page.evaluate(() => !document.getElementById("state-demo").hasAttribute("aria-busy") && ![...document.querySelectorAll("#state-demo [data-bv-edit]")].some((e) => e.inert)), "removing data-bv-state restores the content");
+  await sp.ctx.close(); }
 
   // data table (#447)
   const big = "#big"; const vis = `${big} tbody tr:not([hidden])`;
@@ -522,7 +524,7 @@ async function formsIdentity() {
   await d.ctx.close();
 
   // identity (#453)
-  const s = await newPage("shell.html");
+  const s = await newPage("templates/shell.html");
   const slots = () => s.page.evaluate(() => ({ name: document.querySelector('[data-bv-slot=name]').textContent, email: document.querySelector('[data-bv-slot=email]').textContent, avatar: document.querySelector('[data-bv-slot=avatar]').innerHTML, app: document.querySelector('[data-bv-slot=app]').textContent, env: [document.querySelector('[data-bv-slot=env]').hidden, document.querySelector('[data-bv-slot=env]').textContent], state: document.documentElement.dataset.bvUser, gate: document.getElementById("identity-gate").dataset.bvState || "" }));
   const click = (src) => s.page.locator(`#identity-demo [data-source=${src}]`).click();
   const first = await slots();
@@ -680,15 +682,17 @@ async function shots() {
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
-    await shot("format", "#format .doc-demo");
-    await shot("stats", "#stats .doc-demo");
-    await page.locator("#state-pick [data-state=error]").click();
-    await shot("states", "#states .doc-demo");
-    await page.locator("#state-pick [data-state=loading]").click();
-    await shot("states-loading", "#state-demo");
+    await shot("format", "#format [data-live]");
+    await shot("stats", "#stats [data-live]");
     await page.locator("#big input[type=checkbox]").nth(2).check();
     await page.locator("#big .bv-th-sort", { hasText: "Score" }).click();
-    await shot("table", "#tables .doc-demo");
+    await shot("table", "#tables [data-live]");
+    await page.goto(`${BASE}states.html`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("#state-pick [data-state=error]").click();
+    await shot("states", "#states [data-live]");
+    await page.locator("#state-pick [data-state=loading]").click();
+    await shot("states-loading", "#state-demo");
     await ctx.close();
   }
 }
@@ -747,13 +751,15 @@ async function shotsPartsA() {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
     const page = await ctx.newPage();
     await page.route("**/version.json", (r) => r.fulfill({ json: { version: "1.2.3" } }));
-    await page.goto(`${BASE}index.html`, { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    const open = async (url) => { await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
-    await shot("version-slot", "footer >> nth=-1");
-    await shot("dense-rows", "#dense-list + p + div");
-    await shot("swatch-dot", "#swatch + p + div");
+    await open("index.html");
+    await shot("version-slot", ".bv-app__nav-footer");
+    await open("components/list.html");
+    await shot("dense-rows", "#dense-demo");
+    await open("components/swatch.html");
+    await shot("swatch-dot", "#swatch-demo");
+    await open("components/dialog.html");
     await page.locator("#confirm-reason").scrollIntoViewIfNeeded(); await page.locator("#confirm-reason").click();
     await page.locator("dialog.bv-confirm input").fill("too many tails");
     await page.screenshot({ path: `/out/confirm-reason-${scheme}-${size}.png` });
@@ -761,6 +767,7 @@ async function shotsPartsA() {
     await page.locator("#confirm-js").click();
     await page.screenshot({ path: `/out/confirm-${scheme}-${size}.png` });
     await page.locator("dialog.bv-confirm .bv-btn:not(.bv-btn--danger)").click();
+    await open("components/alert.html");
     await page.locator("#toast-undo").scrollIntoViewIfNeeded(); await page.locator("#toast-undo").click();
     await page.screenshot({ path: `/out/toast-action-${scheme}-${size}.png` });
     await page.goto(`${BASE}templates.html#popup`, { waitUntil: "load" });
@@ -792,12 +799,12 @@ async function shotsFormsIdentity() {
     const open = async (url) => { await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await page.locator(sel).screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
     await open("templates.html");
-    await shot("provider-button", "#auth .doc-screen >> nth=0");
+    await shot("provider-button", "#auth [data-live] >> nth=0");
     await page.locator("#fm-email").fill("rita@"); await page.locator("#demo-form button.bv-btn--primary").click();
-    await shot("form-summary", "#form .doc-screen");
+    await shot("form-summary", "#form [data-live]");
     await open("data.html");
     await shot("cues", "#cues-demo");
-    await open("shell.html");
+    await open("templates/shell.html");
     await page.locator("#identity-demo [data-source=cf-access]").click();
     await page.screenshot({ path: `/out/identity-cf-access-${scheme}-${size}.png` });
     await page.locator("#identity-demo [data-source=signedout]").click();

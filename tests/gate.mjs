@@ -18,9 +18,9 @@ const ENGINES = { chromium, firefox, webkit };
 const BROWSERS = (process.env.BROWSERS || "chromium,firefox,webkit").split(",");
 let engine = "chromium";
 const SCHEMES = ["light", "dark"];
-const PAGES = [...fs.readdirSync("/w/site").filter((f) => f.endsWith(".html")), ...fs.readdirSync("/w/site/templates").filter((f) => f.endsWith(".html")).map((f) => `templates/${f}`)].sort(); // the demo pages + the page templates
+const PAGES = ["", "components/", "templates/"].flatMap((d) => fs.readdirSync(`/w/site/${d}`).filter((f) => f.endsWith(".html")).map((f) => d + f)).sort(); // the site pages, the component pages and the page templates
 const slug = (file) => file.replace(/\.html$/, "").replace(/\//g, "-");
-const PRESETS = ["", "olive", "mono"]; // only index.html has the preset switcher
+const PRESETS = ["", "olive", "mono"]; // only theming.html has the preset switcher
 let browser;
 let fails = 0;
 const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${engine === "chromium" ? "" : `[${engine}] `}${msg}`); };
@@ -42,10 +42,10 @@ async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
   return { ctx, page };
 }
 
-// ---- axe: every demo page, light + dark (+ every preset on the index) ----
+// ---- axe: every demo page, light + dark (+ every preset on the theming page) ----
 async function a11yMode() {
   const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "index.html" && engine === "chromium" ? PRESETS : [""]) {
+  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "theming.html" && engine === "chromium" ? PRESETS : [""]) {
     const { ctx, page } = await open(scheme, file);
     if (preset) await page.evaluate((p) => { document.documentElement.dataset.preset = p; }, preset);
     const res = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -77,7 +77,7 @@ async function keyboardMode() {
       const r = await page.evaluate(() => {
         const el = document.activeElement; if (!el || el === document.body || el === document.documentElement) return { body: true };
         const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-        const ring = !el.matches(":focus-visible") /* inner part of a native widget (date picker button) holds the UA ring */ || (cs.outlineStyle !== "none" && Number.parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+        const ring = !el.matches(":focus-visible") /* inner part of a native widget (date picker button) holds the UA ring */ || (cs.outlineStyle !== "none" && Number.parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none" || !!el.closest(".bv-menu") /* menu items show focus as the filled accent row (surfaces.css) */;
         const prev = window.__kbPrev;
         const inOrder = !prev || !(prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) || !!el.closest("dialog,[popover]");
         window.__kbPrev = el;
@@ -95,7 +95,11 @@ async function keyboardMode() {
     await ctx.close();
   }
 
-  const scenario = async (name, fn, { file = "index.html", viewport } = {}) => {
+  // each scenario runs on the page that has its component's live examples
+  const WHERE = { "theme switch": "components/settings.html", "language picker": "components/settings.html", tabs: "components/shell.html", segmented: "components/seg.html", "toggle button": "components/seg.html",
+    dialog: "components/dialog.html", sheet: "components/dialog.html", menu: "components/menu.html", combobox: "components/combo.html", stepper: "components/combo.html",
+    switch: "forms.html", radio: "forms.html", "shell more": "templates/shell.html" };
+  const scenario = async (name, fn, { file = WHERE[name], viewport } = {}) => {
     const { ctx, page } = await open("light", file, viewport);
     try { await fn(page); } catch (e) { check(false, `keyboard ${name}: ${e.message.split("\n")[0]}`); }
     await ctx.close();
@@ -246,7 +250,7 @@ async function keyboardMode() {
     check((await expanded()) === "true", "keyboard shell more: Enter opens");
     await page.keyboard.press("Escape");
     check((await expanded()) === "false" && (await activeIs(page, "[data-bv-more]")), "keyboard shell more: Esc closes and returns focus");
-  }, { file: "shell.html", viewport: { width: 390, height: 844 } });
+  }, { viewport: { width: 390, height: 844 } });
 }
 
 for (const name of BROWSERS) {
@@ -273,7 +277,7 @@ if (want("contrast")) {
     ["focus", "panel", 3], ["focus", "bg", 3], // outlines (--bv-line) are deliberately black in dark and accent is a fill, so no 3:1 boundary rule for them
   ];
   for (const scheme of SCHEMES) for (const preset of PRESETS) {
-    const { ctx, page } = await open(scheme, "index.html");
+    const { ctx, page } = await open(scheme, "theming.html");
     await page.evaluate((p) => { if (p) document.documentElement.dataset.preset = p; }, preset);
     const names = [...new Set(PAIRS.flatMap((p) => p.slice(0, 2)))];
     const colours = await page.evaluate((ns) => Object.fromEntries(ns.map((n) => {
@@ -449,8 +453,9 @@ if (want("forced")) {
   await fixVersion(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `forced page error: ${e.message}`));
-  await page.goto(`${BASE}index.html`, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
+  // the live examples are spread over the component pages: each check names the page that has its parts
+  let here = "";
+  const go = async (url) => { if (url === here) return; here = url; await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); };
   const look = (sel) => page.evaluate((s) => {
     const el = document.querySelector(s);
     if (!el) return null;
@@ -459,28 +464,32 @@ if (want("forced")) {
   }, sel);
   const differs = (a, b) => a && b && (a.bg !== b.bg || a.fg !== b.fg || a.border !== b.border);
   const PAIRS = [
-    ["pressed button", ".bv-btn[aria-pressed='true']", ".bv-btn:not([aria-pressed='true']):not(.bv-btn--primary):not(:disabled)"],
-    ["selected tab", ".bv-tab[aria-selected='true']", ".bv-tab:not([aria-selected='true'])"],
-    ["checked checkbox", "input[type=checkbox]:not(.bv-switch):checked", "input[type=checkbox]:not(.bv-switch):not(:checked):not(:disabled)"],
-    ["switch on/off", ".bv-switch:checked", ".bv-switch:not(:checked)"],
-    ["disabled button", ".bv-btn:disabled", ".bv-btn:not(:disabled):not(.bv-btn--primary):not([aria-pressed='true'])"],
-    ["disabled checkbox", "input[type=checkbox]:disabled", "input[type=checkbox]:not(:disabled):not(:checked)"],
+    ["pressed button", ".bv-btn[aria-pressed='true']", ".bv-btn:not([aria-pressed='true']):not(.bv-btn--primary):not(:disabled)", "components/seg.html"],
+    ["selected tab", ".bv-tab[aria-selected='true']", ".bv-tab:not([aria-selected='true'])", "components/seg.html"],
+    ["checked checkbox", "input[type=checkbox]:not(.bv-switch):checked", "input[type=checkbox]:not(.bv-switch):not(:checked):not(:disabled)", "forms.html"],
+    ["switch on/off", ".bv-switch:checked", ".bv-switch:not(:checked)", "forms.html"],
+    ["disabled button", ".bv-btn:disabled", ".bv-btn:not(:disabled):not(.bv-btn--primary):not([aria-pressed='true'])", "components/button.html"],
+    ["disabled checkbox", "input[type=checkbox]:disabled", "input[type=checkbox]:not(:disabled):not(:checked)", "forms.html"],
   ];
-  for (const [name, a, b] of PAIRS) {
+  for (const [name, a, b, url] of PAIRS) {
+    await go(url);
     const [x, y] = [await look(a), await look(b)];
     check(!!x && !!y && differs(x, y), `forced ${name}: states differ (${x ? `${x.bg}/${x.fg}/${x.border}` : "missing"} vs ${y ? `${y.bg}/${y.fg}/${y.border}` : "missing"})`);
   }
+  await go("forms.html");
   for (const sel of [".bv-btn", ".bv-card", "input.bv-input, input:not([type])", "select"]) {
     const x = await look(sel);
     check(!!x && x.bw !== "0px" && x.border !== "rgba(0, 0, 0, 0)", `forced border visible on ${sel} (${x?.bw} ${x?.border})`);
   }
-  for (const sel of [".bv-btn", "input:not([type=checkbox]):not([type=radio]):not([type=range])", ".bv-tab", ".bv-switch"]) {
+  for (const [sel, url] of [[".bv-btn", "forms.html"], ["input:not([type=checkbox]):not([type=radio]):not([type=range])", "forms.html"], [".bv-tab", "components/seg.html"], [".bv-switch", "forms.html"]]) {
+    await go(url);
     await page.focus(sel);
     await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); // make it :focus-visible
     const x = await look(`${sel}:focus-visible`);
     check(!!x && x.outline !== "none" && x.ow !== "0px", `forced focus ring on ${sel} (${x ? `${x.outline} ${x.ow}` : "not focus-visible"})`);
   }
-  await page.screenshot({ path: "/out/forced-index.png", fullPage: true });
+  await go("forms.html");
+  await page.screenshot({ path: "/out/forced-forms.png", fullPage: true });
   await ctx.close();
 }
 
@@ -494,7 +503,7 @@ if (want("anchor")) {
     if (mode === "fallback") await ctx.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => (/position-area|anchor-scope/.test(String(a[0])) ? false : s(...a)); });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => check(false, `anchor page error: ${e.message}`));
-    await page.goto(`${BASE}index.html`, { waitUntil: "load" });
+    await page.goto(`${BASE}components/menu.html`, { waitUntil: "load" });
     await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
     const tag = `${mode}/${dir}`;
     // menu: opens under its button (start edges aligned) and flips above when the button is at the bottom of the screen
@@ -509,13 +518,15 @@ if (want("anchor")) {
     check(g.anchored === (mode === "native"), `anchor ${tag}: menu ${mode === "native" ? "uses" : "does not use"} native anchoring`);
     check(near(g.m[2], g.b[3] + 6, 3) && near(dir === "rtl" ? g.m[1] : g.m[0], dir === "rtl" ? g.b[1] : g.b[0], 3), `anchor ${tag}: menu opens under its button, start edges aligned (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
     await page.keyboard.press("Escape");
-    await inv.evaluate((el) => { const sp = document.createElement("div"); sp.style.height = "3000px"; document.body.append(sp); const r = el.getBoundingClientRect(); scrollBy(0, r.bottom - innerHeight + 20); });
+    await inv.evaluate((el) => { const sp = document.createElement("div"); sp.style.height = "3000px"; (document.querySelector(".bv-app__main") || document.body).prepend(sp); /* pushes the button down so it can be scrolled to the bottom edge */ const r = el.getBoundingClientRect(); let p = el.parentElement; while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement; (p || document.scrollingElement).scrollBy(0, r.bottom - innerHeight + 20); });
     await inv.click();
     await page.waitForTimeout(250);
     g = await geo();
     check(g.m[3] <= g.b[2] + 1 && g.m[2] >= 0, `anchor ${tag}: menu flips above a button at the bottom edge (menu ${g.m.map(Math.round)} button ${g.b.map(Math.round)})`);
     await page.keyboard.press("Escape");
     // tooltip: centred above its element, and kept inside the viewport when the element hugs the left/right edge.
+    await page.goto(`${BASE}components/button.html`, { waitUntil: "load" });
+    await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
     // The ::after has no box to query, so the host is made invisible and the dark tip is found in a screenshot.
     for (const edge of ["mid", "left", "right"]) {
       const host = await page.evaluate((e) => {
@@ -549,7 +560,7 @@ if (want("anchor")) {
     await ctx.close();
   }
   // container queries: a 280px slot stacks the wide card and shrinks the stat value; the same stat in the page keeps its size
-  const { ctx, page } = await open("light", "index.html");
+  const { ctx, page } = await open("light", "components/layout.html");
   const slot = await page.evaluate(() => {
     const s = document.getElementById("narrow-slot");
     const card = s.querySelector(".bv-card--wide");

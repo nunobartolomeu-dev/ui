@@ -12,7 +12,7 @@ for (const [vp, viewport] of [["desktop", { width: 1200, height: 900 }], ["phone
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
     for (const id of await page.$$eval("main section[id]", (s) => s.map((x) => x.id))) {
-      const sec = page.locator(`#${id} .doc-demo`);
+      const sec = page.locator(`#${id} [data-live]`);
       await sec.evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(300);
       await sec.screenshot({ path: `/out/${vp}-${scheme}-${id}.png` });
