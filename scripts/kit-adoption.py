@@ -401,7 +401,7 @@ def sec_css(S, au):
             sel, body = m.group(1).strip(), m.group(2)
             if sel.startswith("@") or not body.strip():
                 continue
-            for part in sel.split("\n")[-1].split(","):
+            for part in re.split(r",(?![^()]*\))", sel.split("\n")[-1]):  # commas inside :is()/:where() do not separate selectors
                 if GLOBAL_EL.fullmatch(part.strip()):
                     gl.append(f"{S.rel(p)}:{off + css[: m.start()].count(chr(10)) + 1} `{part.strip()}` (global element rule: restyles the kit's own parts)")
     tw, tw_total = [], 0

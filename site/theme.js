@@ -86,14 +86,13 @@
     return out;
   }
 
-  const OWNED = new Set(["--bv-accent", "--bv-on-accent", ...COLOR_TOKENS.map((t) => `--bv-${t}`), "--bv-font-display", "--bv-font-body", "--bv-radius-base", "--bv-border-width", "--bv-border-width-soft", "--bv-shadow-offset", "--bv-scale"]);
+  const live = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, live]; // the printed :root block, applied as a stylesheet (strict-CSP safe)
   const blockText = (decls) => (decls.length ? `:root {\n${decls.map(([p, v]) => `  ${p}: ${v};`).join("\n")}\n}` : ":root {\n  /* the kit's own look: nothing to override */\n}");
 
   function render() {
     const s = state();
     const decls = declarations(s);
-    for (const p of OWNED) root.style.removeProperty(p);
-    for (const [p, v] of decls) root.style.setProperty(p, v);
+    live.replaceSync(decls.length ? blockText(decls) : "");
     $("#out").textContent = blockText(decls);
     $("#o-radius").textContent = `${num(s.radius)} rem`;
     $("#o-border").textContent = `${num(s.border)} px`;

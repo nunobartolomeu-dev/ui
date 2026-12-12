@@ -7,7 +7,6 @@
   });
   document.getElementById("swatches").innerHTML = [["bg", "Background"], ["panel", "Panel"], ["raised", "Raised"], ["sunken", "Sunken"], ["ink", "Ink"], ["muted", "Muted"], ["line", "Line"], ["link", "Link"], ["accent", "Accent"], ["success", "Success"], ["warning", "Warning"], ["danger", "Danger"], ["info", "Info"]]
     .map(([k, n]) => `<div class="doc-swatch"><i data-token="${k}"></i><span><b>${n}</b>--bv-${k}</span></div>`).join("");
-  for (const i of document.querySelectorAll("#swatches i[data-token]")) i.style.setProperty("--c", `var(--bv-${i.dataset.token})`);
 
   // Theming demo: the presets are plain CSS an app would paste after bv.css; the snippet shown is the exact CSS applied.
   const PRESETS = {

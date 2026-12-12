@@ -9,54 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="v1/bv.js?v=1609efb3"></script>
   <link rel="stylesheet" href="v1/bv.css?v=37f99685">
-  <style>
-    @layer app {
-      .doc-main > *, .doc-pair > *, .doc-hero > *, .doc-section > *, .doc-install > * { min-width: 0; }
-      .doc-main { padding-block: var(--bv-space-5) 6rem; display: grid; gap: 4rem; }
-      .doc-hero { display: grid; gap: var(--bv-space-3); padding-block: var(--bv-space-4) 0; }
-      .doc-hero h1 { font-size: clamp(2.3rem, 1.4rem + 4.5vw, 4rem); line-height: 1.05; }
-      .doc-hero h1 em { font-style: normal; color: var(--bv-on-accent); background: var(--bv-accent); padding: 0 .15em; border-radius: .2em; }
-      .doc-hero p { font-size: var(--bv-text-lg); max-inline-size: 38rem; color: var(--bv-muted); }
-      .doc-install { max-inline-size: 38rem; }
-      .doc-section { display: grid; gap: var(--bv-space-3); scroll-margin-top: 5rem; }
-      .doc-section > h2 { display: flex; align-items: center; gap: .6rem; }
-      .doc-section > h2::before { content: ""; inline-size: .5rem; block-size: 1.5rem; background: var(--bv-accent); border-radius: 99px; }
-      .doc-section > p { color: var(--bv-muted); max-inline-size: 42rem; }
-      .doc-demo { container-type: inline-size; display: grid; gap: var(--bv-space-3); padding: var(--bv-space-4); background: var(--bv-bg); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); }
-      .doc-demo--panel { background: var(--bv-panel); }
-      .doc-pair > details { margin-block-start: var(--bv-space-2); }
-      .doc-pair > details > summary { cursor: pointer; font-weight: 700; font-size: var(--bv-text-sm); color: var(--bv-muted); padding: .2rem 0; width: max-content; }
-      .doc-pair > details > summary:hover { color: var(--bv-ink); }
-      .doc-code { margin: var(--bv-space-2) 0 0 !important; font-size: .8rem; max-block-size: 16rem; background: var(--bv-sunken); }
-      .doc-pair { display: grid; }
-      .doc-showcase { display: grid; gap: var(--bv-space-3); }
-      .ic-body { display: grid; grid-template-columns: 1fr; gap: var(--bv-space-3); }
-      .ic-views { display: grid; grid-template-columns: 1fr 1fr; gap: var(--bv-space-2); }
-      .ic-img { aspect-ratio: 4 / 3; border-radius: var(--bv-radius); border: var(--bv-border-soft); display: grid; place-items: end start; padding: .6rem; position: relative; overflow: clip; }
-      .ic-img--a { background: radial-gradient(circle at 70% 35%, var(--bv-yellow) 0 12%, transparent 13%), linear-gradient(160deg, var(--bv-blue) 0 55%, var(--bv-green) 55%); }
-      .ic-img--b { background: radial-gradient(circle at 70% 35%, color-mix(in srgb, var(--bv-yellow) 70%, var(--bv-muted)) 0 12%, transparent 13%), linear-gradient(160deg, color-mix(in srgb, var(--bv-blue) 70%, var(--bv-muted)) 0 55%, color-mix(in srgb, var(--bv-green) 70%, var(--bv-muted)) 55%); filter: blur(.6px); }
-      .ic-img .bv-badge { position: relative; }
-      .ic-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--bv-space-2); }
-      .ic-stats .bv-stat { padding: .6rem .8rem; }
-      .ic-stats .bv-stat__value { font-size: 1.5rem; }
-      .ic-bar { display: flex; flex-wrap: wrap; gap: var(--bv-space-2); align-items: center; justify-content: space-between; }
-      @media (max-width: 34rem) { .ic-stats { grid-template-columns: 1fr; } .ic-stats .bv-stat { display: flex; justify-content: space-between; align-items: baseline; } }
-      .doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--bv-space-2); }
-      .doc-swatch { border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; background: var(--bv-panel); font-size: var(--bv-text-sm); }
-      .doc-swatch i { display: block; block-size: 3.2rem; border-block-end: var(--bv-border-soft); background: var(--c); }
-      .doc-swatch span { display: block; padding: .35rem .6rem; font-family: var(--bv-mono); font-size: .75rem; line-height: 1.4; }
-      .doc-swatch b { font-family: var(--bv-font); font-size: var(--bv-text-sm); display: block; }
-      .doc-theme [data-i] { display: none; inline-size: 1.2rem; block-size: 1.2rem; }
-      .doc-theme:not([data-bv-theme]) [data-i="system"], .doc-theme[data-bv-theme="system"] [data-i="system"],
-      .doc-theme[data-bv-theme="light"] [data-i="light"], .doc-theme[data-bv-theme="dark"] [data-i="dark"] { display: block; }
-      .doc-sticky { position: sticky; top: 0; z-index: 20; }
-      .doc-links { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
-      .doc-links a { padding: .3em .7em; border-radius: 99px; font-weight: 700; font-size: var(--bv-text-sm); color: var(--bv-muted); text-decoration: none; white-space: nowrap; }
-      .doc-links a:hover { background: var(--bv-hover); color: var(--bv-ink); }
-      @media (max-width: 40rem) { .doc-links { display: none; } .doc-main { gap: 3rem; } .doc-demo { padding: var(--bv-space-3); } }
-      footer { padding-block: var(--bv-space-4); border-block-start: var(--bv-border-soft); color: var(--bv-muted); }
-    }
-  </style>
+  <link rel="stylesheet" href="doc.css">
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
@@ -438,10 +391,10 @@
     <p>The pieces every app was building by hand. Page templates that use them (sign in, chat, settings) are on <a href="templates.html">Templates</a>.</p>
     <h3>Page header</h3>
     <div>
-      <div class="doc-demo doc-demo--panel">
+      <div class="doc-demo doc-demo--alt">
         <header class="bv-page-head">
           <a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#app" aria-label="Back"><svg><use href="#i-back"/></svg></a>
-          <div class="bv-page-head__text"><h1 class="bv-page-head__title">Grandma's soups</h1><p class="bv-page-head__sub">24 recipes, 3 cooks</p></div>
+          <div class="bv-page-head__text"><h2 class="bv-page-head__title">Grandma's soups</h2><p class="bv-page-head__sub">24 recipes, 3 cooks</p></div>
           <div class="bv-page-head__actions">
             <button class="bv-btn bv-btn--icon" aria-label="Share" data-bv-tip="Share"><svg><use href="#i-share"/></svg></button>
             <button class="bv-btn bv-btn--primary"><svg><use href="#i-plus"/></svg> Add recipe</button>
@@ -677,7 +630,7 @@
     </div>
     <h3>Bare HTML</h3>
     <div>
-      <div class="doc-demo doc-demo--panel">
+      <div class="doc-demo doc-demo--alt">
         <h4>Headings, <a href="#layout">links</a>, <code>code</code> and <kbd>Ctrl</kbd>+<kbd>K</kbd></h4>
         <p>Plain elements already look right without any class. <mark>Highlights</mark> too.</p>
         <blockquote>Quotes get an accent rule.</blockquote>

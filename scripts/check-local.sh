@@ -39,6 +39,7 @@ step build "scripts/build.sh" scripts/build.sh
 step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs
 # adoption ratchet: the demo site (site/) may not get worse than tests/adoption-baseline.json (fix findings, then scripts: python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json --update)
 step adoption-ratchet "python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json" python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json
+step site-conventions "scripts/site-conventions.sh" scripts/site-conventions.sh
 
 # Browser part: one gate at a time on the machine (waits for another worktree's check, scripts/gate-lock.sh).
 . scripts/gate-lock.sh

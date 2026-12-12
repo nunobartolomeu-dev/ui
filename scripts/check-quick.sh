@@ -17,6 +17,7 @@ fi
 nice -n 10 scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
 nice -n 10 scripts/node.sh npx eslint . --max-warnings 0
 nice -n 10 scripts/build.sh >/dev/null
+scripts/site-conventions.sh
 modes="${*:-a11y theme}"
 for m in $modes; do
   echo "== $m (chromium)"

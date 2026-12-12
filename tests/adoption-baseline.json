@@ -1,14 +1,14 @@
 {
- "kit_version": "1.0.0-alpha",
+ "kit_version": "1.0.0-alpha.2",
  "counts": {
   "1 Kit copy": 0,
-  "4 App's own CSS": 41,
-  "5 Theme": 13,
-  "6 Conventions": 86,
+  "4 App's own CSS": 0,
+  "5 Theme": 0,
+  "6 Conventions": 0,
   "7 Behaviour": 1,
   "8 States and data": 14,
   "9 Shell": 0,
-  "10 Accessibility smells": 10,
-  "11 Gaps": 90
+  "10 Accessibility smells": 6,
+  "11 Gaps": 5
  }
 }

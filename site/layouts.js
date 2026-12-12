@@ -7,7 +7,7 @@
       const w = +f.dataset.w, h = +f.dataset.h, phone = w < 500;
       const room = phone ? Math.min(avail, w) : both ? avail - 390 - 80 : avail;
       const s = Math.min(1, Math.max(.2, room / w));
-      f.style.cssText = `--w:${w}px;--h:${h}px;--s:${s};inline-size:${w * s}px;block-size:${h * s}px`;
+      f.style.setProperty("--w", `${w}px`); f.style.setProperty("--h", `${h}px`); f.style.setProperty("--s", s);
     }
   }
   new ResizeObserver(fit).observe(stage); fit();
