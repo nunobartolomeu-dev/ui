@@ -1,7 +1,0 @@
-/* Layout of the generated component reference pages (kit classes do the rest). */
-.doc-ref { padding-block: var(--bv-space-5) 6rem; }
-.doc-live { display: flex; flex-wrap: wrap; align-items: start; gap: var(--bv-space-3); padding: var(--bv-space-4); }
-.doc-dd { display: grid; gap: var(--bv-space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.doc-ref code { overflow-wrap: anywhere; }
-.doc-top { padding: var(--bv-space-3) var(--bv-space-4); align-items: center; }
-.doc-live > :where(div, ul, ol, article, figure, header, details, section, form) { flex: 1 1 100%; min-inline-size: 0; }

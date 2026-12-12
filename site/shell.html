@@ -6,13 +6,13 @@
   <title>App shell example, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=1609efb3"></script>
-  <script src="v1/bv-data.js?v=19377d60"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=37f99685">
+  <script src="v1/bv.js?v=410373d7"></script>
+  <script src="v1/bv-data.js?v=f0045a9a"></script>
+  <link rel="stylesheet" href="v1/bv.css?v=c70bc127">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" style="fill:var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 7M18 14c2.500.7 3.500 3 3.500 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -51,25 +51,25 @@
       <div class="bv-app__actions">
         <span class="bv-badge bv-badge--yellow" data-bv-slot="env" title="Environment" hidden></span>
         <button class="bv-btn bv-btn--ghost bv-btn--icon" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
-        <button class="bv-btn bv-btn--primary" type="button" id="dlg-btn" aria-label="New order"><svg width="18" height="18"><use href="#i-plus"/></svg><span class="bv-hide-phone">New order</span></button>
+        <button class="bv-btn bv-btn--primary" type="button" id="dlg-btn" commandfor="dlg" command="show-modal" aria-label="New order"><svg width="18" height="18"><use href="#i-plus"/></svg><span class="bv-hide-phone">New order</span></button>
       </div>
     </header>
 
-    <main class="bv-app__main bv-app__main--contained bv-stack" style="--bv-gap: var(--bv-space-4)">
+    <main class="bv-app__main bv-app__main--contained bv-stack doc-gap-4">
       <div class="bv-toolbar bv-toolbar--scroll" role="toolbar" aria-label="Identity source (demo)" id="identity-demo">
         <div class="bv-group" data-bv-single>
           <button class="bv-btn bv-btn--sm" type="button" data-source="me" aria-pressed="false">/api/me</button><button class="bv-btn bv-btn--sm" type="button" data-source="supabase" aria-pressed="false">Supabase</button><button class="bv-btn bv-btn--sm" type="button" data-source="cf-access" aria-pressed="false">Cloudflare Access</button><button class="bv-btn bv-btn--sm" type="button" data-source="signedout" aria-pressed="false">Signed out</button><button class="bv-btn bv-btn--sm" type="button" data-source="noaccess" aria-pressed="false">No access</button>
         </div>
       </div>
       <div class="bv-stack" data-bv-identity-gate id="identity-gate">
-      <div class="bv-grid" style="--bv-grid-min: 6.5rem">
+      <div class="bv-grid doc-gmin-6">
         <div class="bv-stat"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value">4 280</span><span class="bv-stat__delta">+12%</span></div>
         <div class="bv-stat"><span class="bv-stat__label">Orders</span><span class="bv-stat__value">128</span><span class="bv-stat__delta bv-stat__delta--down">-3%</span></div>
         <div class="bv-stat"><span class="bv-stat__label">Customers</span><span class="bv-stat__value">36</span><span class="bv-stat__delta">+4</span></div>
       </div>
 
-      <div class="bv-switcher" style="--bv-switch-at: 44rem; align-items: start">
-        <section class="bv-card bv-card--bleed" style="flex-grow: 2">
+      <div class="bv-switcher doc-switch-44 doc-items-start">
+        <section class="bv-card bv-card--bleed doc-grow-2">
           <h2 class="bv-card__title">Recent orders</h2>
           <div class="bv-table-wrap">
             <table class="bv-table bv-table--stack">
@@ -84,7 +84,7 @@
         </section>
         <section class="bv-card">
           <h2 class="bv-card__title">Quick add</h2>
-          <form class="bv-stack" style="--bv-gap: var(--bv-space-2)" onsubmit="return false">
+          <form class="bv-stack doc-gap-2" data-bv-validate data-bv-continue novalidate>
             <label>Customer <input class="bv-input" type="text" placeholder="Name"></label>
             <label>Email <input class="bv-input" type="email" placeholder="you@example.com"></label>
             <label>Delivery <input class="bv-input" type="date"></label>
@@ -93,7 +93,7 @@
         </section>
       </div>
 
-      <section class="bv-stack" style="--bv-gap: var(--bv-space-2)">
+      <section class="bv-stack doc-gap-2">
         <div role="tablist" class="bv-tabs" aria-label="Period">
           <button class="bv-tab" role="tab" aria-selected="true">Today</button><button class="bv-tab" role="tab" aria-selected="false">Yesterday</button><button class="bv-tab" role="tab" aria-selected="false">This week</button><button class="bv-tab" role="tab" aria-selected="false">Last week</button><button class="bv-tab" role="tab" aria-selected="false">This month</button><button class="bv-tab" role="tab" aria-selected="false">Last month</button><button class="bv-tab" role="tab" aria-selected="false">This year</button>
         </div>
@@ -110,22 +110,11 @@
 </div>
 
 <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
-  <div class="bv-dialog__head"><span id="dlg-t">New order</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" onclick="this.closest('dialog').close()"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+  <div class="bv-dialog__head"><span id="dlg-t">New order</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
   <div class="bv-dialog__body bv-stack"><label>Customer <input class="bv-input" type="text" placeholder="Name"></label><p class="bv-muted">On phones this dialog is a bottom sheet with a grabber; on desktop it stays centred.</p></div>
-  <div class="bv-dialog__foot"><button class="bv-btn" onclick="this.closest('dialog').close()">Cancel</button><button class="bv-btn bv-btn--primary" onclick="this.closest('dialog').close()">Create</button></div>
+  <div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg" command="close">Cancel</button><button class="bv-btn bv-btn--primary" commandfor="dlg" command="close">Create</button></div>
 </dialog>
 
-<script>
-  const nav = document.querySelector(".bv-app__nav");
-  nav.addEventListener("click", (e) => {
-    const a = e.target.closest("a.bv-app__nav-item"); if (!a) return; e.preventDefault();
-    for (const x of nav.querySelectorAll("[aria-current]")) x.removeAttribute("aria-current");
-    a.setAttribute("aria-current", "page"); document.getElementById("title").textContent = a.textContent.trim();
-  });
-  document.getElementById("dlg-btn").onclick = () => document.getElementById("dlg").showModal();
-  const tabs = document.querySelector(".bv-tabs");
-  tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) for (const x of tabs.children) x.setAttribute("aria-selected", String(x === t)); });
-</script>
 <script src="shell.js"></script>
 </body>
 </html>
