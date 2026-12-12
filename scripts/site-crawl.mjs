@@ -39,8 +39,7 @@ function innerText(html, start, tag) {
   const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, "gi");
   re.lastIndex = start;
   let depth = 1;
-  let m;
-  while ((m = re.exec(html))) {
+  for (const m of html.matchAll(re)) { // matchAll starts at re.lastIndex (start)
     if (m[1]) { if (--depth === 0) return html.slice(start, m.index); }
     else if (!/\/>$/.test(m[0])) depth++;
   }

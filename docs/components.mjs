@@ -140,9 +140,14 @@ const entries = [
 // the start of the check message that proves it), "n/a: reason" (the component has no such thing), or gap("reason") (nothing proves it yet).
 // dark / motion / name / keyboard-order are page-level gates that run on every component page; the rest name the specific test.
 // scripts/gen-completeness.mjs proposes pointers by grepping the tests; correct them by hand.
-const G = "tests/gate.mjs::", B = "tests/behaviour.mjs::", S = "scripts/states.mjs::", R = "responsive.conf::";
+const G = "tests/gate.mjs::";
+const B = "tests/behaviour.mjs::";
+const S = "scripts/states.mjs::";
+const R = "responsive.conf::";
 const gap = (why) => ({ gap: why });
-const DARK = `${G}axe ${"${name}"}:`, MOTION = `${G}motion ${"${file}"}: reduced motion`, AXE = DARK;
+const DARK = `${G}axe ${"${name}"}:`;
+const MOTION = `${G}motion ${"${file}"}: reduced motion`;
+const AXE = DARK;
 const NOFORCED = gap("no forced-colors check covers it (tests/gate.mjs forced mode only pairs buttons, tabs, checkboxes, switches, borders and focus rings)");
 const NOPHONE = gap("component page is not in responsive.conf (phone gate) and no 390 px behaviour test; visual shots exist but never fail");
 const NOHOVER = gap("hover is gated behind @media (hover: hover) by scripts/hover-gate.mjs, but no test asserts the hover style");

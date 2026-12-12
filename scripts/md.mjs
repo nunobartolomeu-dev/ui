@@ -17,24 +17,26 @@ export const mdToHtml = (src) => {
   const flushList = () => { if (list) { out.push(`<${list.tag} class="bv-list">${list.items.map((i) => `<li class="bv-list__item"><span class="bv-list__main">${inline(i.join(" "))}</span></li>`).join("")}</${list.tag}>`); list = null; } };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    let m;
-    if ((m = /^```/.exec(l))) {
+    const head = /^(#{1,3})\s+(.*)$/.exec(l);
+    const item = /^(?:(\d+)\.|[-*])\s+(.*)$/.exec(l);
+    if (/^```/.test(l)) {
       flushPara(); flushList();
       const code = [];
       for (i++; i < lines.length && !/^```/.test(lines[i]); i++) code.push(lines[i]);
       out.push(`<pre tabindex="0"><code>${esc(code.join("\n"))}</code></pre>`);
-    } else if ((m = /^(#{1,3})\s+(.*)$/.exec(l))) {
+    } else if (head) {
       flushPara(); flushList();
-      if (m[1].length === 1) continue; // the page head carries the title
+      if (head[1].length === 1) continue; // the page head carries the title
       close();
-      const id = m[2].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      out.push(m[1].length === 2 ? `<section class="bv-stack" id="${id}">\n<h2 class="bv-section-title">${inline(m[2])}</h2>` : `<h3>${inline(m[2])}</h3>`);
-      if (m[1].length === 2) open = true;
-    } else if ((m = /^(?:(\d+)\.|[-*])\s+(.*)$/.exec(l))) {
+      const id = head[2].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      out.push(head[1].length === 2 ? `<section class="bv-stack" id="${id}">\n<h2 class="bv-section-title">${inline(head[2])}</h2>` : `<h3>${inline(head[2])}</h3>`);
+      if (head[1].length === 2) open = true;
+    } else if (item) {
       flushPara();
-      const tag = m[1] ? "ol" : "ul";
+      const tag = item[1] ? "ol" : "ul";
       if (list && list.tag !== tag) flushList();
-      (list ??= { tag, items: [] }).items.push([m[2]]);
+      list ??= { tag, items: [] };
+      list.items.push([item[2]]);
     } else if (/^\s+\S/.test(l) && list) {
       list.items.at(-1).push(l.trim());
     } else if (!l.trim()) {
