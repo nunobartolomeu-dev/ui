@@ -4,6 +4,15 @@
 # Runs niced, behind the cross-worktree gate lock (scripts/gate-lock.sh), one container at a time.
 set -eu
 cd "$(dirname "$0")/.."
+# ktlint, the same command as scripts/qa.sh, only when a compose/ file changed (vs origin/main, plus uncommitted and untracked).
+changed=$( { git diff --name-only origin/main; git ls-files --others --exclude-standard; } 2>/dev/null | sort -u )
+if printf '%s\n' "$changed" | grep -q '^compose/.*\.kts\?$'; then
+  echo "== ktlint (compose/ changed)"
+  nice -n 10 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w eclipse-temurin:21-jre sh -c \
+    'cd /tmp && curl -sSLO https://github.com/pinterest/ktlint/releases/download/1.5.0/ktlint && chmod +x ktlint && cd /w && /tmp/ktlint --relative "**/*.kt" "**/*.kts" "!**/build/**"'
+else
+  echo "== ktlint skipped (no compose/ change)"
+fi
 [ -d node_modules/@axe-core ] || scripts/node.sh npm ci --no-audit --no-fund
 nice -n 10 scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
 nice -n 10 scripts/node.sh npx eslint . --max-warnings 0

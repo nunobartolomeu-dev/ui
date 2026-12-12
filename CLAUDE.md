@@ -8,7 +8,7 @@ hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.s
 `scripts/kit-adoption.py <repo> [--json]` = read-only adoption report for one app (eleven sections, score table, file:line evidence; reuses kit-audit and app-conventions); see `docs/adoption/README.md`.
 
 ## How to check
-`scripts/check.sh` must be green once before the PR/push (it is what CI runs; visual diffs are for review, not a gate: they print as "changed" and never fail it; `nice -n 10`, it takes the cross-worktree gate lock, at most `GATE_JOBS`=3 containers). Per commit run `scripts/check-quick.sh [gate modes]` (lint, build, Chromium-only a11y + theme by default). Fix the cause, never skip a step.
+`scripts/check.sh` must be green once before the PR/push (it is what CI runs; visual diffs are for review, not a gate: they print as "changed" and never fail it; `nice -n 10`, it takes the cross-worktree gate lock, at most `GATE_JOBS`=3 containers). Per commit run `scripts/check-quick.sh [gate modes]` (lint, ktlint when `compose/` changed, build, Chromium-only a11y + theme by default). Fix the cause, never skip a step.
 
 ## Rules
 - main only; pushing main deploys **dev** only. Prod ships when the release-please PR is merged (same CI run).
