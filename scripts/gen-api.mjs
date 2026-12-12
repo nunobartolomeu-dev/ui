@@ -28,12 +28,14 @@ for (const m of tok.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)) {
 }
 
 // attributes: data-bv-* in CSS selectors or read/written by JS
-for (const [, a] of (sel + "\n" + js).matchAll(/\b(data-bv-[a-z0-9-]+)/g)) sets.attributes.add(a);
+// (minus state flags bv.js sets itself: they are internals, not markup an app writes)
+const INTERNAL_ATTRS = new Set(["data-bv-anchored", "data-bv-chart", "data-bv-ready"]);
+for (const [, a] of (sel + "\n" + js).matchAll(/\b(data-bv-[a-z0-9-]+)/g)) if (!INTERNAL_ATTRS.has(a)) sets.attributes.add(a);
 // events: bv:* dispatched (emit("x") or literal "bv:x")
 for (const [, e] of js.matchAll(/["'`]bv:([a-z-]+)["'`]/g)) sets.events.add(`bv:${e}`);
 for (const [, e] of js.matchAll(/\bemit\(\s*[^,()]+,\s*["']([a-z-]+)["']/g)) sets.events.add(`bv:${e}`);
-// functions: exported names and window globals
-for (const [, n] of js.matchAll(/^export (?:const|function|async function|class) (\w+)/gm)) sets.functions.add(n);
+// functions: the public bv* names only (exports and window globals); unprefixed exports (draw, format, limit, wire) are internal helpers
+for (const [, n] of js.matchAll(/^export (?:const|function|async function|class) (bv[A-Z]\w*)/gm)) sets.functions.add(n);
 for (const [, n] of js.matchAll(/^\s*g\.(bv\w+)\s*=/gm)) sets.functions.add(n);
 
 const out = {};

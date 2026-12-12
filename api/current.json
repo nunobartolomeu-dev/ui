@@ -473,9 +473,7 @@
   "--bv-yellow-soft": "semantic"
  },
  "attributes": [
-  "data-bv-anchored",
   "data-bv-carousel",
-  "data-bv-chart",
   "data-bv-clear",
   "data-bv-confirm",
   "data-bv-confirm-title",
@@ -493,7 +491,6 @@
   "data-bv-nav",
   "data-bv-nav-toggle",
   "data-bv-provider",
-  "data-bv-ready",
   "data-bv-reason",
   "data-bv-single",
   "data-bv-slot",
@@ -535,10 +532,6 @@
   "bvTheme",
   "bvThemeSwitch",
   "bvToast",
-  "bvWire",
-  "draw",
-  "format",
-  "limit",
-  "wire"
+  "bvWire"
  ]
 }
