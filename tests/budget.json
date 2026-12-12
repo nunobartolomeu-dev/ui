@@ -2,7 +2,7 @@
   "_": "Size and layout-shift budget (scripts/gate-browser.sh perf). gzip -9 bytes of the shipped files: limit = size recorded on 2026-12-10 + ~10%. Raising a limit needs a reason in the commit message.",
   "gzip": {
     "v1/bv.css": { "recorded": 22632, "limit": 24900 },
-    "v1/bv.js": { "recorded": 12852, "limit": 14100 },
+    "v1/bv.js": { "recorded": 15040, "limit": 15500 },
     "v1/bv-data.js": { "recorded": 10991, "limit": 12100 },
     "v1/bv-scoped.css": { "recorded": 19868, "limit": 21800 }
   },

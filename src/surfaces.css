@@ -106,6 +106,16 @@ button.bv-list__item:hover, a.bv-list__item:hover { background: var(--bv-hover);
 .bv-list__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); margin-inline-start: auto; }
 .bv-list__sub { display: block; font-size: var(--bv-text-sm); color: var(--bv-muted); font-weight: 400; }
 .bv-list__item[aria-current] .bv-list__sub, .bv-list__item[aria-selected="true"] .bv-list__sub { color: var(--bv-ink); } /* muted text fails AA on the selected row */
+/* dense / media rows (.bv-list--dense): one line on wide rows; when the text would get under 6rem the status and actions wrap below the text (the text keeps 6rem). Leading icon, chip or thumbnail (.bv-list__lead), a main block clamped to 2 lines,
+   a status (badge) and 1-2 trailing icon buttons (.bv-list__actions); the text gives way first. */
+.bv-list--dense .bv-list__item { flex-wrap: wrap; gap: var(--bv-space-2); padding-block: .45rem; }
+.bv-list--dense .bv-list__main { flex: 1 1 0; min-inline-size: 6rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.bv-list--dense .bv-list__actions { flex: none; flex-wrap: nowrap; gap: calc(2 * var(--bv-u)); }
+.bv-list--dense .bv-list__item > :is(.bv-badge, .bv-tag, .bv-list__status) { flex: none; }
+.bv-list__lead { flex: none; display: grid; place-items: center; inline-size: var(--bv-list-lead); block-size: var(--bv-list-lead); overflow: hidden; border-radius: var(--bv-radius-sm); background: var(--bv-sunken); color: var(--bv-ink); border: var(--bv-border-width-soft) solid var(--bv-edge); font-family: var(--bv-font-display); font-weight: 800; }
+.bv-list__lead > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+.bv-list__lead > img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.bv-list__status { font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bv-menu { display: grid; padding: .35rem; gap: calc(2 * var(--bv-u)); background: var(--bv-raised); border: var(--bv-border); border-radius: var(--bv-radius); box-shadow: var(--bv-shadow); inline-size: max-content; min-inline-size: 12rem; }
 .bv-menu > button, .bv-menu > a { display: flex; align-items: center; gap: .6rem; padding: .5em .75em; border-radius: var(--bv-radius-sm); text-align: start; color: inherit; text-decoration: none; font-weight: 600; transition: background-color var(--bv-fast); }
 .bv-menu > :is(button, a):is(:hover, :focus-visible) { background: var(--bv-accent); color: var(--bv-on-accent); outline: none; }

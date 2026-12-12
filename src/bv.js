@@ -3,7 +3,7 @@
    (bvThemeSwitch(el, { label, labels: {system, light, dark}, iconsOnly }) or data-label / data-label-system|light|dark on an empty element).
    Language picker: bvLangPicker(el, { label, value, options: [{ value, label, flag }] }) (or data-options JSON on [data-bv-lang]);
    fires "bv-lang-change" (detail.value) on the element. Keep this script in <head>, synchronous: it sets data-theme before first paint.
-   Footer: [data-bv-year] gets the current year.
+   Footer: [data-bv-year] gets the current year; [data-bv-slot="version"] gets "v1.2.3" from data-version or /version.json (data-src).
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
@@ -17,8 +17,10 @@
    (accents/case ignored), arrows + Enter/Esc, click; fires "bv-combo-change" (detail {value, label}) on the .bv-combo.
    Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
    message and stays pinned to the bottom when messages are added while you are there.
+   Colour: [data-color="#e63946"] paints a .bv-swatch (--bv-swatch) or the identity colour of a .bv-dot / .bv-avatar (--bv-identity) through the CSSOM.
    Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
    bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
+   Confirm: bvConfirm("Delete?", { confirm, cancel, danger, reason, run }) -> Promise; [data-bv-confirm="Delete?"] on a button or form.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 import { format } from "./format.js";
 /**
@@ -31,7 +33,7 @@ import { format } from "./format.js";
  * @typedef {{ count: number, fields: string[] }} BvInvalidDetail
  * @typedef {{ problems: number }} BvContinueDetail
  * @typedef {{ value: string }} BvCopyDetail
- * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" }} BvDismissDetail
+ * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" | "action" }} BvDismissDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
  * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail>, "bv:copy": CustomEvent<BvCopyDetail> }} BvEventMap
@@ -243,8 +245,8 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
-  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled) {
+  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button");
+  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled && b.getAttribute("aria-disabled") !== "true") {
     const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
     if (grp.hasAttribute("data-bv-single")) {
       for (const x of grp.children) x.setAttribute("aria-pressed", String(x === b));
@@ -289,7 +291,7 @@ document.addEventListener("click", (e) => {
 
 // ---- roving tabindex + arrow keys (WAI-ARIA tabs pattern) for tabs and data-bv-single groups: Tab reaches the selected item only; ----
 // Left/Right (flipped in RTL; Up/Down when aria-orientation="vertical") move focus AND select, Home/End jump to the first/last; wraps.
-const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button';
+const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button';
 const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
 const rove = (/** @type {HTMLElement} */ list) => {
   const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
@@ -480,8 +482,11 @@ function dismissToast(/** @type {HTMLElement} */ t, /** @type {string} */ reason
   setTimeout(() => t.remove(), reduce() ? 0 : 220);
 }
 const ICONS = { info: "M12 11v6M12 7.5v.1", success: "M5 12.5l5 5L19.5 7", warning: "M12 8v5M12 16.5v.1", danger: "M7 7l10 10M17 7L7 17" };
-/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
-export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title = "", type = "info", timeout = 4000 } = {}) => {
+/** Show a toast; returns its element. timeout 0 = stays until closed (default 4 s, 8 s with an action).
+ * `action: { label, onClick }` adds a button (Undo): it runs onClick, then dismisses the toast. `key`: a toast with the same key is replaced in place instead of stacking. */
+/** @type {WeakMap<Element, ReturnType<typeof setTimeout>>} */
+const toastTimers = new WeakMap();
+export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title = "", type = "info", action, key, timeout = action ? 8000 : 4000 } = {}) => {
   let box = document.querySelector(".bv-toasts");
   if (!box) { box = document.createElement("div"); box.className = "bv-toasts"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
   const t = document.createElement("div");
@@ -498,8 +503,15 @@ export const bvToast = (/** @type {string} */ message, /** @type {{ title?: stri
   body.append(message);
   const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  t.append(ico, body, x); box.append(t);
-  if (timeout) setTimeout(() => dismissToast(t, "timeout"), timeout);
+  if (action) {
+    const a = mk("button", "bv-btn bv-btn--sm bv-toast__action", action.label); a.type = "button";
+    a.addEventListener("click", (e) => { action.onClick(e); dismissToast(t, "action"); });
+    t.append(ico, body, a, x);
+  } else t.append(ico, body, x);
+  const old = key ? [...box.querySelectorAll(".bv-toast[data-key]")].find((o) => /** @type {HTMLElement} */ (o).dataset.key === key && !(/** @type {HTMLElement} */ (o).dataset.leaving)) : null;
+  if (key) t.dataset.key = key;
+  if (old) { clearTimeout(toastTimers.get(old)); old.replaceWith(t); } else box.append(t);
+  if (timeout) toastTimers.set(t, setTimeout(() => dismissToast(t, "timeout"), timeout));
   return t;
 };
 const bannerTop = () => { const h = document.querySelector(".bv-header, .bv-app__top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
@@ -526,6 +538,67 @@ export const bvBanner = (/** @type {string} */ message, /** @type {{ title?: str
 };
 g.bvToast = bvToast;
 g.bvBanner = bvBanner;
+
+// ---- confirm: bvConfirm(message, opts) -> Promise, and [data-bv-confirm] on buttons and forms; a kit <dialog> that is built, used once and removed ----
+let confirmUid = 0;
+/**
+ * Ask before a risky action. Resolves false on cancel/Esc/backdrop, true on confirm, or the typed text when `reason` is set (confirm stays disabled until there is some).
+ * `run` (async) keeps the dialog open with the confirm button busy while it works; if it throws the message shows inline and the dialog stays. Focus returns to the element that was focused.
+ */
+export const bvConfirm = (/** @type {string} */ message, /** @type {{ title?: string, confirm?: string, cancel?: string, danger?: boolean, reason?: boolean | string, run?: (reason: string) => unknown }} */ { title = "Are you sure?", confirm = "OK", cancel = "Cancel", danger = false, reason = false, run } = {}) => new Promise((resolve) => {
+  const opener = /** @type {HTMLElement | null} */ (document.activeElement);
+  const id = `bv-confirm-${++confirmUid}`;
+  const d = document.createElement("dialog"); d.className = "bv-dialog bv-confirm"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-labelledby", `${id}-t`); d.setAttribute("aria-describedby", `${id}-m`);
+  const head = mk("div", "bv-dialog__head"); const h = mk("span", "", title); h.id = `${id}-t`; head.append(h);
+  const body = mk("div", "bv-dialog__body bv-stack"); const msg = mk("p", "", message); msg.id = `${id}-m`; body.append(msg);
+  /** @type {HTMLInputElement | null} */
+  let input = null;
+  if (reason) {
+    const f = mk("div", "bv-field"); const l = document.createElement("label"); l.htmlFor = `${id}-r`; l.textContent = typeof reason === "string" ? reason : "Reason";
+    input = mk("input", "bv-input"); input.id = `${id}-r`; input.required = true; input.autocomplete = "off"; f.append(l, input); body.append(f);
+  }
+  const err = mk("p", "bv-error-text"); err.setAttribute("role", "alert"); err.hidden = true; body.append(err);
+  const foot = mk("div", "bv-dialog__foot");
+  const no = mk("button", "bv-btn", cancel); no.type = "button";
+  const yes = mk("button", `bv-btn ${danger ? "bv-btn--danger" : "bv-btn--primary"}`, confirm); yes.type = "button";
+  foot.append(no, yes); d.append(head, body, foot); document.body.append(d);
+  let busy = false;
+  const sync = () => { yes.disabled = !!input && !input.value.trim(); };
+  input?.addEventListener("input", sync); sync();
+  no.addEventListener("click", () => d.close("cancel"));
+  d.addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
+  yes.addEventListener("click", async () => {
+    const val = input ? input.value.trim() : "";
+    if (!run) { d.close("ok"); return; }
+    busy = true; d.setAttribute("closedby", "none"); err.hidden = true; yes.setAttribute("aria-busy", "true"); yes.disabled = no.disabled = true;
+    try { await run(val); busy = false; d.close("ok"); } catch (x) { busy = false; d.removeAttribute("closedby"); yes.removeAttribute("aria-busy"); no.disabled = false; sync(); err.textContent = x instanceof Error ? x.message : String(x); err.hidden = false; }
+  });
+  d.addEventListener("close", () => {
+    const ok = d.returnValue === "ok"; d.remove();
+    if (opener?.isConnected) opener.focus();
+    resolve(ok ? (input ? input.value.trim() : true) : false);
+  });
+  d.showModal(); (input || (danger ? no : yes)).focus();
+});
+g.bvConfirm = bvConfirm;
+/** @type {WeakSet<Element>} */
+const confirmed = new WeakSet();
+/** [data-bv-confirm="message"] on a button or form asks first; data-bv-confirm-title|confirm|cancel, data-bv-danger, data-bv-reason ("Label") configure it. Declined = the click/submit never happens. */
+const askFor = (/** @type {HTMLElement} */ el) => {
+  const d = el.dataset;
+  return bvConfirm(d.bvConfirm, { title: d.bvConfirmTitle, confirm: d.bvConfirmLabel, cancel: d.bvCancelLabel, danger: "bvDanger" in d, reason: "bvReason" in d ? d.bvReason || true : false });
+};
+document.addEventListener("click", (e) => {
+  const b = up(e, "button[data-bv-confirm], a[data-bv-confirm]"); if (!b || confirmed.delete(b)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  askFor(b).then((ok) => { if (ok) { confirmed.add(b); b.click(); } });
+}, true);
+document.addEventListener("submit", (e) => {
+  const f = /** @type {HTMLFormElement} */ (T(e)); if (!f.matches?.("form[data-bv-confirm]") || confirmed.delete(f)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const sub = /** @type {HTMLElement | null} */ (/** @type {SubmitEvent} */ (e).submitter);
+  askFor(f).then((ok) => { if (ok) { confirmed.add(f); f.requestSubmit(sub); } });
+}, true);
 
 // ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----
 // Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the kit's own (see MSG below), or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.
@@ -679,6 +752,7 @@ export const bvIdentity = (data, { adapter = "me" } = {}) => {
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-bv-slot]"))) {
     const kind = el.dataset.bvSlot;
     if (kind === "env") { envSlot(el, data?.env || who.env); continue; }
+    if (kind === "version") continue; // filled from version.json / data-version, never by the identity
     if (!slotOrig.has(el)) slotOrig.set(el, [...el.childNodes]);
     const v = kind === "name" ? who.name || who.email : who[kind];
     if (kind === "avatar" && v === undefined && who.name) { el.replaceChildren(initials(who.name).toUpperCase()); continue; }
@@ -692,6 +766,12 @@ export const bvIdentity = (data, { adapter = "me" } = {}) => {
 };
 g.bvIdentity = bvIdentity;
 g.bvHostEnv = bvHostEnv;
+/** [data-bv-slot="version"]: "v1.2.3" from data-version (a build stamp) or, failing that, the "version" field of data-src (default /version.json). Fetch fails: the markup stays as written. */
+const versionSlot = async (/** @type {HTMLElement} */ el) => {
+  const put = (/** @type {string} */ v) => { el.textContent = /^v/i.test(v) ? v : `v${v}`; };
+  if (el.dataset.version) return put(el.dataset.version);
+  try { const r = await fetch(el.dataset.src || "/version.json", { headers: { accept: "application/json" } }); const v = r.ok && (await r.json()).version; if (v) put(String(v)); } catch {}
+};
 const identityLoad = async (/** @type {HTMLElement} */ el) => {
   const url = el.dataset.bvIdentity; const adapter = el.dataset.bvIdentityAdapter || (url.includes("/cdn-cgi/access/") ? "cf-access" : "me");
   try {
@@ -711,6 +791,8 @@ const once = (/** @type {string} */ kind, /** @type {Element} */ el) => {
 };
 /** Size a div progress bar: data-value="62" -> --value: 62% (no inline style needed, so a strict CSP stays possible). */
 const sizeBar = (/** @type {HTMLElement} */ el) => el.style.setProperty("--value", `${Math.min(100, Math.max(0, Number.parseFloat(el.dataset.value) || 0))}%`);
+/** data-color="#e63946": the colour of a swatch (--bv-swatch) or the identity colour of a dot, avatar or any block (--bv-identity), set through the CSSOM (no style="" needed). */
+const paint = (/** @type {HTMLElement} */ el) => el.style.setProperty(el.matches(".bv-swatch") ? "--bv-swatch" : "--bv-identity", el.dataset.color);
 const BARS = ".bv-progress[data-value]:not(progress)";
 /** Deprecated kit classes: `"bv-old": "use bv-new; removed in 1.2.0"`. A class stays here (warning once in the console) for one minor release before it is removed; see README "Versioning". */
 /** @type {Record<string, string>} */
@@ -749,13 +831,15 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("stepper", ".bv-stepper", stepSync);
   each("carousel", ".bv-carousel[data-bv-carousel]", carousel);
   each("chat", ".bv-chat__list", chat);
-  each("rove", '[role="tablist"], .bv-group[data-bv-single]', rove);
+  each("rove", '[role="tablist"], .bv-group[data-bv-single], .bv-swatches[data-bv-single]', rove);
+  each("color", "[data-color]", paint);
   each("navtoggle", "[data-bv-nav-toggle]", () => {});
   each("bar", BARS, sizeBar);
   for (const x of exts) each(x.kind, x.sel, x.fn);
   each("source", ".bv-source", sourcePill);
   each("provider", "[data-bv-provider]", provider);
   each("env", '[data-bv-slot="env"]', (el) => envSlot(el, undefined));
+  each("version", '[data-bv-slot="version"]', versionSlot);
   each("identity", "[data-bv-identity]", identityLoad);
   if (n) { apply(get()); navSet(navGet()); }
   return n;
@@ -770,9 +854,10 @@ const kickoff = () => {
       if (muts.some((m) => m(r, t))) continue;
       if (r.type === "childList") { for (const node of r.addedNodes) if (node instanceof Element) wire(node); }
       else if (r.attributeName === "data-value" && t.matches(BARS)) sizeBar(t);
+      else if (r.attributeName === "data-color") paint(t);
       else if (r.attributeName === "data-state" || r.attributeName === "data-time") { if (t.matches(".bv-source")) sourcePill(t); }
       else if (r.attributeName === "open" && r.oldValue === null && t.matches(SHEETS) && t.hasAttribute("open")) emit(t, "open", { kind: dlgKind(t) });
     }
-  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "data-color", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();

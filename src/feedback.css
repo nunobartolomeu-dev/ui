@@ -27,6 +27,7 @@
 .bv-toast.bv-alert--success { background: var(--bv-success-soft); }
 .bv-toast.bv-alert--danger { background: var(--bv-danger-soft); }
 .bv-toast.bv-alert:not(.bv-alert--success, .bv-alert--danger, .bv-alert--warning) { background: var(--bv-info-soft); }
+.bv-toast__action { flex: none; align-self: center; }
 .bv-toast[data-leaving] { animation: bv-toast-out var(--bv-med) var(--bv-ease) forwards; }
 @keyframes bv-toast-in { from { opacity: 0; translate: 0 1rem; scale: .96; } }
 @keyframes bv-toast-out { to { opacity: 0; translate: 0 .5rem; scale: .96; } }

@@ -38,7 +38,7 @@ export type BvCopyDetail = {
 };
 export type BvDismissDetail = {
     kind: "toast" | "banner" | "alert" | "dialog" | "sheet";
-    reason: "close-button" | "timeout" | "backdrop" | "escape";
+    reason: "close-button" | "timeout" | "backdrop" | "escape" | "action";
 };
 export type BvOpenDetail = {
     kind: "dialog" | "sheet" | "menu";
@@ -90,11 +90,15 @@ export declare const bvLangPicker: (/** @type {HTMLElement} */ el: HTMLElement, 
     value?: string;
     options?: BvLangOption[];
 }) => void;
-/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
-export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {
+export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title, type, action, key, timeout }?: {
     title?: string;
     type?: "info" | "success" | "warning" | "danger";
     timeout?: number;
+    action?: {
+        label: string;
+        onClick: (e: MouseEvent) => void;
+    };
+    key?: string;
 }) => HTMLDivElement;
 /** Slide a full-width banner down from under the header. timeout 0 = stays until closed. */
 export declare const bvBanner: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {
@@ -102,6 +106,18 @@ export declare const bvBanner: (/** @type {string} */ message: string, /** @type
     type?: "info" | "success" | "warning" | "danger";
     timeout?: number;
 }) => HTMLDivElement;
+/**
+ * Ask before a risky action. Resolves false on cancel/Esc/backdrop, true on confirm, or the typed text when `reason` is set (confirm stays disabled until there is some).
+ * `run` (async) keeps the dialog open with the confirm button busy while it works; if it throws the message shows inline and the dialog stays. Focus returns to the element that was focused.
+ */
+export declare const bvConfirm: (/** @type {string} */ message: string, /** @type {{ title?: string, confirm?: string, cancel?: string, danger?: boolean, reason?: boolean | string, run?: (reason: string) => unknown }} */ { title, confirm, cancel, danger, reason, run }?: {
+    title?: string;
+    confirm?: string;
+    cancel?: string;
+    danger?: boolean;
+    reason?: boolean | string;
+    run?: (reason: string) => unknown;
+}) => Promise<any>;
 export type BvWho = {
     name?: string;
     email?: string;

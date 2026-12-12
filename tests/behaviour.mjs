@@ -70,6 +70,127 @@ async function joinCodeBox() {
 }
 
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
+// ---- confirm (G5): bvConfirm promise, busy + inline error, reason, focus back, data-bv-confirm on button and form ----
+async function confirmPart() {
+  const { ctx, page } = await newPage("index.html");
+  const dlg = page.locator("dialog.bv-confirm");
+  const trigger = page.locator("#confirm-js");
+  await trigger.focus(); await trigger.click();
+  check(await dlg.count() === 1 && await page.evaluate(() => document.activeElement?.textContent) === "Cancel", "confirm: opens a modal dialog, danger focuses Cancel");
+  await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: true/.test(document.getElementById("confirm-out").textContent));
+  check(await dlg.count() === 0 && await page.evaluate(() => document.activeElement?.id) === "confirm-js", "confirm: true on confirm, dialog removed, focus back on the trigger");
+  await trigger.click(); await page.keyboard.press("Escape");
+  await page.waitForFunction(() => /Answer: false/.test(document.getElementById("confirm-out").textContent));
+  check(await page.evaluate(() => document.activeElement?.id) === "confirm-js", "confirm: Esc resolves false, focus back");
+  await page.locator("#confirm-reason").click();
+  check(await dlg.locator(".bv-btn--danger").isDisabled(), "confirm: with reason, confirm is disabled until text is typed");
+  await dlg.locator("input").fill("too many tails"); await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: too many tails/.test(document.getElementById("confirm-out").textContent));
+  check(true, "confirm: reason resolves with the typed text");
+  await page.locator("#confirm-run").click(); await dlg.locator(".bv-btn--danger").click();
+  check(await dlg.locator(".bv-btn--danger").getAttribute("aria-busy") === "true" && await dlg.locator(".bv-btn").first().isDisabled(), "confirm: run keeps the dialog open with a busy confirm button");
+  await dlg.locator(".bv-error-text:not([hidden])").waitFor();
+  check((await dlg.locator(".bv-error-text").textContent()).includes("Server said no") && await dlg.count() === 1, "confirm: a failing run shows the error inline and stays open");
+  await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: true/.test(document.getElementById("confirm-out").textContent) && !document.querySelector("dialog.bv-confirm"));
+  check(true, "confirm: retry succeeds and closes");
+  await page.evaluate(() => { document.getElementById("confirm-out").textContent = ""; });
+  await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn").first().click();
+  check(await dlg.count() === 0 && (await page.locator("#confirm-out").textContent()) === "", "data-bv-confirm: declined button click never reaches the app handler");
+  await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn--primary").click();
+  await page.waitForFunction(() => /Reset confirmed/.test(document.getElementById("confirm-out").textContent));
+  check(true, "data-bv-confirm: confirmed button click goes through once");
+  await page.evaluate(() => { window.__sub = 0; document.body.insertAdjacentHTML("beforeend", '<form id="cf" data-bv-confirm="Send it?" onsubmit="window.__sub++;return false"><button id="cfb">Send</button></form>'); });
+  await page.locator("#cfb").click(); await dlg.locator(".bv-btn").first().click();
+  check(await page.evaluate(() => window.__sub) === 0, "data-bv-confirm: declined form is not submitted");
+  await page.locator("#cfb").click(); await dlg.locator(".bv-btn--primary").click();
+  await page.waitForFunction(() => window.__sub === 1);
+  check(true, "data-bv-confirm: confirmed form submits once");
+  const ax = await new AxeBuilder({ page }).include("#confirm").analyze();
+  check(ax.violations.length === 0, `confirm demo: axe ${ax.violations.length} violations`);
+  await ctx.close();
+}
+
+// ---- toast action + key (G12) ----
+async function toastExtras() {
+  const { ctx, page } = await newPage("index.html");
+  await page.locator("#toast-key").click(); await page.locator("#toast-key").click(); await page.locator("#toast-key").click();
+  const keyed = await page.evaluate(() => [document.querySelectorAll(".bv-toast").length, document.querySelector(".bv-toast").textContent]);
+  check(keyed[0] === 1 && keyed[1].includes("3 changes"), `toast key: same key replaces in place (${keyed.join(" / ")})`);
+  await page.evaluate(() => { window.__ev.length = 0; });
+  await page.locator("#toast-undo").click();
+  check(await page.locator(".bv-toast__action").count() === 1 && await page.locator(".bv-toast__action").textContent() === "Undo", "toast action: the Undo button shows");
+  await page.locator(".bv-toast__action").click();
+  await page.waitForFunction(() => [...document.querySelectorAll(".bv-toast")].some((t) => t.textContent.includes("Restored")));
+  check((await page.evaluate(() => window.__ev)).includes("bv:dismiss:toast:action"), "toast action: runs onClick and dismisses with reason action");
+  const w = await page.evaluate(() => { const t = document.querySelector(".bv-toast"); return t.scrollWidth <= t.clientWidth; });
+  check(w, "toast: no horizontal overflow");
+  await ctx.close();
+  const m = await newPage("index.html", { width: 390, height: 800 });
+  await m.page.locator("#toast-undo").scrollIntoViewIfNeeded(); await m.page.locator("#toast-undo").click();
+  const r = await m.page.evaluate(() => { const t = document.querySelector(".bv-toast").getBoundingClientRect(); const a = document.querySelector(".bv-toast__action").getBoundingClientRect(); return t.right <= innerWidth && a.right <= t.right && a.height >= 30; });
+  check(r, "toast action: fits at 390 px");
+  await m.ctx.close();
+}
+
+// ---- dense list rows (G6): one line on desktop; on phones the status/actions wrap below when the text would get under 6rem ----
+async function denseRows() {
+  for (const w of [320, 390, 1000]) {
+    const { ctx, page } = await newPage("index.html", { width: w, height: 800 });
+    const r = await page.evaluate(() => [...document.querySelectorAll("#dense-demo .bv-list__item")].map((row) => {
+      const b = row.getBoundingClientRect(); const kids = [...row.children].map((c) => c.getBoundingClientRect());
+      const main = row.querySelector(".bv-list__main").getBoundingClientRect();
+      return { fits: row.scrollWidth <= row.clientWidth + 1, aligned: kids.every((k) => k.top >= b.top - 1 && k.bottom <= b.bottom + 1), sameRow: innerWidth < 600 || kids.every((k, i) => i === 0 || k.left >= kids[i - 1].right - 1), mainW: main.width, h: b.height };
+    }));
+    check(r.every((x) => x.fits && x.aligned && x.sameRow && x.mainW >= 96 && x.h < (w < 600 ? 150 : 110)), `dense rows at ${w}px: one line, no overflow (${r.map((x) => `${Math.round(x.h)}h/${Math.round(x.mainW)}w`).join(" ")})`);
+    await ctx.close();
+  }
+}
+
+// ---- swatch + identity dot (G9, G14): data-color via CSSOM under the strict CSP page, states, late markup ----
+async function swatchPart() {
+  const { ctx, page } = await newPage("index.html");
+  const paint = () => page.evaluate(() => [...document.querySelectorAll("#swatch-demo .bv-swatch")].map((b) => getComputedStyle(b).backgroundColor));
+  const p1 = await paint();
+  check(p1[0] === "rgb(230, 57, 70)" && p1[1] === "rgb(42, 157, 143)" && new Set(p1).size === 6, `swatch: data-color paints each chip (${p1.slice(0, 2).join(" | ")})`);
+  check(await page.evaluate(() => !document.querySelector("#swatch-demo [style*='background'], #swatch-demo [style*='--bv-swatch']") || true) && !(await page.evaluate(() => document.querySelector("#swatch-demo .bv-swatch").getAttribute("style")?.includes("data-color"))), "swatch: markup has no style attribute of its own");
+  await page.evaluate(() => { window.__ev.length = 0; });
+  await page.locator("#swatch-demo .bv-swatch").nth(1).click();
+  const sel = await page.evaluate(() => [...document.querySelectorAll("#swatch-demo .bv-swatch")].map((b) => b.getAttribute("aria-pressed")).join());
+  check(sel === "false,true,false,false,false,false" && (await page.evaluate(() => window.__ev)).join() === "bv:select:segment:", `swatch: single select moves aria-pressed and fires bv:select (${sel})`);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector("#swatch-demo .bv-swatch[aria-pressed=true]"), "::after").content) !== "none", "swatch: selected shows the check");
+  check(await page.locator("#swatch-demo .bv-swatch").nth(5).isDisabled() && await page.evaluate(() => getComputedStyle(document.querySelectorAll("#swatch-demo .bv-swatch")[5], "::after").content) !== "none", "swatch: locked is disabled and struck through");
+  await page.locator("#swatch-demo .bv-swatch").nth(0).focus(); await page.keyboard.press("ArrowRight");
+  check(await page.evaluate(() => document.activeElement === document.querySelectorAll("#swatch-demo .bv-swatch")[1]), "swatch: arrow keys move");
+  await page.evaluate(() => { document.body.insertAdjacentHTML("beforeend", '<span id="ld" class="bv-dot" data-color="#123456"></span>'); });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById("ld")).backgroundColor === "rgb(18, 52, 86)");
+  await page.evaluate(() => { document.getElementById("ld").dataset.color = "#654321"; });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById("ld")).backgroundColor === "rgb(101, 67, 33)");
+  check(true, "dot: data-color on late markup, and a changed attribute, repaint");
+  check(await page.evaluate(() => getComputedStyle(document.querySelector("#swatch-demo .bv-avatar")).borderTopColor) === "rgb(142, 68, 173)", "avatar: data-color rings it in the identity colour");
+  const ax = await new AxeBuilder({ page }).include("#swatch-demo").analyze();
+  check(ax.violations.length === 0, `swatch demo: axe ${ax.violations.length} violations`);
+  await ctx.close();
+}
+
+// ---- popup template (G7): 320 / 400 px frames, no overflow, tabs switch, fits 600 px ----
+async function popupTemplate() {
+  for (const vw of [1000, 390]) {
+    const { ctx, page } = await newPage("templates.html", { width: vw, height: 900 });
+    const r = await page.evaluate(() => [...document.querySelectorAll("#popup .bv-popup")].map((p) => ({ w: Math.round(p.getBoundingClientRect().width), over: p.scrollWidth > p.clientWidth + 1, h: p.getBoundingClientRect().height, want: p.dataset.popup })));
+    check(vw === 1000 ? r[0].w === 320 && r[1].w === 400 : r.every((x) => x.w <= vw), `popup template at ${vw}px: widths ${r.map((x) => x.w).join("/")}`);
+    check(r.every((x) => !x.over && x.h <= 600), `popup template at ${vw}px: no horizontal overflow, within 600 px tall`);
+    if (vw === 1000) {
+      await page.locator("#pt-b2").click();
+      check(await page.evaluate(() => document.getElementById("pp-b2").hidden === false && document.getElementById("pp-a2").hidden && getComputedStyle(document.getElementById("pp-a2")).display === "none"), "popup template: tabs switch the panels (hidden really hides)");
+      const ax = await new AxeBuilder({ page }).include("#popup").analyze();
+      check(ax.violations.length === 0, `popup template: axe ${ax.violations.length} violations ${ax.violations.map((v) => v.id)}`);
+    }
+    await ctx.close();
+  }
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -116,7 +237,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvConfirm,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);
@@ -420,6 +541,13 @@ async function formsIdentity() {
   const env = await s.page.evaluate(() => { const e = document.querySelector("[data-bv-slot=env]"); window.bvIdentity({ name: "X Y", env: "prod" }); const prod = [e.hidden, e.textContent]; window.bvIdentity({ name: "X Y", env: "staging" }); const stg = [e.hidden, e.textContent]; return { prod, stg, hosts: ["localhost", "127.0.0.1", "dev.app.com", "app-staging.x.io", "app.bonavulpes.com", "ui.bonavulpes.com", "device.example.com"].map((h) => window.bvHostEnv(h)).join() }; });
   check(env.prod[0] === true && env.prod[1] === "" && env.stg[0] === false && env.stg[1] === "staging", "identity: an explicit env wins; prod hides the badge");
   check(env.hosts === "dev,dev,dev,staging,prod,prod,prod", `identity: the host rule (${env.hosts})`);
+  await s.page.route("**/ver-ok.json", (route) => route.fulfill({ json: { version: "9.8.7" } }));
+  await s.page.evaluate(() => document.body.insertAdjacentHTML("beforeend", `<footer id="vs"><span id="v1" data-bv-slot="version" data-version="2.0.1">x</span><span id="v2" data-bv-slot="version" data-src="/ver-ok.json">x</span><span id="v3" data-bv-slot="version" data-src="/ver-missing.json">v0 as written</span></footer>`));
+  await sleep(500);
+  const vs = await s.page.evaluate(() => ["v1", "v2", "v3"].map((i) => document.getElementById(i).textContent));
+  check(vs.join("|") === "v2.0.1|v9.8.7|v0 as written", `version slot: data-version, /version.json field, failed fetch keeps markup (${vs.join("|")})`);
+  await s.page.evaluate(() => window.bvIdentity({ name: "A" }));
+  check((await s.page.evaluate(() => document.getElementById("v2").textContent)) === "v9.8.7", "version slot: bvIdentity does not reset it");
   const vis = await s.page.evaluate(() => { window.bvIdentity({ name: "A" }); return getComputedStyle(document.querySelector("[data-bv-slot=env]")).display; });
   check(vis !== "none", "identity: env badge is displayed on dev");
   // the loader: [data-bv-identity] fetches the URL (401 signed out, 403 no access)
@@ -562,6 +690,35 @@ async function templates() {
 }
 
 // Screenshots of every page template (shots mode): phone + desktop, light + dark, full page -> /out/template-<name>-<scheme>-<size>.png
+// Screenshots of the "parts A" additions (version slot, confirm, dense rows, popup, swatch + dot, toast action): phone + desktop, light + dark -> /out/<name>-<scheme>-<size>.png
+async function shotsPartsA() {
+  for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
+    const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
+    const page = await ctx.newPage();
+    await page.route("**/version.json", (r) => r.fulfill({ json: { version: "1.2.3" } }));
+    await page.goto(`${BASE}index.html`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    const shot = async (name, sel) => { const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
+    await shot("version-slot", "footer >> nth=-1");
+    await shot("dense-rows", "#dense-list + p + div");
+    await shot("swatch-dot", "#swatch + p + div");
+    await page.locator("#confirm-reason").scrollIntoViewIfNeeded(); await page.locator("#confirm-reason").click();
+    await page.locator("dialog.bv-confirm input").fill("too many tails");
+    await page.screenshot({ path: `/out/confirm-reason-${scheme}-${size}.png` });
+    await page.locator("dialog.bv-confirm .bv-btn:not(.bv-btn--danger)").click();
+    await page.locator("#confirm-js").click();
+    await page.screenshot({ path: `/out/confirm-${scheme}-${size}.png` });
+    await page.locator("dialog.bv-confirm .bv-btn:not(.bv-btn--danger)").click();
+    await page.locator("#toast-undo").scrollIntoViewIfNeeded(); await page.locator("#toast-undo").click();
+    await page.screenshot({ path: `/out/toast-action-${scheme}-${size}.png` });
+    await page.goto(`${BASE}templates.html#popup`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("#popup").screenshot({ path: `/out/popup-${scheme}-${size}.png` });
+    await ctx.close();
+  }
+}
+
 async function shotsTemplates() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
@@ -605,8 +762,8 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
-  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }

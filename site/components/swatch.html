@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Colour swatch and identity dot, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="../v1/bv.js"></script>
+  <script src="../v1/bv-data.js" defer></script>
+  <link rel="stylesheet" href="../v1/bv.css">
+  <link rel="stylesheet" href="doc.css">
+</head>
+<body>
+  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><a href="../layouts.html">Layouts</a><a href="../data.html">Data</a><a href="../charts.html">Charts</a><a href="../templates.html">Templates</a><a href="../templates/dashboard.html">Page templates</a><a href="../theme.html">Theme builder</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
+  <main class="bv-container bv-stack bv-gap-3 doc-ref">
+    <h1>Colour swatch and identity dot</h1>
+    <p><code>bv-swatch</code>: a round (<code>--square</code>) colour chip for pickers; the colour is <code>data-color</code> (bv.js writes <code>--bv-swatch</code> through the CSSOM, CSP-safe, also for markup added later and when the attribute changes). Selected = <code>aria-pressed=&quot;true&quot;</code> (ring and check), locked = <code>disabled</code> (struck through). In <code>bv-swatches[data-bv-single]</code> one is selected at a time, arrows move. <code>bv-dot</code> is a small dot in the identity colour <code>--bv-identity</code> (player, seat, member); <code>data-color</code> on a <code>bv-dot</code>, <code>bv-avatar</code> or any block sets it (an avatar gets a ring in it, children inherit it).</p>
+    <h2>When</h2><p>A colour the user picks (swatch) or a per-person colour next to a name (dot, avatar ring).</p>
+    <h2>Example</h2>
+    <div class="bv-card doc-live"><div class="bv-swatches" data-bv-single role="group" aria-label="Colour"><button class="bv-swatch" type="button" data-color="#e63946" aria-label="Red" aria-pressed="true"></button><button class="bv-swatch" type="button" data-color="#2a9d8f" aria-label="Teal" aria-pressed="false"></button><button class="bv-swatch" type="button" data-color="#6c757d" aria-label="Grey (taken)" aria-pressed="false" disabled></button></div>
+<span class="bv-dot" data-color="#e63946"></span> Rita</div>
+    <pre><code>&lt;div class=&quot;bv-swatches&quot; data-bv-single role=&quot;group&quot; aria-label=&quot;Colour&quot;&gt;&lt;button class=&quot;bv-swatch&quot; type=&quot;button&quot; data-color=&quot;#e63946&quot; aria-label=&quot;Red&quot; aria-pressed=&quot;true&quot;&gt;&lt;/button&gt;&lt;button class=&quot;bv-swatch&quot; type=&quot;button&quot; data-color=&quot;#2a9d8f&quot; aria-label=&quot;Teal&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&lt;button class=&quot;bv-swatch&quot; type=&quot;button&quot; data-color=&quot;#6c757d&quot; aria-label=&quot;Grey (taken)&quot; aria-pressed=&quot;false&quot; disabled&gt;&lt;/button&gt;&lt;/div&gt;
+&lt;span class=&quot;bv-dot&quot; data-color=&quot;#e63946&quot;&gt;&lt;/span&gt; Rita</code></pre>
+    <h2>Classes</h2><p><code>bv-swatch</code> <code>bv-swatches</code> <code>bv-dot</code></p>
+    <h2>Parts and modifiers</h2><p><code>bv-swatch--square</code></p>
+    <h2>Tokens</h2><p><code>--bv-swatch-size</code></p>
+    <h2>Events</h2><ul><li>bv:select (swatches in a data-bv-single group; detail.kind &quot;segment&quot;, value = the button's data-value or its text)</li></ul>
+    <h2>Accessibility</h2><p>A swatch needs an <code>aria-label</code> (the colour's name). The dot is decorative: the name beside it carries the meaning. Never use the colour as the only signal.</p>
+    <div class="doc-dd"><div><h2>Do</h2><ul><li>Give every swatch a name</li><li><code>data-color</code> instead of <code>style=</code></li></ul></div><div><h2>Don't</h2><ul><li>Inline <code>style=&quot;--bv-swatch:...&quot;</code> (blocked by a strict CSP)</li></ul></div></div>
+    <p>Demo: <a href="../index.html">index.html</a></p>
+    <nav class="bv-cluster" aria-label="Components"><a href="avatar.html">&larr; Avatar, profile and rank</a><a href="index.html">All components</a><a href="chat.html">Chat &rarr;</a></nav>
+  </main>
+</body>
+</html>
