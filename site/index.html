@@ -7,7 +7,7 @@
   <meta name="description" content="A small, friendly CSS design system: chunky outlines, hard shadows, light and dark. Plain CSS, no dependencies.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=067f6e47"></script>
+  <script src="v1/bv.js?v=97af6bb9"></script>
   <link rel="stylesheet" href="v1/bv.css?v=5c7a1ea0">
   <style>
     @layer app {
@@ -163,7 +163,7 @@
     <details class="doc-install">
       <summary style="cursor:pointer;font-weight:700;color:var(--bv-muted)">Install</summary>
       <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=5c7a1ea0"&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=067f6e47"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=97af6bb9"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
     </details>
   </section>
 
@@ -386,6 +386,19 @@
           <div class="bv-dialog__body"><p>Everything inside goes away. The foxes will be sad.</p></div>
           <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Cancel</button><button class="bv-btn bv-btn--danger" value="ok">Delete</button></form>
         </dialog>
+      </div>
+    </div>
+    <h3 id="confirm">Confirm</h3>
+    <p><code>bvConfirm(message, { confirm, cancel, danger, reason, run })</code> asks in a kit dialog and returns a Promise (false, true, or the typed reason). <code>run</code> keeps it open with a busy button while the work happens. Without JS of your own: <code>data-bv-confirm="Delete?"</code> on a button or form.</p>
+    <div>
+      <div class="doc-demo">
+        <div class="bv-cluster">
+          <button class="bv-btn bv-btn--danger" type="button" id="confirm-js">Delete (JS)</button>
+          <button class="bv-btn bv-btn--danger" type="button" id="confirm-reason">Delete with reason</button>
+          <button class="bv-btn bv-btn--danger" type="button" id="confirm-run">Delete (slow, fails once)</button>
+          <button class="bv-btn" type="button" id="confirm-attr" data-bv-confirm="Reset all settings?" data-bv-confirm-label="Reset">Reset (attribute)</button>
+          <span class="bv-muted" id="confirm-out" role="status">No answer yet.</span>
+        </div>
       </div>
     </div>
     <h3>Sheet</h3>
@@ -731,6 +744,12 @@
   document.getElementById("preset-code").textContent = PRESETS[""];
   bvLangPicker(document.getElementById("lang-demo"), { label: "Language", value: "pt", options: [{ value: "pt", label: "Português" }, { value: "en", label: "English", flag: "gb" }, { value: "es", label: "Español" }, { value: "ru", label: "Русский" }, { value: "fr", label: "Français" }, { value: "de", label: "Deutsch" }, { value: "it", label: "Italiano" }] });
   document.getElementById("dlg-btn").onclick = () => document.getElementById("dlg").showModal();
+  const cOut = document.getElementById("confirm-out"); let tries = 0;
+  const say = (t) => (cOut.textContent = t);
+  document.getElementById("confirm-js").onclick = async () => say(`Answer: ${await bvConfirm("Delete this den? Everything inside goes away.", { title: "Delete den", confirm: "Delete", danger: true })}`);
+  document.getElementById("confirm-reason").onclick = async () => say(`Answer: ${await bvConfirm("Why remove this fox?", { confirm: "Remove", danger: true, reason: "Reason" })}`);
+  document.getElementById("confirm-run").onclick = async () => say(`Answer: ${await bvConfirm("Delete on the server?", { confirm: "Delete", danger: true, run: async () => { await new Promise((r) => setTimeout(r, 600)); if (!tries++) throw new Error("Server said no. Try again."); } })}`);
+  document.getElementById("confirm-attr").addEventListener("click", () => say("Reset confirmed."));
   const TOASTS = { info: ["Update ready", "Reload to get the latest version."], success: ["Saved", "Fresh from the oven."], warning: ["Careful", "This cannot be undone."], danger: ["Failed", "The chicken coop is locked."] };
   document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => { const t = b.dataset.toast; bvToast(TOASTS[t][1], { title: TOASTS[t][0], type: t }); }));
   const BANNERS = { info: ["New version.", "Reload to get the latest foxes."], success: ["Backup done.", "Everything is safe."], warning: ["Almost full.", "You have used 92% of your space."], danger: ["Offline.", "Changes will sync when you are back."] };

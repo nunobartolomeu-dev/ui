@@ -102,6 +102,18 @@ export declare const bvBanner: (/** @type {string} */ message: string, /** @type
     type?: "info" | "success" | "warning" | "danger";
     timeout?: number;
 }) => HTMLDivElement;
+/**
+ * Ask before a risky action. Resolves false on cancel/Esc/backdrop, true on confirm, or the typed text when `reason` is set (confirm stays disabled until there is some).
+ * `run` (async) keeps the dialog open with the confirm button busy while it works; if it throws the message shows inline and the dialog stays. Focus returns to the element that was focused.
+ */
+export declare const bvConfirm: (/** @type {string} */ message: string, /** @type {{ title?: string, confirm?: string, cancel?: string, danger?: boolean, reason?: boolean | string, run?: (reason: string) => unknown }} */ { title, confirm, cancel, danger, reason, run }?: {
+    title?: string;
+    confirm?: string;
+    cancel?: string;
+    danger?: boolean;
+    reason?: boolean | string;
+    run?: (reason: string) => unknown;
+}) => Promise<any>;
 export type BvWho = {
     name?: string;
     email?: string;

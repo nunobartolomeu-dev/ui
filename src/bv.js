@@ -19,6 +19,7 @@
    message and stays pinned to the bottom when messages are added while you are there.
    Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
    bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
+   Confirm: bvConfirm("Delete?", { confirm, cancel, danger, reason, run }) -> Promise; [data-bv-confirm="Delete?"] on a button or form.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 import { format } from "./format.js";
 /**
@@ -526,6 +527,67 @@ export const bvBanner = (/** @type {string} */ message, /** @type {{ title?: str
 };
 g.bvToast = bvToast;
 g.bvBanner = bvBanner;
+
+// ---- confirm: bvConfirm(message, opts) -> Promise, and [data-bv-confirm] on buttons and forms; a kit <dialog> that is built, used once and removed ----
+let confirmUid = 0;
+/**
+ * Ask before a risky action. Resolves false on cancel/Esc/backdrop, true on confirm, or the typed text when `reason` is set (confirm stays disabled until there is some).
+ * `run` (async) keeps the dialog open with the confirm button busy while it works; if it throws the message shows inline and the dialog stays. Focus returns to the element that was focused.
+ */
+export const bvConfirm = (/** @type {string} */ message, /** @type {{ title?: string, confirm?: string, cancel?: string, danger?: boolean, reason?: boolean | string, run?: (reason: string) => unknown }} */ { title = "Are you sure?", confirm = "OK", cancel = "Cancel", danger = false, reason = false, run } = {}) => new Promise((resolve) => {
+  const opener = /** @type {HTMLElement | null} */ (document.activeElement);
+  const id = `bv-confirm-${++confirmUid}`;
+  const d = document.createElement("dialog"); d.className = "bv-dialog bv-confirm"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-labelledby", `${id}-t`); d.setAttribute("aria-describedby", `${id}-m`);
+  const head = mk("div", "bv-dialog__head"); const h = mk("span", "", title); h.id = `${id}-t`; head.append(h);
+  const body = mk("div", "bv-dialog__body bv-stack"); const msg = mk("p", "", message); msg.id = `${id}-m`; body.append(msg);
+  /** @type {HTMLInputElement | null} */
+  let input = null;
+  if (reason) {
+    const f = mk("div", "bv-field"); const l = document.createElement("label"); l.htmlFor = `${id}-r`; l.textContent = typeof reason === "string" ? reason : "Reason";
+    input = mk("input", "bv-input"); input.id = `${id}-r`; input.required = true; input.autocomplete = "off"; f.append(l, input); body.append(f);
+  }
+  const err = mk("p", "bv-error-text"); err.setAttribute("role", "alert"); err.hidden = true; body.append(err);
+  const foot = mk("div", "bv-dialog__foot");
+  const no = mk("button", "bv-btn", cancel); no.type = "button";
+  const yes = mk("button", `bv-btn ${danger ? "bv-btn--danger" : "bv-btn--primary"}`, confirm); yes.type = "button";
+  foot.append(no, yes); d.append(head, body, foot); document.body.append(d);
+  let busy = false;
+  const sync = () => { yes.disabled = !!input && !input.value.trim(); };
+  input?.addEventListener("input", sync); sync();
+  no.addEventListener("click", () => d.close("cancel"));
+  d.addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
+  yes.addEventListener("click", async () => {
+    const val = input ? input.value.trim() : "";
+    if (!run) { d.close("ok"); return; }
+    busy = true; d.setAttribute("closedby", "none"); err.hidden = true; yes.setAttribute("aria-busy", "true"); yes.disabled = no.disabled = true;
+    try { await run(val); busy = false; d.close("ok"); } catch (x) { busy = false; d.removeAttribute("closedby"); yes.removeAttribute("aria-busy"); no.disabled = false; sync(); err.textContent = x instanceof Error ? x.message : String(x); err.hidden = false; }
+  });
+  d.addEventListener("close", () => {
+    const ok = d.returnValue === "ok"; d.remove();
+    if (opener?.isConnected) opener.focus();
+    resolve(ok ? (input ? input.value.trim() : true) : false);
+  });
+  d.showModal(); (input || (danger ? no : yes)).focus();
+});
+g.bvConfirm = bvConfirm;
+/** @type {WeakSet<Element>} */
+const confirmed = new WeakSet();
+/** [data-bv-confirm="message"] on a button or form asks first; data-bv-confirm-title|confirm|cancel, data-bv-danger, data-bv-reason ("Label") configure it. Declined = the click/submit never happens. */
+const askFor = (/** @type {HTMLElement} */ el) => {
+  const d = el.dataset;
+  return bvConfirm(d.bvConfirm, { title: d.bvConfirmTitle, confirm: d.bvConfirmLabel, cancel: d.bvCancelLabel, danger: "bvDanger" in d, reason: "bvReason" in d ? d.bvReason || true : false });
+};
+document.addEventListener("click", (e) => {
+  const b = up(e, "button[data-bv-confirm], a[data-bv-confirm]"); if (!b || confirmed.delete(b)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  askFor(b).then((ok) => { if (ok) { confirmed.add(b); b.click(); } });
+}, true);
+document.addEventListener("submit", (e) => {
+  const f = /** @type {HTMLFormElement} */ (T(e)); if (!f.matches?.("form[data-bv-confirm]") || confirmed.delete(f)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const sub = /** @type {HTMLElement | null} */ (/** @type {SubmitEvent} */ (e).submitter);
+  askFor(f).then((ok) => { if (ok) { confirmed.add(f); f.requestSubmit(sub); } });
+}, true);
 
 // ---- forms: <form data-bv-validate novalidate>: native constraint validation, shown inline once a field was touched (on leaving it, then live while fixing) and as an error summary on submit ----
 // Summary (GOV.UK pattern): .bv-error-summary at the top, role=alert, takes focus; each link jumps to its field. Messages: the kit's own (see MSG below), or data-error / data-error-value-missing|type-mismatch|pattern-mismatch|too-short|... on the control.

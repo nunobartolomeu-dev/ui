@@ -70,6 +70,48 @@ async function joinCodeBox() {
 }
 
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
+// ---- confirm (G5): bvConfirm promise, busy + inline error, reason, focus back, data-bv-confirm on button and form ----
+async function confirmPart() {
+  const { ctx, page } = await newPage("index.html");
+  const dlg = page.locator("dialog.bv-confirm");
+  const trigger = page.locator("#confirm-js");
+  await trigger.focus(); await trigger.click();
+  check(await dlg.count() === 1 && await page.evaluate(() => document.activeElement?.textContent) === "Cancel", "confirm: opens a modal dialog, danger focuses Cancel");
+  await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: true/.test(document.getElementById("confirm-out").textContent));
+  check(await dlg.count() === 0 && await page.evaluate(() => document.activeElement?.id) === "confirm-js", "confirm: true on confirm, dialog removed, focus back on the trigger");
+  await trigger.click(); await page.keyboard.press("Escape");
+  await page.waitForFunction(() => /Answer: false/.test(document.getElementById("confirm-out").textContent));
+  check(await page.evaluate(() => document.activeElement?.id) === "confirm-js", "confirm: Esc resolves false, focus back");
+  await page.locator("#confirm-reason").click();
+  check(await dlg.locator(".bv-btn--danger").isDisabled(), "confirm: with reason, confirm is disabled until text is typed");
+  await dlg.locator("input").fill("too many tails"); await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: too many tails/.test(document.getElementById("confirm-out").textContent));
+  check(true, "confirm: reason resolves with the typed text");
+  await page.locator("#confirm-run").click(); await dlg.locator(".bv-btn--danger").click();
+  check(await dlg.locator(".bv-btn--danger").getAttribute("aria-busy") === "true" && await dlg.locator(".bv-btn").first().isDisabled(), "confirm: run keeps the dialog open with a busy confirm button");
+  await dlg.locator(".bv-error-text:not([hidden])").waitFor();
+  check((await dlg.locator(".bv-error-text").textContent()).includes("Server said no") && await dlg.count() === 1, "confirm: a failing run shows the error inline and stays open");
+  await dlg.locator(".bv-btn--danger").click();
+  await page.waitForFunction(() => /Answer: true/.test(document.getElementById("confirm-out").textContent) && !document.querySelector("dialog.bv-confirm"));
+  check(true, "confirm: retry succeeds and closes");
+  await page.evaluate(() => { document.getElementById("confirm-out").textContent = ""; });
+  await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn").first().click();
+  check(await dlg.count() === 0 && (await page.locator("#confirm-out").textContent()) === "", "data-bv-confirm: declined button click never reaches the app handler");
+  await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn--primary").click();
+  await page.waitForFunction(() => /Reset confirmed/.test(document.getElementById("confirm-out").textContent));
+  check(true, "data-bv-confirm: confirmed button click goes through once");
+  await page.evaluate(() => { window.__sub = 0; document.body.insertAdjacentHTML("beforeend", '<form id="cf" data-bv-confirm="Send it?" onsubmit="window.__sub++;return false"><button id="cfb">Send</button></form>'); });
+  await page.locator("#cfb").click(); await dlg.locator(".bv-btn").first().click();
+  check(await page.evaluate(() => window.__sub) === 0, "data-bv-confirm: declined form is not submitted");
+  await page.locator("#cfb").click(); await dlg.locator(".bv-btn--primary").click();
+  await page.waitForFunction(() => window.__sub === 1);
+  check(true, "data-bv-confirm: confirmed form submits once");
+  const ax = await new AxeBuilder({ page }).include("#confirm").analyze();
+  check(ax.violations.length === 0, `confirm demo: axe ${ax.violations.length} violations`);
+  await ctx.close();
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -116,7 +158,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvConfirm,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);
@@ -612,7 +654,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
