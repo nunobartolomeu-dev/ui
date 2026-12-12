@@ -13,4 +13,4 @@
       f.style.setProperty("--w", `${w}px`); f.style.setProperty("--h", `${h}px`); f.style.setProperty("--s", s);
     }
   }
-  new ResizeObserver(fit).observe(stage); fit();
+  new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage); fit();
