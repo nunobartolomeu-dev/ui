@@ -2,33 +2,108 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Segmented control, group and tabs, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="../v1/bv.js"></script>
   <script src="../v1/bv-data.js" defer></script>
   <link rel="stylesheet" href="../v1/bv.css">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
-  <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><a href="../layouts.html">Layouts</a><a href="../data.html">Data</a><a href="../charts.html">Charts</a><a href="../templates.html">Templates</a><a href="../templates/dashboard.html">Page templates</a><a href="../theme.html">Theme builder</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
-  <main class="bv-container bv-stack bv-gap-3 doc-ref">
-    <h1>Segmented control, group and tabs</h1>
-    <p>Pick one of a few: <code>bv-group</code> of buttons (<code>data-bv-single</code> = one pressed at a time, <code>aria-pressed</code>), <code>bv-seg</code> segmented control (<code>&lt;div class=&quot;bv-seg&quot; role=&quot;radiogroup&quot;&gt;</code> of <code>&lt;button role=&quot;radio&quot; aria-checked&gt;</code>; the theme switcher <code>data-bv-theme-switch</code> builds one), <code>bv-tabs</code> with <code>bv-tabpanel</code> panels. <code>bv-switcher</code> flips a row to a column below a width.</p>
-    <h2>When</h2><p>Switch a view or a setting among 2-5 options. Tabs when each option has its own panel.</p>
-    <h2>Example</h2>
-    <div class="bv-card doc-live"><div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" type="button" aria-selected="true" aria-controls="p1">Overview</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="p2">Details</button></div>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/></symbol>
+</svg>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="../index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
+    <a class="bv-app__nav-item" href="../index.html"><svg><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="bv-app__nav-item" href="../components/index.html"><svg><use href="#i-box"/></svg><span>Components</span></a>
+    <a class="bv-app__nav-item" href="../templates.html"><svg><use href="#i-doc"/></svg><span>Templates</span></a>
+    <a class="bv-app__nav-item" href="../theme.html"><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+    <div class="bv-app__nav-more">
+      <h2 class="bv-section-title">Start</h2>
+      <a class="bv-app__nav-item" href="../index.html#install"><svg><use href="#i-dot"/></svg><span>Install</span></a>
+      <a class="bv-app__nav-item" href="../index.html"><svg><use href="#i-dot"/></svg><span>Adopt an app</span></a>
+      <h2 class="bv-section-title">Foundations</h2>
+      <a class="bv-app__nav-item" href="../theme.html"><svg><use href="#i-dot"/></svg><span>Tokens</span></a>
+      <a class="bv-app__nav-item" href="../theme.html"><svg><use href="#i-dot"/></svg><span>Theming</span></a>
+      <h2 class="bv-section-title">Components</h2>
+      <a class="bv-app__nav-item" href="../components/button.html"><svg><use href="#i-dot"/></svg><span>Button</span></a>
+      <a class="bv-app__nav-item" href="../components/card.html"><svg><use href="#i-dot"/></svg><span>Card and surface</span></a>
+      <a class="bv-app__nav-item" href="../components/badge.html"><svg><use href="#i-dot"/></svg><span>Badge and tag</span></a>
+      <a class="bv-app__nav-item" href="../components/alert.html"><svg><use href="#i-dot"/></svg><span>Alert, banner and toast</span></a>
+      <a class="bv-app__nav-item" href="../components/form.html"><svg><use href="#i-dot"/></svg><span>Form field</span></a>
+      <a class="bv-app__nav-item" href="../components/combo.html"><svg><use href="#i-dot"/></svg><span>Combobox</span></a>
+      <a class="bv-app__nav-item" href="../components/seg.html" aria-current="page"><svg><use href="#i-dot"/></svg><span>Segmented control, group and tabs</span></a>
+      <a class="bv-app__nav-item" href="../components/dialog.html"><svg><use href="#i-dot"/></svg><span>Dialog and sheet</span></a>
+      <a class="bv-app__nav-item" href="../components/menu.html"><svg><use href="#i-dot"/></svg><span>Menu and popup</span></a>
+      <a class="bv-app__nav-item" href="../components/disclosure.html"><svg><use href="#i-dot"/></svg><span>Disclosure and carousel</span></a>
+      <a class="bv-app__nav-item" href="../components/list.html"><svg><use href="#i-dot"/></svg><span>List, table and data table</span></a>
+      <a class="bv-app__nav-item" href="../components/stat.html"><svg><use href="#i-dot"/></svg><span>Stat card, spark and source</span></a>
+      <a class="bv-app__nav-item" href="../components/state.html"><svg><use href="#i-dot"/></svg><span>Four states</span></a>
+      <a class="bv-app__nav-item" href="../components/chart.html"><svg><use href="#i-dot"/></svg><span>Charts</span></a>
+      <a class="bv-app__nav-item" href="../components/avatar.html"><svg><use href="#i-dot"/></svg><span>Avatar, profile and rank</span></a>
+      <a class="bv-app__nav-item" href="../components/swatch.html"><svg><use href="#i-dot"/></svg><span>Colour swatch and identity dot</span></a>
+      <a class="bv-app__nav-item" href="../components/chat.html"><svg><use href="#i-dot"/></svg><span>Chat</span></a>
+      <a class="bv-app__nav-item" href="../components/settings.html"><svg><use href="#i-dot"/></svg><span>Settings</span></a>
+      <a class="bv-app__nav-item" href="../components/shell.html"><svg><use href="#i-dot"/></svg><span>App shell and page header</span></a>
+      <a class="bv-app__nav-item" href="../components/layout.html"><svg><use href="#i-dot"/></svg><span>Layout helpers</span></a>
+      <a class="bv-app__nav-item" href="../components/text.html"><svg><use href="#i-dot"/></svg><span>Text helpers and prose</span></a>
+      <a class="bv-app__nav-item" href="../components/utilities.html"><svg><use href="#i-dot"/></svg><span>Visibility utilities</span></a>
+      <h2 class="bv-section-title">Patterns</h2>
+      <a class="bv-app__nav-item" href="../layouts.html"><svg><use href="#i-dot"/></svg><span>Layouts</span></a>
+      <a class="bv-app__nav-item" href="../templates/form.html"><svg><use href="#i-dot"/></svg><span>Forms</span></a>
+      <a class="bv-app__nav-item" href="../data.html"><svg><use href="#i-dot"/></svg><span>Data</span></a>
+      <a class="bv-app__nav-item" href="../charts.html"><svg><use href="#i-dot"/></svg><span>Charts</span></a>
+      <a class="bv-app__nav-item" href="../templates/states.html"><svg><use href="#i-dot"/></svg><span>States</span></a>
+      <h2 class="bv-section-title">Templates</h2>
+      <a class="bv-app__nav-item" href="../templates.html"><svg><use href="#i-dot"/></svg><span>Screen templates</span></a>
+      <a class="bv-app__nav-item" href="../templates/dashboard.html"><svg><use href="#i-dot"/></svg><span>Dashboard page</span></a>
+      <a class="bv-app__nav-item" href="../templates/table.html"><svg><use href="#i-dot"/></svg><span>Table page</span></a>
+      <a class="bv-app__nav-item" href="../templates/board.html"><svg><use href="#i-dot"/></svg><span>Board page</span></a>
+      <a class="bv-app__nav-item" href="../templates/form.html"><svg><use href="#i-dot"/></svg><span>Form page</span></a>
+      <a class="bv-app__nav-item" href="../templates/detail.html"><svg><use href="#i-dot"/></svg><span>Detail page</span></a>
+      <h2 class="bv-section-title">Guides</h2>
+      <a class="bv-app__nav-item" href="../index.html"><svg><use href="#i-dot"/></svg><span>Versioning</span></a>
+      <a class="bv-app__nav-item" href="../index.html"><svg><use href="#i-dot"/></svg><span>Requests</span></a>
+      <a class="bv-app__nav-item" href="../index.html"><svg><use href="#i-dot"/></svg><span>Upgrade</span></a>
+    </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="../version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <h1 class="bv-app__title">Segmented control, group and tabs</h1>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+      <p>Pick one of a few: <code>bv-group</code> of buttons (<code>data-bv-single</code> = one pressed at a time, <code>aria-pressed</code>), <code>bv-seg</code> segmented control (<code>&lt;div class=&quot;bv-seg&quot; role=&quot;radiogroup&quot;&gt;</code> of <code>&lt;button role=&quot;radio&quot; aria-checked&gt;</code>; the theme switcher <code>data-bv-theme-switch</code> builds one), <code>bv-tabs</code> with <code>bv-tabpanel</code> panels. <code>bv-switcher</code> flips a row to a column below a width.</p>
+      <section class="bv-stack"><h2 class="bv-section-title">When</h2><p>Switch a view or a setting among 2-5 options. Tabs when each option has its own panel.</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card doc-live"><div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" type="button" aria-selected="true" aria-controls="p1">Overview</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="p2">Details</button></div>
 <div class="bv-tabpanel" id="p1" role="tabpanel">First</div><div class="bv-tabpanel" id="p2" role="tabpanel" hidden>Second</div></div>
-    <pre><code>&lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; aria-selected=&quot;true&quot; aria-controls=&quot;p1&quot;&gt;Overview&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; aria-selected=&quot;false&quot; aria-controls=&quot;p2&quot;&gt;Details&lt;/button&gt;&lt;/div&gt;
-&lt;div class=&quot;bv-tabpanel&quot; id=&quot;p1&quot; role=&quot;tabpanel&quot;&gt;First&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;p2&quot; role=&quot;tabpanel&quot; hidden&gt;Second&lt;/div&gt;</code></pre>
-    <h2>Classes</h2><p><code>bv-seg</code> <code>bv-group</code> <code>bv-tabs</code> <code>bv-tab</code> <code>bv-tabpanel</code> <code>bv-switcher</code></p>
-    <h2>Parts and modifiers</h2><p><code>bv-group--fill</code> <code>bv-group--scroll</code> <code>bv-seg--icons</code> <code>bv-seg__label</code> <code>bv-tabs--fill</code></p>
-    <h2>Tokens</h2><p><code>--bv-seg-on</code> <code>--bv-seg-on-fg</code></p>
-    <h2>Events</h2><ul><li>bv:select (detail.kind &quot;tab&quot; | &quot;segment&quot;, value, label)</li><li>bv:change (detail.kind &quot;toggle&quot; for non-single groups)</li></ul>
-    <h2>Accessibility</h2><p>Tabs: roving tabindex, arrows/Home/End, <code>aria-selected</code>. Groups: <code>aria-pressed</code>. Inactive items keep a 1px outline so they still look clickable.</p>
-    <div class="doc-dd"><div><h2>Do</h2><ul><li><code>--fill</code> to span the width on phones</li></ul></div><div><h2>Don't</h2><ul><li>Tabs that navigate to another page (use links)</li></ul></div></div>
-    <p>Demo: <a href="../index.html">index.html</a></p>
-    <nav class="bv-cluster" aria-label="Components"><a href="combo.html">&larr; Combobox</a><a href="index.html">All components</a><a href="dialog.html">Dialog and sheet &rarr;</a></nav>
-  </main>
+      <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre class="doc-code doc-code--full"><code id="code-seg">&lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; aria-selected=&quot;true&quot; aria-controls=&quot;p1&quot;&gt;Overview&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; aria-selected=&quot;false&quot; aria-controls=&quot;p2&quot;&gt;Details&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;bv-tabpanel&quot; id=&quot;p1&quot; role=&quot;tabpanel&quot;&gt;First&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;p2&quot; role=&quot;tabpanel&quot; hidden&gt;Second&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-seg">Copy</button></div></div></details></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-seg</code><code class="bv-tag">bv-group</code><code class="bv-tag">bv-tabs</code><code class="bv-tag">bv-tab</code><code class="bv-tag">bv-tabpanel</code><code class="bv-tag">bv-switcher</code></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Parts and modifiers</h2><div class="bv-cluster"><code class="bv-tag">bv-group--fill</code><code class="bv-tag">bv-group--scroll</code><code class="bv-tag">bv-seg--icons</code><code class="bv-tag">bv-seg__label</code><code class="bv-tag">bv-tabs--fill</code></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Tokens</h2><div class="bv-cluster"><code class="bv-tag">--bv-seg-on</code><code class="bv-tag">--bv-seg-on-fg</code></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Events</h2><ul class="bv-list"><li class="bv-list__item">bv:select (detail.kind &quot;tab&quot; | &quot;segment&quot;, value, label)</li><li class="bv-list__item">bv:change (detail.kind &quot;toggle&quot; for non-single groups)</li></ul></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Accessibility</h2><p>Tabs: roving tabindex, arrows/Home/End, <code>aria-selected</code>. Groups: <code>aria-pressed</code>. Inactive items keep a 1px outline so they still look clickable.</p></section>
+      <div class="bv-grid"><div class="bv-card bv-stack"><h2 class="bv-section-title">Do</h2><ul class="bv-list"><li class="bv-list__item"><code>--fill</code> to span the width on phones</li></ul></div><div class="bv-card bv-stack"><h2 class="bv-section-title">Don't</h2><ul class="bv-list"><li class="bv-list__item">Tabs that navigate to another page (use links)</li></ul></div></div>
+      <p>Demo: <a href="../index.html">index.html</a></p>
+    </main>
+  </div>
+</div>
 </body>
 </html>
