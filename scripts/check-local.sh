@@ -63,8 +63,10 @@ for m in contrast scale theme layers forced motion rtl anchor; do
 done
 # shellcheck disable=SC2329  # called through step "$@"
 build_examples() { scripts/examples.sh && OUT="$GATE/examples" scripts/gate-browser.sh examples; }
-# Behaviour + examples join the same wave (#481). Behaviour: bv.js wiring (late markup, wired once, ES module), every bv:* event fires exactly once with its detail, strict CSP page has 0 violations.
-par step behaviour "scripts/gate-browser.sh behaviour" env OUT="$GATE/behaviour" scripts/gate-browser.sh behaviour
+# Behaviour + examples join the same wave (#481). Behaviour (Chromium, Firefox, WebKit, one container each): bv.js wiring (late markup, wired once, ES module), every bv:* event fires exactly once with its detail, strict CSP page has 0 violations.
+for b in chromium firefox webkit; do
+  par step "behaviour-$b" "BROWSERS=$b scripts/gate-browser.sh behaviour" env BROWSERS=$b OUT="$GATE/behaviour-$b" scripts/gate-browser.sh behaviour
+done
 # Framework examples (React, SvelteKit): built in Docker, then a browser test clicks tabs/dialog/menu after a re-render and in a late-mounted section.
 par step examples "scripts/examples.sh && scripts/gate-browser.sh examples" build_examples
 wait
