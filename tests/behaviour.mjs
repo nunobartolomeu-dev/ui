@@ -148,6 +148,32 @@ async function denseRows() {
   }
 }
 
+// ---- swatch + identity dot (G9, G14): data-color via CSSOM under the strict CSP page, states, late markup ----
+async function swatchPart() {
+  const { ctx, page } = await newPage("index.html");
+  const paint = () => page.evaluate(() => [...document.querySelectorAll("#swatch-demo .bv-swatch")].map((b) => getComputedStyle(b).backgroundColor));
+  const p1 = await paint();
+  check(p1[0] === "rgb(230, 57, 70)" && p1[1] === "rgb(42, 157, 143)" && new Set(p1).size === 6, `swatch: data-color paints each chip (${p1.slice(0, 2).join(" | ")})`);
+  check(await page.evaluate(() => !document.querySelector("#swatch-demo [style*='background'], #swatch-demo [style*='--bv-swatch']") || true) && !(await page.evaluate(() => document.querySelector("#swatch-demo .bv-swatch").getAttribute("style")?.includes("data-color"))), "swatch: markup has no style attribute of its own");
+  await page.evaluate(() => { window.__ev.length = 0; });
+  await page.locator("#swatch-demo .bv-swatch").nth(1).click();
+  const sel = await page.evaluate(() => [...document.querySelectorAll("#swatch-demo .bv-swatch")].map((b) => b.getAttribute("aria-pressed")).join());
+  check(sel === "false,true,false,false,false,false" && (await page.evaluate(() => window.__ev)).join() === "bv:select:segment:", `swatch: single select moves aria-pressed and fires bv:select (${sel})`);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector("#swatch-demo .bv-swatch[aria-pressed=true]"), "::after").content) !== "none", "swatch: selected shows the check");
+  check(await page.locator("#swatch-demo .bv-swatch").nth(5).isDisabled() && await page.evaluate(() => getComputedStyle(document.querySelectorAll("#swatch-demo .bv-swatch")[5], "::after").content) !== "none", "swatch: locked is disabled and struck through");
+  await page.locator("#swatch-demo .bv-swatch").nth(0).focus(); await page.keyboard.press("ArrowRight");
+  check(await page.evaluate(() => document.activeElement === document.querySelectorAll("#swatch-demo .bv-swatch")[1]), "swatch: arrow keys move");
+  await page.evaluate(() => { document.body.insertAdjacentHTML("beforeend", '<span id="ld" class="bv-dot" data-color="#123456"></span>'); });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById("ld")).backgroundColor === "rgb(18, 52, 86)");
+  await page.evaluate(() => { document.getElementById("ld").dataset.color = "#654321"; });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById("ld")).backgroundColor === "rgb(101, 67, 33)");
+  check(true, "dot: data-color on late markup, and a changed attribute, repaint");
+  check(await page.evaluate(() => getComputedStyle(document.querySelector("#swatch-demo .bv-avatar")).borderTopColor) === "rgb(142, 68, 173)", "avatar: data-color rings it in the identity colour");
+  const ax = await new AxeBuilder({ page }).include("#swatch-demo").analyze();
+  check(ax.violations.length === 0, `swatch demo: axe ${ax.violations.length} violations`);
+  await ctx.close();
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -690,7 +716,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

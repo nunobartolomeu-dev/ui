@@ -242,3 +242,26 @@
 .bv-group--fill { display: flex; inline-size: 100%; }
 .bv-group--fill > .bv-btn { flex: 1 1 0; min-inline-size: 0; }
 .bv-tabs--fill > .bv-tab { flex: 1 1 0; text-align: center; }
+
+/* ---------- colour swatch + identity dot ---------- */
+/* .bv-swatch: a round (or --square) colour chip; the colour is data-color="#e63946" (bv.js writes --bv-swatch through the CSSOM, so a strict CSP works) or --bv-swatch on it.
+   Selected = aria-pressed/aria-checked="true" (ring + check), locked = disabled or aria-disabled="true" (struck through). In .bv-swatches[data-bv-single] one is selected at a time. */
+.bv-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bv-space-2); }
+.bv-swatch {
+  --_c: var(--bv-swatch, var(--bv-identity));
+  position: relative; flex: none; inline-size: var(--bv-swatch-size); block-size: var(--bv-swatch-size); padding: 0; cursor: pointer;
+  background: var(--_c); border: var(--bv-border); border-radius: 50%; box-shadow: var(--bv-shadow-sm);
+  transition: transform var(--bv-fast) var(--bv-ease), box-shadow var(--bv-fast) var(--bv-ease);
+}
+.bv-swatch--square { border-radius: var(--bv-radius-sm); }
+.bv-swatch:hover { transform: translateY(calc(-2 * var(--bv-u))); }
+.bv-swatch:active { transform: none; box-shadow: none; }
+.bv-swatch:is([aria-pressed="true"], [aria-checked="true"]) { box-shadow: 0 0 0 calc(3 * var(--bv-u)) var(--bv-panel), 0 0 0 calc(6 * var(--bv-u)) var(--bv-ink); }
+/* the check: a panel-coloured tick over an ink one, so it reads on any chip colour */
+.bv-swatch:is([aria-pressed="true"], [aria-checked="true"])::before, .bv-swatch:is([aria-pressed="true"], [aria-checked="true"])::after { content: ""; position: absolute; inset: 24% 34% 36%; border: solid var(--bv-ink); border-width: 0 calc(7 * var(--bv-u)) calc(7 * var(--bv-u)) 0; rotate: 45deg; }
+.bv-swatch:is([aria-pressed="true"], [aria-checked="true"])::after { border-color: var(--bv-panel); border-width: 0 calc(3 * var(--bv-u)) calc(3 * var(--bv-u)) 0; }
+.bv-swatch:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .55; transform: none; }
+.bv-swatch:is(:disabled, [aria-disabled="true"])::after { content: ""; position: absolute; inset: 50% 8%; border-block-start: calc(3 * var(--bv-u)) solid var(--bv-ink); rotate: -45deg; }
+/* .bv-dot: a small identity-colour dot beside a name (decorative: the name carries the meaning). Size follows the font size; colour = --bv-identity (data-color) */
+.bv-dot { display: inline-block; flex: none; inline-size: .8em; block-size: .8em; vertical-align: baseline; border-radius: 50%; background: var(--bv-identity); border: var(--bv-border-width-soft) solid var(--bv-edge); }
+.bv-avatar[data-color] { border-color: var(--bv-identity); border-width: var(--bv-border-width); }

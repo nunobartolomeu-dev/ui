@@ -17,6 +17,7 @@
    (accents/case ignored), arrows + Enter/Esc, click; fires "bv-combo-change" (detail {value, label}) on the .bv-combo.
    Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
    message and stays pinned to the bottom when messages are added while you are there.
+   Colour: [data-color="#e63946"] paints a .bv-swatch (--bv-swatch) or the identity colour of a .bv-dot / .bv-avatar (--bv-identity) through the CSSOM.
    Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
    bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
    Confirm: bvConfirm("Delete?", { confirm, cancel, danger, reason, run }) -> Promise; [data-bv-confirm="Delete?"] on a button or form.
@@ -244,8 +245,8 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button");
-  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled) {
+  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button");
+  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled && b.getAttribute("aria-disabled") !== "true") {
     const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
     if (grp.hasAttribute("data-bv-single")) {
       for (const x of grp.children) x.setAttribute("aria-pressed", String(x === b));
@@ -290,7 +291,7 @@ document.addEventListener("click", (e) => {
 
 // ---- roving tabindex + arrow keys (WAI-ARIA tabs pattern) for tabs and data-bv-single groups: Tab reaches the selected item only; ----
 // Left/Right (flipped in RTL; Up/Down when aria-orientation="vertical") move focus AND select, Home/End jump to the first/last; wraps.
-const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button';
+const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button';
 const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
 const rove = (/** @type {HTMLElement} */ list) => {
   const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
@@ -790,6 +791,8 @@ const once = (/** @type {string} */ kind, /** @type {Element} */ el) => {
 };
 /** Size a div progress bar: data-value="62" -> --value: 62% (no inline style needed, so a strict CSP stays possible). */
 const sizeBar = (/** @type {HTMLElement} */ el) => el.style.setProperty("--value", `${Math.min(100, Math.max(0, Number.parseFloat(el.dataset.value) || 0))}%`);
+/** data-color="#e63946": the colour of a swatch (--bv-swatch) or the identity colour of a dot, avatar or any block (--bv-identity), set through the CSSOM (no style="" needed). */
+const paint = (/** @type {HTMLElement} */ el) => el.style.setProperty(el.matches(".bv-swatch") ? "--bv-swatch" : "--bv-identity", el.dataset.color);
 const BARS = ".bv-progress[data-value]:not(progress)";
 /** Deprecated kit classes: `"bv-old": "use bv-new; removed in 1.2.0"`. A class stays here (warning once in the console) for one minor release before it is removed; see README "Versioning". */
 /** @type {Record<string, string>} */
@@ -828,7 +831,8 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("stepper", ".bv-stepper", stepSync);
   each("carousel", ".bv-carousel[data-bv-carousel]", carousel);
   each("chat", ".bv-chat__list", chat);
-  each("rove", '[role="tablist"], .bv-group[data-bv-single]', rove);
+  each("rove", '[role="tablist"], .bv-group[data-bv-single], .bv-swatches[data-bv-single]', rove);
+  each("color", "[data-color]", paint);
   each("navtoggle", "[data-bv-nav-toggle]", () => {});
   each("bar", BARS, sizeBar);
   for (const x of exts) each(x.kind, x.sel, x.fn);
@@ -850,9 +854,10 @@ const kickoff = () => {
       if (muts.some((m) => m(r, t))) continue;
       if (r.type === "childList") { for (const node of r.addedNodes) if (node instanceof Element) wire(node); }
       else if (r.attributeName === "data-value" && t.matches(BARS)) sizeBar(t);
+      else if (r.attributeName === "data-color") paint(t);
       else if (r.attributeName === "data-state" || r.attributeName === "data-time") { if (t.matches(".bv-source")) sourcePill(t); }
       else if (r.attributeName === "open" && r.oldValue === null && t.matches(SHEETS) && t.hasAttribute("open")) emit(t, "open", { kind: dlgKind(t) });
     }
-  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "data-color", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();

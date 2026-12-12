@@ -1,6 +1,7 @@
 package com.bonavulpes.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,13 +11,17 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
@@ -28,9 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -214,4 +225,56 @@ fun BvBadge(
         ).border(BorderStroke(s.borderWidthSoft, c.line.copy(alpha = .55f)), shape)
         .padding(horizontal = 11.dp, vertical = 2.dp),
   )
+}
+
+/** Identity-colour dot (CSS `.bv-dot`): a small round dot in a player / seat / member colour, with the soft edge. Decorative: put the name beside it. */
+@Composable
+fun BvDot(
+  color: Color,
+  modifier: Modifier = Modifier,
+  size: androidx.compose.ui.unit.Dp = 12.dp,
+) {
+  Box(
+    modifier
+      .size(size)
+      .background(color, CircleShape)
+      .border(BorderStroke(Bv.shape.borderWidthSoft, Bv.colors.edge), CircleShape),
+  )
+}
+
+/** Colour chip (CSS `.bv-swatch`): round or square, selected = ring in the ink colour, locked = struck through and dimmed (no click). */
+@Composable
+fun BvSwatch(
+  color: Color,
+  contentDescription: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  locked: Boolean = false,
+  square: Boolean = false,
+) {
+  val c = Bv.colors
+  val s = Bv.shape
+  val shape = if (square) RoundedCornerShape(s.radiusSm) else CircleShape
+  Box(
+    modifier
+      .size(40.dp)
+      .alpha(if (locked) .55f else 1f)
+      .then(if (selected) Modifier.border(BorderStroke(3.dp, c.ink), shape).padding(3.dp) else Modifier)
+      .background(color, shape)
+      .border(BorderStroke(s.borderWidth, c.edge), shape)
+      .semantics {
+        this.contentDescription = contentDescription
+        role = Role.Button
+        this.selected = selected
+        if (locked) disabled()
+      }.clickable(enabled = !locked, onClick = onClick),
+    contentAlignment = Alignment.Center,
+  ) {
+    if (locked) {
+      Canvas(Modifier.fillMaxSize()) {
+        drawLine(c.ink, Offset(size.width * .92f, size.height * .08f), Offset(size.width * .08f, size.height * .92f), strokeWidth = 3.dp.toPx())
+      }
+    }
+  }
 }

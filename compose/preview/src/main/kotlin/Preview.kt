@@ -24,6 +24,8 @@ import com.bonavulpes.ui.BvAvatar
 import com.bonavulpes.ui.BvAvatarSize
 import com.bonavulpes.ui.BvBadge
 import com.bonavulpes.ui.BvBadgeColor
+import com.bonavulpes.ui.BvDot
+import com.bonavulpes.ui.BvSwatch
 import com.bonavulpes.ui.BvButton
 import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
@@ -87,6 +89,13 @@ private fun Gallery(
         BvBadge("Careful", color = BvBadgeColor.Warning)
         BvBadge("Error", color = BvBadgeColor.Danger)
         BvBadge("Info", color = BvBadgeColor.Info)
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        BvSwatch(androidx.compose.ui.graphics.Color(0xFFE63946), "Red", selected = true, onClick = {})
+        BvSwatch(androidx.compose.ui.graphics.Color(0xFF2A9D8F), "Teal", selected = false, onClick = {})
+        BvSwatch(androidx.compose.ui.graphics.Color(0xFF8E44ad), "Purple", selected = false, onClick = {}, square = true)
+        BvSwatch(androidx.compose.ui.graphics.Color(0xFF6C757D), "Grey", selected = false, onClick = {}, locked = true)
+        BvDot(androidx.compose.ui.graphics.Color(0xFFE63946)); Text("Rita")
       }
       Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         BvSwitch(on, { on = it })
