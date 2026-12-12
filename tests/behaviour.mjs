@@ -134,6 +134,20 @@ async function toastExtras() {
   await m.ctx.close();
 }
 
+// ---- dense list rows (G6): one line at 390 px ----
+async function denseRows() {
+  for (const w of [390, 1000]) {
+    const { ctx, page } = await newPage("index.html", { width: w, height: 800 });
+    const r = await page.evaluate(() => [...document.querySelectorAll("#dense-demo .bv-list__item")].map((row) => {
+      const b = row.getBoundingClientRect(); const kids = [...row.children].map((c) => c.getBoundingClientRect());
+      const main = row.querySelector(".bv-list__main").getBoundingClientRect();
+      return { fits: row.scrollWidth <= row.clientWidth + 1, aligned: kids.every((k) => k.top >= b.top - 1 && k.bottom <= b.bottom + 1), sameRow: kids.every((k, i) => i === 0 || k.left >= kids[i - 1].right - 1), mainW: main.width, h: b.height };
+    }));
+    check(r.every((x) => x.fits && x.aligned && x.sameRow && x.mainW > 40 && x.h < 110), `dense rows at ${w}px: one line, no overflow (${r.map((x) => `${Math.round(x.h)}h/${Math.round(x.mainW)}w`).join(" ")})`);
+    await ctx.close();
+  }
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -676,7 +690,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
