@@ -134,16 +134,16 @@ async function toastExtras() {
   await m.ctx.close();
 }
 
-// ---- dense list rows (G6): one line at 390 px ----
+// ---- dense list rows (G6): one line on desktop; on phones the status/actions wrap below when the text would get under 6rem ----
 async function denseRows() {
-  for (const w of [390, 1000]) {
+  for (const w of [320, 390, 1000]) {
     const { ctx, page } = await newPage("index.html", { width: w, height: 800 });
     const r = await page.evaluate(() => [...document.querySelectorAll("#dense-demo .bv-list__item")].map((row) => {
       const b = row.getBoundingClientRect(); const kids = [...row.children].map((c) => c.getBoundingClientRect());
       const main = row.querySelector(".bv-list__main").getBoundingClientRect();
-      return { fits: row.scrollWidth <= row.clientWidth + 1, aligned: kids.every((k) => k.top >= b.top - 1 && k.bottom <= b.bottom + 1), sameRow: kids.every((k, i) => i === 0 || k.left >= kids[i - 1].right - 1), mainW: main.width, h: b.height };
+      return { fits: row.scrollWidth <= row.clientWidth + 1, aligned: kids.every((k) => k.top >= b.top - 1 && k.bottom <= b.bottom + 1), sameRow: innerWidth < 600 || kids.every((k, i) => i === 0 || k.left >= kids[i - 1].right - 1), mainW: main.width, h: b.height };
     }));
-    check(r.every((x) => x.fits && x.aligned && x.sameRow && x.mainW > 40 && x.h < 110), `dense rows at ${w}px: one line, no overflow (${r.map((x) => `${Math.round(x.h)}h/${Math.round(x.mainW)}w`).join(" ")})`);
+    check(r.every((x) => x.fits && x.aligned && x.sameRow && x.mainW >= 96 && x.h < (w < 600 ? 150 : 110)), `dense rows at ${w}px: one line, no overflow (${r.map((x) => `${Math.round(x.h)}h/${Math.round(x.mainW)}w`).join(" ")})`);
     await ctx.close();
   }
 }
