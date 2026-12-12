@@ -14,7 +14,7 @@
   <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><a href="../layouts.html">Layouts</a><a href="../data.html">Data</a><a href="../charts.html">Charts</a><a href="../templates.html">Templates</a><a href="../templates/dashboard.html">Page templates</a><a href="../theme.html">Theme builder</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
   <main class="bv-container bv-stack bv-gap-3 doc-ref">
     <h1>Menu and popup</h1>
-    <p><code>bv-menu</code>: popover action list anchored to its button (<code>popover role=&quot;menu&quot;</code>). <code>bv-popup</code>: the framed extension/widget panel.</p>
+    <p><code>bv-menu</code>: popover action list anchored to its button (<code>popover role=&quot;menu&quot;</code>). <code>bv-popup</code>: the framed extension/widget panel: 320 px wide, <code>bv-popup--wide</code> 400 px (<code>--bv-popup-width-wide</code>); browsers cap a popup at 800 x 600 px, <code>--bv-popup-height</code> (600 px) is that height as a token. A full popup (head, banner, tabs, progress, empty, inline error, setting row) is the template <code>templates.html#popup</code>.</p>
     <h2>When</h2><p>Secondary actions behind a kebab or an account button.</p>
     <h2>Example</h2>
     <div class="bv-card doc-live"><button class="bv-btn" type="button" popovertarget="m">Actions</button>
@@ -22,8 +22,8 @@
     <pre><code>&lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; popovertarget=&quot;m&quot;&gt;Actions&lt;/button&gt;
 &lt;div class=&quot;bv-menu&quot; id=&quot;m&quot; popover role=&quot;menu&quot;&gt;&lt;button role=&quot;menuitem&quot; data-value=&quot;edit&quot;&gt;Edit&lt;/button&gt;&lt;button role=&quot;menuitem&quot; class=&quot;bv-menu__danger&quot; data-value=&quot;del&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;</code></pre>
     <h2>Classes</h2><p><code>bv-menu</code> <code>bv-popup</code></p>
-    <h2>Parts and modifiers</h2><p><code>bv-menu__danger</code> <code>bv-popup__head</code></p>
-    <h2>Tokens</h2><p><code>--bv-popup-width</code></p>
+    <h2>Parts and modifiers</h2><p><code>bv-menu__danger</code> <code>bv-popup--wide</code> <code>bv-popup__head</code></p>
+    <h2>Tokens</h2><p><code>--bv-popup-height</code> <code>--bv-popup-width</code> <code>--bv-popup-width-wide</code></p>
     <h2>Events</h2><ul><li>bv:open / bv:close (detail.kind &quot;menu&quot;)</li><li>bv:select (detail.value)</li></ul>
     <h2>Accessibility</h2><p>Arrow keys, Home/End, type-ahead, Esc; focus returns to the trigger.</p>
     <div class="doc-dd"><div><h2>Do</h2><ul><li>Destructive item last, <code>bv-menu__danger</code></li></ul></div><div><h2>Don't</h2><ul><li>Menus for primary actions</li></ul></div></div>

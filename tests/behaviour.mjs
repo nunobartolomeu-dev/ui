@@ -174,6 +174,23 @@ async function swatchPart() {
   await ctx.close();
 }
 
+// ---- popup template (G7): 320 / 400 px frames, no overflow, tabs switch, fits 600 px ----
+async function popupTemplate() {
+  for (const vw of [1000, 390]) {
+    const { ctx, page } = await newPage("templates.html", { width: vw, height: 900 });
+    const r = await page.evaluate(() => [...document.querySelectorAll("#popup .bv-popup")].map((p) => ({ w: Math.round(p.getBoundingClientRect().width), over: p.scrollWidth > p.clientWidth + 1, h: p.getBoundingClientRect().height, want: p.dataset.popup })));
+    check(vw === 1000 ? r[0].w === 320 && r[1].w === 400 : r.every((x) => x.w <= vw), `popup template at ${vw}px: widths ${r.map((x) => x.w).join("/")}`);
+    check(r.every((x) => !x.over && x.h <= 600), `popup template at ${vw}px: no horizontal overflow, within 600 px tall`);
+    if (vw === 1000) {
+      await page.locator("#pt-b2").click();
+      check(await page.evaluate(() => document.getElementById("pp-b2").hidden === false && document.getElementById("pp-a2").hidden && getComputedStyle(document.getElementById("pp-a2")).display === "none"), "popup template: tabs switch the panels (hidden really hides)");
+      const ax = await new AxeBuilder({ page }).include("#popup").analyze();
+      check(ax.violations.length === 0, `popup template: axe ${ax.violations.length} violations ${ax.violations.map((v) => v.id)}`);
+    }
+    await ctx.close();
+  }
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -716,7 +733,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

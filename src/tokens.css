@@ -188,7 +188,9 @@
   --bv-list-lead: 2.5rem; /* .bv-list--dense: leading icon / chip / thumbnail box */
   --bv-identity: var(--bv-accent); /* one player / seat / member colour: .bv-dot, .bv-avatar[data-color], inherited; set by data-color (bv.js, CSSOM) or on any element */
   --bv-swatch-size: var(--bv-control); /* .bv-swatch (colour chip) */
-  --bv-popup-width: calc(320 * var(--bv-u)); /* .bv-popup (extension popups) */
+  --bv-popup-width: calc(320 * var(--bv-u)); /* .bv-popup (extension popups); bv-popup--wide = --bv-popup-width-wide */
+  --bv-popup-width-wide: calc(400 * var(--bv-u)); /* .bv-popup--wide */
+  --bv-popup-height: calc(600 * var(--bv-u)); /* tallest popup Chrome and Firefox show (they scroll past it): .bv-popup max-block-size; size content to fit */
   --bv-datatable-check: 2.75rem; /* data table checkbox column (reserved in CSS before bv.js adds it) */
   /* provider sign-in button (Google's three themes: light in a light page, dark in a dark one) */
   --bv-provider-fill: light-dark(#fff, #131314);

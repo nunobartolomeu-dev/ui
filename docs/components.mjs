@@ -52,7 +52,7 @@ export default [
     events: ["bv:open", "bv:close (returnValue)", "bv:dismiss (reason escape | backdrop | close-button)"], a11y: "Native focus trap and Esc; give it `aria-labelledby`; focus returns to the opener on close.",
     dos: ["Name the action on the confirm button"], donts: ["Dialog inside a dialog", "Long forms (use a page)"] },
   { id: "menu", name: "Menu and popup", classes: ["bv-menu", "bv-popup"], see: "index.html",
-    what: "`bv-menu`: popover action list anchored to its button (`popover role=\"menu\"`). `bv-popup`: the framed extension/widget panel.",
+    what: "`bv-menu`: popover action list anchored to its button (`popover role=\"menu\"`). `bv-popup`: the framed extension/widget panel: 320 px wide, `bv-popup--wide` 400 px (`--bv-popup-width-wide`); browsers cap a popup at 800 x 600 px, `--bv-popup-height` (600 px) is that height as a token. A full popup (head, banner, tabs, progress, empty, inline error, setting row) is the template `templates.html#popup`.",
     when: "Secondary actions behind a kebab or an account button.",
     markup: `<button class="bv-btn" type="button" popovertarget="m">Actions</button>\n<div class="bv-menu" id="m" popover role="menu"><button role="menuitem" data-value="edit">Edit</button><button role="menuitem" class="bv-menu__danger" data-value="del">Delete</button></div>`,
     events: ["bv:open / bv:close (detail.kind \"menu\")", "bv:select (detail.value)"], a11y: "Arrow keys, Home/End, type-ahead, Esc; focus returns to the trigger.",
