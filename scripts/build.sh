@@ -30,3 +30,5 @@ scripts/node.sh node scripts/gen-compose-tokens.mjs
 scripts/node.sh node scripts/gen-token-docs.mjs
 # Component reference pages: docs/components.mjs + src/*.css -> site/components/*.html (fails when a .bv-* class has no entry)
 scripts/node.sh node scripts/gen-components.mjs
+# Public API manifest: src/*.css + src/*.js -> api/current.json (commit the output; scripts/api-check.mjs compares it with api/baseline.json)
+scripts/node.sh node scripts/gen-api.mjs
