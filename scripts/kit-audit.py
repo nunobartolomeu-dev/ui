@@ -28,10 +28,13 @@ HANDBUILT = {
     "avatar": r"avatar",
     "empty state": r"empty",
     "error line": r"err|error|invalid",
-    "tabs/segmented": r"tabs?|seg|segmented|toggle-group",
+    "tabs/segmented": r"tabs?|seg|segmented|toggle-group|tab-?bar|bottom-?(?:nav|bar|tabs)|nav-?bar",
     "menu/popover": r"menu|dropdown|popover|kebab",
     "toast/banner": r"toast|snackbar|banner|notice|flash",
-    "badge/chip/tag": r"badge|chip|pill|tag",
+    "badge/chip/tag": r"badge|chips?|pill|tags?",
+    "seats/lobby": r"seats?|lobby|roster",
+    "score": r"scores?|scoreboard",
+    "qr code": r"qr|qr-?code",
     "button": r"btn|button|cta",
     "card": r"card|panel|tile",
     "spinner/skeleton": r"spinner|loader|loading|skeleton|shimmer",
@@ -107,7 +110,7 @@ def audit(root: Path):
                 sel, body = m.group(1).strip().split("\n")[-1].strip(), m.group(2)
                 if sel.startswith("@") or not body.strip():
                     continue
-                ln = line_of(css, m.start(), off)
+                ln = line_of(css, m.start(1) + len(m.group(1).rstrip()) - 1, off)
                 if ".bv-" in sel or "[class*=bv-" in sel:
                     r["overrides"].append(f"{rel}:{ln} `{sel[:90]}`")
                 if re.search(r":root|\bhtml\b", sel):

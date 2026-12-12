@@ -5,6 +5,7 @@ Kind `static`, from the kit (`.copier-answers.yml`); the scripts the template sh
 `~/personal/kit` and flow with `~/personal/kit/scripts/update.sh`. Every other script here is ui-owned (build, states, kit-audit.py (how far an app goes around the kit),
 hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.sh` (design gate, run by check.sh),
 `responsive.conf` and `scripts/responsive-extra.mjs` (kit responsive gate inputs).
+`scripts/kit-adoption.py <repo> [--json]` = read-only adoption report for one app (eleven sections, score table, file:line evidence; reuses kit-audit and app-conventions); see `docs/adoption/README.md`.
 
 ## How to check
 `scripts/check.sh` must be green once before the PR/push (it is what CI runs; visual diffs are for review, not a gate: they print as "changed" and never fail it; `nice -n 10`, it takes the cross-worktree gate lock, at most `GATE_JOBS`=3 containers). Per commit run `scripts/check-quick.sh [gate modes]` (lint, build, Chromium-only a11y + theme by default). Fix the cause, never skip a step.
