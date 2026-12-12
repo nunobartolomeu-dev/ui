@@ -32,7 +32,7 @@
       .doc-screen--chat > .bv-page-head { padding: var(--bv-space-2) var(--bv-space-3); background: var(--bv-panel); border-block-end: var(--bv-border-soft); }
       .doc-screen--chat > .bv-chat { flex: 1; }
       .doc-screen--popup { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--bv-space-4); padding: var(--bv-space-4); max-inline-size: 100%; }
-      .doc-screen--popup > .bv-popup { border: var(--bv-border-soft); border-radius: var(--bv-radius); max-block-size: var(--bv-popup-height); overflow: auto; }
+      .doc-popup { border: var(--bv-border-soft); border-radius: var(--bv-radius); max-block-size: var(--bv-popup-height); max-inline-size: 100%; overflow: auto; }
       .doc-screen--settings { padding: var(--bv-space-3) var(--bv-gutter) var(--bv-space-5); max-inline-size: 44rem; }
       .doc-theme [data-i] { display: none; inline-size: 1.2rem; block-size: 1.2rem; }
       .doc-theme:not([data-bv-theme]) [data-i="system"], .doc-theme[data-bv-theme="system"] [data-i="system"],
@@ -343,6 +343,7 @@
     <h2>Extension popup</h2>
     <p>The popup is the panel (<code>bv-popup</code> on <code>&lt;body&gt;</code>, no outline at the edge): 320 px wide by default, <code>bv-popup--wide</code> for 400 px (<code>--bv-popup-width-wide</code>). Browsers cap a popup at 800 x 600 px; <code>--bv-popup-height</code> (600 px) is that limit as a token, so size the content to fit and let the rest scroll. Parts shown: head, banner, tabs, progress, empty state, inline error and a setting row. The frames below are boxes on this page, not real popups.</p>
     <div class="doc-pair"><div class="doc-screen doc-screen--popup">
+      <div class="doc-popup">
       <div class="bv-popup" data-popup="320">
         <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
         <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
@@ -357,6 +358,8 @@
           <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
         </div>
       </div>
+      </div>
+      <div class="doc-popup">
       <div class="bv-popup bv-popup--wide" data-popup="400">
         <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
         <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
@@ -370,6 +373,7 @@
           <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Enabled</span><span class="bv-setting__hint">On every site.</span></span><input type="checkbox" class="bv-switch" checked></label>
           <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
         </div>
+      </div>
       </div>
     </div>
     <details><summary>Sizes</summary><p class="bv-muted">Pick the width from the content: 320 px suits one column of controls; 400 px suits a list or a form with two columns. Never wider than 800 px or taller than 600 px (Chrome and Firefox; Safari has its own limit). Phones show no popups.</p></details></div>
