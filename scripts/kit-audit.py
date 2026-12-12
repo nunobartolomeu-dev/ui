@@ -50,8 +50,42 @@ COLOUR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(")
 KIT_VERSION = (KIT.parent.parent / "VERSION").read_text().strip() if (KIT.parent.parent / "VERSION").exists() else "?"
 
 
-def behind(ver: str) -> str:
-    a, b = [tuple(int(x) for x in v.split(".")) for v in (ver, KIT_VERSION)]
+def _ver(v: str):
+    """(core ints, prerelease idents) of a semver string."""
+    core, _, pre = v.partition("-")
+    return tuple(int(x) for x in core.split(".")), (pre.split(".") if pre else [])
+
+
+def _pre_key(pre):
+    # semver: no prerelease > any prerelease; numeric idents < alphanumeric, numeric compare as ints
+    return (1,) if not pre else (0, [(0, int(i), "") if i.isdigit() else (1, 0, i) for i in pre])
+
+
+def ver_key(v: str):
+    """Sort key in semver order.
+
+    >>> ver_key("1.0.0-alpha.2") < ver_key("1.0.0-alpha.10") < ver_key("1.0.0")
+    True
+    """
+    core, pre = _ver(v)
+    return core, _pre_key(pre)
+
+
+def behind(ver: str, kit: str = "") -> str:
+    """
+    >>> behind("1.0.0-alpha.2", "1.0.0-alpha.10")
+    'behind by 1 prerelease'
+    >>> behind("1.0.0-alpha.10", "1.0.0")
+    'behind by 1 prerelease'
+    >>> behind("0.9.3", "1.0.0-alpha.2")
+    'behind by 1 massive'
+    >>> behind("1.0.0", "1.0.0-alpha.2")
+    'up to date'
+    """
+    kit = kit or KIT_VERSION
+    (a, _), (b, _) = _ver(ver), _ver(kit)
+    if a == b:
+        return "up to date" if ver_key(ver) >= ver_key(kit) else "behind by 1 prerelease"
     return "behind by " + (f"{b[0] - a[0]} massive" if b[0] != a[0] else f"{b[1] - a[1]} major" if b[1] != a[1] else f"{b[2] - a[2]} minor")
 
 
@@ -155,4 +189,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        import doctest
+        sys.exit(1 if doctest.testmod().failed else 0)
     main()
