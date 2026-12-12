@@ -97,12 +97,14 @@ async function confirmPart() {
   check(true, "confirm: retry succeeds and closes");
   await page.evaluate(() => { document.getElementById("confirm-out").textContent = ""; });
   await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn").first().click();
+  await dlg.waitFor({ state: "detached" });  // dialog.close() fires "close" (which removes the dialog) as a queued task, after click() returns
   check(await dlg.count() === 0 && (await page.locator("#confirm-out").textContent()) === "", "data-bv-confirm: declined button click never reaches the app handler");
   await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn--primary").click();
   await page.waitForFunction(() => /Reset confirmed/.test(document.getElementById("confirm-out").textContent));
   check(true, "data-bv-confirm: confirmed button click goes through once");
   await page.evaluate(() => { window.__sub = 0; document.body.insertAdjacentHTML("beforeend", '<form id="cf" data-bv-confirm="Send it?" onsubmit="window.__sub++;return false"><button id="cfb">Send</button></form>'); });
   await page.locator("#cfb").click(); await dlg.locator(".bv-btn").first().click();
+  await dlg.waitFor({ state: "detached" });
   check(await page.evaluate(() => window.__sub) === 0, "data-bv-confirm: declined form is not submitted");
   await page.locator("#cfb").click(); await dlg.locator(".bv-btn--primary").click();
   await page.waitForFunction(() => window.__sub === 1);
@@ -836,6 +838,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
+  if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
