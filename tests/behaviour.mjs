@@ -352,6 +352,8 @@ async function dataParts() {
   await pick("loading");
   const ld = await page.evaluate(() => { const d = document.getElementById("state-demo"); const h = d.querySelector("h3"); return { busy: d.getAttribute("aria-busy"), inert: [...d.children].filter((c) => !c.matches(".bv-state")).every((c) => c.inert), color: getComputedStyle(h).color, bg: getComputedStyle(h).backgroundImage.startsWith("linear-gradient"), status: d.querySelector(":scope > .bv-state")?.textContent }; });
   check(ld.busy === "true" && ld.inert && ld.bg && /rgba\(0, 0, 0, 0\)|transparent/.test(ld.color) && ld.status === "Loading", `loading: content painted as skeleton shapes, inert, aria-busy, "Loading" for screen readers (${ld.status})`);
+  const mixed = await page.evaluate(() => { const d = document.getElementById("state-demo"); const row = document.createElement("div"); row.id = "mixed-row"; row.innerHTML = 'Mixed text <span>child</span> tail'; d.append(row); const c = getComputedStyle(row).color; row.remove(); return c; });
+  check(/rgba\(0, 0, 0, 0\)|transparent/.test(mixed), `loading: text in an element that also has child elements is hidden (${mixed})`);
   await pick("empty");
   check((await panel(".bv-empty__title").textContent()) === "No recipes yet" && await page.locator(`${demo} h3`).isHidden(), "empty: title + next-step button replace the content");
   await page.locator(`${demo} .bv-state button`).click();
