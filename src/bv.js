@@ -228,6 +228,23 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) { setMore(nav, false); /** @type {HTMLElement | null} */ (nav.querySelector("[data-bv-more]"))?.focus(); } });
 matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches) for (const nav of document.querySelectorAll(".bv-app__nav[data-open]")) setMore(nav, false); });
 
+// Grouped app nav: items marked data-bv-tab (max 4) are the phone bottom bar; on phones they move out of their group into the bar, on wider
+// screens they go back to their place (one element, so no duplicates and a sane Tab order). Without data-bv-tab nothing moves.
+const tabsMQ = matchMedia("(max-width: 767px)");
+const marks = new WeakMap();
+const placeTabs = () => {
+  for (const nav of document.querySelectorAll(".bv-app__nav")) {
+    const before = nav.querySelector(":scope > .bv-app__nav-more") || nav.querySelector(".bv-app__more-btn");
+    const items = [...nav.querySelectorAll(":scope [data-bv-tab]")].slice(0, 4);
+    for (const el of items) {
+      if (tabsMQ.matches && !marks.has(el) && before) { const m = document.createComment("bv-tab"); marks.set(el, m); el.before(m); before.before(el); }
+      else if (!tabsMQ.matches && marks.has(el)) { marks.get(el).replaceWith(el); marks.delete(el); }
+    }
+  }
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", placeTabs); else placeTabs();
+tabsMQ.addEventListener("change", placeTabs);
+
 // App shell sidebar -> icon rail (desktop): <button class="bv-app__collapse" data-bv-nav-toggle aria-label="Collapse menu"> flips
 // html[data-bv-nav="rail"] (remembered in localStorage "bv-nav"; set before first paint, so no flash).
 const NAV = "bv-nav";
