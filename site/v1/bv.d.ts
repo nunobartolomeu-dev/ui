@@ -38,7 +38,7 @@ export type BvCopyDetail = {
 };
 export type BvDismissDetail = {
     kind: "toast" | "banner" | "alert" | "dialog" | "sheet";
-    reason: "close-button" | "timeout" | "backdrop" | "escape";
+    reason: "close-button" | "timeout" | "backdrop" | "escape" | "action";
 };
 export type BvOpenDetail = {
     kind: "dialog" | "sheet" | "menu";
@@ -90,11 +90,15 @@ export declare const bvLangPicker: (/** @type {HTMLElement} */ el: HTMLElement, 
     value?: string;
     options?: BvLangOption[];
 }) => void;
-/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
-export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {
+export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title, type, action, key, timeout }?: {
     title?: string;
     type?: "info" | "success" | "warning" | "danger";
     timeout?: number;
+    action?: {
+        label: string;
+        onClick: (e: MouseEvent) => void;
+    };
+    key?: string;
 }) => HTMLDivElement;
 /** Slide a full-width banner down from under the header. timeout 0 = stays until closed. */
 export declare const bvBanner: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title, type, timeout }?: {

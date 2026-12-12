@@ -112,6 +112,28 @@ async function confirmPart() {
   await ctx.close();
 }
 
+// ---- toast action + key (G12) ----
+async function toastExtras() {
+  const { ctx, page } = await newPage("index.html");
+  await page.locator("#toast-key").click(); await page.locator("#toast-key").click(); await page.locator("#toast-key").click();
+  const keyed = await page.evaluate(() => [document.querySelectorAll(".bv-toast").length, document.querySelector(".bv-toast").textContent]);
+  check(keyed[0] === 1 && keyed[1].includes("3 changes"), `toast key: same key replaces in place (${keyed.join(" / ")})`);
+  await page.evaluate(() => { window.__ev.length = 0; });
+  await page.locator("#toast-undo").click();
+  check(await page.locator(".bv-toast__action").count() === 1 && await page.locator(".bv-toast__action").textContent() === "Undo", "toast action: the Undo button shows");
+  await page.locator(".bv-toast__action").click();
+  await page.waitForFunction(() => [...document.querySelectorAll(".bv-toast")].some((t) => t.textContent.includes("Restored")));
+  check((await page.evaluate(() => window.__ev)).includes("bv:dismiss:toast:action"), "toast action: runs onClick and dismisses with reason action");
+  const w = await page.evaluate(() => { const t = document.querySelector(".bv-toast"); return t.scrollWidth <= t.clientWidth; });
+  check(w, "toast: no horizontal overflow");
+  await ctx.close();
+  const m = await newPage("index.html", { width: 390, height: 800 });
+  await m.page.locator("#toast-undo").scrollIntoViewIfNeeded(); await m.page.locator("#toast-undo").click();
+  const r = await m.page.evaluate(() => { const t = document.querySelector(".bv-toast").getBoundingClientRect(); const a = document.querySelector(".bv-toast__action").getBoundingClientRect(); return t.right <= innerWidth && a.right <= t.right && a.height >= 30; });
+  check(r, "toast action: fits at 390 px");
+  await m.ctx.close();
+}
+
 async function wiring() {
   const { ctx, page } = await newPage("index.html");
   check(await page.evaluate(() => typeof window.bvWire === "function" && typeof window.bvToast === "function"), "classic bv.js: window.bvWire + bvToast exist");
@@ -654,7 +676,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

@@ -32,7 +32,7 @@ import { format } from "./format.js";
  * @typedef {{ count: number, fields: string[] }} BvInvalidDetail
  * @typedef {{ problems: number }} BvContinueDetail
  * @typedef {{ value: string }} BvCopyDetail
- * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" }} BvDismissDetail
+ * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" | "action" }} BvDismissDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
  * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail>, "bv:copy": CustomEvent<BvCopyDetail> }} BvEventMap
@@ -481,8 +481,11 @@ function dismissToast(/** @type {HTMLElement} */ t, /** @type {string} */ reason
   setTimeout(() => t.remove(), reduce() ? 0 : 220);
 }
 const ICONS = { info: "M12 11v6M12 7.5v.1", success: "M5 12.5l5 5L19.5 7", warning: "M12 8v5M12 16.5v.1", danger: "M7 7l10 10M17 7L7 17" };
-/** Show a toast; resolves to its element. timeout 0 = stays until closed. */
-export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number }} */ { title = "", type = "info", timeout = 4000 } = {}) => {
+/** Show a toast; returns its element. timeout 0 = stays until closed (default 4 s, 8 s with an action).
+ * `action: { label, onClick }` adds a button (Undo): it runs onClick, then dismisses the toast. `key`: a toast with the same key is replaced in place instead of stacking. */
+/** @type {WeakMap<Element, ReturnType<typeof setTimeout>>} */
+const toastTimers = new WeakMap();
+export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title = "", type = "info", action, key, timeout = action ? 8000 : 4000 } = {}) => {
   let box = document.querySelector(".bv-toasts");
   if (!box) { box = document.createElement("div"); box.className = "bv-toasts"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
   const t = document.createElement("div");
@@ -499,8 +502,15 @@ export const bvToast = (/** @type {string} */ message, /** @type {{ title?: stri
   body.append(message);
   const x = document.createElement("button"); x.className = "bv-close"; x.setAttribute("aria-label", "Dismiss"); x.type = "button";
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  t.append(ico, body, x); box.append(t);
-  if (timeout) setTimeout(() => dismissToast(t, "timeout"), timeout);
+  if (action) {
+    const a = mk("button", "bv-btn bv-btn--sm bv-toast__action", action.label); a.type = "button";
+    a.addEventListener("click", (e) => { action.onClick(e); dismissToast(t, "action"); });
+    t.append(ico, body, a, x);
+  } else t.append(ico, body, x);
+  const old = key ? [...box.querySelectorAll(".bv-toast[data-key]")].find((o) => /** @type {HTMLElement} */ (o).dataset.key === key && !(/** @type {HTMLElement} */ (o).dataset.leaving)) : null;
+  if (key) t.dataset.key = key;
+  if (old) { clearTimeout(toastTimers.get(old)); old.replaceWith(t); } else box.append(t);
+  if (timeout) toastTimers.set(t, setTimeout(() => dismissToast(t, "timeout"), timeout));
   return t;
 };
 const bannerTop = () => { const h = document.querySelector(".bv-header, .bv-app__top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
