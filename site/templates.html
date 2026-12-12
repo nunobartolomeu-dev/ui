@@ -3,391 +3,696 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Templates, Bona Vulpes UI</title>
-  <meta name="description" content="Page templates built from Bona Vulpes UI parts: sign in, register, reset password, chat, settings.">
+  <title>Screen templates, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="v1/bv.js?v=f02387d7"></script>
+  <script src="v1/bv-data.js?v=f0045a9a"></script>
   <link rel="stylesheet" href="v1/bv.css?v=ca6f0e6e">
   <link rel="stylesheet" href="doc.css">
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 18h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6M12 7.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L2 20h20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 17.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-ital" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M15 4L9 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
 </svg>
-<div class="doc-sticky">
-  <header class="bv-header">
-    <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links bv-scroll-fade" aria-label="Templates"><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a><a href="#auth">Sign in</a><a href="#form">Form</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#popup">Popup</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
-    <span class="bv-header__spacer"></span>
-    <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
-      <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
-    </button>
-  </header>
-</div>
-<main class="bv-container doc-main" id="top">
-  <section class="doc-section" id="auth">
-    <h2>Sign in, register, reset</h2>
-    <p>The page is <code>&lt;main class="bv-auth"&gt;</code> (centred on the screen) around one <code>bv-card bv-auth__card</code>. Provider button first (<code>bv-provider</code>, Google's branding rules), an "or" <code>bv-divider</code>, then the email form with <code>bv-error-text</code> lines.</p>
-    <div class="doc-screens">
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-auth doc-fit">
-          <div class="bv-card bv-auth__card">
-            <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
-            <h3 class="bv-auth__title">Welcome back</h3>
-            <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signin"></button>
-            <div class="bv-divider">or</div>
-            <form novalidate>
-              <div class="bv-field"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="rita@" aria-invalid="true" aria-describedby="li-email-err"><p class="bv-error-text" id="li-email-err"><svg><use href="#i-warn"/></svg> Enter a full email, like rita@example.com.</p></div>
-              <div class="bv-field"><label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password"></div>
-              <button class="bv-btn bv-btn--primary">Sign in</button>
-            </form>
-            <div class="bv-auth__links"><a href="#reset">Forgot password?</a><a href="#register">Create an account</a></div>
-          </div>
-        </main>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen" id="register">
-        <main class="bv-auth doc-fit">
-          <div class="bv-card bv-auth__card">
-            <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
-            <h3 class="bv-auth__title">Create an account</h3>
-            <p class="bv-auth__sub">Save recipes and cook with your family.</p>
-            <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signup"></button>
-            <div class="bv-divider">or</div>
-            <form>
-              <div class="bv-field"><label for="rg-name">Name</label><input id="rg-name" autocomplete="name"></div>
-              <div class="bv-field"><label for="rg-email">Email</label><input id="rg-email" type="email" autocomplete="email"></div>
-              <div class="bv-field"><label for="rg-pass">Password</label><input id="rg-pass" type="password" autocomplete="new-password" aria-describedby="rg-pass-hint"><span class="bv-hint" id="rg-pass-hint">At least 8 characters.</span></div>
-              <label class="bv-check"><input type="checkbox"> I agree to the <a href="#register">terms</a></label>
-              <button class="bv-btn bv-btn--primary">Create account</button>
-            </form>
-            <div class="bv-auth__links"><span>Have an account? <a href="#auth">Sign in</a></span></div>
-          </div>
-        </main>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen" id="reset">
-        <main class="bv-auth doc-fit">
-          <div class="bv-card bv-auth__card">
-            <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
-            <h3 class="bv-auth__title">Reset password</h3>
-            <p class="bv-auth__sub">We will email you a link to choose a new one.</p>
-            <form>
-              <div class="bv-field"><label for="rs-email">Email</label><input id="rs-email" type="email" autocomplete="email"></div>
-              <button class="bv-btn bv-btn--primary">Send link</button>
-            </form>
-            <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Check your inbox</span>The link works for one hour.</div></div>
-            <div class="bv-auth__links"><a href="#auth">Back to sign in</a></div>
-          </div>
-        </main>
-      </div></div>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
+    <div class="bv-app__nav-more">
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g0">
+        <div class="bv-app__nav-heading" id="nav-g0">Start</div>
+        <a class="bv-app__nav-item" href="index.html" data-bv-tab><svg><use href="#i-home"/></svg><span>Home</span></a>
+        <a class="bv-app__nav-item" href="install.html"><span>Install</span></a>
+        <a class="bv-app__nav-item" href="adopt.html"><span>Adopt an app</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g1">
+        <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
+        <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
+        <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
+        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
+        <div class="bv-app__nav-heading" id="nav-g2">Components</div>
+        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span>Components</span></a>
+        <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
+        <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
+        <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
+        <a class="bv-app__nav-item" href="components/alert.html"><span>Alert, banner and toast</span></a>
+        <a class="bv-app__nav-item" href="components/form.html"><span>Form field</span></a>
+        <a class="bv-app__nav-item" href="components/combo.html"><span>Combobox</span></a>
+        <a class="bv-app__nav-item" href="components/seg.html"><span>Segmented control, group and tabs</span></a>
+        <a class="bv-app__nav-item" href="components/dialog.html"><span>Dialog and sheet</span></a>
+        <a class="bv-app__nav-item" href="components/menu.html"><span>Menu and popup</span></a>
+        <a class="bv-app__nav-item" href="components/disclosure.html"><span>Disclosure and carousel</span></a>
+        <a class="bv-app__nav-item" href="components/list.html"><span>List, table and data table</span></a>
+        <a class="bv-app__nav-item" href="components/stat.html"><span>Stat card, spark and source</span></a>
+        <a class="bv-app__nav-item" href="components/state.html"><span>Four states</span></a>
+        <a class="bv-app__nav-item" href="components/chart.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="components/avatar.html"><span>Avatar, profile and rank</span></a>
+        <a class="bv-app__nav-item" href="components/swatch.html"><span>Colour swatch and identity dot</span></a>
+        <a class="bv-app__nav-item" href="components/chat.html"><span>Chat</span></a>
+        <a class="bv-app__nav-item" href="components/settings.html"><span>Settings</span></a>
+        <a class="bv-app__nav-item" href="components/shell.html"><span>App shell and page header</span></a>
+        <a class="bv-app__nav-item" href="components/layout.html"><span>Layout helpers</span></a>
+        <a class="bv-app__nav-item" href="components/text.html"><span>Text helpers and prose</span></a>
+        <a class="bv-app__nav-item" href="components/utilities.html"><span>Visibility utilities</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g3">
+        <div class="bv-app__nav-heading" id="nav-g3">Patterns</div>
+        <a class="bv-app__nav-item" href="layouts.html"><span>Layouts</span></a>
+        <a class="bv-app__nav-item" href="forms.html"><span>Forms</span></a>
+        <a class="bv-app__nav-item" href="data.html"><span>Data</span></a>
+        <a class="bv-app__nav-item" href="charts.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="states.html"><span>States</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g4">
+        <div class="bv-app__nav-heading" id="nav-g4">Templates</div>
+        <a class="bv-app__nav-item" href="templates.html" data-bv-tab aria-current="page"><svg><use href="#i-doc"/></svg><span>Templates</span></a>
+        <a class="bv-app__nav-item" href="page-templates.html"><span>Page templates</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g5">
+        <div class="bv-app__nav-heading" id="nav-g5">Guides</div>
+        <a class="bv-app__nav-item" href="versioning.html"><span>Versioning</span></a>
+        <a class="bv-app__nav-item" href="requests.html"><span>Requests</span></a>
+        <a class="bv-app__nav-item" href="upgrade.html"><span>Upgrade</span></a>
+      </div>
     </div>
-  </section>
-
-  <section class="doc-section" id="form">
-    <h2>Form with validation</h2>
-    <p>Add <code>data-bv-validate</code> and <code>novalidate</code> to a <code>&lt;form&gt;</code>: the browser's own constraint validation (<code>required</code>, <code>type</code>, <code>pattern</code>, <code>min</code>...) shows an error under each field once you leave it, then live while you fix it. On submit with problems an error summary appears on top and takes focus; its links jump to the fields. Add <code>data-bv-continue</code> for a "Continue with N problems?" button.</p>
-    <div class="doc-screens">
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-auth doc-fit">
-          <div class="bv-card bv-auth__card">
-            <h3 class="bv-auth__title">New recipe</h3>
-            <form id="demo-form" data-bv-validate data-bv-continue novalidate>
-              <div class="bv-field"><label for="fm-title">Title</label><input id="fm-title" name="title" required minlength="3" data-error-value-missing="Give the recipe a title."></div>
-              <div class="bv-field"><label for="fm-email">Contact email</label><input id="fm-email" name="email" type="email" required data-error-type-mismatch="Enter a full email, like rita@example.com."></div>
-              <div class="bv-field"><label for="fm-serv">Servings</label><input id="fm-serv" name="servings" type="number" min="1" max="50" required></div>
-              <label class="bv-check"><input type="checkbox" name="terms" required data-error-value-missing="Accept the terms to continue."> I agree to the terms</label>
-              <button class="bv-btn bv-btn--primary">Save recipe</button>
-            </form>
-            <p class="bv-muted" id="demo-form-out" role="status"></p>
-          </div>
-        </main>
-      </div></div>
-    </div>
-  </section>
-
-  <section class="doc-section" id="chat">
-    <h2>Chat</h2>
-    <p><code>bv-chat</code>: a scrolling <code>bv-chat__list</code> of day dividers and <code>bv-msg</code> rows (<code>bv-msg--mine</code> for yours) above a <code>bv-chat__composer</code>. The message menu is the kit popover menu.</p>
-    <div class="doc-pair"><div class="doc-screen doc-screen--chat">
-      <header class="bv-page-head doc-chat-head">
-        <a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#chat" aria-label="Back"><svg><use href="#i-back"/></svg></a>
-        <span class="bv-avatar">RO</span>
-        <div class="bv-page-head__text"><h3 class="bv-page-head__title doc-text-lg">Rita Oliveira</h3><p class="bv-page-head__sub">Online</p></div>
-      </header>
-      <div class="bv-chat doc-grow">
-        <ol class="bv-chat__list" aria-label="Messages">
-          <li class="bv-chat__day">Yesterday</li>
-          <li class="bv-msg"><span class="bv-avatar bv-avatar--sm" aria-hidden="true">RO</span><div class="bv-msg__body"><span class="bv-msg__name">Rita</span><p class="bv-msg__bubble">Did you try grandma's caldo verde?</p><span class="bv-msg__meta"><time>19:02</time></span></div></li>
-          <li class="bv-msg bv-msg--mine"><div class="bv-msg__body"><p class="bv-msg__bubble">Yes! Added more chouriço 😄</p><span class="bv-msg__meta"><time>19:10</time> · Read</span></div></li>
-          <li class="bv-chat__day">Today</li>
-          <li class="bv-msg"><span class="bv-avatar bv-avatar--sm" aria-hidden="true">RO</span><div class="bv-msg__body"><span class="bv-msg__name">Rita</span><p class="bv-msg__bubble">Can you share it to the family book? I want to make it on Sunday for everyone, with the big pot.</p><span class="bv-msg__meta"><time>09:41</time>
-            <button class="bv-btn bv-btn--icon bv-btn--ghost bv-btn--sm" popovertarget="msg-menu" aria-haspopup="menu" aria-label="Message actions"><svg><use href="#i-more"/></svg></button></span></div></li>
-          <li class="bv-msg bv-msg--mine"><div class="bv-msg__body"><p class="bv-msg__bubble">Done, it is in Soups.</p><span class="bv-msg__meta"><time>09:45</time></span></div></li>
-        </ol>
-        <div class="bv-menu" id="msg-menu" popover role="menu">
-          <button role="menuitem"><svg><use href="#i-back"/></svg> Reply</button>
-          <button role="menuitem"><svg><use href="#i-share"/></svg> Copy text</button>
-          <hr>
-          <button role="menuitem" class="bv-menu__danger"><svg><use href="#i-trash"/></svg> Delete</button>
-        </div>
-        <form class="bv-chat__composer" data-bv-validate data-bv-continue novalidate>
-          <textarea rows="1" placeholder="Message" aria-label="Message"></textarea>
-          <button class="bv-btn bv-btn--primary bv-btn--icon" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <p class="bv-app__title">Templates</p>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Screen templates</h1><p class="bv-page-head__sub">Sign in, settings, chat, onboarding and more, ready to adapt.</p></div></header>
+<section class="bv-stack" id="auth">
+  <h2 class="bv-section-title">Sign in, register, reset</h2>
+  <p>The page is <code>&lt;main class="bv-auth"&gt;</code> (centred on the screen) around one <code>bv-card bv-auth__card</code>. Provider button first (<code>bv-provider</code>, Google's branding rules), an "or" <code>bv-divider</code>, then the email form with <code>bv-error-text</code> lines.</p>
+  <div class="bv-grid doc-gmin-22">
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-auth doc-fit">
+      <div class="bv-card bv-auth__card">
+        <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
+        <h3 class="bv-auth__title">Welcome back</h3>
+        <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signin"></button>
+        <div class="bv-divider">or</div>
+        <form novalidate>
+          <div class="bv-field"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="rita@" aria-invalid="true" aria-describedby="li-email-err"><p class="bv-error-text" id="li-email-err"><svg><use href="#i-warn"/></svg> Enter a full email, like rita@example.com.</p></div>
+          <div class="bv-field"><label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password"></div>
+          <button class="bv-btn bv-btn--primary">Sign in</button>
         </form>
+        <div class="bv-auth__links"><a href="#reset">Forgot password?</a><a href="#register">Create an account</a></div>
       </div>
-    </div></div>
-  </section>
-
-  <section class="doc-section" id="settings">
-    <h2>Settings</h2>
-    <p><code>bv-settings</code> groups of <code>bv-setting</code> rows: label and hint on the left, any kit control on the right (it drops under the label when the row is narrow). A row can be a link or button too.</p>
-    <div class="doc-pair"><div class="doc-screen doc-screen--settings">
-      <header class="bv-page-head"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#settings" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Settings</h3></div></header>
-      <div class="bv-settings">
-        <h4 class="bv-settings__title">Appearance</h4>
-        <div class="bv-settings__group">
-          <div class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Theme</span></span><div data-bv-theme-switch data-label="Theme"></div></div>
-          <div class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label" id="st-lang">Language</span></span><div id="st-lang-pick"></div></div>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Text size</span><span class="bv-setting__hint">Bigger text everywhere in the app.</span></span><input type="range" min="80" max="150" value="100" aria-label="Text size"></label>
-        </div>
-        <h4 class="bv-settings__title">Notifications</h4>
-        <div class="bv-settings__group">
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">New recipes</span><span class="bv-setting__hint">When someone adds to a book you follow.</span></span><input type="checkbox" class="bv-switch" checked></label>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Messages</span></span><input type="checkbox" class="bv-switch"></label>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Weekly digest</span></span><select aria-label="Weekly digest"><option>Off</option><option selected>Sunday</option><option>Monday</option></select></label>
-        </div>
-        <h4 class="bv-settings__title">Account</h4>
-        <div class="bv-settings__group">
-          <a class="bv-setting" href="#settings"><span class="bv-avatar">RO</span><span class="bv-setting__text"><span class="bv-setting__label">Rita Oliveira</span><span class="bv-setting__hint">rita@example.com</span></span><svg width="20" height="20" class="doc-flip"><use href="#i-back"/></svg></a>
-          <button class="bv-setting bv-setting--danger" type="button"><span class="bv-setting__text"><span class="bv-setting__label">Sign out</span></span></button>
-        </div>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d54">&lt;main class=&quot;bv-auth doc-fit&quot;&gt;
+  &lt;div class=&quot;bv-card bv-auth__card&quot;&gt;
+    &lt;div class=&quot;bv-auth__brand&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-fox&quot;/&gt;&lt;/svg&gt; Receitas&lt;/div&gt;
+    &lt;h3 class=&quot;bv-auth__title&quot;&gt;Welcome back&lt;/h3&gt;
+    &lt;button class=&quot;bv-provider&quot; type=&quot;button&quot; data-bv-provider=&quot;google&quot; data-intent=&quot;signin&quot;&gt;&lt;/button&gt;
+    &lt;div class=&quot;bv-divider&quot;&gt;or&lt;/div&gt;
+    &lt;form novalidate&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;li-email&quot;&gt;Email&lt;/label&gt;&lt;input id=&quot;li-email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; value=&quot;rita@&quot; aria-invalid=&quot;true&quot; aria-describedby=&quot;li-email-err&quot;&gt;&lt;p class=&quot;bv-error-text&quot; id=&quot;li-email-err&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-warn&quot;/&gt;&lt;/svg&gt; Enter a full email, like rita@example.com.&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;li-pass&quot;&gt;Password&lt;/label&gt;&lt;input id=&quot;li-pass&quot; type=&quot;password&quot; autocomplete=&quot;current-password&quot;&gt;&lt;/div&gt;
+      &lt;button class=&quot;bv-btn bv-btn--primary&quot;&gt;Sign in&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class=&quot;bv-auth__links&quot;&gt;&lt;a href=&quot;#reset&quot;&gt;Forgot password?&lt;/a&gt;&lt;a href=&quot;#register&quot;&gt;Create an account&lt;/a&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d54">Copy</button></div></div></details>
+    <div data-live id="register" class="bv-card doc-bleed">
+    <main class="bv-auth doc-fit">
+      <div class="bv-card bv-auth__card">
+        <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
+        <h3 class="bv-auth__title">Create an account</h3>
+        <p class="bv-auth__sub">Save recipes and cook with your family.</p>
+        <button class="bv-provider" type="button" data-bv-provider="google" data-intent="signup"></button>
+        <div class="bv-divider">or</div>
+        <form>
+          <div class="bv-field"><label for="rg-name">Name</label><input id="rg-name" autocomplete="name"></div>
+          <div class="bv-field"><label for="rg-email">Email</label><input id="rg-email" type="email" autocomplete="email"></div>
+          <div class="bv-field"><label for="rg-pass">Password</label><input id="rg-pass" type="password" autocomplete="new-password" aria-describedby="rg-pass-hint"><span class="bv-hint" id="rg-pass-hint">At least 8 characters.</span></div>
+          <label class="bv-check"><input type="checkbox"> I agree to the <a href="#register">terms</a></label>
+          <button class="bv-btn bv-btn--primary">Create account</button>
+        </form>
+        <div class="bv-auth__links"><span>Have an account? <a href="#auth">Sign in</a></span></div>
       </div>
-    </div></div>
-  </section>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d55">&lt;main class=&quot;bv-auth doc-fit&quot;&gt;
+  &lt;div class=&quot;bv-card bv-auth__card&quot;&gt;
+    &lt;div class=&quot;bv-auth__brand&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-fox&quot;/&gt;&lt;/svg&gt; Receitas&lt;/div&gt;
+    &lt;h3 class=&quot;bv-auth__title&quot;&gt;Create an account&lt;/h3&gt;
+    &lt;p class=&quot;bv-auth__sub&quot;&gt;Save recipes and cook with your family.&lt;/p&gt;
+    &lt;button class=&quot;bv-provider&quot; type=&quot;button&quot; data-bv-provider=&quot;google&quot; data-intent=&quot;signup&quot;&gt;&lt;/button&gt;
+    &lt;div class=&quot;bv-divider&quot;&gt;or&lt;/div&gt;
+    &lt;form&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;rg-name&quot;&gt;Name&lt;/label&gt;&lt;input id=&quot;rg-name&quot; autocomplete=&quot;name&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;rg-email&quot;&gt;Email&lt;/label&gt;&lt;input id=&quot;rg-email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;rg-pass&quot;&gt;Password&lt;/label&gt;&lt;input id=&quot;rg-pass&quot; type=&quot;password&quot; autocomplete=&quot;new-password&quot; aria-describedby=&quot;rg-pass-hint&quot;&gt;&lt;span class=&quot;bv-hint&quot; id=&quot;rg-pass-hint&quot;&gt;At least 8 characters.&lt;/span&gt;&lt;/div&gt;
+      &lt;label class=&quot;bv-check&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; I agree to the &lt;a href=&quot;#register&quot;&gt;terms&lt;/a&gt;&lt;/label&gt;
+      &lt;button class=&quot;bv-btn bv-btn--primary&quot;&gt;Create account&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class=&quot;bv-auth__links&quot;&gt;&lt;span&gt;Have an account? &lt;a href=&quot;#auth&quot;&gt;Sign in&lt;/a&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d55">Copy</button></div></div></details>
+    <div data-live id="reset" class="bv-card doc-bleed">
+    <main class="bv-auth doc-fit">
+      <div class="bv-card bv-auth__card">
+        <div class="bv-auth__brand"><svg><use href="#i-fox"/></svg> Receitas</div>
+        <h3 class="bv-auth__title">Reset password</h3>
+        <p class="bv-auth__sub">We will email you a link to choose a new one.</p>
+        <form>
+          <div class="bv-field"><label for="rs-email">Email</label><input id="rs-email" type="email" autocomplete="email"></div>
+          <button class="bv-btn bv-btn--primary">Send link</button>
+        </form>
+        <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Check your inbox</span>The link works for one hour.</div></div>
+        <div class="bv-auth__links"><a href="#auth">Back to sign in</a></div>
+      </div>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d56">&lt;main class=&quot;bv-auth doc-fit&quot;&gt;
+  &lt;div class=&quot;bv-card bv-auth__card&quot;&gt;
+    &lt;div class=&quot;bv-auth__brand&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-fox&quot;/&gt;&lt;/svg&gt; Receitas&lt;/div&gt;
+    &lt;h3 class=&quot;bv-auth__title&quot;&gt;Reset password&lt;/h3&gt;
+    &lt;p class=&quot;bv-auth__sub&quot;&gt;We will email you a link to choose a new one.&lt;/p&gt;
+    &lt;form&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;rs-email&quot;&gt;Email&lt;/label&gt;&lt;input id=&quot;rs-email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot;&gt;&lt;/div&gt;
+      &lt;button class=&quot;bv-btn bv-btn--primary&quot;&gt;Send link&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class=&quot;bv-alert bv-alert--success&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-check&quot;/&gt;&lt;/svg&gt;&lt;div class=&quot;bv-alert__body&quot;&gt;&lt;span class=&quot;bv-alert__title&quot;&gt;Check your inbox&lt;/span&gt;The link works for one hour.&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-auth__links&quot;&gt;&lt;a href=&quot;#auth&quot;&gt;Back to sign in&lt;/a&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d56">Copy</button></div></div></details>
+  </div>
+</section>
 
-  <section class="doc-section" id="status">
-    <h2>Error, 404, offline, loading</h2>
-    <p><code>bv-status-page</code> centres one <code>bv-empty</code> on the screen (<code>min-block-size: 100dvh</code> in a real app). Loading swaps the text for <code>bv-skeleton</code> lines.</p>
-    <div class="doc-screens">
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-status-page doc-fit doc-h-22"><div class="bv-empty">
-          <span class="bv-status-page__code">404</span>
-          <h3 class="bv-empty__title">Page not found</h3>
-          <p>The link may be old, or the recipe was moved.</p>
-          <a class="bv-btn bv-btn--primary" href="#status">Go home</a>
-        </div></main>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-status-page doc-fit doc-h-22"><div class="bv-empty">
-          <span class="bv-empty__icon"><svg><use href="#i-warn"/></svg></span>
-          <h3 class="bv-empty__title">You are offline</h3>
-          <p>Check your connection. Saved recipes still open.</p>
-          <button class="bv-btn bv-btn--primary" type="button">Try again</button>
-        </div></main>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-status-page doc-fit doc-h-22" aria-busy="true"><div class="bv-empty">
-          <span class="bv-spinner bv-spinner--lg" role="status" aria-label="Loading"></span>
-          <h3 class="bv-empty__title">Loading</h3>
-          <div class="bv-status-page__skeleton"><div class="bv-skeleton doc-skel-1"></div><div class="bv-skeleton doc-skel-70"></div></div>
-        </div></main>
-      </div></div>
+<section class="bv-stack" id="form">
+  <h2 class="bv-section-title">Form with validation</h2>
+  <p>Add <code>data-bv-validate</code> and <code>novalidate</code> to a <code>&lt;form&gt;</code>: the browser's own constraint validation (<code>required</code>, <code>type</code>, <code>pattern</code>, <code>min</code>...) shows an error under each field once you leave it, then live while you fix it. On submit with problems an error summary appears on top and takes focus; its links jump to the fields. Add <code>data-bv-continue</code> for a "Continue with N problems?" button.</p>
+  <div class="bv-grid doc-gmin-22">
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-auth doc-fit">
+      <div class="bv-card bv-auth__card">
+        <h3 class="bv-auth__title">New recipe</h3>
+        <form id="demo-form" data-bv-validate data-bv-continue novalidate>
+          <div class="bv-field"><label for="fm-title">Title</label><input id="fm-title" name="title" required minlength="3" data-error-value-missing="Give the recipe a title."></div>
+          <div class="bv-field"><label for="fm-email">Contact email</label><input id="fm-email" name="email" type="email" required data-error-type-mismatch="Enter a full email, like rita@example.com."></div>
+          <div class="bv-field"><label for="fm-serv">Servings</label><input id="fm-serv" name="servings" type="number" min="1" max="50" required></div>
+          <label class="bv-check"><input type="checkbox" name="terms" required data-error-value-missing="Accept the terms to continue."> I agree to the terms</label>
+          <button class="bv-btn bv-btn--primary">Save recipe</button>
+        </form>
+        <p class="bv-muted" id="demo-form-out" role="status"></p>
+      </div>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d57">&lt;main class=&quot;bv-auth doc-fit&quot;&gt;
+  &lt;div class=&quot;bv-card bv-auth__card&quot;&gt;
+    &lt;h3 class=&quot;bv-auth__title&quot;&gt;New recipe&lt;/h3&gt;
+    &lt;form id=&quot;demo-form&quot; data-bv-validate data-bv-continue novalidate&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;fm-title&quot;&gt;Title&lt;/label&gt;&lt;input id=&quot;fm-title&quot; name=&quot;title&quot; required minlength=&quot;3&quot; data-error-value-missing=&quot;Give the recipe a title.&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;fm-email&quot;&gt;Contact email&lt;/label&gt;&lt;input id=&quot;fm-email&quot; name=&quot;email&quot; type=&quot;email&quot; required data-error-type-mismatch=&quot;Enter a full email, like rita@example.com.&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;fm-serv&quot;&gt;Servings&lt;/label&gt;&lt;input id=&quot;fm-serv&quot; name=&quot;servings&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;50&quot; required&gt;&lt;/div&gt;
+      &lt;label class=&quot;bv-check&quot;&gt;&lt;input type=&quot;checkbox&quot; name=&quot;terms&quot; required data-error-value-missing=&quot;Accept the terms to continue.&quot;&gt; I agree to the terms&lt;/label&gt;
+      &lt;button class=&quot;bv-btn bv-btn--primary&quot;&gt;Save recipe&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p class=&quot;bv-muted&quot; id=&quot;demo-form-out&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d57">Copy</button></div></div></details>
+  </div>
+</section>
+
+<section class="bv-stack" id="chat">
+  <h2 class="bv-section-title">Chat</h2>
+    <p><code>bv-chat</code>: a scrolling <code>bv-chat__list</code> of day dividers and <code>bv-msg</code> rows (<code>bv-msg--mine</code> for yours) above a <code>bv-chat__composer</code>. The message menu is the kit popover menu.</p>
+    <div data-live class="bv-card doc-bleed doc-frame-chat">
+    <header class="bv-page-head doc-chat-head">
+      <a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#chat" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <span class="bv-avatar">RO</span>
+      <div class="bv-page-head__text"><h3 class="bv-page-head__title doc-text-lg">Rita Oliveira</h3><p class="bv-page-head__sub">Online</p></div>
+    </header>
+    <div class="bv-chat doc-grow">
+      <ol class="bv-chat__list" aria-label="Messages">
+        <li class="bv-chat__day">Yesterday</li>
+        <li class="bv-msg"><span class="bv-avatar bv-avatar--sm" aria-hidden="true">RO</span><div class="bv-msg__body"><span class="bv-msg__name">Rita</span><p class="bv-msg__bubble">Did you try grandma's caldo verde?</p><span class="bv-msg__meta"><time>19:02</time></span></div></li>
+        <li class="bv-msg bv-msg--mine"><div class="bv-msg__body"><p class="bv-msg__bubble">Yes! Added more chouriço 😄</p><span class="bv-msg__meta"><time>19:10</time> · Read</span></div></li>
+        <li class="bv-chat__day">Today</li>
+        <li class="bv-msg"><span class="bv-avatar bv-avatar--sm" aria-hidden="true">RO</span><div class="bv-msg__body"><span class="bv-msg__name">Rita</span><p class="bv-msg__bubble">Can you share it to the family book? I want to make it on Sunday for everyone, with the big pot.</p><span class="bv-msg__meta"><time>09:41</time>
+          <button class="bv-btn bv-btn--icon bv-btn--ghost bv-btn--sm" popovertarget="msg-menu" aria-haspopup="menu" aria-label="Message actions"><svg><use href="#i-more"/></svg></button></span></div></li>
+        <li class="bv-msg bv-msg--mine"><div class="bv-msg__body"><p class="bv-msg__bubble">Done, it is in Soups.</p><span class="bv-msg__meta"><time>09:45</time></span></div></li>
+      </ol>
+      <div class="bv-menu" id="msg-menu" popover role="menu">
+        <button role="menuitem"><svg><use href="#i-back"/></svg> Reply</button>
+        <button role="menuitem"><svg><use href="#i-share"/></svg> Copy text</button>
+        <hr>
+        <button role="menuitem" class="bv-menu__danger"><svg><use href="#i-trash"/></svg> Delete</button>
+      </div>
+      <form class="bv-chat__composer" data-bv-validate data-bv-continue novalidate>
+        <textarea rows="1" placeholder="Message" aria-label="Message"></textarea>
+        <button class="bv-btn bv-btn--primary bv-btn--icon" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+      </form>
     </div>
-  </section>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d58">&lt;header class=&quot;bv-page-head doc-chat-head&quot;&gt;
+  &lt;a class=&quot;bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back&quot; href=&quot;#chat&quot; aria-label=&quot;Back&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+  &lt;span class=&quot;bv-avatar&quot;&gt;RO&lt;/span&gt;
+  &lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title doc-text-lg&quot;&gt;Rita Oliveira&lt;/h3&gt;&lt;p class=&quot;bv-page-head__sub&quot;&gt;Online&lt;/p&gt;&lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;bv-chat doc-grow&quot;&gt;
+  &lt;ol class=&quot;bv-chat__list&quot; aria-label=&quot;Messages&quot;&gt;
+    &lt;li class=&quot;bv-chat__day&quot;&gt;Yesterday&lt;/li&gt;
+    &lt;li class=&quot;bv-msg&quot;&gt;&lt;span class=&quot;bv-avatar bv-avatar--sm&quot; aria-hidden=&quot;true&quot;&gt;RO&lt;/span&gt;&lt;div class=&quot;bv-msg__body&quot;&gt;&lt;span class=&quot;bv-msg__name&quot;&gt;Rita&lt;/span&gt;&lt;p class=&quot;bv-msg__bubble&quot;&gt;Did you try grandma's caldo verde?&lt;/p&gt;&lt;span class=&quot;bv-msg__meta&quot;&gt;&lt;time&gt;19:02&lt;/time&gt;&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-msg bv-msg--mine&quot;&gt;&lt;div class=&quot;bv-msg__body&quot;&gt;&lt;p class=&quot;bv-msg__bubble&quot;&gt;Yes! Added more chouriço 😄&lt;/p&gt;&lt;span class=&quot;bv-msg__meta&quot;&gt;&lt;time&gt;19:10&lt;/time&gt; · Read&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-chat__day&quot;&gt;Today&lt;/li&gt;
+    &lt;li class=&quot;bv-msg&quot;&gt;&lt;span class=&quot;bv-avatar bv-avatar--sm&quot; aria-hidden=&quot;true&quot;&gt;RO&lt;/span&gt;&lt;div class=&quot;bv-msg__body&quot;&gt;&lt;span class=&quot;bv-msg__name&quot;&gt;Rita&lt;/span&gt;&lt;p class=&quot;bv-msg__bubble&quot;&gt;Can you share it to the family book? I want to make it on Sunday for everyone, with the big pot.&lt;/p&gt;&lt;span class=&quot;bv-msg__meta&quot;&gt;&lt;time&gt;09:41&lt;/time&gt;
+      &lt;button class=&quot;bv-btn bv-btn--icon bv-btn--ghost bv-btn--sm&quot; popovertarget=&quot;msg-menu&quot; aria-haspopup=&quot;menu&quot; aria-label=&quot;Message actions&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-more&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-msg bv-msg--mine&quot;&gt;&lt;div class=&quot;bv-msg__body&quot;&gt;&lt;p class=&quot;bv-msg__bubble&quot;&gt;Done, it is in Soups.&lt;/p&gt;&lt;span class=&quot;bv-msg__meta&quot;&gt;&lt;time&gt;09:45&lt;/time&gt;&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;div class=&quot;bv-menu&quot; id=&quot;msg-menu&quot; popover role=&quot;menu&quot;&gt;
+    &lt;button role=&quot;menuitem&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt; Reply&lt;/button&gt;
+    &lt;button role=&quot;menuitem&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-share&quot;/&gt;&lt;/svg&gt; Copy text&lt;/button&gt;
+    &lt;hr&gt;
+    &lt;button role=&quot;menuitem&quot; class=&quot;bv-menu__danger&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-trash&quot;/&gt;&lt;/svg&gt; Delete&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;form class=&quot;bv-chat__composer&quot; data-bv-validate data-bv-continue novalidate&gt;
+    &lt;textarea rows=&quot;1&quot; placeholder=&quot;Message&quot; aria-label=&quot;Message&quot;&gt;&lt;/textarea&gt;
+    &lt;button class=&quot;bv-btn bv-btn--primary bv-btn--icon&quot; aria-label=&quot;Send&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-send&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d58">Copy</button></div></div></details>
+</section>
 
-  <section class="doc-section" id="profile">
-    <h2>Profile</h2>
-    <p><code>bv-profile</code>: <code>bv-profile__head</code> (large avatar, name, handle, follow button), a row of <code>bv-stat</code>s in <code>bv-profile__stats</code>, then the normal tabs and list.</p>
-    <div class="doc-pair"><div class="doc-screen doc-screen--settings">
-      <div class="bv-profile">
-        <div class="bv-profile__head">
-          <span class="bv-avatar" aria-hidden="true">RO</span>
-          <div class="bv-profile__text"><h3 class="bv-profile__name">Rita Oliveira</h3><p class="bv-profile__handle">@rita</p><p class="bv-profile__bio">Soups on Sundays, sweets all week.</p></div>
-          <button class="bv-btn bv-btn--primary" type="button">Follow</button>
-        </div>
-        <div class="bv-profile__stats">
-          <div class="bv-stat"><span class="bv-stat__label">Recipes</span><span class="bv-stat__value">48</span></div>
-          <div class="bv-stat"><span class="bv-stat__label">Followers</span><span class="bv-stat__value">1.2k</span></div>
-          <div class="bv-stat"><span class="bv-stat__label">Following</span><span class="bv-stat__value">87</span></div>
-        </div>
-        <div>
-          <div class="bv-tabs" role="tablist" aria-label="Profile"><button class="bv-tab" role="tab" aria-selected="true">Recipes</button><button class="bv-tab" role="tab" aria-selected="false">Books</button><button class="bv-tab" role="tab" aria-selected="false">Likes</button></div>
-          <div class="bv-tabpanel"><ul class="bv-list">
-            <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups · 40 min</span></span></a></li>
-            <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets · 1 h</span></span></a></li>
-            <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Bacalhau à Brás<span class="bv-list__sub">Mains · 50 min</span></span></a></li>
-          </ul></div>
-        </div>
+<section class="bv-stack" id="settings">
+  <h2 class="bv-section-title">Settings</h2>
+    <p><code>bv-settings</code> groups of <code>bv-setting</code> rows: label and hint on the left, any kit control on the right (it drops under the label when the row is narrow). A row can be a link or button too.</p>
+    <div data-live class="bv-card doc-bleed doc-frame-settings">
+    <header class="bv-page-head"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#settings" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Settings</h3></div></header>
+    <div class="bv-settings">
+      <h4 class="bv-settings__title">Appearance</h4>
+      <div class="bv-settings__group">
+        <div class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Theme</span></span><div data-bv-theme-switch data-label="Theme"></div></div>
+        <div class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label" id="st-lang">Language</span></span><div id="st-lang-pick"></div></div>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Text size</span><span class="bv-setting__hint">Bigger text everywhere in the app.</span></span><input type="range" min="80" max="150" value="100" aria-label="Text size"></label>
       </div>
-    </div></div>
-  </section>
+      <h4 class="bv-settings__title">Notifications</h4>
+      <div class="bv-settings__group">
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">New recipes</span><span class="bv-setting__hint">When someone adds to a book you follow.</span></span><input type="checkbox" class="bv-switch" checked></label>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Messages</span></span><input type="checkbox" class="bv-switch"></label>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Weekly digest</span></span><select aria-label="Weekly digest"><option>Off</option><option selected>Sunday</option><option>Monday</option></select></label>
+      </div>
+      <h4 class="bv-settings__title">Account</h4>
+      <div class="bv-settings__group">
+        <a class="bv-setting" href="#settings"><span class="bv-avatar">RO</span><span class="bv-setting__text"><span class="bv-setting__label">Rita Oliveira</span><span class="bv-setting__hint">rita@example.com</span></span><svg width="20" height="20" class="doc-flip"><use href="#i-back"/></svg></a>
+        <button class="bv-setting bv-setting--danger" type="button"><span class="bv-setting__text"><span class="bv-setting__label">Sign out</span></span></button>
+      </div>
+    </div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d59">&lt;header class=&quot;bv-page-head&quot;&gt;&lt;a class=&quot;bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back&quot; href=&quot;#settings&quot; aria-label=&quot;Back&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title&quot;&gt;Settings&lt;/h3&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;div class=&quot;bv-settings&quot;&gt;
+  &lt;h4 class=&quot;bv-settings__title&quot;&gt;Appearance&lt;/h4&gt;
+  &lt;div class=&quot;bv-settings__group&quot;&gt;
+    &lt;div class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Theme&lt;/span&gt;&lt;/span&gt;&lt;div data-bv-theme-switch data-label=&quot;Theme&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot; id=&quot;st-lang&quot;&gt;Language&lt;/span&gt;&lt;/span&gt;&lt;div id=&quot;st-lang-pick&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Text size&lt;/span&gt;&lt;span class=&quot;bv-setting__hint&quot;&gt;Bigger text everywhere in the app.&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; min=&quot;80&quot; max=&quot;150&quot; value=&quot;100&quot; aria-label=&quot;Text size&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;h4 class=&quot;bv-settings__title&quot;&gt;Notifications&lt;/h4&gt;
+  &lt;div class=&quot;bv-settings__group&quot;&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;New recipes&lt;/span&gt;&lt;span class=&quot;bv-setting__hint&quot;&gt;When someone adds to a book you follow.&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot; checked&gt;&lt;/label&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Messages&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot;&gt;&lt;/label&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Weekly digest&lt;/span&gt;&lt;/span&gt;&lt;select aria-label=&quot;Weekly digest&quot;&gt;&lt;option&gt;Off&lt;/option&gt;&lt;option selected&gt;Sunday&lt;/option&gt;&lt;option&gt;Monday&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;h4 class=&quot;bv-settings__title&quot;&gt;Account&lt;/h4&gt;
+  &lt;div class=&quot;bv-settings__group&quot;&gt;
+    &lt;a class=&quot;bv-setting&quot; href=&quot;#settings&quot;&gt;&lt;span class=&quot;bv-avatar&quot;&gt;RO&lt;/span&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Rita Oliveira&lt;/span&gt;&lt;span class=&quot;bv-setting__hint&quot;&gt;rita@example.com&lt;/span&gt;&lt;/span&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; class=&quot;doc-flip&quot;&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+    &lt;button class=&quot;bv-setting bv-setting--danger&quot; type=&quot;button&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Sign out&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d59">Copy</button></div></div></details>
+</section>
 
-  <section class="doc-section" id="notifications">
-    <h2>Notifications</h2>
+<section class="bv-stack" id="status">
+  <h2 class="bv-section-title">Error, 404, offline, loading</h2>
+  <p><code>bv-status-page</code> centres one <code>bv-empty</code> on the screen (<code>min-block-size: 100dvh</code> in a real app). Loading swaps the text for <code>bv-skeleton</code> lines.</p>
+  <div class="bv-grid doc-gmin-22">
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-status-page doc-fit doc-h-22"><div class="bv-empty">
+      <span class="bv-status-page__code">404</span>
+      <h3 class="bv-empty__title">Page not found</h3>
+      <p>The link may be old, or the recipe was moved.</p>
+      <a class="bv-btn bv-btn--primary" href="#status">Go home</a>
+    </div></main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d60">&lt;main class=&quot;bv-status-page doc-fit doc-h-22&quot;&gt;&lt;div class=&quot;bv-empty&quot;&gt;
+  &lt;span class=&quot;bv-status-page__code&quot;&gt;404&lt;/span&gt;
+  &lt;h3 class=&quot;bv-empty__title&quot;&gt;Page not found&lt;/h3&gt;
+  &lt;p&gt;The link may be old, or the recipe was moved.&lt;/p&gt;
+  &lt;a class=&quot;bv-btn bv-btn--primary&quot; href=&quot;#status&quot;&gt;Go home&lt;/a&gt;
+&lt;/div&gt;&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d60">Copy</button></div></div></details>
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-status-page doc-fit doc-h-22"><div class="bv-empty">
+      <span class="bv-empty__icon"><svg><use href="#i-warn"/></svg></span>
+      <h3 class="bv-empty__title">You are offline</h3>
+      <p>Check your connection. Saved recipes still open.</p>
+      <button class="bv-btn bv-btn--primary" type="button">Try again</button>
+    </div></main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d61">&lt;main class=&quot;bv-status-page doc-fit doc-h-22&quot;&gt;&lt;div class=&quot;bv-empty&quot;&gt;
+  &lt;span class=&quot;bv-empty__icon&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-warn&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+  &lt;h3 class=&quot;bv-empty__title&quot;&gt;You are offline&lt;/h3&gt;
+  &lt;p&gt;Check your connection. Saved recipes still open.&lt;/p&gt;
+  &lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Try again&lt;/button&gt;
+&lt;/div&gt;&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d61">Copy</button></div></div></details>
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-status-page doc-fit doc-h-22" aria-busy="true"><div class="bv-empty">
+      <span class="bv-spinner bv-spinner--lg" role="status" aria-label="Loading"></span>
+      <h3 class="bv-empty__title">Loading</h3>
+      <div class="bv-status-page__skeleton"><div class="bv-skeleton doc-skel-1"></div><div class="bv-skeleton doc-skel-70"></div></div>
+    </div></main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d62">&lt;main class=&quot;bv-status-page doc-fit doc-h-22&quot; aria-busy=&quot;true&quot;&gt;&lt;div class=&quot;bv-empty&quot;&gt;
+  &lt;span class=&quot;bv-spinner bv-spinner--lg&quot; role=&quot;status&quot; aria-label=&quot;Loading&quot;&gt;&lt;/span&gt;
+  &lt;h3 class=&quot;bv-empty__title&quot;&gt;Loading&lt;/h3&gt;
+  &lt;div class=&quot;bv-status-page__skeleton&quot;&gt;&lt;div class=&quot;bv-skeleton doc-skel-1&quot;&gt;&lt;/div&gt;&lt;div class=&quot;bv-skeleton doc-skel-70&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d62">Copy</button></div></div></details>
+  </div>
+</section>
+
+<section class="bv-stack" id="profile">
+  <h2 class="bv-section-title">Profile</h2>
+    <p><code>bv-profile</code>: <code>bv-profile__head</code> (large avatar, name, handle, follow button), a row of <code>bv-stat</code>s in <code>bv-profile__stats</code>, then the normal tabs and list.</p>
+    <div data-live class="bv-card doc-bleed doc-frame-settings">
+    <div class="bv-profile">
+      <div class="bv-profile__head">
+        <span class="bv-avatar" aria-hidden="true">RO</span>
+        <div class="bv-profile__text"><h3 class="bv-profile__name">Rita Oliveira</h3><p class="bv-profile__handle">@rita</p><p class="bv-profile__bio">Soups on Sundays, sweets all week.</p></div>
+        <button class="bv-btn bv-btn--primary" type="button">Follow</button>
+      </div>
+      <div class="bv-profile__stats">
+        <div class="bv-stat"><span class="bv-stat__label">Recipes</span><span class="bv-stat__value">48</span></div>
+        <div class="bv-stat"><span class="bv-stat__label">Followers</span><span class="bv-stat__value">1.2k</span></div>
+        <div class="bv-stat"><span class="bv-stat__label">Following</span><span class="bv-stat__value">87</span></div>
+      </div>
+      <div>
+        <div class="bv-tabs" role="tablist" aria-label="Profile"><button class="bv-tab" role="tab" aria-selected="true">Recipes</button><button class="bv-tab" role="tab" aria-selected="false">Books</button><button class="bv-tab" role="tab" aria-selected="false">Likes</button></div>
+        <div class="bv-tabpanel"><ul class="bv-list">
+          <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups · 40 min</span></span></a></li>
+          <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets · 1 h</span></span></a></li>
+          <li><a class="bv-list__item" href="#profile"><span class="bv-list__main">Bacalhau à Brás<span class="bv-list__sub">Mains · 50 min</span></span></a></li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d63">&lt;div class=&quot;bv-profile&quot;&gt;
+  &lt;div class=&quot;bv-profile__head&quot;&gt;
+    &lt;span class=&quot;bv-avatar&quot; aria-hidden=&quot;true&quot;&gt;RO&lt;/span&gt;
+    &lt;div class=&quot;bv-profile__text&quot;&gt;&lt;h3 class=&quot;bv-profile__name&quot;&gt;Rita Oliveira&lt;/h3&gt;&lt;p class=&quot;bv-profile__handle&quot;&gt;@rita&lt;/p&gt;&lt;p class=&quot;bv-profile__bio&quot;&gt;Soups on Sundays, sweets all week.&lt;/p&gt;&lt;/div&gt;
+    &lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Follow&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;bv-profile__stats&quot;&gt;
+    &lt;div class=&quot;bv-stat&quot;&gt;&lt;span class=&quot;bv-stat__label&quot;&gt;Recipes&lt;/span&gt;&lt;span class=&quot;bv-stat__value&quot;&gt;48&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-stat&quot;&gt;&lt;span class=&quot;bv-stat__label&quot;&gt;Followers&lt;/span&gt;&lt;span class=&quot;bv-stat__value&quot;&gt;1.2k&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-stat&quot;&gt;&lt;span class=&quot;bv-stat__label&quot;&gt;Following&lt;/span&gt;&lt;span class=&quot;bv-stat__value&quot;&gt;87&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Profile&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot;&gt;Recipes&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;Books&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;Likes&lt;/button&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-tabpanel&quot;&gt;&lt;ul class=&quot;bv-list&quot;&gt;
+      &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#profile&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Caldo verde&lt;span class=&quot;bv-list__sub&quot;&gt;Soups · 40 min&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#profile&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Arroz doce&lt;span class=&quot;bv-list__sub&quot;&gt;Sweets · 1 h&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#profile&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Bacalhau à Brás&lt;span class=&quot;bv-list__sub&quot;&gt;Mains · 50 min&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d63">Copy</button></div></div></details>
+</section>
+
+<section class="bv-stack" id="notifications">
+  <h2 class="bv-section-title">Notifications</h2>
     <p><code>bv-notif</code> rows inside a <code>bv-list</code>. An unread row has <code>data-unread</code>: neutral highlight, orange bar and an accent dot.</p>
-    <div class="doc-pair"><div class="doc-screen doc-screen--settings">
-      <header class="bv-page-head"><div class="bv-page-head__text"><h3 class="bv-page-head__title">Notifications</h3></div><div class="bv-page-head__actions"><button class="bv-btn bv-btn--ghost bv-btn--sm" type="button">Mark all read</button></div></header>
-      <ul class="bv-list">
-        <li><a class="bv-notif" href="#notifications" data-unread><span class="bv-avatar" aria-hidden="true">RO</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Rita</b> added Caldo verde to Soups.</span><time class="bv-notif__time">2 min ago</time></span><span class="bv-notif__dot" role="img" aria-label="Unread"></span></a></li>
-        <li><a class="bv-notif" href="#notifications" data-unread><span class="bv-avatar" aria-hidden="true">JM</span><span class="bv-notif__body"><span class="bv-notif__text"><b>João</b> commented on your Arroz doce.</span><time class="bv-notif__time">1 h ago</time></span><span class="bv-notif__dot" role="img" aria-label="Unread"></span></a></li>
-        <li><a class="bv-notif" href="#notifications"><span class="bv-avatar" aria-hidden="true">AS</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Ana</b> started following you.</span><time class="bv-notif__time">Yesterday</time></span><span class="bv-notif__dot" aria-hidden="true"></span></a></li>
-        <li><a class="bv-notif" href="#notifications"><span class="bv-avatar" aria-hidden="true">MC</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Marta</b> liked Bacalhau à Brás.</span><time class="bv-notif__time">Monday</time></span><span class="bv-notif__dot" aria-hidden="true"></span></a></li>
-      </ul>
-    </div></div>
-  </section>
+    <div data-live class="bv-card doc-bleed doc-frame-settings">
+    <header class="bv-page-head"><div class="bv-page-head__text"><h3 class="bv-page-head__title">Notifications</h3></div><div class="bv-page-head__actions"><button class="bv-btn bv-btn--ghost bv-btn--sm" type="button">Mark all read</button></div></header>
+    <ul class="bv-list">
+      <li><a class="bv-notif" href="#notifications" data-unread><span class="bv-avatar" aria-hidden="true">RO</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Rita</b> added Caldo verde to Soups.</span><time class="bv-notif__time">2 min ago</time></span><span class="bv-notif__dot" role="img" aria-label="Unread"></span></a></li>
+      <li><a class="bv-notif" href="#notifications" data-unread><span class="bv-avatar" aria-hidden="true">JM</span><span class="bv-notif__body"><span class="bv-notif__text"><b>João</b> commented on your Arroz doce.</span><time class="bv-notif__time">1 h ago</time></span><span class="bv-notif__dot" role="img" aria-label="Unread"></span></a></li>
+      <li><a class="bv-notif" href="#notifications"><span class="bv-avatar" aria-hidden="true">AS</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Ana</b> started following you.</span><time class="bv-notif__time">Yesterday</time></span><span class="bv-notif__dot" aria-hidden="true"></span></a></li>
+      <li><a class="bv-notif" href="#notifications"><span class="bv-avatar" aria-hidden="true">MC</span><span class="bv-notif__body"><span class="bv-notif__text"><b>Marta</b> liked Bacalhau à Brás.</span><time class="bv-notif__time">Monday</time></span><span class="bv-notif__dot" aria-hidden="true"></span></a></li>
+    </ul>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d64">&lt;header class=&quot;bv-page-head&quot;&gt;&lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title&quot;&gt;Notifications&lt;/h3&gt;&lt;/div&gt;&lt;div class=&quot;bv-page-head__actions&quot;&gt;&lt;button class=&quot;bv-btn bv-btn--ghost bv-btn--sm&quot; type=&quot;button&quot;&gt;Mark all read&lt;/button&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;ul class=&quot;bv-list&quot;&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-notif&quot; href=&quot;#notifications&quot; data-unread&gt;&lt;span class=&quot;bv-avatar&quot; aria-hidden=&quot;true&quot;&gt;RO&lt;/span&gt;&lt;span class=&quot;bv-notif__body&quot;&gt;&lt;span class=&quot;bv-notif__text&quot;&gt;&lt;b&gt;Rita&lt;/b&gt; added Caldo verde to Soups.&lt;/span&gt;&lt;time class=&quot;bv-notif__time&quot;&gt;2 min ago&lt;/time&gt;&lt;/span&gt;&lt;span class=&quot;bv-notif__dot&quot; role=&quot;img&quot; aria-label=&quot;Unread&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-notif&quot; href=&quot;#notifications&quot; data-unread&gt;&lt;span class=&quot;bv-avatar&quot; aria-hidden=&quot;true&quot;&gt;JM&lt;/span&gt;&lt;span class=&quot;bv-notif__body&quot;&gt;&lt;span class=&quot;bv-notif__text&quot;&gt;&lt;b&gt;João&lt;/b&gt; commented on your Arroz doce.&lt;/span&gt;&lt;time class=&quot;bv-notif__time&quot;&gt;1 h ago&lt;/time&gt;&lt;/span&gt;&lt;span class=&quot;bv-notif__dot&quot; role=&quot;img&quot; aria-label=&quot;Unread&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-notif&quot; href=&quot;#notifications&quot;&gt;&lt;span class=&quot;bv-avatar&quot; aria-hidden=&quot;true&quot;&gt;AS&lt;/span&gt;&lt;span class=&quot;bv-notif__body&quot;&gt;&lt;span class=&quot;bv-notif__text&quot;&gt;&lt;b&gt;Ana&lt;/b&gt; started following you.&lt;/span&gt;&lt;time class=&quot;bv-notif__time&quot;&gt;Yesterday&lt;/time&gt;&lt;/span&gt;&lt;span class=&quot;bv-notif__dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-notif&quot; href=&quot;#notifications&quot;&gt;&lt;span class=&quot;bv-avatar&quot; aria-hidden=&quot;true&quot;&gt;MC&lt;/span&gt;&lt;span class=&quot;bv-notif__body&quot;&gt;&lt;span class=&quot;bv-notif__text&quot;&gt;&lt;b&gt;Marta&lt;/b&gt; liked Bacalhau à Brás.&lt;/span&gt;&lt;time class=&quot;bv-notif__time&quot;&gt;Monday&lt;/time&gt;&lt;/span&gt;&lt;span class=&quot;bv-notif__dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d64">Copy</button></div></div></details>
+</section>
 
-  <section class="doc-section" id="master-detail">
-    <h2>List and detail</h2>
-    <p>On wide screens <code>bv-split bv-split--aside</code> shows the <code>bv-list</code> (current row has <code>aria-current</code>) beside <code>bv-detail</code>. On phones the app shows only the list; opening a row shows the detail as its own screen with a back button (both phone screens below).</p>
-    <div class="doc-screens">
-      <div class="doc-pair doc-span-all"><div class="doc-screen doc-screen--settings doc-maxw-none">
-        <div class="bv-split bv-split--aside">
-          <ul class="bv-list">
-            <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets</span></span></a></li>
-            <li><a class="bv-list__item" href="#master-detail" aria-current="page"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups</span></span></a></li>
-            <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Bacalhau à Brás<span class="bv-list__sub">Mains</span></span></a></li>
-          </ul>
-          <article class="bv-card bv-detail"><h3 class="bv-detail__title">Caldo verde</h3><p class="bv-list__sub">Soups · 40 min · serves 4</p><p>Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.</p><div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button">Cook</button><button class="bv-btn" type="button">Share</button></div></article>
-        </div>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen doc-screen--settings">
-        <header class="bv-page-head"><div class="bv-page-head__text"><h3 class="bv-page-head__title">Recipes</h3></div></header>
+<section class="bv-stack" id="master-detail">
+  <h2 class="bv-section-title">List and detail</h2>
+  <p>On wide screens <code>bv-split bv-split--aside</code> shows the <code>bv-list</code> (current row has <code>aria-current</code>) beside <code>bv-detail</code>. On phones the app shows only the list; opening a row shows the detail as its own screen with a back button (both phone screens below).</p>
+  <div class="bv-grid doc-gmin-22">
+    <div data-live class="bv-card doc-bleed doc-span-all doc-frame-settings doc-maxw-none">
+      <div class="bv-split bv-split--aside">
         <ul class="bv-list">
           <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets</span></span></a></li>
-          <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups</span></span></a></li>
+          <li><a class="bv-list__item" href="#master-detail" aria-current="page"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups</span></span></a></li>
           <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Bacalhau à Brás<span class="bv-list__sub">Mains</span></span></a></li>
         </ul>
-      </div></div>
-      <div class="doc-pair"><div class="doc-screen doc-screen--settings">
-        <header class="bv-page-head"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#master-detail" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Caldo verde</h3></div></header>
-        <article class="bv-detail"><p class="bv-list__sub">Soups · 40 min · serves 4</p><p>Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.</p><div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button">Cook</button><button class="bv-btn" type="button">Share</button></div></article>
-      </div></div>
+        <article class="bv-card bv-detail"><h3 class="bv-detail__title">Caldo verde</h3><p class="bv-list__sub">Soups · 40 min · serves 4</p><p>Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.</p><div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button">Cook</button><button class="bv-btn" type="button">Share</button></div></article>
+      </div>
     </div>
-  </section>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d65">&lt;div class=&quot;bv-split bv-split--aside&quot;&gt;
+  &lt;ul class=&quot;bv-list&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Arroz doce&lt;span class=&quot;bv-list__sub&quot;&gt;Sweets&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot; aria-current=&quot;page&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Caldo verde&lt;span class=&quot;bv-list__sub&quot;&gt;Soups&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Bacalhau à Brás&lt;span class=&quot;bv-list__sub&quot;&gt;Mains&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;article class=&quot;bv-card bv-detail&quot;&gt;&lt;h3 class=&quot;bv-detail__title&quot;&gt;Caldo verde&lt;/h3&gt;&lt;p class=&quot;bv-list__sub&quot;&gt;Soups · 40 min · serves 4&lt;/p&gt;&lt;p&gt;Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.&lt;/p&gt;&lt;div class=&quot;bv-cluster&quot;&gt;&lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Cook&lt;/button&gt;&lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Share&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d65">Copy</button></div></div></details>
+    <div data-live class="bv-card doc-bleed doc-frame-settings">
+    <header class="bv-page-head"><div class="bv-page-head__text"><h3 class="bv-page-head__title">Recipes</h3></div></header>
+    <ul class="bv-list">
+      <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets</span></span></a></li>
+      <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Caldo verde<span class="bv-list__sub">Soups</span></span></a></li>
+      <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Bacalhau à Brás<span class="bv-list__sub">Mains</span></span></a></li>
+    </ul>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d66">&lt;header class=&quot;bv-page-head&quot;&gt;&lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title&quot;&gt;Recipes&lt;/h3&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;ul class=&quot;bv-list&quot;&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Arroz doce&lt;span class=&quot;bv-list__sub&quot;&gt;Sweets&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Caldo verde&lt;span class=&quot;bv-list__sub&quot;&gt;Soups&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class=&quot;bv-list__item&quot; href=&quot;#master-detail&quot;&gt;&lt;span class=&quot;bv-list__main&quot;&gt;Bacalhau à Brás&lt;span class=&quot;bv-list__sub&quot;&gt;Mains&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d66">Copy</button></div></div></details>
+    <div data-live class="bv-card doc-bleed doc-frame-settings">
+    <header class="bv-page-head"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#master-detail" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Caldo verde</h3></div></header>
+    <article class="bv-detail"><p class="bv-list__sub">Soups · 40 min · serves 4</p><p>Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.</p><div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button">Cook</button><button class="bv-btn" type="button">Share</button></div></article>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d67">&lt;header class=&quot;bv-page-head&quot;&gt;&lt;a class=&quot;bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back&quot; href=&quot;#master-detail&quot; aria-label=&quot;Back&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title&quot;&gt;Caldo verde&lt;/h3&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;article class=&quot;bv-detail&quot;&gt;&lt;p class=&quot;bv-list__sub&quot;&gt;Soups · 40 min · serves 4&lt;/p&gt;&lt;p&gt;Simmer potatoes, blend, add shredded kale and slices of chouriço. Finish with olive oil.&lt;/p&gt;&lt;div class=&quot;bv-cluster&quot;&gt;&lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Cook&lt;/button&gt;&lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Share&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d67">Copy</button></div></div></details>
+  </div>
+</section>
 
-  <section class="doc-section" id="onboarding">
-    <h2>Onboarding</h2>
-    <p><code>bv-onboard</code>: illustration slot (<code>bv-onboard__art</code>), title, text, step <code>bv-dots</code> (current step has <code>aria-current</code>), a primary button and a ghost Skip.</p>
-    <div class="doc-screens">
-      <div class="doc-pair"><div class="doc-screen">
-        <main class="bv-onboard doc-fit doc-h-34">
-          <div class="bv-onboard__main">
-            <div class="bv-onboard__art"><svg aria-hidden="true"><use href="#i-fox"/></svg></div>
-            <h3 class="bv-onboard__title">Cook with your family</h3>
-            <p class="bv-onboard__text">Keep every recipe in one shared book.</p>
-          </div>
-          <div class="bv-onboard__foot">
-            <ol class="bv-dots" aria-label="Step 1 of 3"><li aria-current="step"></li><li></li><li></li></ol>
-            <button class="bv-btn bv-btn--primary" type="button">Next</button>
-            <button class="bv-btn bv-btn--ghost" type="button">Skip</button>
-          </div>
-        </main>
-      </div></div>
-    </div>
-  </section>
+<section class="bv-stack" id="onboarding">
+  <h2 class="bv-section-title">Onboarding</h2>
+  <p><code>bv-onboard</code>: illustration slot (<code>bv-onboard__art</code>), title, text, step <code>bv-dots</code> (current step has <code>aria-current</code>), a primary button and a ghost Skip.</p>
+  <div class="bv-grid doc-gmin-22">
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-onboard doc-fit doc-h-34">
+      <div class="bv-onboard__main">
+        <div class="bv-onboard__art"><svg aria-hidden="true"><use href="#i-fox"/></svg></div>
+        <h3 class="bv-onboard__title">Cook with your family</h3>
+        <p class="bv-onboard__text">Keep every recipe in one shared book.</p>
+      </div>
+      <div class="bv-onboard__foot">
+        <ol class="bv-dots" aria-label="Step 1 of 3"><li aria-current="step"></li><li></li><li></li></ol>
+        <button class="bv-btn bv-btn--primary" type="button">Next</button>
+        <button class="bv-btn bv-btn--ghost" type="button">Skip</button>
+      </div>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d68">&lt;main class=&quot;bv-onboard doc-fit doc-h-34&quot;&gt;
+  &lt;div class=&quot;bv-onboard__main&quot;&gt;
+    &lt;div class=&quot;bv-onboard__art&quot;&gt;&lt;svg aria-hidden=&quot;true&quot;&gt;&lt;use href=&quot;#i-fox&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+    &lt;h3 class=&quot;bv-onboard__title&quot;&gt;Cook with your family&lt;/h3&gt;
+    &lt;p class=&quot;bv-onboard__text&quot;&gt;Keep every recipe in one shared book.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;bv-onboard__foot&quot;&gt;
+    &lt;ol class=&quot;bv-dots&quot; aria-label=&quot;Step 1 of 3&quot;&gt;&lt;li aria-current=&quot;step&quot;&gt;&lt;/li&gt;&lt;li&gt;&lt;/li&gt;&lt;li&gt;&lt;/li&gt;&lt;/ol&gt;
+    &lt;button class=&quot;bv-btn bv-btn--primary&quot; type=&quot;button&quot;&gt;Next&lt;/button&gt;
+    &lt;button class=&quot;bv-btn bv-btn--ghost&quot; type=&quot;button&quot;&gt;Skip&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d68">Copy</button></div></div></details>
+  </div>
+</section>
 
-  <section class="doc-section" id="popup">
-    <h2>Extension popup</h2>
+<section class="bv-stack" id="popup">
+  <h2 class="bv-section-title">Extension popup</h2>
     <p>The popup is the panel (<code>bv-popup</code> on <code>&lt;body&gt;</code>, no outline at the edge): 320 px wide by default, <code>bv-popup--wide</code> for 400 px (<code>--bv-popup-width-wide</code>). Browsers cap a popup at 800 x 600 px; <code>--bv-popup-height</code> (600 px) is that limit as a token, so size the content to fit and let the rest scroll. Parts shown: head, banner, tabs, progress, empty state, inline error and a setting row. The frames below are boxes on this page, not real popups.</p>
-    <div class="doc-pair"><div class="doc-screen doc-screen--popup">
-      <div class="doc-popup">
-      <div class="bv-popup" data-popup="320">
-        <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
-        <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
-        <div class="bv-tabs" role="tablist" aria-label="Popup view"><button class="bv-tab" role="tab" type="button" id="pt-a1" aria-selected="true" aria-controls="pp-a1">Today</button><button class="bv-tab" role="tab" type="button" id="pt-b1" aria-selected="false" aria-controls="pp-b1">Settings</button></div>
-        <div class="bv-stack" id="pp-a1" role="tabpanel" aria-labelledby="pt-a1">
-          <div class="bv-field"><label for="pp-p1">Daily goal</label><div class="bv-progress bv-progress--sm" id="pp-p1" aria-label="Daily goal" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" data-value="62"></div><span class="bv-hint">62% of 40 clicks</span></div>
-          <div class="bv-empty"><h3 class="bv-empty__title">No history yet</h3><p>Visited pages show up here.</p></div>
-          <p class="bv-error-text" role="alert">Could not reach the server. Try again.</p>
-        </div>
-        <div class="bv-settings__group" id="pp-b1" role="tabpanel" aria-labelledby="pt-b1" hidden>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Enabled</span><span class="bv-setting__hint">On every site.</span></span><input type="checkbox" class="bv-switch" checked></label>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
-        </div>
+    <div data-live class="bv-card doc-bleed doc-frame-popup">
+    <div class="doc-popup">
+    <div class="bv-popup" data-popup="320">
+      <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
+      <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
+      <div class="bv-tabs" role="tablist" aria-label="Popup view"><button class="bv-tab" role="tab" type="button" id="pt-a1" aria-selected="true" aria-controls="pp-a1">Today</button><button class="bv-tab" role="tab" type="button" id="pt-b1" aria-selected="false" aria-controls="pp-b1">Settings</button></div>
+      <div class="bv-stack" id="pp-a1" role="tabpanel" aria-labelledby="pt-a1">
+        <div class="bv-field"><label for="pp-p1">Daily goal</label><div class="bv-progress bv-progress--sm" id="pp-p1" aria-label="Daily goal" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" data-value="62"></div><span class="bv-hint">62% of 40 clicks</span></div>
+        <div class="bv-empty"><h3 class="bv-empty__title">No history yet</h3><p>Visited pages show up here.</p></div>
+        <p class="bv-error-text" role="alert">Could not reach the server. Try again.</p>
       </div>
-      </div>
-      <div class="doc-popup">
-      <div class="bv-popup bv-popup--wide" data-popup="400">
-        <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
-        <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
-        <div class="bv-tabs" role="tablist" aria-label="Popup view"><button class="bv-tab" role="tab" type="button" id="pt-a2" aria-selected="true" aria-controls="pp-a2">Today</button><button class="bv-tab" role="tab" type="button" id="pt-b2" aria-selected="false" aria-controls="pp-b2">Settings</button></div>
-        <div class="bv-stack" id="pp-a2" role="tabpanel" aria-labelledby="pt-a2">
-          <div class="bv-field"><label for="pp-p2">Daily goal</label><div class="bv-progress bv-progress--sm" id="pp-p2" aria-label="Daily goal" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" data-value="62"></div><span class="bv-hint">62% of 40 clicks</span></div>
-          <div class="bv-empty"><h3 class="bv-empty__title">No history yet</h3><p>Visited pages show up here.</p></div>
-          <p class="bv-error-text" role="alert">Could not reach the server. Try again.</p>
-        </div>
-        <div class="bv-settings__group" id="pp-b2" role="tabpanel" aria-labelledby="pt-b2" hidden>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Enabled</span><span class="bv-setting__hint">On every site.</span></span><input type="checkbox" class="bv-switch" checked></label>
-          <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
-        </div>
-      </div>
+      <div class="bv-settings__group" id="pp-b1" role="tabpanel" aria-labelledby="pt-b1" hidden>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Enabled</span><span class="bv-setting__hint">On every site.</span></span><input type="checkbox" class="bv-switch" checked></label>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
       </div>
     </div>
-    <details><summary>Sizes</summary><p class="bv-muted">Pick the width from the content: 320 px suits one column of controls; 400 px suits a list or a form with two columns. Never wider than 800 px or taller than 600 px (Chrome and Firefox; Safari has its own limit). Phones show no popups.</p></details></div>
-  </section>
+    </div>
+    <div class="doc-popup">
+    <div class="bv-popup bv-popup--wide" data-popup="400">
+      <div class="bv-popup__head"><h2>Rato</h2><span class="bv-badge bv-badge--orange">v1.2</span></div>
+      <div class="bv-banner" role="status"><span class="bv-banner__text"><b>Paused</b> on this site.</span><button class="bv-close" type="button" aria-label="Dismiss"></button></div>
+      <div class="bv-tabs" role="tablist" aria-label="Popup view"><button class="bv-tab" role="tab" type="button" id="pt-a2" aria-selected="true" aria-controls="pp-a2">Today</button><button class="bv-tab" role="tab" type="button" id="pt-b2" aria-selected="false" aria-controls="pp-b2">Settings</button></div>
+      <div class="bv-stack" id="pp-a2" role="tabpanel" aria-labelledby="pt-a2">
+        <div class="bv-field"><label for="pp-p2">Daily goal</label><div class="bv-progress bv-progress--sm" id="pp-p2" aria-label="Daily goal" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" data-value="62"></div><span class="bv-hint">62% of 40 clicks</span></div>
+        <div class="bv-empty"><h3 class="bv-empty__title">No history yet</h3><p>Visited pages show up here.</p></div>
+        <p class="bv-error-text" role="alert">Could not reach the server. Try again.</p>
+      </div>
+      <div class="bv-settings__group" id="pp-b2" role="tabpanel" aria-labelledby="pt-b2" hidden>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Enabled</span><span class="bv-setting__hint">On every site.</span></span><input type="checkbox" class="bv-switch" checked></label>
+        <label class="bv-setting"><span class="bv-setting__text"><span class="bv-setting__label">Sound</span></span><input type="checkbox" class="bv-switch"></label>
+      </div>
+    </div>
+    </div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d69">&lt;div class=&quot;doc-popup&quot;&gt;
+&lt;div class=&quot;bv-popup&quot; data-popup=&quot;320&quot;&gt;
+  &lt;div class=&quot;bv-popup__head&quot;&gt;&lt;h2&gt;Rato&lt;/h2&gt;&lt;span class=&quot;bv-badge bv-badge--orange&quot;&gt;v1.2&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-banner&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;bv-banner__text&quot;&gt;&lt;b&gt;Paused&lt;/b&gt; on this site.&lt;/span&gt;&lt;button class=&quot;bv-close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot;&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Popup view&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; id=&quot;pt-a1&quot; aria-selected=&quot;true&quot; aria-controls=&quot;pp-a1&quot;&gt;Today&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; id=&quot;pt-b1&quot; aria-selected=&quot;false&quot; aria-controls=&quot;pp-b1&quot;&gt;Settings&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-stack&quot; id=&quot;pp-a1&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;pt-a1&quot;&gt;
+    &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;pp-p1&quot;&gt;Daily goal&lt;/label&gt;&lt;div class=&quot;bv-progress bv-progress--sm&quot; id=&quot;pp-p1&quot; aria-label=&quot;Daily goal&quot; role=&quot;progressbar&quot; aria-valuenow=&quot;62&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;100&quot; data-value=&quot;62&quot;&gt;&lt;/div&gt;&lt;span class=&quot;bv-hint&quot;&gt;62% of 40 clicks&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-empty&quot;&gt;&lt;h3 class=&quot;bv-empty__title&quot;&gt;No history yet&lt;/h3&gt;&lt;p&gt;Visited pages show up here.&lt;/p&gt;&lt;/div&gt;
+    &lt;p class=&quot;bv-error-text&quot; role=&quot;alert&quot;&gt;Could not reach the server. Try again.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;bv-settings__group&quot; id=&quot;pp-b1&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;pt-b1&quot; hidden&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Enabled&lt;/span&gt;&lt;span class=&quot;bv-setting__hint&quot;&gt;On every site.&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot; checked&gt;&lt;/label&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Sound&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;doc-popup&quot;&gt;
+&lt;div class=&quot;bv-popup bv-popup--wide&quot; data-popup=&quot;400&quot;&gt;
+  &lt;div class=&quot;bv-popup__head&quot;&gt;&lt;h2&gt;Rato&lt;/h2&gt;&lt;span class=&quot;bv-badge bv-badge--orange&quot;&gt;v1.2&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-banner&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;bv-banner__text&quot;&gt;&lt;b&gt;Paused&lt;/b&gt; on this site.&lt;/span&gt;&lt;button class=&quot;bv-close&quot; type=&quot;button&quot; aria-label=&quot;Dismiss&quot;&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Popup view&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; id=&quot;pt-a2&quot; aria-selected=&quot;true&quot; aria-controls=&quot;pp-a2&quot;&gt;Today&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; type=&quot;button&quot; id=&quot;pt-b2&quot; aria-selected=&quot;false&quot; aria-controls=&quot;pp-b2&quot;&gt;Settings&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;bv-stack&quot; id=&quot;pp-a2&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;pt-a2&quot;&gt;
+    &lt;div class=&quot;bv-field&quot;&gt;&lt;label for=&quot;pp-p2&quot;&gt;Daily goal&lt;/label&gt;&lt;div class=&quot;bv-progress bv-progress--sm&quot; id=&quot;pp-p2&quot; aria-label=&quot;Daily goal&quot; role=&quot;progressbar&quot; aria-valuenow=&quot;62&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;100&quot; data-value=&quot;62&quot;&gt;&lt;/div&gt;&lt;span class=&quot;bv-hint&quot;&gt;62% of 40 clicks&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-empty&quot;&gt;&lt;h3 class=&quot;bv-empty__title&quot;&gt;No history yet&lt;/h3&gt;&lt;p&gt;Visited pages show up here.&lt;/p&gt;&lt;/div&gt;
+    &lt;p class=&quot;bv-error-text&quot; role=&quot;alert&quot;&gt;Could not reach the server. Try again.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;bv-settings__group&quot; id=&quot;pp-b2&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;pt-b2&quot; hidden&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Enabled&lt;/span&gt;&lt;span class=&quot;bv-setting__hint&quot;&gt;On every site.&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot; checked&gt;&lt;/label&gt;
+    &lt;label class=&quot;bv-setting&quot;&gt;&lt;span class=&quot;bv-setting__text&quot;&gt;&lt;span class=&quot;bv-setting__label&quot;&gt;Sound&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;checkbox&quot; class=&quot;bv-switch&quot;&gt;&lt;/label&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d69">Copy</button></div></div></details>
+  <details><summary>Sizes</summary><p class="bv-muted">Pick the width from the content: 320 px suits one column of controls; 400 px suits a list or a form with two columns. Never wider than 800 px or taller than 600 px (Chrome and Firefox; Safari has its own limit). Phones show no popups.</p></details>
+</section>
 
-  <section class="doc-section" id="lobby">
-    <h2>Game lobby</h2>
+<section class="bv-stack" id="lobby">
+  <h2 class="bv-section-title">Game lobby</h2>
     <p><code>bv-lobby</code>: the join code in a <code>bv-code</code> box (display font, copy button), a QR slot, a <code>bv-seats</code> grid of <code>bv-seat</code> (avatar and name, or <code>bv-seat--empty</code> dashed) and the start button.</p>
-    <div class="doc-pair"><div class="doc-screen">
-      <main class="bv-lobby">
-        <p class="bv-lobby__label">Room code</p>
-        <div class="bv-lobby__join">
-          <div class="bv-code"><span class="bv-code__text" id="room-code">KXRT</span><button class="bv-btn bv-btn--icon bv-btn--ghost" type="button" aria-label="Copy code" data-bv-copy="#room-code"><svg><use href="#i-share"/></svg></button></div>
-          <div class="bv-lobby__qr" role="img" aria-label="QR code">QR</div>
-        </div>
-        <ul class="bv-seats" aria-label="Players">
-          <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">RO</span><span class="bv-seat__name">Rita (host)</span></li>
-          <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">JM</span><span class="bv-seat__name">João</span></li>
-          <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">AS</span><span class="bv-seat__name">Ana</span></li>
-          <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
-          <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
-          <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
-        </ul>
-        <div class="bv-lobby__start"><button class="bv-btn bv-btn--primary bv-btn--lg" type="button">Start game</button><span class="bv-hint">3 of 6 seats taken</span></div>
-      </main>
-    </div></div>
-  </section>
+    <div data-live class="bv-card doc-bleed">
+    <main class="bv-lobby">
+      <p class="bv-lobby__label">Room code</p>
+      <div class="bv-lobby__join">
+        <div class="bv-code"><span class="bv-code__text" id="room-code">KXRT</span><button class="bv-btn bv-btn--icon bv-btn--ghost" type="button" aria-label="Copy code" data-bv-copy="#room-code"><svg><use href="#i-share"/></svg></button></div>
+        <div class="bv-lobby__qr" role="img" aria-label="QR code">QR</div>
+      </div>
+      <ul class="bv-seats" aria-label="Players">
+        <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">RO</span><span class="bv-seat__name">Rita (host)</span></li>
+        <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">JM</span><span class="bv-seat__name">João</span></li>
+        <li class="bv-seat"><span class="bv-avatar bv-avatar--lg" aria-hidden="true">AS</span><span class="bv-seat__name">Ana</span></li>
+        <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
+        <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
+        <li class="bv-seat bv-seat--empty"><span class="bv-seat__name">Waiting…</span></li>
+      </ul>
+      <div class="bv-lobby__start"><button class="bv-btn bv-btn--primary bv-btn--lg" type="button">Start game</button><span class="bv-hint">3 of 6 seats taken</span></div>
+    </main>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d70">&lt;main class=&quot;bv-lobby&quot;&gt;
+  &lt;p class=&quot;bv-lobby__label&quot;&gt;Room code&lt;/p&gt;
+  &lt;div class=&quot;bv-lobby__join&quot;&gt;
+    &lt;div class=&quot;bv-code&quot;&gt;&lt;span class=&quot;bv-code__text&quot; id=&quot;room-code&quot;&gt;KXRT&lt;/span&gt;&lt;button class=&quot;bv-btn bv-btn--icon bv-btn--ghost&quot; type=&quot;button&quot; aria-label=&quot;Copy code&quot; data-bv-copy=&quot;#room-code&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-share&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+    &lt;div class=&quot;bv-lobby__qr&quot; role=&quot;img&quot; aria-label=&quot;QR code&quot;&gt;QR&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;ul class=&quot;bv-seats&quot; aria-label=&quot;Players&quot;&gt;
+    &lt;li class=&quot;bv-seat&quot;&gt;&lt;span class=&quot;bv-avatar bv-avatar--lg&quot; aria-hidden=&quot;true&quot;&gt;RO&lt;/span&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;Rita (host)&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-seat&quot;&gt;&lt;span class=&quot;bv-avatar bv-avatar--lg&quot; aria-hidden=&quot;true&quot;&gt;JM&lt;/span&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;João&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-seat&quot;&gt;&lt;span class=&quot;bv-avatar bv-avatar--lg&quot; aria-hidden=&quot;true&quot;&gt;AS&lt;/span&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;Ana&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-seat bv-seat--empty&quot;&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;Waiting…&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-seat bv-seat--empty&quot;&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;Waiting…&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;bv-seat bv-seat--empty&quot;&gt;&lt;span class=&quot;bv-seat__name&quot;&gt;Waiting…&lt;/span&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;div class=&quot;bv-lobby__start&quot;&gt;&lt;button class=&quot;bv-btn bv-btn--primary bv-btn--lg&quot; type=&quot;button&quot;&gt;Start game&lt;/button&gt;&lt;span class=&quot;bv-hint&quot;&gt;3 of 6 seats taken&lt;/span&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d70">Copy</button></div></div></details>
+</section>
 
-  <section class="doc-section" id="legal">
-    <h2>Legal and privacy</h2>
+<section class="bv-stack" id="legal">
+  <h2 class="bv-section-title">Legal and privacy</h2>
     <p><code>bv-prose</code>: a readable column (68ch max) with heading spacing and a <code>bv-prose__toc</code> contents list, under a page head.</p>
-    <div class="doc-pair"><div class="doc-screen">
-      <header class="bv-page-head doc-pad-gutter"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#legal" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Privacy</h3><p class="bv-page-head__sub">Updated 1 December 2026</p></div></header>
-      <article class="bv-prose">
-        <nav class="bv-prose__toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#lg-data">What we keep</a></li><li><a href="#lg-use">How we use it</a></li><li><a href="#lg-rights">Your choices</a></li></ol></nav>
-        <h2 id="lg-data">What we keep</h2>
-        <p>We store your email, your name and the recipes you save. Nothing else is collected, and nothing is sold. Recipes you mark private are only visible to you and the people you invite to a book.</p>
-        <h2 id="lg-use">How we use it</h2>
-        <p>Your data is used to sign you in, show your books and send the notifications you switched on. We use no advertising and no tracking across other sites.</p>
-        <ul><li>Email: sign in and the weekly digest.</li><li>Name and photo: shown to people in your books.</li></ul>
-        <h2 id="lg-rights">Your choices</h2>
-        <p>You can export or delete everything from Settings at any time. Deleting your account removes your recipes within 30 days.</p>
-      </article>
-    </div></div>
-  </section>
-</main>
-<footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
+    <div data-live class="bv-card doc-bleed">
+    <header class="bv-page-head doc-pad-gutter"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#legal" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Privacy</h3><p class="bv-page-head__sub">Updated 1 December 2026</p></div></header>
+    <article class="bv-prose">
+      <nav class="bv-prose__toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#lg-data">What we keep</a></li><li><a href="#lg-use">How we use it</a></li><li><a href="#lg-rights">Your choices</a></li></ol></nav>
+      <h2 id="lg-data">What we keep</h2>
+      <p>We store your email, your name and the recipes you save. Nothing else is collected, and nothing is sold. Recipes you mark private are only visible to you and the people you invite to a book.</p>
+      <h2 id="lg-use">How we use it</h2>
+      <p>Your data is used to sign you in, show your books and send the notifications you switched on. We use no advertising and no tracking across other sites.</p>
+      <ul><li>Email: sign in and the weekly digest.</li><li>Name and photo: shown to people in your books.</li></ul>
+      <h2 id="lg-rights">Your choices</h2>
+      <p>You can export or delete everything from Settings at any time. Deleting your account removes your recipes within 30 days.</p>
+    </article>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d71">&lt;header class=&quot;bv-page-head doc-pad-gutter&quot;&gt;&lt;a class=&quot;bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back&quot; href=&quot;#legal&quot; aria-label=&quot;Back&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-back&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;div class=&quot;bv-page-head__text&quot;&gt;&lt;h3 class=&quot;bv-page-head__title&quot;&gt;Privacy&lt;/h3&gt;&lt;p class=&quot;bv-page-head__sub&quot;&gt;Updated 1 December 2026&lt;/p&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;article class=&quot;bv-prose&quot;&gt;
+  &lt;nav class=&quot;bv-prose__toc&quot; aria-label=&quot;Contents&quot;&gt;&lt;strong&gt;Contents&lt;/strong&gt;&lt;ol&gt;&lt;li&gt;&lt;a href=&quot;#lg-data&quot;&gt;What we keep&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;#lg-use&quot;&gt;How we use it&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;#lg-rights&quot;&gt;Your choices&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/nav&gt;
+  &lt;h2 id=&quot;lg-data&quot;&gt;What we keep&lt;/h2&gt;
+  &lt;p&gt;We store your email, your name and the recipes you save. Nothing else is collected, and nothing is sold. Recipes you mark private are only visible to you and the people you invite to a book.&lt;/p&gt;
+  &lt;h2 id=&quot;lg-use&quot;&gt;How we use it&lt;/h2&gt;
+  &lt;p&gt;Your data is used to sign you in, show your books and send the notifications you switched on. We use no advertising and no tracking across other sites.&lt;/p&gt;
+  &lt;ul&gt;&lt;li&gt;Email: sign in and the weekly digest.&lt;/li&gt;&lt;li&gt;Name and photo: shown to people in your books.&lt;/li&gt;&lt;/ul&gt;
+  &lt;h2 id=&quot;lg-rights&quot;&gt;Your choices&lt;/h2&gt;
+  &lt;p&gt;You can export or delete everything from Settings at any time. Deleting your account removes your recipes within 30 days.&lt;/p&gt;
+&lt;/article&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d71">Copy</button></div></div></details>
+</section>
+
+    </main>
+  </div>
+</div>
 <script src="forms.js"></script>
 </body>
 </html>

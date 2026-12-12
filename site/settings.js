@@ -1,0 +1,2 @@
+// Demo for the settings page: a language picker.
+bvLangPicker(document.getElementById("lang-demo"), { label: "Language", value: "pt", options: [{ value: "pt", label: "Português" }, { value: "en", label: "English", flag: "gb" }, { value: "es", label: "Español" }, { value: "ru", label: "Русский" }, { value: "fr", label: "Français" }, { value: "de", label: "Deutsch" }, { value: "it", label: "Italiano" }] });

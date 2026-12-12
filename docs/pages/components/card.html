@@ -1,0 +1,18 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Card variants</h2>
+  <p>Cards are container-query aware: <code>.bv-card--wide</code> puts the media beside the text once the card is wide enough.</p>
+  <div data-demo>
+    <div class="bv-grid doc-min-14">
+      <article class="bv-card"><span class="bv-badge bv-badge--orange doc-self-start">News</span><h4 class="bv-card__title">A plain card</h4><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
+      <a class="bv-card bv-card--green" href="#surfaces"><span class="bv-badge doc-self-start">Live</span><h4 class="bv-card__title">An interactive card</h4><p class="bv-muted">It is a link, so it gets the chunky outline and shadow: lift on hover, sink on press.</p></a>
+      <article class="bv-card bv-card--yellow"><h4 class="bv-card__title">Tinted</h4><p>A soft tint of the accent (neutral with a stripe in dark).</p></article>
+      <article class="bv-card bv-card--blue"><h4 class="bv-card__title">Info blue</h4><p>Works in both themes.</p></article>
+    </div>
+    <article class="bv-card bv-card--wide">
+      <div class="bv-card__media doc-stripes"></div>
+      <h4 class="bv-card__title">Wide card</h4>
+      <p class="bv-muted">Resize the window: below 30rem this stacks, above it the media moves to the side.</p>
+      <div class="bv-cluster"><span class="bv-tag">container</span><span class="bv-tag">queries</span></div>
+    </article>
+  </div>
+</section>

@@ -1,8 +1,8 @@
 // Site generator: docs/site.mjs (nav) + docs/components.mjs (+ parts, modifiers and tokens read from src/*.css) -> site/components/<id>.html + index.html, each inside the kit app shell.
 // Fails (exit 1) when a `.bv-*` class used in src/*.css is in no entry, or an entry lists a class that does not exist. Run by scripts/build.sh.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import entries from "../docs/components.mjs";
-import { groups } from "../docs/site.mjs";
+import { groups, componentScripts } from "../docs/site.mjs";
 
 const css = readdirSync("src").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`src/${f}`, "utf8")).join("\n");
 const used = new Set(css.match(/\.bv-[a-z0-9]+(?:-[a-z0-9]+)*/g)?.map((c) => c.slice(1)));
@@ -26,20 +26,21 @@ const list = (items, empty) => (items.length ? `<ul class="bv-list">${items.map(
 const ICONS = {
   fox: `<symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>`,
   home: `<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
-  box: `<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
+  cube: `<symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
   doc: `<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>`,
   brush: `<symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>`,
   dots: `<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>`,
   sun: `<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>`,
 };
 const FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E`;
+const SPRITE = readFileSync("docs/sprite.svg", "utf8").trim().split("\n"); // the icons the live examples use (#i-plus, #i-trash...)
 const ico = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
 // Every page lives in site/<dir>/; `root` is the way back to site/ ("" or "../").
 // current = the href (as in docs/site.mjs) of the entry that gets aria-current="page".
-const page = ({ title, current, body, root = "../" }) => {
+const page = ({ title, group, sub, actions, current, body, scripts = [], root = "../" }) => {
   const link = (href) => root + href;
-  const item = (i) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.tab ? " data-bv-tab" : ""}${i.href === current && !i.todo ? ' aria-current="page"' : ""}>${i.tab ? ico(i.tab) : ""}<span>${esc(i.name)}</span></a>`;
+  const item = (i) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.tab ? " data-bv-tab" : ""}${i.href === current ? ' aria-current="page"' : ""}>${i.tab ? ico(i.tab) : ""}<span>${esc(i.name)}</span></a>`;
   const moreHtml = groups.map((g, n) => `<div class="bv-app__nav-group" role="group" aria-labelledby="nav-g${n}">
         <div class="bv-app__nav-heading" id="nav-g${n}">${esc(g.name)}</div>
         ${g.items.map(item).join("\n        ")}
@@ -53,13 +54,13 @@ const page = ({ title, current, body, root = "../" }) => {
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON}">
   <script src="${root}v1/bv.js"></script>
-  <script src="${root}v1/bv-data.js" defer></script>
+  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer"}></script>
   <link rel="stylesheet" href="${root}v1/bv.css">
   <link rel="stylesheet" href="${root}doc.css">
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
-  ${Object.values(ICONS).join("\n  ")}
+  ${[...Object.values(ICONS), ...SPRITE].join("\n  ")}
 </svg>
 <div class="bv-app">
   <nav class="bv-app__nav" aria-label="Main">
@@ -73,16 +74,18 @@ const page = ({ title, current, body, root = "../" }) => {
   </nav>
   <div class="bv-app__body">
     <header class="bv-app__top">
-      <h1 class="bv-app__title">${esc(title)}</h1>
+      <p class="bv-app__title">${esc(group)}</p>
       <div class="bv-app__actions">
         <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
       </div>
     </header>
     <main class="bv-app__main bv-app__main--contained bv-stack">
+      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">${esc(title)}</h1><p class="bv-page-head__sub">${md(sub)}</p></div>${actions ? `<div class="bv-page-head__actions">${actions}</div>` : ""}</header>
 ${body}
     </main>
   </div>
 </div>
+${scripts.map((f) => `<script src="${root}${f}"></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -92,25 +95,59 @@ const section = (title, inner) => `      <section class="bv-stack"><h2 class="bv
 const card = (inner) => `<div class="bv-card bv-stack">${inner}</div>`;
 const tags = (items, empty) => (items.length ? `<div class="bv-cluster">${items.map((i) => `<code class="bv-tag">${esc(i)}</code>`).join("")}</div>` : `<p class="bv-muted">${empty}</p>`);
 
+// <div data-demo ...>live example</div> -> a bv-card with the example, then its code (from the same markup) in a bv-disclosure with a copy button.
+const dedent = (s) => { const L = s.replace(/^\n+|\s+$/g, "").split("\n"); const n = Math.min(...L.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length)); return L.map((l) => l.slice(n)).join("\n"); };
+let demoN = 0;
+const demos = (html) => {
+  for (;;) {
+    const m = /<div data-demo(?:="([a-z]*)")?([^>]*)>/.exec(html);
+    if (!m) return html;
+    let depth = 1, i = m.index + m[0].length;
+    for (const t of html.slice(i).matchAll(/<(\/?)div\b/g)) { depth += t[1] ? -1 : 1; if (!depth) { i += t.index; break; } }
+    const inner = html.slice(m.index + m[0].length, i);
+    const end = i + "</div>".length;
+    const attrs = m[2].replace(/\sclass="([^"]*)"/, (_, c) => ` class="bv-card${m[1] === "bleed" ? " doc-bleed" : ""} ${c}"`);
+    const open = ` data-live${/class="/.test(attrs) ? attrs : `${attrs} class="bv-card${m[1] === "bleed" ? " doc-bleed" : ""}"`}`;
+    const id = `code-d${++demoN}`;
+    const block = `<div${open}>${inner}</div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="${id}">${esc(dedent(inner))}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#${id}">Copy</button></div></div></details>`;
+    html = html.slice(0, m.index) + block + html.slice(end);
+  }
+};
+const fragment = (name) => demos(readFileSync(`docs/pages/${name}.html`, "utf8"));
+const first = (s) => s.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? s;
+
 mkdirSync("site/components", { recursive: true });
 for (const e of entries) {
   const all = e.classes;
+  const extra = `docs/pages/components/${e.id}.html`;
   const body = [
-    `      <p>${md(e.what)}</p>`,
+    section("What", `<p>${md(e.what)}</p>`),
     section("When", `<p>${md(e.when)}</p>`),
-    section("Example", `<div class="bv-card doc-live">${e.markup}</div>
-      <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre class="doc-code doc-code--full"><code id="code-${e.id}">${esc(e.markup)}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-${e.id}">Copy</button></div></div></details>`),
+    section("Example", `<div class="bv-card bv-cluster">${e.markup}</div>
+      <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-${e.id}">${esc(e.markup)}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-${e.id}">Copy</button></div></div></details>`),
+    existsSync(extra) ? fragment(`components/${e.id}`) : "",
     section("Classes", tags(all, "")),
     section("Parts and modifiers", tags(uniq(all.flatMap((c) => [...parts(c), ...mods(c)])), "None: the base class is enough.")),
-    section("Tokens", tags(uniq(all.flatMap((c) => tokens(c))), "No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see the README Theming section).")),
+    section("Tokens", tags(uniq(all.flatMap((c) => tokens(c))), "No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see Theming).")),
     section("Events", list(e.events, "None.")),
     section("Accessibility", `<p>${md(e.a11y)}</p>`),
     `      <div class="bv-grid">${card(`<h2 class="bv-section-title">Do</h2>${list(e.dos, "")}`)}${card(`<h2 class="bv-section-title">Don't</h2>${list(e.donts, "")}`)}</div>`,
-    `      <p>Demo: <a href="../${e.see}">${e.see}</a></p>`,
-  ].join("\n");
-  writeFileSync(`site/components/${e.id}.html`, page({ title: e.name, current: `components/${e.id}.html`, body }));
+  ].filter(Boolean).join("\n");
+  writeFileSync(`site/components/${e.id}.html`, page({ title: e.name, group: "Components", sub: first(e.what), current: `components/${e.id}.html`, body, scripts: componentScripts[e.id] ?? [] }));
 }
-const idx = `      <p>One page per component: what it is, when to use it, markup, tokens, events, accessibility, do and don't. Generated from <code>docs/components.mjs</code> and <code>src/*.css</code>; a build fails when a <code>.bv-*</code> class has no entry.</p>
-      <ul class="bv-list">${entries.map((e) => `<li class="bv-list__item"><a class="bv-list__main" href="${e.id}.html">${esc(e.name)}<small class="bv-list__sub">${esc(e.classes.join(" "))}</small></a></li>`).join("")}</ul>`;
-writeFileSync("site/components/index.html", page({ title: "Components", current: "components/index.html", body: idx }));
-console.log(`site: ${entries.length + 1} pages, ${used.size} classes covered`);
+const idx = `      <ul class="bv-list">${entries.map((e) => `<li class="bv-list__item"><a class="bv-list__main" href="${e.id}.html">${esc(e.name)}<small class="bv-list__sub">${esc(e.classes.join(" "))}</small></a></li>`).join("")}</ul>
+      <p class="bv-muted">Generated from <code>docs/components.mjs</code> and <code>src/*.css</code>; the build fails when a <code>.bv-*</code> class has no entry.</p>`;
+writeFileSync("site/components/index.html", page({ title: "Components", group: "Components", sub: "One page per component: what it is, when to use it, markup, tokens, events, accessibility, do and don't.", current: "components/index.html", body: idx }));
+
+// Every other page: the fragment docs/pages/<page>.html in the shell (a fragment may start with <!--actions: ...--> for the page head buttons).
+let pages = 0;
+for (const g of groups) for (const it of g.items) {
+  if (!it.page) continue;
+  let html = fragment(it.page);
+  const actions = html.match(/^<!--actions:([\s\S]*?)-->\n?/);
+  if (actions) html = html.slice(actions[0].length);
+  writeFileSync(`site/${it.href}`, page({ title: it.title ?? it.name, group: g.name, sub: it.sub, actions: actions?.[1].trim(), current: it.href, body: html, scripts: it.scripts ?? [], root: "" }));
+  pages++;
+}
+console.log(`site: ${entries.length + 1 + pages} pages, ${used.size} classes covered`);

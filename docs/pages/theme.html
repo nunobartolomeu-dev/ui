@@ -1,0 +1,93 @@
+<div class="bv-split bv-split--aside">
+  <form class="bv-card bv-stack" id="controls" aria-label="Theme controls" autocomplete="off">
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Accent</legend>
+      <div class="tb-colors">
+        <span id="l-accent">Brand colour</span><input class="tb-swatch" type="color" id="c-accent" aria-labelledby="l-accent" data-token="accent"><span></span>
+      </div>
+      <p class="bv-muted" id="contrast-note" aria-live="polite">Text on the accent: dark, contrast 8.9:1 (AA needs 4.5).</p>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Base colours</legend>
+      <div class="tb-colors">
+        <span></span><span class="tb-colhead">Light</span><span class="tb-colhead">Dark</span>
+        <span id="l-bg">Page background</span><input class="tb-swatch" type="color" aria-label="Page background, light" data-token="bg" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Page background, dark" data-token="bg" data-scheme="dark">
+        <span id="l-panel">Panel (cards)</span><input class="tb-swatch" type="color" aria-label="Panel, light" data-token="panel" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Panel, dark" data-token="panel" data-scheme="dark">
+        <span id="l-ink">Text</span><input class="tb-swatch" type="color" aria-label="Text, light" data-token="ink" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Text, dark" data-token="ink" data-scheme="dark">
+        <span id="l-muted">Secondary text</span><input class="tb-swatch" type="color" aria-label="Secondary text, light" data-token="muted" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Secondary text, dark" data-token="muted" data-scheme="dark">
+        <span id="l-line">Outline + shadow</span><input class="tb-swatch" type="color" aria-label="Outline and shadow, light" data-token="line" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Outline and shadow, dark" data-token="line" data-scheme="dark">
+      </div>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Type</legend>
+      <div class="bv-field"><label for="c-display">Display font (headings, big numbers)</label>
+        <select id="c-display" data-font="display"><option value="kit">Kit default (Fredoka)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+      <div class="bv-field"><label for="c-body">Body font</label>
+        <select id="c-body" data-font="body"><option value="kit">Kit default (rounded system)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Shape and size</legend>
+      <div class="tb-knob"><label for="c-radius">Corner radius</label><output for="c-radius" id="o-radius">0.75 rem</output><input type="range" id="c-radius" min="0" max="1.5" step=".05" data-knob="radius"></div>
+      <div class="tb-knob"><label for="c-border">Border width</label><output for="c-border" id="o-border">2 px</output><input type="range" id="c-border" min="0" max="4" step=".5" data-knob="border"></div>
+      <div class="tb-knob"><label for="c-shadow">Shadow offset</label><output for="c-shadow" id="o-shadow">3 px</output><input type="range" id="c-shadow" min="0" max="8" step=".5" data-knob="shadow"></div>
+      <div class="tb-knob"><label for="c-scale">Overall size</label><output for="c-scale" id="o-scale">100%</output><input type="range" id="c-scale" min=".75" max="1.5" step=".05" data-knob="scale"></div>
+    </fieldset>
+
+    <div class="bv-cluster">
+      <button class="bv-btn" type="button" id="reset">Reset to the kit</button>
+    </div>
+  </form>
+
+  <div class="bv-stack">
+    <section class="bv-card bv-stack" aria-labelledby="out-h">
+      <h2 class="bv-section-title" id="out-h">Your :root block</h2>
+      <p class="bv-muted">Paste into your app's CSS after <code>bv.css</code>. Only what differs from the kit is listed.</p>
+      <pre><code id="out">:root {
+/* the kit's own look: nothing to override */
+}</code></pre>
+      <div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button" id="copy">Copy the :root block</button></div>
+    </section>
+
+    <section class="bv-card bv-stack" id="preview" aria-label="Preview">
+      <h2 class="bv-section-title">Preview</h2>
+      <div class="bv-cluster">
+        <button class="bv-btn bv-btn--primary" type="button">Primary</button>
+        <button class="bv-btn" type="button">Default</button>
+        <button class="bv-btn bv-btn--ghost" type="button">Ghost</button>
+        <button class="bv-btn bv-btn--danger" type="button">Delete</button>
+        <button class="bv-btn bv-btn--primary" type="button" disabled>Disabled</button>
+      </div>
+      <div class="bv-cluster">
+        <span class="bv-badge bv-badge--orange">Accent</span><span class="bv-badge bv-badge--live">Live</span><span class="bv-badge bv-badge--blue">Info</span><span class="bv-tag">tag</span>
+      </div>
+      <div class="bv-grid">
+        <div class="bv-field"><label for="p-name">Name</label><input id="p-name" value="Reynard Fox"><span class="bv-hint">As it appears on your card.</span></div>
+        <div class="bv-field"><label for="p-habitat">Habitat</label><select id="p-habitat"><option>Forest</option><option>Meadow</option></select></div>
+      </div>
+      <div class="bv-cluster">
+        <label class="bv-check"><input type="checkbox" checked> Subscribe</label>
+        <label class="bv-check"><input type="radio" name="p-r" checked> Small</label>
+        <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Notifications</label>
+      </div>
+      <div class="bv-field"><label for="p-vol">Volume</label><input id="p-vol" type="range" value="65"></div>
+      <div>
+        <div class="bv-tabs" role="tablist">
+          <button class="bv-tab" role="tab" id="thm-t1" aria-controls="thm-p1" type="button" aria-selected="true">Overview</button>
+          <button class="bv-tab" role="tab" id="thm-t2" aria-controls="thm-p2" type="button" aria-selected="false">Details</button>
+        </div>
+      <div class="bv-tabpanel" id="thm-p1" role="tabpanel" aria-labelledby="thm-t1">Overview panel.</div><div class="bv-tabpanel" id="thm-p2" role="tabpanel" aria-labelledby="thm-t2" hidden>Details panel.</div>
+      </div>
+      <div class="bv-grid">
+        <article class="bv-card"><h3 class="bv-card__title">A plain card</h3><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
+        <a class="bv-card bv-card--green" href="#preview"><h3 class="bv-card__title">An interactive card</h3><p class="bv-muted">A link, so it gets the chunky outline and shadow.</p></a>
+      </div>
+      <div class="bv-alert"><svg><use href="#i-info"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Heads up</span>The new version is ready to install.</div></div>
+      <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Saved</span>Your den is safe.</div></div>
+      <div class="bv-alert bv-alert--warning"><svg><use href="#i-warn"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Careful</span>This cannot be undone.</div></div>
+      <div class="bv-table-wrap"><table class="bv-table"><thead><tr><th>Fox</th><th>Habitat</th></tr></thead><tbody><tr><td>Reynard</td><td>Forest</td></tr><tr><td>Tod</td><td>Farmyard</td></tr></tbody></table></div>
+    </section>
+  </div>
+</div>

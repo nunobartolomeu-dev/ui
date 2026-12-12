@@ -1,0 +1,17 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Stepper and combobox</h2>
+  <div data-demo class="bv-grid">
+    <div class="bv-field"><label for="servings">Servings</label>
+      <div class="bv-stepper"><button class="bv-btn bv-btn--icon" type="button" data-bv-step="-1" aria-label="Fewer"><svg><use href="#i-min"/></svg></button><input id="servings" type="number" inputmode="numeric" min="1" max="12" value="4"><button class="bv-btn bv-btn--icon" type="button" data-bv-step="1" aria-label="More"><svg><use href="#i-plus"/></svg></button></div>
+    </div>
+    <div class="bv-field"><label for="cat">Category</label>
+      <div class="bv-combo" id="combo-demo" data-empty="No category with that name">
+        <input id="cat" role="combobox" aria-expanded="false" aria-controls="cat-list" aria-autocomplete="list" autocomplete="off" placeholder="Type to search...">
+        <ul class="bv-combo__list" id="cat-list" role="listbox" aria-label="Categories" hidden>
+          <li role="option" data-value="groceries">Groceries</li><li role="option" data-value="rent">Rent</li><li role="option" data-value="cafe">Café and snacks</li>
+          <li role="option" data-value="transport">Transport</li><li role="option" data-value="health">Health</li><li role="option" data-value="gifts">Gifts</li><li role="option" data-value="holidays">Holidays</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

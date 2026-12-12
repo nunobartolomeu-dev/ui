@@ -1,0 +1,24 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Menu</h2>
+  <p>A native <code>popover</code>: tap outside or Esc closes it; <code>bv.js</code> places it under its button and adds arrow keys.</p>
+  <div data-demo><div class="bv-cluster">
+    <button class="bv-btn bv-btn--icon" popovertarget="menu-demo" aria-haspopup="menu" aria-label="More actions"><svg><use href="#i-more"/></svg></button>
+    <div class="bv-menu" id="menu-demo" popover role="menu">
+      <button role="menuitem"><svg><use href="#i-edit"/></svg> Edit</button>
+      <button role="menuitem"><svg><use href="#i-share"/></svg> Share</button>
+      <hr>
+      <button role="menuitem" class="bv-menu__danger"><svg><use href="#i-trash"/></svg> Delete</button>
+    </div>
+  </div></div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Extension popup</h2>
+  <div data-demo>
+    <div class="bv-popup doc-popup-320">
+      <div class="bv-popup__head"><h2>Sound Booster</h2><span class="bv-badge bv-badge--orange">100%</span></div>
+      <div class="bv-field"><label for="pp-vol">Volume</label><input type="range" id="pp-vol" min="0" max="1000" value="100"></div>
+      <button class="bv-btn">Reset</button>
+    </div>
+  </div>
+</section>

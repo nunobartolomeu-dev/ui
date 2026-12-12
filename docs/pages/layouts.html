@@ -1,0 +1,92 @@
+<section class="bv-stack" id="preview">
+  <h2 class="bv-section-title">Phone and desktop, side by side</h2>
+  <p>Both frames load the same page, <a href="templates/shell.html">templates/shell.html</a>, at real sizes (390x844 and 1280x800). Resize this window or use the theme toggle: the frames follow it.</p>
+  <div class="pv-bar">
+    <div class="bv-group" data-bv-single role="group" aria-label="Preview">
+      <button class="bv-btn" aria-pressed="true" data-show="both">Both</button><button class="bv-btn" aria-pressed="false" data-show="phone">Phone</button><button class="bv-btn" aria-pressed="false" data-show="desktop">Desktop</button>
+    </div>
+    <a class="bv-btn bv-btn--sm" href="templates/shell.html" target="_blank" rel="noopener">Open full page</a>
+  </div>
+  <div class="pv-stage" id="stage" data-show="both">
+    <div class="pv-box pv-desktop"><span>Desktop 1280x800</span><div class="pv-frame" data-w="1280" data-h="800"><iframe src="templates/shell.html" title="Desktop preview" loading="lazy"></iframe></div></div>
+    <div class="pv-box pv-phone"><span>Phone 390x844</span><div class="pv-frame" data-w="390" data-h="844"><iframe src="templates/shell.html" title="Phone preview" loading="lazy"></iframe></div></div>
+  </div>
+</section>
+
+<section class="bv-stack" id="shell">
+  <h2 class="bv-section-title">App shell</h2>
+      <p>Same markup for every size. The page itself scrolls (not <code>.bv-app__main</code>), which keeps browser toolbar collapse, pull-to-refresh, scroll restoration and find-in-page working.</p>
+      <pre><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"&gt;
+
+  &lt;div class="bv-app"&gt;
+    &lt;nav class="bv-app__nav" aria-label="Main"&gt;
+      &lt;a class="bv-app__brand" href="/"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;App&lt;/span&gt;&lt;/a&gt;
+      &lt;a class="bv-app__nav-item" href="/" aria-current="page"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;Home&lt;/span&gt;&lt;/a&gt;
+      ... up to 4 items stay in the tab bar ...
+      &lt;div class="bv-app__nav-more"&gt;  &lt;!-- overflow items: sidebar on wide, "More" sheet on phones --&gt;
+        &lt;a class="bv-app__nav-item" href="/settings"&gt;...&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;button class="bv-app__more-btn" data-bv-more aria-expanded="false"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;More&lt;/span&gt;&lt;/button&gt;
+      &lt;div class="bv-app__nav-footer"&gt;profile chip&lt;/div&gt;  &lt;!-- sidebar only --&gt;
+    &lt;/nav&gt;
+    &lt;div class="bv-app__body"&gt;
+      &lt;header class="bv-app__top"&gt;
+        &lt;button class="bv-btn bv-btn--ghost bv-btn--icon bv-app__back"&gt;...&lt;/button&gt;  &lt;!-- phones only --&gt;
+        &lt;h1 class="bv-app__title"&gt;Home&lt;/h1&gt;&lt;div class="bv-app__actions"&gt;...&lt;/div&gt;
+      &lt;/header&gt;
+      &lt;main class="bv-app__main bv-app__main--contained"&gt;...&lt;/main&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre>
+</section>
+
+<section class="bv-stack" id="primitives">
+  <h2 class="bv-section-title">Layout primitives</h2>
+  <p><code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (<code>--bv-grid-min</code>), <code>bv-switcher</code> (row when the children fit, column otherwise; <code>--bv-switch-at</code>), <code>bv-split--aside</code> (aside + main, wraps under the aside), <code>bv-scroll-x</code>. They look at their own container, so they behave in a narrow panel exactly as on a phone. Drag the resize handle of the demos below.</p>
+  <div data-demo class="bv-stack doc-resize">
+    <div class="bv-switcher"><div class="bv-card">switcher A</div><div class="bv-card">switcher B</div><div class="bv-card">switcher C</div></div>
+    <div class="bv-grid doc-gmin-7"><div class="bv-card">grid</div><div class="bv-card">auto</div><div class="bv-card">fit</div><div class="bv-card">cells</div></div>
+    <div class="bv-split bv-split--aside doc-aside-9"><div class="bv-card">aside</div><div class="bv-card">main takes the rest and wraps under the aside when narrow</div></div>
+  </div>
+  <p>Visibility: <code>bv-hide-phone</code>, <code>bv-hide-tablet</code>, <code>bv-hide-desktop</code>, <code>bv-only-touch</code>, <code>bv-only-mouse</code>.
+    <span class="bv-badge bv-badge--orange bv-hide-phone">hidden on phones</span><span class="bv-badge bv-badge--orange bv-hide-desktop">hidden on desktop</span><span class="bv-badge bv-badge--orange bv-only-touch">touch screens only</span></p>
+</section>
+
+<section class="bv-stack" id="reflow">
+  <h2 class="bv-section-title">Component reflow</h2>
+  <h3>Table to cards</h3>
+  <p><code>bv-table--stack</code> inside a <code>bv-table-wrap</code> becomes labelled card rows when the wrapper is narrower than 38rem (<code>data-label</code> on each cell).</p>
+  <div data-demo class="doc-resize">
+    <div class="bv-table-wrap"><table class="bv-table bv-table--stack"><thead><tr><th>Item</th><th>Owner</th><th class="bv-num">Qty</th></tr></thead><tbody>
+      <tr><td data-label="Item">Bolo de laranja</td><td data-label="Owner">Ana</td><td data-label="Qty" class="bv-num">3</td></tr>
+      <tr><td data-label="Item">Arroz de pato</td><td data-label="Owner">Rui</td><td data-label="Qty" class="bv-num">12</td></tr></tbody></table></div>
+  </div>
+  <h3>Tabs and toolbars scroll sideways</h3>
+  <p>Tabs snap and fade at the edge that still has content; <code>bv-toolbar--scroll</code> and <code>bv-group--scroll</code> do the same.</p>
+  <div data-demo class="bv-stack doc-resize doc-resize--w22">
+    <div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" id="lay-t1" aria-controls="lay-p1" aria-selected="true">Overview</button><button class="bv-tab" role="tab" id="lay-t2" aria-controls="lay-p2" aria-selected="false">Activity</button><button class="bv-tab" role="tab" id="lay-t3" aria-controls="lay-p3" aria-selected="false">Members</button><button class="bv-tab" role="tab" id="lay-t4" aria-controls="lay-p4" aria-selected="false">Billing</button><button class="bv-tab" role="tab" id="lay-t5" aria-controls="lay-p5" aria-selected="false">Settings</button></div><div class="bv-tabpanel" id="lay-p1" role="tabpanel" aria-labelledby="lay-t1">Overview panel.</div><div class="bv-tabpanel" id="lay-p2" role="tabpanel" aria-labelledby="lay-t2" hidden>Activity panel.</div><div class="bv-tabpanel" id="lay-p3" role="tabpanel" aria-labelledby="lay-t3" hidden>Members panel.</div><div class="bv-tabpanel" id="lay-p4" role="tabpanel" aria-labelledby="lay-t4" hidden>Billing panel.</div><div class="bv-tabpanel" id="lay-p5" role="tabpanel" aria-labelledby="lay-t5" hidden>Settings panel.</div>
+    <div class="bv-toolbar bv-toolbar--scroll"><button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Merge</button></div>
+  </div>
+  <h3>Dialog to bottom sheet, full-bleed cards</h3>
+  <p>Below 768px a <code>bv-dialog</code> slides up as a sheet with a grabber and safe-area padding (add <code>bv-dialog--center</code> to opt out). <code>bv-card--bleed</code> goes edge to edge on phones.</p>
+  <div class="bv-cluster"><button class="bv-btn bv-btn--primary" id="dlg-btn" commandfor="dlg" command="show-modal">Open dialog</button></div>
+  <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
+    <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+    <div class="bv-dialog__body"><p>A centred box on desktop, a bottom sheet on a phone.</p></div>
+    <div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg" command="close">Close</button></div>
+  </dialog>
+</section>
+
+<section class="bv-stack" id="free">
+  <h2 class="bv-section-title">The small things, fixed for you</h2>
+  <p>These live in the reset/base, so an app gets them without writing any CSS.</p>
+  <ul>
+    <li><b>No iOS zoom on focus:</b> fields are at least 16px on touch screens.</li>
+    <li><b>44px touch targets</b> under <code>(pointer: coarse)</code>: the <code>--bv-control*</code> tokens grow, checkboxes, switches, close buttons and window buttons get an invisible larger hit area.</li>
+    <li><b>No sticky hover:</b> every <code>:hover</code> rule is wrapped in <code>@media (hover: hover)</code> at build time (<code>scripts/hover-gate.mjs</code>).</li>
+    <li><b>No sideways blow-outs:</b> <code>min-width: 0</code> on children of kit layouts, long words and URLs wrap (<code>overflow-wrap: anywhere</code>), media is <code>max-inline-size: 100%</code>, dialog width no longer uses <code>100vw</code>, iOS date inputs are clamped. Nothing hides overflow globally; <code>scripts/responsive-check.sh</code> fails on any overflow.</li>
+    <li><b>Taps feel native:</b> <code>text-size-adjust: 100%</code>, no tap highlight, visible <code>:focus-visible</code>, <code>touch-action: manipulation</code> (no 300ms delay or double-tap zoom).</li>
+    <li><b>Scrolling behaves:</b> <code>overscroll-behavior: contain</code> on sheets, menus, tables and code; <code>scrollbar-gutter: stable</code> on desktop scrollers so content does not jump.</li>
+    <li><b>Safe areas and keyboard:</b> bars use <code>env(safe-area-inset-*)</code>, <code>100dvh</code> everywhere, and the tab bar and sticky action bar get out of the way while a text field is focused (use <code>interactive-widget=resizes-content</code>).</li>
+    <li><b>Fluid, not stepped:</b> headings, gutters and the top bar scale with <code>clamp()</code>; reduced motion zeroes the sheet and nav transitions.</li>
+  </ul>
+</section>

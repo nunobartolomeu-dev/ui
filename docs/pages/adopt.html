@@ -1,0 +1,27 @@
+<section class="bv-stack" id="method">
+  <h2 class="bv-section-title">Burn, do not patch</h2>
+  <p>A screen with hand-built parts or many findings is <b>burned</b>: its markup, own CSS and own components are deleted and it is rebuilt from the closest kit template, so the old mistakes cannot be copied. Kept: data loading, API calls, strings, routes and tests. Nearly clean screens are patched instead.</p>
+  <div class="bv-grid">
+    <div class="bv-card bv-stack"><h3 class="bv-card__title">1. Measure</h3><p class="bv-muted">Run the adoption report on the app: kit copy and version, parts used, own CSS, overrides, states, shell, accessibility smells, each with file and line.</p><p><code>kit-adoption.py &lt;repo&gt;</code></p></div>
+    <div class="bv-card bv-stack"><h3 class="bv-card__title">2. List behaviour</h3><p class="bv-muted">Before burning a screen, write down every control, state and edge case, and click-test it. The rebuild must pass that list.</p></div>
+    <div class="bv-card bv-stack"><h3 class="bv-card__title">3. Rebuild</h3><p class="bv-muted">Start from the nearest <a href="templates.html">screen template</a> or <a href="page-templates.html">page template</a>. One screen per task.</p></div>
+    <div class="bv-card bv-stack"><h3 class="bv-card__title">4. Ratchet</h3><p class="bv-muted">The app's baseline may only improve: the report exits non-zero when a finding count rises.</p><p><code>--ratchet baseline.json</code></p></div>
+  </div>
+</section>
+
+<section class="bv-stack" id="rules">
+  <h2 class="bv-section-title">The rules</h2>
+  <ul class="bv-list">
+    <li class="bv-list__item">One look: apps change tokens (colours, fonts, radius) and nothing else.</li>
+    <li class="bv-list__item">Never restyle a <code>.bv-*</code> class and never hand-build a part the kit has.</li>
+    <li class="bv-list__item">A missing part is a <a href="requests.html">kit request</a>, filed first; the app uses the closest part meanwhile.</li>
+    <li class="bv-list__item">Keep the vendored copy current; re-vendoring is how fixes arrive.</li>
+    <li class="bv-list__item">The conventions test must show zero overrides before a UI change merges.</li>
+  </ul>
+</section>
+
+<section class="bv-stack" id="config">
+  <h2 class="bv-section-title">Per-app config</h2>
+  <p><code>.kit-adoption.json</code> at the app root lists what the scanner skips and what is app content:</p>
+  <pre><code>{"ignore": ["installed/", "tests/fixtures/"], "own_class_prefixes": ["tile"], "own_classes": ["reset-btn"]}</code></pre>
+</section>

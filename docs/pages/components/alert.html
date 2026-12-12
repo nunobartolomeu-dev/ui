@@ -1,0 +1,42 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Alerts</h2>
+  <div data-demo class="bv-stack">
+    <div class="bv-alert"><svg><use href="#i-info"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Heads up</span>The new version is ready to install.</div></div>
+    <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Saved</span>Your den is safe.</div></div>
+    <div class="bv-alert bv-alert--warning"><svg><use href="#i-warn"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Careful</span>This cannot be undone.</div></div>
+    <div class="bv-alert bv-alert--danger"><svg><use href="#i-x"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Failed</span>The chicken coop is locked.</div></div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Toasts</h2>
+  <p>Stacked bottom-right, auto-dismiss after 4 s (or the x). <code>bvToast("Saved", { title, type, timeout })</code> from <code>bv.js</code>; <code>prefers-reduced-motion</code> turns the animation off.</p>
+  <div data-demo>
+    <div class="bv-cluster">
+      <button class="bv-btn" data-toast="info">Info toast</button>
+      <button class="bv-btn bv-btn--success" data-toast="success">Success toast</button>
+      <button class="bv-btn" data-toast="warning">Warning toast</button>
+      <button class="bv-btn bv-btn--danger" data-toast="danger">Danger toast</button>
+      <button class="bv-btn" id="toast-undo">Toast with Undo</button>
+      <button class="bv-btn" id="toast-key">Toast by key (counts up)</button>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Banners</h2>
+  <p>Solid bars with dark text. <code>bvBanner(message, { title, type, timeout })</code> slides one down from under the navbar (like a toast, but full width at the top); the inline ones below sit in the page. Any <code>.bv-close</code> dismisses.</p>
+  <div data-demo class="bv-stack" id="banners">
+    <div class="bv-banner"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 11v6M12 7.5v.1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span class="bv-banner__text"><b>New version.</b> Reload to get the latest foxes.</span><button class="bv-close" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button></div>
+    <div class="bv-banner bv-banner--success"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bv-banner__text"><b>Backup done.</b> Everything is safe.</span><button class="bv-close" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button></div>
+    <div class="bv-banner bv-banner--warning"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8v5M12 16.5v.1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span class="bv-banner__text"><b>Almost full.</b> You have used 92% of your space.</span><button class="bv-close" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button></div>
+    <div class="bv-banner bv-banner--danger"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span class="bv-banner__text"><b>Offline.</b> Changes will sync when you are back.</span><button class="bv-close" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button></div>
+    <div class="bv-cluster">
+      <button class="bv-btn bv-btn--primary" data-banner="info">Show banner</button>
+      <button class="bv-btn" data-banner="success">Success banner</button>
+      <button class="bv-btn" data-banner="warning">Warning banner</button>
+      <button class="bv-btn" data-banner="danger">Danger banner</button>
+      <button class="bv-btn bv-btn--ghost" id="banners-reset">Bring back inline banners</button>
+    </div>
+  </div>
+</section>

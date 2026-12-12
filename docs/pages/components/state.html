@@ -1,0 +1,28 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Progress and spinner</h2>
+  <div data-demo class="bv-stack">
+    <progress max="100" value="64" aria-label="Upload"></progress>
+    <progress aria-label="Working"></progress>
+    <progress class="bv-progress--sm" max="100" value="40" aria-label="Thin"></progress>
+    <div class="bv-cluster"><span class="bv-spinner" role="status" aria-label="Loading"></span><span class="bv-spinner bv-spinner--lg"></span><div class="bv-skeleton doc-skel-line"></div></div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Empty state and error line</h2>
+  <div data-demo class="bv-grid">
+    <div class="bv-card">
+      <div class="bv-empty">
+        <span class="bv-empty__icon"><svg><use href="#i-inbox"/></svg></span>
+        <h4 class="bv-empty__title">No recipes yet</h4>
+        <p>Add the first one, or import a photo of a handwritten card.</p>
+        <button class="bv-btn bv-btn--primary"><svg><use href="#i-plus"/></svg> Add recipe</button>
+      </div>
+    </div>
+    <form class="bv-card bv-stack" novalidate>
+      <p class="bv-error-text" role="alert"><svg><use href="#i-warn"/></svg> Two fields need a look before saving.</p>
+      <div class="bv-field"><label for="err1">Email</label><input id="err1" value="rita@" aria-invalid="true" aria-describedby="err1-msg"><p class="bv-error-text" id="err1-msg">Enter a full email, like rita@example.com.</p></div>
+      <div class="bv-field"><label for="err2">Servings</label><input id="err2" value="0" aria-invalid="true" aria-describedby="err2-msg"><p class="bv-error-text" id="err2-msg">At least 1.</p></div>
+    </form>
+  </div>
+</section>
