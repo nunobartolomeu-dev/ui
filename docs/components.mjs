@@ -2,7 +2,7 @@
 // One entry per component: `classes` lists every base `.bv-*` class it owns (the check fails when a class in src/*.css is in no entry).
 // Parts (`__x`), modifiers (`--x`) and tokens (`--bv-<name>-*` used inside the component's rules) are read from src/*.css by the generator.
 // Fields: id, name, classes, what, when, markup (live example + copyable snippet), events (bv:* it fires), a11y, dos, donts, see (demo page).
-export default [
+const entries = [
   { id: "button", name: "Button", classes: ["bv-btn", "bv-close"], see: "index.html",
     what: "Every clickable action. Variants set the weight: default, primary (one per screen), secondary, ghost/quiet, danger, icon-only. `bv-close` is the small dismiss cross.",
     when: "Anything the user presses that is not navigation. Links that go to another page stay `<a>`.",
@@ -134,3 +134,64 @@ export default [
     markup: `<span class="bv-sr-only">Close dialog</span>\n<p class="bv-hide-phone">Shown on tablet and desktop</p>`,
     events: [], a11y: "`bv-hide-*` uses `display:none` (hidden from screen readers as well); `bv-sr-only` keeps text available.", dos: ["Prefer responsive layout"], donts: ["Hiding required content on phones"] },
 ];
+
+// Completeness record (bar 4 of docs/plans/site-rebuild-and-5-year-bar.md), rendered on every component page by scripts/gen-site.mjs and
+// validated by scripts/completeness-check.mjs (check-quick). Every dimension is a pointer "file::needle" (the test file contains the needle:
+// the start of the check message that proves it), "n/a: reason" (the component has no such thing), or gap("reason") (nothing proves it yet).
+// dark / motion / name / keyboard-order are page-level gates that run on every component page; the rest name the specific test.
+// scripts/gen-completeness.mjs proposes pointers by grepping the tests; correct them by hand.
+const G = "tests/gate.mjs::", B = "tests/behaviour.mjs::", S = "scripts/states.mjs::", R = "responsive.conf::";
+const gap = (why) => ({ gap: why });
+const DARK = `${G}axe ${"${name}"}:`, MOTION = `${G}motion ${"${file}"}: reduced motion`, AXE = DARK;
+const NOFORCED = gap("no forced-colors check covers it (tests/gate.mjs forced mode only pairs buttons, tabs, checkboxes, switches, borders and focus rings)");
+const NOPHONE = gap("component page is not in responsive.conf (phone gate) and no 390 px behaviour test; visual shots exist but never fail");
+const NOHOVER = gap("hover is gated behind @media (hover: hover) by scripts/hover-gate.mjs, but no test asserts the hover style");
+const NOKB = (what) => gap(`no test drives ${what} with the keyboard (Tab order of the page is checked only)`);
+const STATIC = "n/a: static, not interactive";
+const base = { dark: DARK, motion: MOTION, name: AXE };
+const COMPLETE = {
+  button: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard toggle button: Space presses it`, phone: `${R}page components/button.html`,
+    states: { hover: NOHOVER, focus: `${G}forced focus ring on`, pressed: `${G}keyboard toggle button: Space presses it`, disabled: `${G}forced ${"${name}"}: states differ`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
+  card: { ...base, forced: `${G}forced border visible on`, keyboard: STATIC, phone: NOPHONE, states: {} },
+  badge: { ...base, forced: gap("badge has no forced-colors check (its fill may vanish: border-only cue unverified)"), keyboard: STATIC, phone: NOPHONE, states: {} },
+  alert: { ...base, forced: NOFORCED, keyboard: NOKB("toast/banner dismiss"), phone: `${B}toast action: fits at 390 px`,
+    states: { pressed: STATIC, focus: gap("no test focuses the dismiss cross or toast action"), invalid: `${B}error: sentence, reference and role=alert` } },
+  form: { ...base, name: `${B}form: axe on the form with the summary open`, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard switch: Space turns it on`, phone: `${R}page forms.html`,
+    states: { hover: NOHOVER, focus: `${S}focus ring not blue`, pressed: `${G}keyboard switch: Space turns it on`, disabled: `${G}forced ${"${name}"}: states differ`, invalid: `${B}form: a touched field shows its error on blur and is aria-invalid`, loading: gap("no loading/busy state for fields (Save busy state is the button's)") } },
+  combo: { ...base, forced: NOFORCED, keyboard: `${G}keyboard combobox: Enter picks it and closes`, phone: NOPHONE,
+    states: { hover: NOHOVER, focus: `${G}keyboard combobox: Esc closes, focus stays in the input`, disabled: gap("no disabled combobox example or test"), invalid: gap("no invalid combobox example or test") } },
+  seg: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard tabs: Home jumps to the first tab`, phone: NOPHONE,
+    states: { hover: `${S}02b-group-hover-week`, focus: `${G}forced focus ring on`, pressed: `${S}segmented click moves aria-pressed`, disabled: gap("no disabled segment/tab example or test") } },
+  dialog: { ...base, forced: NOFORCED, keyboard: `${G}keyboard ${"${name}"}: Tab stays inside the modal`, phone: `${R}page components/dialog.html`,
+    states: { focus: `${G}keyboard ${"${name}"}: focus returns to the opener`, invalid: `${B}confirm: a failing run shows the error inline and stays open`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
+  menu: { ...base, name: `${B}popup template: axe`, forced: NOFORCED, keyboard: `${G}keyboard menu: Esc closes`, phone: `${B}popup template at`,
+    states: { hover: NOHOVER, focus: `${G}keyboard menu: opens with the first item focused`, disabled: gap("no disabled menu item example or test") } },
+  disclosure: { ...base, forced: NOFORCED, keyboard: NOKB("disclosure and carousel"), phone: NOPHONE, states: { focus: gap("no test focuses a summary or carousel control"), pressed: gap("no test asserts open/closed") } },
+  list: { ...base, forced: NOFORCED, keyboard: NOKB("pager and sortable headers"), phone: `${R}page components/list.html`,
+    states: { hover: NOHOVER, focus: gap("no test focuses a row action or sort header"), disabled: `${B}pager: first page shows 5 of 12, Previous disabled`, loading: gap("data table has no loading state test (four-states is on bv-state)") } },
+  stat: { ...base, forced: gap("stat delta colour is the only cue for up/down: unverified in forced colors"), keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}data-bv-state` } },
+  state: { ...base, forced: NOFORCED, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}removing data-bv-state restores the content`, invalid: `${B}error: sentence, reference and role=alert` } },
+  chart: { ...base, forced: gap("chart marks rely on colour: forced-colors rendering unverified"), keyboard: `${B}Enter on a focused mark selects it too`, phone: NOPHONE,
+    states: { focus: `${B}Enter on a focused mark selects it too`, pressed: `${B}View as table shows the table and hides the chart`, loading: gap("no loading state test for charts") } },
+  avatar: { ...base, forced: NOFORCED, keyboard: STATIC, phone: NOPHONE, states: {} },
+  swatch: { ...base, name: `${B}swatch demo: axe`, forced: gap("selected swatch cue (check mark) unverified in forced colors"), keyboard: `${B}swatch: arrow keys move`, phone: NOPHONE,
+    states: { hover: NOHOVER, pressed: `${B}swatch: single select moves aria-pressed`, disabled: `${B}swatch: locked is disabled and struck through` } },
+  chat: { ...base, forced: NOFORCED, keyboard: NOKB("the message list and composer"), phone: NOPHONE, states: { focus: gap("no chat-specific state test"), loading: gap("no typing/sending state test") } },
+  settings: { ...base, forced: NOFORCED, keyboard: `${G}keyboard language picker: Esc closes and returns focus to the button`, phone: NOPHONE,
+    states: { hover: NOHOVER, focus: `${G}keyboard language picker: Enter picks and returns focus to the button`, pressed: `${G}keyboard switch: Space turns it on` } },
+  shell: { ...base, forced: NOFORCED, keyboard: `${G}keyboard shell more: Esc closes and returns focus`, phone: `${B}nav groups, phone: the bar is exactly the data-bv-tab items`,
+    states: { hover: NOHOVER, focus: `${G}keyboard shell more: Esc closes and returns focus`, pressed: `${G}keyboard shell more: Enter opens` } },
+  layout: { ...base, forced: "n/a: layout only, draws nothing", keyboard: STATIC, phone: NOPHONE, states: {} },
+  text: { ...base, forced: NOFORCED, keyboard: STATIC, phone: `${B}bv-code with a`, states: {} },
+  utilities: { ...base, forced: "n/a: visibility only, draws nothing", keyboard: STATIC, phone: gap("hide-phone/hide-desktop switching is asserted nowhere"), states: {} },
+};
+// Live examples of the states a static page can show (hover and focus: the examples themselves are live, hover or Tab to them). Keys match `states`.
+const HF = `<button class="bv-btn" type="button">Hover or Tab to me</button>`;
+const DEMOS = {
+  button: { hover: HF, focus: HF, pressed: `<button class="bv-btn" type="button" aria-pressed="true">Pressed</button>`, disabled: `<button class="bv-btn" type="button" disabled>Disabled</button>`, loading: `<button class="bv-btn bv-btn--primary" type="button" aria-busy="true">Saving</button>` },
+  form: { hover: `<input class="bv-input" aria-label="Hover me" value="Hover me">`, focus: `<input class="bv-input" aria-label="Tab to me" value="Tab to me">`, pressed: `<input class="bv-switch" type="checkbox" role="switch" aria-label="On" checked>`, disabled: `<input class="bv-input" aria-label="Disabled" value="Disabled" disabled>`, invalid: `<input class="bv-input" aria-label="Invalid" value="not an email" aria-invalid="true">` },
+  seg: { hover: HF, focus: HF, pressed: `<div class="bv-group" role="group" aria-label="View"><button class="bv-btn" type="button" aria-pressed="true">Week</button><button class="bv-btn" type="button" aria-pressed="false">Day</button></div>`, disabled: `<button class="bv-btn" type="button" disabled>Disabled segment</button>` },
+  swatch: { pressed: `<button class="bv-swatch" type="button" data-color="#e63946" aria-pressed="true" aria-label="Red, selected"></button>`, disabled: `<button class="bv-swatch" type="button" data-color="#2a9d8f" aria-label="Teal, locked" disabled></button>` },
+  state: { loading: `<div class="bv-skeleton"></div> <span class="bv-spinner" role="status" aria-label="Loading"></span>` },
+};
+export default entries.map((e) => ({ ...e, complete: { ...COMPLETE[e.id], demos: DEMOS[e.id] ?? {} } }));
