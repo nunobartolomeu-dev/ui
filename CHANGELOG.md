@@ -2,6 +2,27 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [1.0.0-alpha.2](https://github.com/nunobartolomeu-dev/ui/compare/v1.0.0-alpha...v1.0.0-alpha.2) (2026-12-12)
+
+
+### Features
+
+* Compose twin gaps (Theme.Bv XML, widget fill, BvSeg/TextField/Progress/Google) ([#32](https://github.com/nunobartolomeu-dev/ui/issues/32)) ([9d68bc6](https://github.com/nunobartolomeu-dev/ui/commit/9d68bc686b9175d7c50d9b51b122929b08327847))
+* kit parts A (G3, G5, G6, G7, G9, G12, G14) ([#33](https://github.com/nunobartolomeu-dev/ui/issues/33)) ([f051cbd](https://github.com/nunobartolomeu-dev/ui/commit/f051cbd48c03891bc9d2c833b279584d77690c97))
+* kit-adoption scanner blind spots and false positives ([#508](https://github.com/nunobartolomeu-dev/ui/issues/508)) ([#31](https://github.com/nunobartolomeu-dev/ui/issues/31)) ([3ad406b](https://github.com/nunobartolomeu-dev/ui/commit/3ad406bdc1bd5b153e1b0b4a80f64bba51a9d613))
+* kit-adoption.py, a read-only adoption report for one app ([#28](https://github.com/nunobartolomeu-dev/ui/issues/28)) ([506c82a](https://github.com/nunobartolomeu-dev/ui/commit/506c82a0f6158777a1b8946df28920fcd33f0277))
+
+
+### Bug Fixes
+
+* check-quick runs ktlint when compose/ changed ([#34](https://github.com/nunobartolomeu-dev/ui/issues/34)) ([cab6bf1](https://github.com/nunobartolomeu-dev/ui/commit/cab6bf1a56387508196f68b93d04fdfeba159b2b))
+* data-bv-copy and bv-code as the join-code box ([#30](https://github.com/nunobartolomeu-dev/ui/issues/30)) ([2639bab](https://github.com/nunobartolomeu-dev/ui/commit/2639bab904232d8a2a346eb3dd7e6465f91b590d))
+
+
+### Miscellaneous Chores
+
+* release as 1.0.0-alpha.2 ([ed05d9e](https://github.com/nunobartolomeu-dev/ui/commit/ed05d9eca47f5fd3bfdff9c1a990c34749dc9ffd))
+
 ## [1.0.0-alpha](https://github.com/nunobartolomeu-dev/ui/compare/v0.8.0...v1.0.0-alpha) (2026-12-11)
 
 
