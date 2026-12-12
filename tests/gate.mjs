@@ -98,7 +98,8 @@ async function keyboardMode() {
   // each scenario runs on the page that has its component's live examples
   const WHERE = { "theme switch": "components/settings.html", "language picker": "components/settings.html", tabs: "components/shell.html", segmented: "components/seg.html", "toggle button": "components/seg.html",
     dialog: "components/dialog.html", sheet: "components/dialog.html", menu: "components/menu.html", combobox: "components/combo.html", stepper: "components/combo.html",
-    switch: "forms.html", radio: "forms.html", "shell more": "templates/shell.html" };
+    switch: "forms.html", radio: "forms.html", "shell more": "templates/shell.html",
+    "alert dismiss": "components/alert.html", disclosure: "components/disclosure.html", carousel: "components/disclosure.html", pager: "data.html", "sort header": "data.html", chat: "templates.html" };
   const scenario = async (name, fn, { file = WHERE[name], viewport } = {}) => {
     const { ctx, page } = await open("light", file, viewport);
     try { await fn(page); } catch (e) { check(false, `keyboard ${name}: ${e.message.split("\n")[0]}`); }
@@ -251,6 +252,84 @@ async function keyboardMode() {
     await page.keyboard.press("Escape");
     check((await expanded()) === "false" && (await activeIs(page, "[data-bv-more]")), "keyboard shell more: Esc closes and returns focus");
   }, { viewport: { width: 390, height: 844 } });
+
+  // 10. Alert, banner, toast: the close button is a Tab stop and Enter / Space dismiss (#565).
+  await scenario("alert dismiss", async (page) => {
+    const hidden = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !e || e.hidden || !e.isConnected; }, sel);
+    check(await tabTo(page, ".bv-banner .bv-close"), "keyboard alert dismiss: Tab reaches a banner close button");
+    await page.evaluate(() => { document.activeElement.closest(".bv-banner").dataset.kbd = "1"; });
+    await page.keyboard.press("Enter");
+    check(await hidden('.bv-banner[data-kbd="1"]'), "keyboard alert dismiss: Enter on the close button hides the banner");
+    check(await tabTo(page, "[data-toast=info]"), "keyboard alert dismiss: Tab reaches the toast button");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".bv-toast", { timeout: 2000 });
+    check(await tabTo(page, ".bv-toast .bv-close"), "keyboard alert dismiss: Tab reaches the toast close button");
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() => !document.querySelector(".bv-toast"), null, { timeout: 2000 });
+    check(true, "keyboard alert dismiss: Space on the toast close button removes the toast");
+  });
+
+  // 11. Disclosure (native details): Enter and Space on the summary toggle it. Carousel dots: Tab reaches a dot, Enter moves to that slide.
+  await scenario("disclosure", async (page) => {
+    const open = () => page.evaluate(() => document.activeElement.parentElement.open);
+    check(await tabTo(page, "details.bv-disclosure:not([open]) > summary"), "keyboard disclosure: Tab reaches a closed summary");
+    await page.keyboard.press("Space");
+    check(await open(), "keyboard disclosure: Space opens it");
+    await page.keyboard.press("Enter");
+    check(!(await open()), "keyboard disclosure: Enter closes it");
+  });
+  await scenario("carousel", async (page) => {
+    const cur = () => page.evaluate(() => [...document.querySelectorAll(".bv-carousel__dots > button")].findIndex((b) => b.getAttribute("aria-current") === "true"));
+    check(await tabTo(page, ".bv-carousel__dots > button:not([aria-current=true])"), "keyboard carousel: Tab reaches a dot that is not the current one");
+    const idx = await page.evaluate(() => [...document.querySelectorAll(".bv-carousel__dots > button")].indexOf(document.activeElement));
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((i) => document.querySelectorAll(".bv-carousel__dots > button")[i]?.getAttribute("aria-current") === "true", idx, { timeout: 3000 }).catch(() => {});
+    check((await cur()) === idx, `keyboard carousel: Enter on dot ${idx + 1} shows that slide (current ${await cur() + 1})`);
+  });
+
+  // 12. List: pager buttons and sortable headers work from the keyboard, disabled Previous is skipped.
+  await scenario("pager", async (page) => {
+    const info = () => page.evaluate(() => document.querySelector("#paged .bv-pager__info").textContent.replace(/\s+/g, " ").trim());
+    await page.focus("#paged input"); // the filter above the table (data.html has 200 rows of stops before it)
+    check(await tabTo(page, "#paged .bv-pager button:not(:disabled)"), "keyboard pager: Tab skips the disabled Previous and reaches Next");
+    check(/Next/.test(await page.evaluate(() => document.activeElement.textContent)), "keyboard pager: the first enabled stop is Next");
+    await page.keyboard.press("Enter");
+    check(/6.10 of 12/.test(await info()), `keyboard pager: Enter on Next goes to rows 6-10 (${await info()})`);
+    check(await activeIs(page, "#paged .bv-pager button"), "keyboard pager: focus stays in the pager after paging");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Space");
+    check(/1.5 of 12/.test(await info()), `keyboard pager: Space on Previous goes back (${await info()})`);
+  });
+  await scenario("sort header", async (page) => {
+    const sort = () => page.evaluate(() => document.activeElement.closest("th").getAttribute("aria-sort"));
+    await page.focus("#paged input");
+    check(await tabTo(page, "#paged .bv-th-sort"), "keyboard sort header: Tab reaches a sort button");
+    await page.keyboard.press("Enter");
+    check((await sort()) === "ascending" && (await activeIs(page, "#paged .bv-th-sort")), "keyboard sort header: Enter sorts ascending and keeps focus");
+    await page.keyboard.press("Space");
+    check((await sort()) === "descending", "keyboard sort header: Space sorts descending");
+    await page.keyboard.press("Tab");
+    check(await activeIs(page, "#paged .bv-th-sort"), "keyboard sort header: Tab moves on to the next header button");
+  });
+
+  // 13. Chat: message actions open as a menu (Enter, Esc returns focus), the composer takes typing and the Send button submits with Enter.
+  await scenario("chat", async (page) => {
+    const btn = '.bv-chat button[aria-label="Message actions"]';
+    check(await tabTo(page, btn), "keyboard chat: Tab reaches the message actions button");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("#msg-menu")?.matches(":popover-open"), null, { timeout: 2000 });
+    check(await page.evaluate(() => document.querySelector("#msg-menu").matches(":popover-open") && document.activeElement.getAttribute("role") === "menuitem"), "keyboard chat: Enter opens the message menu with an item focused");
+    await page.keyboard.press("Escape");
+    check(await page.evaluate(() => !document.querySelector("#msg-menu").matches(":popover-open")) && (await activeIs(page, btn)), "keyboard chat: Esc closes the menu and returns focus to the button");
+    check(await tabTo(page, ".bv-chat__composer textarea"), "keyboard chat: Tab reaches the composer");
+    await page.keyboard.type("Hello there");
+    check((await val(page, ".bv-chat__composer textarea", "value")) === "Hello there", "keyboard chat: typing fills the composer");
+    await page.evaluate(() => { window.__sent = 0; document.querySelector(".bv-chat__composer").addEventListener("submit", (e) => { e.preventDefault(); window.__sent++; }); });
+    await page.keyboard.press("Tab");
+    check(await activeIs(page, '.bv-chat__composer button[aria-label="Send"]'), "keyboard chat: Tab from the composer reaches Send");
+    await page.keyboard.press("Enter");
+    check((await page.evaluate(() => window.__sent)) === 1, "keyboard chat: Enter on Send submits the composer");
+  });
 }
 
 for (const name of BROWSERS) {
@@ -487,6 +566,103 @@ if (want("forced")) {
     await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); // make it :focus-visible
     const x = await look(`${sel}:focus-visible`);
     check(!!x && x.outline !== "none" && x.ow !== "0px", `forced focus ring on ${sel} (${x ? `${x.outline} ${x.ow}` : "not focus-visible"})`);
+  }
+  // The rest of the components, one table (#563): [component, page, selector, expectations, how to get the part on screen].
+  // box = a border or outline is drawn (not transparent: forced colours paint a transparent border, but a 0-width one vanishes); text = the text colour differs from the
+  // background it sits on (no text-on-itself); differs:<sel> = another part of the same component looks different (the selected/pressed/active cue); focus = a keyboard focus ring.
+  const look2 = (sel) => page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return null;
+    const c = getComputedStyle(el);
+    let bg = c.backgroundColor, p = el;
+    while ((bg === "rgba(0, 0, 0, 0)" || bg === "transparent") && p.parentElement) { p = p.parentElement; bg = getComputedStyle(p).backgroundColor; }
+    const edge = (side) => c[`border${side}Width`] !== "0px" && c[`border${side}Style`] !== "none" && c[`border${side}Color`] !== "rgba(0, 0, 0, 0)";
+    return { box: ["Top", "Right", "Bottom", "Left"].some(edge) || (c.outlineStyle !== "none" && c.outlineWidth !== "0px") || c.boxShadow !== "none", fg: c.color, bg, own: c.backgroundColor, border: c.borderTopColor, deco: c.textDecorationLine, text: el.textContent.trim() };
+  }, sel);
+  const lookP = (sel) => page.evaluate((s) => {
+    const [q, pseudo] = s.split(/(?=::)/);
+    const el = document.querySelector(q);
+    if (!el) return null;
+    const c = getComputedStyle(el, pseudo || null);
+    return { bg: c.backgroundColor, fg: c.color, border: c.borderTopColor, bw: c.borderTopWidth, w: c.width };
+  }, sel);
+  const click = (sel) => async () => { await page.click(sel); };
+  const FORCED = [
+    // badge: the fill may vanish, so the border has to carry it
+    ["badge", "components/badge.html", ".bv-badge--success", "box;text"], ["badge", "components/badge.html", ".bv-badge--yellow", "box;text"], ["badge", "components/badge.html", ".bv-badge--red", "box;text"],
+    ["badge", "components/badge.html", ".bv-badge--live", "box;text"], ["badge", "components/badge.html", ".bv-badge--blue", "box;text"], ["badge", "components/badge.html", ".bv-badge--orange", "box;text"],
+    // alert, banner, toast, dismiss button
+    ["alert", "components/alert.html", ".bv-alert--danger", "box;text"], ["alert", "components/alert.html", ".bv-alert--success", "box;text"], ["alert", "components/alert.html", ".bv-banner", "box;text"],
+    ["alert", "components/alert.html", ".bv-banner .bv-close", "focus"],
+    ["alert", "components/alert.html", ".bv-toast", "box;text", click("[data-toast=info]")],
+    // combobox: input, open list, active option
+    ["combo", "components/combo.html", "#cat", "box;focus"], ["combo", "components/combo.html", "#cat-list", "box;text", async () => { await page.focus("#cat"); await page.keyboard.type("g"); }],
+    ["combo", "components/combo.html", "#cat-list [data-active]", "differs:#cat-list [role=option]:not([data-active])", async () => { await page.focus("#cat"); await page.keyboard.type("g"); await page.keyboard.press("ArrowDown"); }],
+    // dialog and sheet
+    ["dialog", "components/dialog.html", ".bv-dialog[open]", "box;text", click("#dlg-btn")],
+    // menu: popover and the focused item
+    ["menu", "components/menu.html", ".bv-menu:popover-open", "box;text", async () => { await page.click("[popovertarget=menu-demo]"); }],
+    ["menu", "components/menu.html", ".bv-menu:popover-open [role=menuitem]:focus", "differs:.bv-menu:popover-open [role=menuitem]:not(:focus)", async () => { await page.focus("[popovertarget=menu-demo]"); await page.keyboard.press("Enter"); await page.waitForSelector(".bv-menu:popover-open [role=menuitem]:focus", { timeout: 2000 }); }],
+    // disclosure and carousel
+    ["disclosure", "components/disclosure.html", ".bv-disclosure", "box;text"], ["disclosure", "components/disclosure.html", ".bv-disclosure > summary", "focus", async () => { await page.focus(".bv-disclosure > summary"); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); }],
+    ["disclosure", "components/disclosure.html", ".bv-carousel__dots [aria-current=true]::before", "differs:.bv-carousel__dots button:not([aria-current=true])::before"],
+    // list: rows, sort header, pager
+    ["list", "data.html", "#paged .bv-table td", "text"], ["list", "data.html", "#paged .bv-table-wrap", "box"], ["list", "data.html", "#paged .bv-pager button:not(:disabled)", "box;text"],
+    ["list", "data.html", "#paged .bv-th-sort", "focus", async () => { await page.focus("#paged .bv-th-sort"); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); }],
+    // stat: the up/down cue is written in words or a sign, not only coloured
+    ["stat", "components/stat.html", ".bv-stat__delta:not(.bv-stat__delta--down)", "text;cue:+"], ["stat", "components/stat.html", ".bv-stat__delta--down", "text;cue:-"],
+    // state: empty, error, skeleton, spinner
+    ["state", "components/state.html", ".bv-empty__title", "text"], ["state", "components/state.html", ".bv-error-text", "text"],
+    ["state", "components/state.html", ".bv-skeleton", "visible"], ["state", "components/state.html", ".bv-spinner", "box"],
+    // chart: marks are drawn with system colours and the data stays in the table
+    ["chart", "components/chart.html", ".bv-chart__bar", "mark"], ["chart", "components/chart.html", ".bv-chart__key", "text"],
+    // avatar
+    ["avatar", "components/avatar.html", ".bv-avatar--lg", "box"], ["avatar", "components/avatar.html", ".bv-avatar--sm", "box;text"],
+    // swatch: pressed vs not, and a focus ring
+    ["swatch", "components/swatch.html", ".bv-swatch", "box"], ["swatch", "components/swatch.html", ".bv-swatch[aria-pressed=true]::after", "differs:.bv-swatch[aria-pressed=false]:not(:disabled)::after"],
+    ["swatch", "components/swatch.html", ".bv-swatch", "focus", async () => { await page.focus(".bv-swatch"); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); }],
+    // chat: bubbles are boxed, mine looks different from theirs, composer field
+    ["chat", "templates.html", ".bv-msg:not(.bv-msg--mine) .bv-msg__bubble", "box;text"], ["chat", "templates.html", ".bv-msg--mine .bv-msg__bubble", "box;text;differs:.bv-msg:not(.bv-msg--mine) .bv-msg__bubble"],
+    ["chat", "templates.html", ".bv-chat__composer textarea", "box;focus"],
+    // settings: a group is boxed and a switch has its focus ring
+    ["settings", "components/settings.html", ".bv-settings__group", "box;text"], ["settings", "components/settings.html", ".bv-lang__btn", "box;focus"],
+    // shell: current nav item differs, nav keeps its boundary
+    ["shell", "components/shell.html", ".bv-tab[aria-selected=true]", "box;text;differs:.bv-tab:not([aria-selected=true])"], ["shell", "templates/shell.html", ".bv-app__nav-item[aria-current]", "text;differs:.bv-app__nav-item:not([aria-current])"],
+    ["shell", "templates/shell.html", ".bv-app__nav-item", "focus"],
+    // text: prose is readable, links stay underlined
+    ["text", "components/text.html", ".bv-prose", "text"], ["text", "components/text.html", ".bv-prose a", "text;cue:underline"],
+  ];
+  for (const [comp, url, sel, want_, setup] of FORCED) {
+    here = ""; await go(url);
+    const label = `forced ${comp} ${sel}`;
+    try { await setup?.(); } catch (e) { check(false, `${label}: setup failed (${e.message.split("\n")[0]})`); continue; }
+    if (want_.includes("focus") && !setup) { const first = sel.split(",")[0]; await page.focus(first); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); }
+    const parts = want_.split(";");
+    for (const w of parts) {
+      if (w === "focus") {
+        const f = await look(sel.includes("menuitem") ? `${sel}:focus` : `${sel.split(",")[0]}:focus-visible`);
+        check(!!f && f.outline !== "none" && f.ow !== "0px", `${label}: focus ring (${f ? `${f.outline} ${f.ow}` : "not focus-visible"})`);
+      } else if (w === "mark") {
+        const m = await page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const c = getComputedStyle(el); return { fill: c.fill, stroke: c.stroke, sw: c.strokeWidth }; }, sel);
+        const drawn = !!m && ((m.fill !== "none" && m.fill !== "rgba(0, 0, 0, 0)") || (m.stroke !== "none" && m.sw !== "0px"));
+        check(drawn, `${label}: mark drawn (fill ${m?.fill}, stroke ${m?.stroke} ${m?.sw})`);
+      } else if (w === "visible") {
+        const v = await page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const c = getComputedStyle(el); const bw = ["Top", "Right", "Bottom", "Left"].some((x) => c[`border${x}Width`] !== "0px" && c[`border${x}Style`] !== "none"); return { bg: c.backgroundColor, bw, bi: c.backgroundImage }; }, sel);
+        check(!!v && (v.bw || (v.bg !== "rgba(0, 0, 0, 0)" && v.bg !== "transparent") || v.bi !== "none"), `${label}: placeholder stays visible (bg ${v?.bg}, border ${v?.bw}, image ${v?.bi?.slice(0, 20)})`);
+      } else if (w === "box" || w === "text") {
+        const x = await look2(sel);
+        if (w === "box") check(!!x && x.box, `${label}: boundary drawn`);
+        else check(!!x && x.text.length > 0 && x.fg !== x.bg, `${label}: text visible (${x?.fg} on ${x?.bg})`);
+      } else if (w.startsWith("differs:")) {
+        const other = w.slice(8);
+        const [x, y] = [await lookP(sel), await lookP(other)];
+        check(!!x && !!y && (differs(x, y) || x.w !== y.w), `${label}: differs from ${other} (${x ? `${x.bg}/${x.fg}/${x.border}` : "missing"} vs ${y ? `${y.bg}/${y.fg}/${y.border}` : "missing"})`);
+      } else if (w.startsWith("cue:")) {
+        const cue = w.slice(4);
+        const x = await look2(sel);
+        check(!!x && (cue === "underline" ? x.deco.includes("underline") : cue === "+" || cue === "-" ? /[+\-\u2212\u2191\u2193]|more|fewer|up|down|less/i.test(x.text) : false), `${label}: cue is not colour alone (${cue}: "${x?.text}" ${x?.deco})`);
+      }
+    }
   }
   await go("forms.html");
   await page.screenshot({ path: "/out/forced-forms.png", fullPage: true });

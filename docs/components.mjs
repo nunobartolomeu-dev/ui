@@ -148,46 +148,44 @@ const gap = (why) => ({ gap: why });
 const DARK = `${G}axe ${"${name}"}:`;
 const MOTION = `${G}motion ${"${file}"}: reduced motion`;
 const AXE = DARK;
-const NOFORCED = gap("no forced-colors check covers it (tests/gate.mjs forced mode only pairs buttons, tabs, checkboxes, switches, borders and focus rings)");
 const NOPHONE = gap("component page is not in responsive.conf (phone gate) and no 390 px behaviour test; visual shots exist but never fail");
 const NOHOVER = gap("hover is gated behind @media (hover: hover) by scripts/hover-gate.mjs, but no test asserts the hover style");
-const NOKB = (what) => gap(`no test drives ${what} with the keyboard (Tab order of the page is checked only)`);
 const STATIC = "n/a: static, not interactive";
 const base = { dark: DARK, motion: MOTION, name: AXE };
 const COMPLETE = {
   button: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard toggle button: Space presses it`, phone: `${R}page components/button.html`,
     states: { hover: NOHOVER, focus: `${G}forced focus ring on`, pressed: `${G}keyboard toggle button: Space presses it`, disabled: `${G}forced ${"${name}"}: states differ`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
   card: { ...base, forced: `${G}forced border visible on`, keyboard: STATIC, phone: NOPHONE, states: {} },
-  badge: { ...base, forced: gap("badge has no forced-colors check (its fill may vanish: border-only cue unverified)"), keyboard: STATIC, phone: NOPHONE, states: {} },
-  alert: { ...base, forced: NOFORCED, keyboard: NOKB("toast/banner dismiss"), phone: `${B}toast action: fits at 390 px`,
+  badge: { ...base, forced: `${G}["badge", `, keyboard: STATIC, phone: NOPHONE, states: {} },
+  alert: { ...base, forced: `${G}["alert", `, keyboard: `${G}keyboard alert dismiss: Enter on the close button`, phone: `${B}toast action: fits at 390 px`,
     states: { pressed: STATIC, focus: gap("no test focuses the dismiss cross or toast action"), invalid: `${B}error: sentence, reference and role=alert` } },
   form: { ...base, name: `${B}form: axe on the form with the summary open`, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard switch: Space turns it on`, phone: `${R}page forms.html`,
     states: { hover: NOHOVER, focus: `${S}focus ring not blue`, pressed: `${G}keyboard switch: Space turns it on`, disabled: `${G}forced ${"${name}"}: states differ`, invalid: `${B}form: a touched field shows its error on blur and is aria-invalid`, loading: gap("no loading/busy state for fields (Save busy state is the button's)") } },
-  combo: { ...base, forced: NOFORCED, keyboard: `${G}keyboard combobox: Enter picks it and closes`, phone: NOPHONE,
+  combo: { ...base, forced: `${G}["combo", `, keyboard: `${G}keyboard combobox: Enter picks it and closes`, phone: NOPHONE,
     states: { hover: NOHOVER, focus: `${G}keyboard combobox: Esc closes, focus stays in the input`, disabled: gap("no disabled combobox example or test"), invalid: gap("no invalid combobox example or test") } },
   seg: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard tabs: Home jumps to the first tab`, phone: NOPHONE,
     states: { hover: `${S}02b-group-hover-week`, focus: `${G}forced focus ring on`, pressed: `${S}segmented click moves aria-pressed`, disabled: gap("no disabled segment/tab example or test") } },
-  dialog: { ...base, forced: NOFORCED, keyboard: `${G}keyboard ${"${name}"}: Tab stays inside the modal`, phone: `${R}page components/dialog.html`,
+  dialog: { ...base, forced: `${G}["dialog", `, keyboard: `${G}keyboard ${"${name}"}: Tab stays inside the modal`, phone: `${R}page components/dialog.html`,
     states: { focus: `${G}keyboard ${"${name}"}: focus returns to the opener`, invalid: `${B}confirm: a failing run shows the error inline and stays open`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
-  menu: { ...base, name: `${B}popup template: axe`, forced: NOFORCED, keyboard: `${G}keyboard menu: Esc closes`, phone: `${B}popup template at`,
+  menu: { ...base, name: `${B}popup template: axe`, forced: `${G}["menu", `, keyboard: `${G}keyboard menu: Esc closes`, phone: `${B}popup template at`,
     states: { hover: NOHOVER, focus: `${G}keyboard menu: opens with the first item focused`, disabled: gap("no disabled menu item example or test") } },
-  disclosure: { ...base, forced: NOFORCED, keyboard: NOKB("disclosure and carousel"), phone: NOPHONE, states: { focus: gap("no test focuses a summary or carousel control"), pressed: gap("no test asserts open/closed") } },
-  list: { ...base, forced: NOFORCED, keyboard: NOKB("pager and sortable headers"), phone: `${R}page components/list.html`,
+  disclosure: { ...base, forced: `${G}["disclosure", `, keyboard: `${G}keyboard disclosure: Space opens it`, phone: NOPHONE, states: { focus: gap("no test focuses a summary or carousel control"), pressed: gap("no test asserts open/closed") } },
+  list: { ...base, forced: `${G}["list", `, keyboard: `${G}keyboard sort header: Enter sorts`, phone: `${R}page components/list.html`,
     states: { hover: NOHOVER, focus: gap("no test focuses a row action or sort header"), disabled: `${B}pager: first page shows 5 of 12, Previous disabled`, loading: gap("data table has no loading state test (four-states is on bv-state)") } },
-  stat: { ...base, forced: gap("stat delta colour is the only cue for up/down: unverified in forced colors"), keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}data-bv-state` } },
-  state: { ...base, forced: NOFORCED, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}removing data-bv-state restores the content`, invalid: `${B}error: sentence, reference and role=alert` } },
-  chart: { ...base, forced: gap("chart marks rely on colour: forced-colors rendering unverified"), keyboard: `${B}Enter on a focused mark selects it too`, phone: NOPHONE,
+  stat: { ...base, forced: `${G}["stat", `, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}data-bv-state` } },
+  state: { ...base, forced: `${G}["state", `, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}removing data-bv-state restores the content`, invalid: `${B}error: sentence, reference and role=alert` } },
+  chart: { ...base, forced: `${G}["chart", `, keyboard: `${B}Enter on a focused mark selects it too`, phone: NOPHONE,
     states: { focus: `${B}Enter on a focused mark selects it too`, pressed: `${B}View as table shows the table and hides the chart`, loading: gap("no loading state test for charts") } },
-  avatar: { ...base, forced: NOFORCED, keyboard: STATIC, phone: NOPHONE, states: {} },
-  swatch: { ...base, name: `${B}swatch demo: axe`, forced: gap("selected swatch cue (check mark) unverified in forced colors"), keyboard: `${B}swatch: arrow keys move`, phone: NOPHONE,
+  avatar: { ...base, forced: `${G}["avatar", `, keyboard: STATIC, phone: NOPHONE, states: {} },
+  swatch: { ...base, name: `${B}swatch demo: axe`, forced: `${G}["swatch", `, keyboard: `${B}swatch: arrow keys move`, phone: NOPHONE,
     states: { hover: NOHOVER, pressed: `${B}swatch: single select moves aria-pressed`, disabled: `${B}swatch: locked is disabled and struck through` } },
-  chat: { ...base, forced: NOFORCED, keyboard: NOKB("the message list and composer"), phone: NOPHONE, states: { focus: gap("no chat-specific state test"), loading: gap("no typing/sending state test") } },
-  settings: { ...base, forced: NOFORCED, keyboard: `${G}keyboard language picker: Esc closes and returns focus to the button`, phone: NOPHONE,
+  chat: { ...base, forced: `${G}["chat", `, keyboard: `${G}keyboard chat: Tab reaches the message actions`, phone: NOPHONE, states: { focus: gap("no chat-specific state test"), loading: gap("no typing/sending state test") } },
+  settings: { ...base, forced: `${G}["settings", `, keyboard: `${G}keyboard language picker: Esc closes and returns focus to the button`, phone: NOPHONE,
     states: { hover: NOHOVER, focus: `${G}keyboard language picker: Enter picks and returns focus to the button`, pressed: `${G}keyboard switch: Space turns it on` } },
-  shell: { ...base, forced: NOFORCED, keyboard: `${G}keyboard shell more: Esc closes and returns focus`, phone: `${B}nav groups, phone: the bar is exactly the data-bv-tab items`,
+  shell: { ...base, forced: `${G}["shell", `, keyboard: `${G}keyboard shell more: Esc closes and returns focus`, phone: `${B}nav groups, phone: the bar is exactly the data-bv-tab items`,
     states: { hover: NOHOVER, focus: `${G}keyboard shell more: Esc closes and returns focus`, pressed: `${G}keyboard shell more: Enter opens` } },
   layout: { ...base, forced: "n/a: layout only, draws nothing", keyboard: STATIC, phone: NOPHONE, states: {} },
-  text: { ...base, forced: NOFORCED, keyboard: STATIC, phone: `${B}bv-code with a`, states: {} },
+  text: { ...base, forced: `${G}["text", `, keyboard: STATIC, phone: `${B}bv-code with a`, states: {} },
   utilities: { ...base, forced: "n/a: visibility only, draws nothing", keyboard: STATIC, phone: gap("hide-phone/hide-desktop switching is asserted nowhere"), states: {} },
 };
 // Live examples of the states a static page can show (hover and focus: the examples themselves are live, hover or Tab to them). Keys match `states`.
