@@ -37,6 +37,8 @@ step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-wa
 step build "scripts/build.sh" scripts/build.sh
 # bv.format unit tests per locale (node, no browser)
 step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs
+# frozen public API: nothing in api/baseline.json may disappear; additions need --accept
+step api-freeze "scripts/node.sh node scripts/api-check.mjs" scripts/node.sh node scripts/api-check.mjs
 # adoption ratchet: the demo site (site/) may not get worse than tests/adoption-baseline.json (fix findings, then scripts: python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json --update)
 step adoption-ratchet "python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json" python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json
 step site-conventions "scripts/site-conventions.sh" scripts/site-conventions.sh
