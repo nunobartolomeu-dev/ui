@@ -33,6 +33,14 @@ CAP = 10
 MAX_BYTES = 1_500_000
 
 
+def is_kit_banner(p):
+    try:
+        with open(p, errors="ignore") as f:
+            return re.search(r"Bona Vulpes UI \S+ bv", f.read(300)) is not None
+    except OSError:
+        return False
+
+
 def load(name, fname, strip_main=False):
     src = (HERE / fname).read_text()
     if strip_main:
@@ -54,11 +62,17 @@ class Scan:
 
     def __init__(self, root: Path):
         self.root = root
+        self.cfg = {}
+        if (root / ".kit-adoption.json").exists():  # {"ignore": [path prefix or glob], "own_class_prefixes": [...], "own_classes": [...]}
+            try:
+                self.cfg = json.loads((root / ".kit-adoption.json").read_text())
+            except ValueError:
+                pass
         self.files, self.kit_copies, self.fonts_dirs = [], {}, {}
         for d, dirs, names in os.walk(root):
             dp = Path(d)
             rel = dp.relative_to(root)
-            dirs[:] = sorted(x for x in dirs if x not in PRUNE and not x.startswith("."))
+            dirs[:] = sorted(x for x in dirs if x not in PRUNE and not x.startswith(".") and not self.ignored(str(rel / x)))
             native = bool(NATIVE & set(rel.parts))
             for n in sorted(names):
                 p = dp / n
@@ -67,16 +81,29 @@ class Scan:
                     continue
                 if dp.name == "fonts" and n.endswith(".woff2"):
                     self.fonts_dirs.setdefault(dp, []).append(n)
-                if native or KIT_FILE.match(n) or re.search(r"\.(test|spec|check|config)\.\w+$", n):
+                if native or KIT_FILE.match(n) or re.search(r"\.(test|spec|check|config)\.\w+$", n) or self.ignored(str(rel / n)):
+                    continue
+                if p.suffix in {".css", ".js", ".mjs"} and is_kit_banner(p):  # a renamed or unstamped kit copy
                     continue
                 if p.suffix in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT | {".kt", ".rs"} and p.stat().st_size < MAX_BYTES:
                     self.files.append(p)
         self._t = {}
 
+    def ignored(self, rel):
+        rel = rel.lstrip("./")
+        return any(rel == g.rstrip("/") or rel.startswith(g.rstrip("/") + "/") or fnmatch.fnmatch(rel, g) for g in self.cfg.get("ignore", []))
+
+    def own(self, cls):
+        """App-owned content class (game tiles...) that is not a kit copy, per .kit-adoption.json."""
+        return cls in self.cfg.get("own_classes", []) or any(cls.startswith(x) for x in self.cfg.get("own_class_prefixes", []))
+
     def text(self, p):
         if p not in self._t:
             try:
-                self._t[p] = p.read_text(errors="ignore")
+                t = p.read_text(errors="ignore")
+                if p.suffix in {".js", ".ts", ".mjs"}:  # code in comments is not code
+                    t = blank(t, r"(?<![:\"'`\w\\])//[^\n]*|/\*.*?\*/")
+                self._t[p] = t
             except OSError:
                 self._t[p] = ""
         return self._t[p]
@@ -336,7 +363,7 @@ def sec_css(S, au):
     hb = {}
     for x in au["handbuilt"]:
         hb.setdefault(x.split(":")[0], []).append(x.split(": ", 1)[1])
-    handbuilt = [f"{k}: {v}" for k, vs in sorted(hb.items(), key=lambda kv: -len(kv[1])) for v in vs]
+    handbuilt = [f"{k}: {v}" for k, vs in sorted(hb.items(), key=lambda kv: -len(kv[1])) for v in vs if not S.own((re.match(r"`\.([^`]+)`", v) or [0, ""])[1])]
     findings = {"restyles kit class (.bv-*)": au["overrides"], "hand-built kit part (by name)": handbuilt, "literal colours in rules": au["colours"],
                 "!important": au["important"], **px, "Compose: own composable / literal colour": au["compose"]}
     return {"lines": lines, "rules": rules, "own_classes": len(own_classes), "findings": findings, "score": sum(len(v) for v in findings.values())}
@@ -392,7 +419,7 @@ def sec_conv(S):
             for d, dirs, names in os.walk(self):
                 dirs[:] = [x for x in dirs if x not in PRUNE and not x.startswith(".")]
                 for n in names:
-                    if fnmatch.fnmatch(n, pattern) and (n == "bv.version" or pattern != "*" or not KIT_FILE.match(n)):
+                    if fnmatch.fnmatch(n, pattern) and (n == "bv.version" or pattern != "*" or not (KIT_FILE.match(n) or (n.endswith((".css", ".js", ".mjs")) and is_kit_banner(Path(d) / n)))):
                         yield Path(d) / n
     orig_path = conv_mod.Path
     conv_mod.Path = R  # the module's functions read this global
@@ -410,6 +437,13 @@ def sec_conv(S):
     for line in buf.getvalue().splitlines():
         m = re.match(r"(\S+:\d+): (\w+): (.*)", line)
         if m:
+            fl, _, no = m.group(1).rpartition(":")
+            try:
+                src = (S.root / fl).read_text(errors="ignore").split("\n")[int(no) - 1]
+            except (OSError, IndexError):
+                src = ""
+            if re.match(r"\s*(//|\*|/\*|<!--|#)", src) or re.search(r"(?<![:\"'])//.*<img", src):
+                continue  # inside a comment
             by_rule.setdefault(m.group(2), []).append(f"{m.group(1)} {m.group(3)[:90]}")
     return {"findings": by_rule, "score": sum(len(v) for v in by_rule.values())}
 
@@ -490,7 +524,7 @@ def sec_states(S):
         if p.suffix in MARKUP_EXT:
             for m in re.finditer(r"""\bclass(?:Name)?=["'{`]([^"'}`]*)""", markup_only(t)):
                 for c in m.group(1).split():
-                    if HOMEMADE.fullmatch(c) and not c.startswith("bv-"):
+                    if HOMEMADE.fullmatch(c) and not c.startswith("bv-") and not S.own(c):
                         spinners.append(ev(S, p, m.start(), f"class `{c}`"))
         if p.suffix in MARKUP_EXT | SCRIPT_EXT:
             tt = blank(t, r"/\*.*?\*/|//[^\n]*|<!--.*?-->") if p.suffix != ".html" else t
@@ -514,7 +548,7 @@ def sec_shell(S, use):
             t = markup_only(S.text(p))
             for m in re.finditer(r"""\bclass(?:Name)?=["'{`]([^"'}`]*)""", t):
                 for c in m.group(1).split():
-                    if OWN_BAR.fullmatch(c):
+                    if OWN_BAR.fullmatch(c) and not S.own(c):
                         own.append(ev(S, p, m.start(), f"class `{c}`"))
             if not re.search(r"bv-(?:app|header|popup|tabs)\b", t):
                 for m in re.finditer(r"<(header|nav)\b" + ATTRS + r">", t):
@@ -637,11 +671,12 @@ def sec_gaps(S):
                 csp.append(ev(S, p, m.start()))
                 if "unsafe-inline" in S.text(p)[m.start(): m.start() + 600]:
                     unsafe.append(ev(S, p, m.start(), "CSP allows unsafe-inline"))
-    csp_note = ("CSP present (" + ", ".join(csp[:3]) + ")") if csp else "no CSP found (no _headers/meta/worker header with Content-Security-Policy)"
+    ext = any("extension" in k for k in sec_stack(S)["kinds"])
+    csp_note = ("CSP present (" + ", ".join(csp[:3]) + ")") if csp else "browser extension: the default MV3 extension CSP applies" if ext else "no CSP found (no _headers/meta/worker header with Content-Security-Policy)"
     wiring = {k: (v[:3] or ["not run by any check script or CI workflow"]) for k, v in wired.items()}
     f["kit checks not wired (app-conventions / kit-audit)"] = [f"{k}: {v[0]}" for k, v in wiring.items() if not wired[k]]
     f["kit check skipped in CI"] = skipped
-    f["no Content-Security-Policy / unsafe-inline"] = ([] if csp else [csp_note]) + unsafe
+    f["no Content-Security-Policy / unsafe-inline"] = ([] if csp or ext else [csp_note]) + unsafe
     # (c): fetch/load views with none of the four states (computed in section 8; repeated here as a count)
     return {"findings": f, "wiring": wiring, "csp": csp_note, "score": sum(len(v) for v in f.values())}
 
