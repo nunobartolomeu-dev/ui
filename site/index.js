@@ -39,8 +39,8 @@
 --bv-shadow-offset: 0px;
 --bv-radius-base: .375rem;`,
   };
-  const presetStyle = document.head.appendChild(document.createElement("style"));
-  presetStyle.textContent = Object.entries(PRESETS).filter(([k]) => k).map(([k, v]) => `:root[data-preset="${k}"] {\n${v}\n}`).join("\n");
+  const presetStyle = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, presetStyle]; // adopted, not a <style> element (strict-CSP safe)
+  presetStyle.replaceSync( Object.entries(PRESETS).filter(([k]) => k).map(([k, v]) => `:root[data-preset="${k}"] {\n${v}\n}`).join("\n"));
   document.getElementById("presets").addEventListener("click", (e) => {
     const b = e.target.closest("[data-preset]"); if (!b) return;
     const k = b.dataset.preset; document.documentElement.dataset.preset = k;
