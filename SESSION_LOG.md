@@ -2,6 +2,46 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-12 · Adoption reports, kit gaps and burn-and-rebuild (continued)  _(session 2f96697f, claude-opus-5-5)_
+- **Asked:** finish the 17 app adoption reports, rank the kit gaps, and get the kit ready for TODO v2 to pilot it.
+- **Decided:**
+  - Burn-and-rebuild is the default for moving any app onto the kit (user agreed). Keep the logic, the API calls, strings, routes and tests; rebuild only the look.
+  - Kit bugs get fixed directly. Parts needed by several apps get built. One-app parts wait for the user to pick (user: "fix the kit issues" as a yes to the shared parts).
+  - Ship kit as 1.0.0-alpha.2, pilot it on TODO v2, then call it 1.0 final (Claude's proposal).
+- **User said / committed to:** will decide the bicharada move to kit parts (changes its visible look). Will decide the Receitas privacy-page wording (names Supabase, but the app now uses Neon). Will pick the one-app kit gaps. Asked to stop the PC.
+- **Claude said / flagged:**
+  - The usage limit stopped workers twice; work was saved and resumed.
+  - Burning may not be faster than patching. Test it on TODO v2.
+  - The per-commit quick check doesn't run ktlint, so Kotlin formatting fails only in CI (filed as task #509).
+  - Scanner counts changed: rule violations 108→86 (double-counting removed), accessibility findings 5→10 (real, to fix in the demo-site cleanup).
+- **Done:**
+  - 17 adoption reports and a ranked gap list in `docs/adoption/`.
+  - Scanner blind spots closed and merged (PR #31); ratchet baseline updated.
+  - Shared template fix merged and tagged v0.5.0. Server apps pick it up with their adoption tasks.
+  - Kit bug fixes merged (PR #30): lobby copy button works; code box wraps on phones.
+  - Burn-and-rebuild and the way apps request kit parts written into the adoption docs.
+- **Open:**
+  - Merge PR #32 (Android parts) once CI is green. Claude.
+  - Finish PR #33 (web parts, draft): full check, screenshot review, fix compact rows at 320 px. Claude.
+  - Cut 1.0.0-alpha.2 after #32 and #33 merge. Claude.
+  - Turn the TODO v2 report into tasks. Claude; user runs them.
+  - Demo-site cleanup (including the 3 new accessibility findings). Claude.
+  - Remaining shared gaps: countdown timer, filter chips, in-page toast, picture choice cards, Android 16 theme. Claude.
+  - Bicharada: decide on kit parts. User.
+  - Receitas privacy wording. User.
+  - Run the cleanup commands for the stopped Docker containers and the root-owned empty folder. Not confirmed in the transcript. User.
+- **Commits:**
+  - 898397c docs: cookbook kit adoption report
+  - 430e276 docs: kit adoption reports for Moni, sumoduel, CastleRun_v2
+  - 473d042 docs: adoption method, burn and rebuild from the kit
+  - 1cd3d56 docs: burn and rebuild is the adoption default (user's call)
+  - 8262f78 docs: kit adoption reports for the demo site, bonavulpes-site, bicharada
+  - 4c03979 docs: kit gaps ranked across all adoption reports
+  - 2639bab fix: data-bv-copy and bv-code as the join-code box (#30)
+  - 3ad406b feat: kit-adoption scanner blind spots and false positives (#508) (#31)
+  - 14863f8 docs: session log, kit adoption handoff
+  - 5365998 docs: session log, parts PR state
+
 ## 2026-12-12 · UI kit v1 review, adoption reports and guardrails (continued)  _(session 2f96697f, claude-opus-5-5)_
 - **Asked:** why the v1 work looked unchanged, what ships now, whether it's a sellable library, and how to make apps respect the kit.
 - **Decided:** kit rules become enforced checks, not advice (user: rules on paper didn't stop even the kit's own pages). Demo site counts as an app and gets its own report. Each app gets tasks only after the user reads its report and agrees (user: wants to read them personally).
