@@ -2,6 +2,13 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [1.0.1-alpha.2](https://github.com/nunobartolomeu-dev/ui/compare/v1.0.0-alpha.2...v1.0.1-alpha.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* demo site follows the kit rules (no style=, handlers, inline scripts; one demo stylesheet) ([#35](https://github.com/nunobartolomeu-dev/ui/issues/35)) ([59194af](https://github.com/nunobartolomeu-dev/ui/commit/59194af5df4ee701f7b229129d0d4d55c842dd09))
+
 ## [1.0.0-alpha.2](https://github.com/nunobartolomeu-dev/ui/compare/v1.0.0-alpha...v1.0.0-alpha.2) (2026-12-12)
 
 
