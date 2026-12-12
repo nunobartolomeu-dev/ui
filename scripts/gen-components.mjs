@@ -53,7 +53,7 @@ for (const [i, e] of entries.entries()) {
     <h2>When</h2><p>${md(e.when)}</p>
     <h2>Example</h2>
     <div class="bv-card doc-live">${e.markup}</div>
-    <pre class="bv-code"><code>${esc(e.markup)}</code></pre>
+    <pre><code>${esc(e.markup)}</code></pre>
     <h2>Classes</h2>${codes(all, "")}
     <h2>Parts and modifiers</h2>${codes(uniq(all.flatMap((c) => [...parts(c), ...mods(c)])), "None: the base class is enough.")}
     <h2>Tokens</h2>${codes(uniq(all.flatMap((c) => tokens(c))), "No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see the README Theming section).")}

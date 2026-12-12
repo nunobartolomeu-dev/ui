@@ -118,7 +118,7 @@ export default [
     events: [], a11y: "Layout only; reading order equals DOM order.",
     dos: ["Compose these before reaching for custom CSS"], donts: ["Fixed pixel widths"] },
   { id: "text", name: "Text helpers and prose", classes: ["bv-prose", "bv-code", "bv-section-title", "bv-muted", "bv-text-center", "bv-nowrap", "bv-mt-0", "bv-scroll-fade", "bv-scroll-x"], see: "index.html",
-    what: "`bv-prose` styles long-form HTML (with `bv-prose__toc`/`__meta`); `bv-code` code block; `bv-section-title`; `bv-muted`, `bv-text-center`, `bv-nowrap`, `bv-mt-0`; `bv-scroll-x`/`bv-scroll-fade` for horizontal scrollers.",
+    what: "`bv-prose` styles long-form HTML (with `bv-prose__toc`/`__meta`); `bv-code` the join-code box for a short token (room code, invite code): display font, wide letter spacing, wraps inside itself, with `bv-code__text` and an optional copy button; commands, snippets and long values are not join codes: use `<pre><code>` (mono, scrolls sideways) with a `data-bv-copy` button; `bv-section-title`; `bv-muted`, `bv-text-center`, `bv-nowrap`, `bv-mt-0`; `bv-scroll-x`/`bv-scroll-fade` for horizontal scrollers.",
     when: "Articles, docs, small text adjustments.",
     markup: `<article class="bv-prose"><h2>Title</h2><p>Body text with a <a href="#x">link</a>.</p></article>\n<p class="bv-muted">Secondary text</p>`,
     events: [], a11y: "Muted text keeps AA contrast (gate-tested).", dos: ["Semantic headings"], donts: ["Heading levels chosen for size"] },
