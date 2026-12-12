@@ -2,6 +2,35 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-12 · UI kit v1 review, adoption reports and guardrails (continued)  _(session 2f96697f, claude-opus-5-5)_
+- **Asked:** why the v1 work looked unchanged, what ships now, whether it's a sellable library, and how to make apps respect the kit.
+- **Decided:** kit rules become enforced checks, not advice (user: rules on paper didn't stop even the kit's own pages). Demo site counts as an app and gets its own report. Each app gets tasks only after the user reads its report and agrees (user: wants to read them personally).
+- **User said / committed to:** will review the live site and say "go" for 1.0.0. Will read each adoption report. Wants rules enforced, not advisory.
+- **Claude said / flagged:** homepage didn't link the new pages, a mistake, now fixed. Kit is strong but not yet sellable: no real app on 1.0, no npm package, docs not product-grade. Apps ignore kit because rules were advice and copies drift. Migration checklist not tried on a real app yet; pilot on Receitas first. Demo site breaks its own rules (about 80 findings).
+- **Disagreed:** none recorded.
+- **Done:**
+  - Theme builder, data parts, charts, templates, components reference pages built.
+  - Kit request rules written (docs/KIT-REQUESTS.md).
+  - Homepage "What's new in v1" section rebased to 1.0.0-alpha and merged.
+  - TODO v2 pre-report written.
+  - Six extension reports written, plus hotdrop, todo and tricky-snatchers.
+  - Scanner (`kit-adoption.py`) and ratchet merged; extensions can copy only needed files.
+- **Open:**
+  - Claude: deep reports on cookbook, Moni, sumoduel, CastleRun_v2 (running); then the two websites and bicharada; then a kit-gap summary.
+  - Claude: demo-site cleanup to zero findings and same ratchet in the project template (queued).
+  - User: read the reports and decide which kit gaps become kit parts.
+  - User: review the live site, then say "go" for 1.0.0.
+  - Claude: send the homepage link once the test site shows it.
+- **Commits:**
+  - ff69518 chore(main): release 1.0.0-alpha (#26)
+  - 48ffb16 docs: how apps ask the kit for a missing part or a fix (KIT-REQUESTS.md)
+  - 121313d docs: link all v1 pages, detail facts grid, version-only banner (#27)
+  - 8647090 docs: kit 1.x adoption report template and order
+  - 35b914f docs: todo-v2 kit adoption pre-report
+  - 8910ea1 docs: kit adoption reports for the 6 extensions and tools
+  - d8282e0 docs: kit adoption reports for hotdrop, todo, tricky-snatchers
+  - 506c82a feat: kit-adoption.py, a read-only adoption report for one app (#28)
+
 ## 2026-12-11 · Continued: kit v1 build to 1.0.0-alpha release  _(session 2f96697f, claude-opus-5-5)_
 - **Asked:** User pressed for status and wanted the v1 kit finished, shipped, and shown to them for review.
 - **Decided:** Screenshot comparison becomes a report, not a merge/release gate (user agreed: "projects waste time on checks"). Release goes out as 1.0.0-alpha, not 1.0.0, until user reviews (user: "1.0.0.a", read as alpha).
@@ -248,3 +277,9 @@ What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, la
 - What: scanner respects .gitignore (`git ls-files -co --exclude-standard`), skips devtools/console/scripts dirs and test.js; style={}/style:prop are info (CSSOM), inline double count removed; new findings: copied dialog/sheet heads, tabs without panels, text-only loading, destructive handler without confirm, global element selectors, React label without htmlFor, page without h1, Tailwind count (info), themes set from script, Compose Material3 with a Bv twin; setAttribute/camelCase aria and ratchet-in-check-local count as wired. Every repo scans in under 0.6 s.
 - Decided: site baseline raised for real new findings (4 own CSS 39->41 global ul/ol in components/doc.css; 5 theme 12->13 theme.js setProperty; 10 a11y 5->10: 2 pages without h1, 3 tab demos without panels) and lowered for 6 conventions 108->86 (style bindings and double counts gone).
 - Open: heuristics, not proofs (destructive handler and label checks are file-level); the demo's tab examples have no tabpanel markup.
+
+## 2026-12-12 · Kit 1.x adoption: reports, guardrails, first kit fixes  _(session 2f96697f, handoff)_
+- Done: 17 adoption reports + ranked GAPS.md in docs/adoption/ (half secret; apps get tasks only); KIT-REQUESTS.md (how apps ask the kit); kit-adoption.py scanner + ratchet on site/ (#28, #31); copy behaviour + bv-code fix (#30); kit template v0.5.0 (responsive gate for worker kinds).
+- Decided (user): kit first, then apps; burn-and-rebuild is the migration default; rules become failing checks; todo-v2 is the pilot (compare its real run with its pre-report, then adjust the others).
+- In flight: PR #32 Compose gaps (Theme.Bv XML, BvSeg/TextField/Progress/Google, widget fill), ktlint fixed, CI unconfirmed: merge when green. Web parts chunk A (G3 version slot, G5 bvConfirm, G6 dense rows, G7 popup template, G9 swatch, G12 toast action, G14 identity dot): draft PR, see its body for done/left.
+- Next: finish chunk A → merge #32 → pre-release 1.0.0-alpha.2 → todo-v2 tasks from docs/adoption/todo-v2.md. Then chunk B (G8, G10, G11, G13, G15), #503 demo-site cleanup, #504 ratchet in kit template, #509 ktlint in check-quick.
