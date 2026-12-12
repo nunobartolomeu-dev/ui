@@ -8,11 +8,11 @@ cd "$(dirname "$0")/.."
 . scripts/gate-lock.sh
 mkdir -p tests/visual  # created by us, not by Docker (it would be root-owned)
 MODE="${1:-all}"; PORT="${PORT:-8795}"
-ENTRY=gate.mjs; case "$MODE" in behaviour|examples|shots) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
+ENTRY=gate.mjs; case "$MODE" in behaviour|confirm|examples|shots) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
 OUT="${OUT:-$HOME/.cache/review/ui-gate}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 [ -d node_modules/@axe-core ] || { echo "node_modules missing: run scripts/node.sh npm ci"; exit 1; }
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$PWD/tests/visual:/w/tests/visual" -v "$OUT:/out" -e HOME=/tmp \
-  -e BASE="http://localhost:$PORT/" -e MODE="$MODE" -e ENTRY="$ENTRY" -e REACT_URL="http://localhost:$((PORT + 1))/" -e SVELTE_URL="http://localhost:$((PORT + 2))/" -e BROWSERS="${BROWSERS:-}" -e UPDATE="${UPDATE:-}" mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
+  -e BASE="http://localhost:$PORT/" -e MODE="$MODE" -e ENTRY="$ENTRY" -e REACT_URL="http://localhost:$((PORT + 1))/" -e SVELTE_URL="http://localhost:$((PORT + 2))/" -e REPS="${REPS:-1}" -e BROWSERS="${BROWSERS:-}" -e UPDATE="${UPDATE:-}" mcr.microsoft.com/playwright:v1.64.1-noble sh -c '
   (python3 -m http.server '"$PORT"' --directory /w/site >/dev/null 2>&1 &)
   (python3 -m http.server '"$((PORT + 1))"' --directory /w/examples/react/dist >/dev/null 2>&1 &)  # built by scripts/examples.sh
   (python3 -m http.server '"$((PORT + 2))"' --directory /w/examples/sveltekit/build >/dev/null 2>&1 &)
