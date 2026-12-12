@@ -41,23 +41,23 @@ import com.bonavulpes.ui.BvLoadingState
 import com.bonavulpes.ui.BvNoAccessState
 import com.bonavulpes.ui.BvPageHead
 import com.bonavulpes.ui.BvPodium
-import com.bonavulpes.ui.BvProgress
-import com.bonavulpes.ui.BvSeg
-import com.bonavulpes.ui.BvSegOption
-import com.bonavulpes.ui.BvSpinner
-import com.bonavulpes.ui.BvTextField
 import com.bonavulpes.ui.BvPodiumEntry
+import com.bonavulpes.ui.BvProgress
 import com.bonavulpes.ui.BvRankRow
 import com.bonavulpes.ui.BvReadOnlyNote
+import com.bonavulpes.ui.BvSeg
+import com.bonavulpes.ui.BvSegOption
 import com.bonavulpes.ui.BvSettingRow
 import com.bonavulpes.ui.BvSettingsGroup
 import com.bonavulpes.ui.BvSheetContent
 import com.bonavulpes.ui.BvSlider
+import com.bonavulpes.ui.BvSpinner
 import com.bonavulpes.ui.BvStat
 import com.bonavulpes.ui.BvStepper
 import com.bonavulpes.ui.BvSwitch
 import com.bonavulpes.ui.BvTag
 import com.bonavulpes.ui.BvTagKind
+import com.bonavulpes.ui.BvTextField
 import com.bonavulpes.ui.BvTheme
 import com.bonavulpes.ui.BvTrend
 import org.jetbrains.skia.EncodedImageFormat
@@ -179,7 +179,12 @@ private fun FormParts(
           BvSeg(listOf(BvSegOption("Clues"), BvSegOption("Animals"), BvSegOption("Rules")), tab, { tab = it })
           Text("Segmented (single choice, second line, one disabled)", style = MaterialTheme.typography.titleMedium)
           BvSeg(
-            listOf(BvSegOption("Easy", "12/100"), BvSegOption("Medium", "0/100"), BvSegOption("Hard", "0/100"), BvSegOption("Expert", "0/100", enabled = false)),
+            listOf(
+              BvSegOption("Easy", "12/100"),
+              BvSegOption("Medium", "0/100"),
+              BvSegOption("Hard", "0/100"),
+              BvSegOption("Expert", "0/100", enabled = false),
+            ),
             level,
             { level = it },
             radio = true,

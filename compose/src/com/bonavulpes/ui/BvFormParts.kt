@@ -132,7 +132,12 @@ private fun BvSegItem(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
-    Text(o.label, color = fg, style = TextStyle(fontFamily = Bv.fonts.display, fontWeight = FontWeight.Bold, fontSize = 14.sp), maxLines = 1)
+    Text(
+      o.label,
+      color = fg,
+      style = TextStyle(fontFamily = Bv.fonts.display, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+      maxLines = 1,
+    )
     if (o.sub != null) Text(o.sub, color = fg, style = TextStyle(fontSize = 11.sp), maxLines = 1)
   }
 }
@@ -344,4 +349,9 @@ private fun blend(
   top: Color,
   amount: Float,
   base: Color,
-): Color = Color(base.red + (top.red - base.red) * amount, base.green + (top.green - base.green) * amount, base.blue + (top.blue - base.blue) * amount)
+): Color =
+  Color(
+    base.red + (top.red - base.red) * amount,
+    base.green + (top.green - base.green) * amount,
+    base.blue + (top.blue - base.blue) * amount,
+  )
