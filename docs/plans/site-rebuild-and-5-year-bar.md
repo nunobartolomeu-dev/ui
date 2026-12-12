@@ -19,7 +19,7 @@ updates and additions… not even the demo got destroyed and rebuilt but it shou
 2. **Platform only.** Plain CSS + one small JS file, no framework, no build step for apps, no third-party requests.
    Works without JS for everything static; JS only enhances.
 3. **Browsers, stated and tested.** Support policy in the README (last 2 years of Chromium, Firefox, Safari/WebKit);
-   the behaviour + a11y gates run in all three in CI.
+   the states, behaviour, keyboard and a11y gates run in all three in CI (already true before this plan; PR #40 made the behaviour gate one step per engine).
 4. **Every component complete:** light + dark, forced colours, reduced motion, keyboard, screen-reader names, phone and
    desktop, all interactive states. The reference page shows each of these (not prose claims).
 5. **The docs are built from the kit and cannot drift.** Every site page is generated from data by one script and
@@ -58,7 +58,7 @@ updates and additions… not even the demo got destroyed and rebuilt but it shou
 4. Foundations, Patterns, Templates, Guides pages as data through the generator; burn the old pages. Done when no
    hand-written page HTML is left, `doc.css` is tokens only, every behaviour-list item passes.
 5. Short home page. Done when it is under ~3 screens on desktop.
-6. WebKit in the behaviour + a11y gates in CI (bar 3).
+6. ~~WebKit in the gates~~: already the case (checked 2026-12-12, PR #40).
 7. Per-component completeness matrix on each reference page (bar 4), generated: each state shown live.
 
 ## Way of working (user, 2026-12-12: spend upfront, not in execution)
