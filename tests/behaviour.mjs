@@ -572,16 +572,18 @@ async function navGroups() {
   const { ctx, page } = await newPage("components/button.html", { width: 1440, height: 900 });
   const info = () => page.evaluate(() => {
     const nav = document.querySelector(".bv-app__nav");
+    // the label that shows at this width: an item may carry a full and a short label, only one is displayed (the other is display:none)
+    const lab = (e) => { const sp = [...e.querySelectorAll(":scope > span")].filter((x) => getComputedStyle(x).display !== "none"); return (sp.length ? sp.map((x) => x.textContent) : [e.textContent]).join("").trim(); };
     const vis = (e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none" && r.width > 0; };
     return {
-      bar: [...nav.querySelectorAll(":scope > .bv-app__nav-item")].map((e) => e.textContent.trim()),
-      all: [...nav.querySelectorAll(".bv-app__nav-item")].map((e) => e.textContent.trim()),
+      bar: [...nav.querySelectorAll(":scope > .bv-app__nav-item")].map(lab),
+      all: [...nav.querySelectorAll(".bv-app__nav-item")].map(lab),
       inGroups: [...nav.querySelectorAll(".bv-app__nav-group .bv-app__nav-item")].length,
       headings: [...nav.querySelectorAll(".bv-app__nav-heading")].filter(vis).map((e) => e.textContent.trim()),
       groups: [...nav.querySelectorAll(".bv-app__nav-group")].filter(vis).length,
       tabs: nav.querySelectorAll("[data-bv-tab]").length,
       named: [...nav.querySelectorAll(".bv-app__nav-group")].every((g) => g.getAttribute("role") === "group" && document.getElementById(g.getAttribute("aria-labelledby"))),
-      order: [...nav.querySelectorAll("a, button")].filter(vis).map((e) => e.textContent.trim()),
+      order: [...nav.querySelectorAll("a, button")].filter(vis).map(lab),
     };
   });
   let r = await info();
