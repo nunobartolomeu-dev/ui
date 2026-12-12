@@ -18,6 +18,7 @@ a.bv-card:active, .bv-card--interactive:active { transform: translate(var(--bv-p
 .bv-card--green { --_c: var(--bv-success); --_tint: var(--bv-success-soft); }
 .bv-card--blue { --_c: var(--bv-info); --_tint: var(--bv-info-soft); }
 .bv-card--yellow { --_c: var(--bv-warning); --_tint: var(--bv-warning-soft); }
+.bv-card--flush { padding: 0; display: block; overflow: clip; background: var(--bv-bg); } /* unpadded bordered container: a screen or template shown inside a card */
 .bv-card__title { font-family: var(--bv-font-display); font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
 .bv-card__media { margin: calc(var(--bv-space-4) * -1) calc(var(--bv-space-4) * -1) 0; aspect-ratio: 16 / 9; object-fit: cover; inline-size: calc(100% + var(--bv-space-4) * 2); max-inline-size: none; border-radius: calc(var(--bv-radius-lg) - calc(2 * var(--bv-u))) calc(var(--bv-radius-lg) - calc(2 * var(--bv-u))) 0 0; border-block-end: var(--bv-border-soft); }
 /* the wide card queries its parent, so the parent becomes a container (the card cannot query itself) */

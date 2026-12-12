@@ -1,6 +1,6 @@
 // The site's navigation and pages as data. scripts/gen-site.mjs wraps every page in the kit app shell from it.
-// Item: name (nav label; also the page title unless `title` is set: phone tab-bar labels must stay short), href (relative to site/), page (fragment docs/pages/<page>.html), sub (the one-line page-head sub),
-// scripts (page JS files in site/, loaded at the end of the body), tab: icon (a phone bottom-bar tab, data-bv-tab, shows its icon).
+// Item: name (nav label; also the page title unless `title` is set: phone tab-bar labels must stay short), href (relative to site/), page (fragment docs/pages/<page>.html) or md (a docs/*.md file turned into the body at build time, scripts/md.mjs), sub (the one-line page-head sub),
+// scripts (page JS files in site/, loaded at the end of the body), short (the label on the phone tab bar, when the name is too long), tab: icon (a phone bottom-bar tab, data-bv-tab, shows its icon).
 // Fragments hold the body markup only (kit parts). `<div data-demo>` = a live example: the generator turns it into a bv-card plus
 // its code (taken from the markup itself, so the snippet cannot drift) in a bv-disclosure with a copy button; `data-demo="bleed"` = the card without padding (a template shown as a screen).
 import components from "./components.mjs";
@@ -14,9 +14,9 @@ export const groups = [
   { name: "Foundations", items: [
     { name: "Tokens", href: "tokens.html", page: "tokens", sub: "Every colour, size and style is a --bv-* custom property.", scripts: ["tokens.js"] },
     { name: "Theming", href: "theming.html", page: "theming", sub: "An app changes tokens on :root and nothing else.", scripts: ["theming.js"] },
-    { name: "Theme", title: "Theme builder", href: "theme.html", tab: "brush", page: "theme", sub: "Pick colours, fonts and radius; copy the :root block into your app.", scripts: ["theme.js"] },
+    { name: "Theme builder", short: "Theme", href: "theme.html", tab: "brush", page: "theme", sub: "Pick colours, fonts and radius; copy the :root block into your app.", scripts: ["theme.js"] },
   ] },
-  { name: "Components", items: [{ name: "Components", href: "components/index.html", tab: "cube" }, ...components.map((c) => ({ name: c.name, href: `components/${c.id}.html` }))] },
+  { name: "Components", items: [{ name: "All components", short: "Parts", title: "Components", href: "components/index.html", tab: "cube" }, ...components.map((c) => ({ name: c.name, href: `components/${c.id}.html` }))] },
   { name: "Patterns", items: [
     { name: "Layouts", href: "layouts.html", page: "layouts", sub: "One markup, two screens: phone and desktop from the same page.", scripts: ["layouts.js"] },
     { name: "Forms", href: "forms.html", page: "forms", sub: "Fields, validation and the choices that go with them." },
@@ -29,9 +29,9 @@ export const groups = [
     { name: "Page templates", href: "page-templates.html", page: "page-templates", sub: "Full app pages to copy: dashboard, table, board, form, detail, states, shell." },
   ] },
   { name: "Guides", items: [
-    { name: "Versioning", href: "versioning.html", page: "versioning", sub: "What a version number promises, and how deprecations work." },
-    { name: "Requests", href: "requests.html", page: "requests", sub: "How an app asks the kit for something it does not have." },
-    { name: "Upgrade", href: "upgrade.html", page: "upgrade", sub: "Moving an app from 0.x to 1.0." },
+    { name: "Versioning", href: "versioning.html", md: "VERSIONING.md", sub: "What a version number promises, and how deprecations work." },
+    { name: "Requests", href: "requests.html", md: "KIT-REQUESTS.md", sub: "How an app asks the kit for something it does not have." },
+    { name: "Upgrade", href: "upgrade.html", md: "MIGRATION.md", sub: "Moving an app from 0.x to 1.0." },
   ] },
 ];
 

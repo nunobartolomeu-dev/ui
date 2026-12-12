@@ -1,7 +1,7 @@
 <section class="bv-stack" id="auth">
   <h2 class="bv-section-title">Sign in, register, reset</h2>
   <p>The page is <code>&lt;main class="bv-auth"&gt;</code> (centred on the screen) around one <code>bv-card bv-auth__card</code>. Provider button first (<code>bv-provider</code>, Google's branding rules), an "or" <code>bv-divider</code>, then the email form with <code>bv-error-text</code> lines.</p>
-  <div class="bv-grid doc-gmin-22">
+  <div class="bv-grid" data-min="22rem">
     <div data-demo="bleed">
     <main class="bv-auth doc-fit">
       <div class="bv-card bv-auth__card">
@@ -58,7 +58,7 @@
 <section class="bv-stack" id="form">
   <h2 class="bv-section-title">Form with validation</h2>
   <p>Add <code>data-bv-validate</code> and <code>novalidate</code> to a <code>&lt;form&gt;</code>: the browser's own constraint validation (<code>required</code>, <code>type</code>, <code>pattern</code>, <code>min</code>...) shows an error under each field once you leave it, then live while you fix it. On submit with problems an error summary appears on top and takes focus; its links jump to the fields. Add <code>data-bv-continue</code> for a "Continue with N problems?" button.</p>
-  <div class="bv-grid doc-gmin-22">
+  <div class="bv-grid" data-min="22rem">
     <div data-demo="bleed">
     <main class="bv-auth doc-fit">
       <div class="bv-card bv-auth__card">
@@ -140,7 +140,7 @@
 <section class="bv-stack" id="status">
   <h2 class="bv-section-title">Error, 404, offline, loading</h2>
   <p><code>bv-status-page</code> centres one <code>bv-empty</code> on the screen (<code>min-block-size: 100dvh</code> in a real app). Loading swaps the text for <code>bv-skeleton</code> lines.</p>
-  <div class="bv-grid doc-gmin-22">
+  <div class="bv-grid" data-min="22rem">
     <div data-demo="bleed">
     <main class="bv-status-page doc-fit doc-h-22"><div class="bv-empty">
       <span class="bv-status-page__code">404</span>
@@ -211,7 +211,7 @@
 <section class="bv-stack" id="master-detail">
   <h2 class="bv-section-title">List and detail</h2>
   <p>On wide screens <code>bv-split bv-split--aside</code> shows the <code>bv-list</code> (current row has <code>aria-current</code>) beside <code>bv-detail</code>. On phones the app shows only the list; opening a row shows the detail as its own screen with a back button (both phone screens below).</p>
-  <div class="bv-grid doc-gmin-22">
+  <div class="bv-grid" data-min="22rem">
     <div data-demo="bleed" class="doc-span-all doc-frame-settings doc-maxw-none">
       <div class="bv-split bv-split--aside">
         <ul class="bv-list">
@@ -240,7 +240,7 @@
 <section class="bv-stack" id="onboarding">
   <h2 class="bv-section-title">Onboarding</h2>
   <p><code>bv-onboard</code>: illustration slot (<code>bv-onboard__art</code>), title, text, step <code>bv-dots</code> (current step has <code>aria-current</code>), a primary button and a ghost Skip.</p>
-  <div class="bv-grid doc-gmin-22">
+  <div class="bv-grid" data-min="22rem">
     <div data-demo="bleed">
     <main class="bv-onboard doc-fit doc-h-34">
       <div class="bv-onboard__main">

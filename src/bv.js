@@ -245,6 +245,13 @@ const placeTabs = () => {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", placeTabs); else placeTabs();
 tabsMQ.addEventListener("change", placeTabs);
 
+// data-min="12rem" on bv-grid / bv-switcher / bv-split--aside: the smallest column size (the part's --bv-grid-min / --bv-switch-at / --bv-aside), no style= needed.
+const minVar = (el) => (el.classList.contains("bv-grid") ? "--bv-grid-min" : el.classList.contains("bv-switcher") ? "--bv-switch-at" : "--bv-aside");
+const applyMin = (/** @type {HTMLElement} */ el) => { const v = el.dataset.min; if (v) el.style.setProperty(minVar(el), v); else el.style.removeProperty(minVar(el)); };
+const allMin = () => { for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-min]"))) applyMin(el); };
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allMin); else allMin();
+new MutationObserver((ms) => { for (const m of ms) if (m.target instanceof HTMLElement) applyMin(m.target); }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-min"] });
+
 // App shell sidebar -> icon rail (desktop): <button class="bv-app__collapse" data-bv-nav-toggle aria-label="Collapse menu"> flips
 // html[data-bv-nav="rail"] (remembered in localStorage "bv-nav"; set before first paint, so no flash).
 const NAV = "bv-nav";

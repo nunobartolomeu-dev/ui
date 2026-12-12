@@ -74,7 +74,7 @@
   .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .05rem; font-size: .68rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
   .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   .bv-app__nav > .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } .bv-app__brand > span { display: none; }
-  .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
+  .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(.bv-avatar, [data-bv-slot="avatar"]) { display: none; } .bv-app__nav-footer:not(:has(> .bv-avatar, > [data-bv-slot="avatar"])) { display: none; } /* the rail keeps only the avatar: text would wrap */
   .bv-app__nav-heading { display: none; }
   /* rail with data-bv-tab: only icon items are shown, a divider separates groups that have one, More opens all groups as a flyout */
   .bv-app__nav:not([data-open]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: 0; }
@@ -104,7 +104,7 @@
   :root[data-bv-nav="rail"] .bv-app__nav-item { flex-direction: column; justify-content: center; gap: .15rem; padding: .4rem .05rem; font-size: .68rem; line-height: 1.1; border-radius: var(--bv-radius); text-align: center; min-block-size: 3.4rem; }
   :root[data-bv-nav="rail"] .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   :root[data-bv-nav="rail"] .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } :root[data-bv-nav="rail"] .bv-app__brand > span { display: none; }
-  :root[data-bv-nav="rail"] .bv-app__nav-footer { justify-content: center; } :root[data-bv-nav="rail"] .bv-app__nav-footer > :not(:first-child) { display: none; }
+  :root[data-bv-nav="rail"] .bv-app__nav-footer { justify-content: center; } :root[data-bv-nav="rail"] .bv-app__nav-footer > :not(.bv-avatar, [data-bv-slot="avatar"]) { display: none; } :root[data-bv-nav="rail"] .bv-app__nav-footer:not(:has(> .bv-avatar, > [data-bv-slot="avatar"])) { display: none; }
   :root[data-bv-nav="rail"] .bv-app__nav-heading { display: none; }
   /* rail with data-bv-tab: only icon items are shown, a divider separates groups that have one, More opens all groups as a flyout */
   :root[data-bv-nav="rail"] .bv-app__nav:not([data-open]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: 0; }
@@ -114,6 +114,7 @@
   :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-block-size: 3.4rem; padding: .4rem .05rem; border: 0; background: transparent; border-radius: var(--bv-radius); font: inherit; font-size: .68rem; font-weight: 700; line-height: 1.1; color: var(--bv-muted); cursor: pointer; }
   :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn:hover { background: var(--bv-hover); color: var(--bv-ink); }
   :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  :root[data-bv-nav="rail"] .bv-app__more-btn { position: relative; } :root[data-bv-nav="rail"] .bv-app__more-btn > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-more { display: flex; flex-direction: column; gap: .25rem; position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: 17rem; max-inline-size: 100vw; z-index: 50; overflow-y: auto; overscroll-behavior: contain; padding: var(--bv-space-3) var(--bv-space-2); background: var(--bv-raised); border-inline-end: var(--bv-border); }
   :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-heading { display: block; }
   :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: var(--bv-space-3); }
@@ -125,6 +126,7 @@
 /* phone: top bar + bottom tab bar + "More" sheet */
 @media (max-width: 767px) {
   .bv-app { display: block; }
+  .bv-page-head__actions { margin-inline-start: 0; } /* wrapped under the title: left-aligned, not pushed to the right */
   .bv-app__body { padding-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); } /* the bar never covers the last item */
   .bv-app__nav {
     position: fixed; inset: auto 0 0 0; block-size: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); flex-direction: row; align-items: stretch; gap: 0; z-index: 40;
@@ -143,6 +145,8 @@
   .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .15rem; inset-inline-end: 22%; margin: 0; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   .bv-app__more-btn { display: flex; align-items: center; color: var(--bv-muted); font-weight: 700; }
   .bv-app__more-btn > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  .bv-app__more-btn { position: relative; }
+  .bv-app__more-btn > .bv-badge { position: absolute; inset-block-start: .15rem; inset-inline-end: 22%; margin: 0; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); } /* an app puts a bv-badge inside: the count of what More hides; it sits on the corner of the icon, off the label */
   .bv-app__more-btn[aria-expanded="true"] { color: var(--bv-ink); box-shadow: inset 0 calc(3 * var(--bv-u)) 0 var(--bv-accent); }
   /* bottom sheet, shown when the nav has [data-open] (bv.js toggles it from the More button) */
   .bv-app__nav-more {
