@@ -7,9 +7,13 @@ Checks (exit 1 with one `file:line: rule: message` per problem):
   colours    no literal colours (hex, rgb(), hsl(), oklch()...) in app CSS or <style> except as the value of a --custom-property
   overrides  no app CSS selector that targets a kit class (.bv-*): tokens or a kit fix instead
   alt        every <img> has alt (alt="" for decoration)
+Ignore list: `.kit-adoption.json` in the app root, {"ignore": ["tests/fixtures/", "installed/", "index-v1.html", "legacy/*.html"]} (path prefixes or globs
+relative to the root; test fixtures, legacy files, installed builds). The same file configures scripts/kit-adoption.py.
 Escape hatch for a deliberate exception: put `bv-conventions-ok` in a comment on the same line.
 """
+import fnmatch
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -32,6 +36,16 @@ def blank_comments(css):
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     problems, vendored_dirs, vendored = [], [], set()
+    cfg = {}
+    if (root / ".kit-adoption.json").exists():
+        try:
+            cfg = json.loads((root / ".kit-adoption.json").read_text())
+        except ValueError:
+            problems.append(".kit-adoption.json:1: config: not valid JSON, ignore list not applied")
+
+    def ignored(rel):
+        return any(rel == g.rstrip("/") or rel.startswith(g.rstrip("/") + "/") or fnmatch.fnmatch(rel, g) for g in cfg.get("ignore", []))
+
     for rec in sorted(root.rglob("bv.version")):
         if SKIP_DIR.search(str(rec.parent.relative_to(root)) + "/"):
             continue
@@ -47,7 +61,7 @@ def main():
                 problems.append(f"{f.relative_to(root)}:1: vendored: edited after vendoring ({lines[0]}); re-run ui/scripts/vendor.sh, never edit the copy")
     for p in sorted(root.rglob("*")):
         rel = str(p.relative_to(root))
-        if not p.is_file() or SKIP_DIR.search(rel) or p in vendored or p.suffix not in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT:
+        if not p.is_file() or SKIP_DIR.search(rel) or ignored(rel) or p in vendored or p.suffix not in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT:
             continue
         if any(d in p.parents for d in vendored_dirs) and p.name.startswith(("bv", "format", "charts")):
             continue
