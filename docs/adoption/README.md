@@ -39,4 +39,4 @@ A screen with hand-built parts or many findings is **burned**: its markup, own C
 it is rebuilt from the closest kit template, so the old mistakes can't be copied. Kept: data loading, API calls,
 strings, routes, tests (git keeps the rest). Before burning, write the screen's behaviour list (every control, state,
 edge case) and click-test it; the rebuild must pass it. One screen per task; small apps may burn whole. Nearly clean
-screens are patched instead. To be measured on the todo-v2 pilot (Add dialog burned) before it is the default.
+screens are patched instead. The default (user, 2026-12-12: "breaking everything and rebuilding properly will be the way"); the todo-v2 pilot measures the time it takes.
