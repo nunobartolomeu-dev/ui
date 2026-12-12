@@ -32,6 +32,7 @@
   background-clip: content-box; border-radius: var(--bv-radius-sm);
 }
 @media (prefers-reduced-motion: no-preference) { [data-bv-state="loading"] :is(:not(:has(*)), svg, img, video, canvas):not(svg *, .bv-state, .bv-state *) { animation: bv-shimmer 1.4s linear infinite; } }
+[data-bv-state="loading"] *:not(.bv-state, .bv-state *, svg *) { color: transparent; text-shadow: none; } /* text beside child elements (a title next to a badge) hides too, not only leaf text */
 [data-bv-state="loading"] :is(img, video, canvas) { object-fit: none; object-position: 100vmax 0; }
 @media (forced-colors: active) { [data-bv-state="loading"] :is(:not(:has(*)), svg, img, video, canvas):not(svg *, .bv-state, .bv-state *) { background: GrayText; forced-color-adjust: none; } }
 
