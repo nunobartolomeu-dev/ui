@@ -574,7 +574,8 @@ if (want("forced")) {
     const el = document.querySelector(s);
     if (!el) return null;
     const c = getComputedStyle(el);
-    let bg = c.backgroundColor, p = el;
+    let bg = c.backgroundColor;
+    let p = el;
     while ((bg === "rgba(0, 0, 0, 0)" || bg === "transparent") && p.parentElement) { p = p.parentElement; bg = getComputedStyle(p).backgroundColor; }
     const edge = (side) => c[`border${side}Width`] !== "0px" && c[`border${side}Style`] !== "none" && c[`border${side}Color`] !== "rgba(0, 0, 0, 0)";
     return { box: ["Top", "Right", "Bottom", "Left"].some(edge) || (c.outlineStyle !== "none" && c.outlineWidth !== "0px") || c.boxShadow !== "none", fg: c.color, bg, own: c.backgroundColor, border: c.borderTopColor, deco: c.textDecorationLine, text: el.textContent.trim() };
