@@ -76,8 +76,20 @@
   .bv-app__nav > .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } .bv-app__brand > span { display: none; }
   .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
   .bv-app__nav-heading { display: none; }
-  .bv-app__nav-group + .bv-app__nav-group { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
-  .bv-app__nav:has(.bv-app__nav-item > svg) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: .05rem; }
+  /* rail with data-bv-tab: only icon items are shown, a divider separates groups that have one, More opens all groups as a flyout */
+  .bv-app__nav:not([data-open]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: 0; }
+  .bv-app__nav:not([data-open]):has([data-bv-tab]) .bv-app__nav-item:not(:has(> svg)) { display: none; }
+  .bv-app__nav:not([data-open]):has([data-bv-tab]) .bv-app__nav-group:not(:has(.bv-app__nav-item > svg)) { display: none; }
+  .bv-app__nav:not([data-open]) .bv-app__nav-group:has(.bv-app__nav-item > svg) ~ .bv-app__nav-group:has(.bv-app__nav-item > svg) { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
+  .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-block-size: 3.4rem; padding: .4rem .05rem; border: 0; background: transparent; border-radius: var(--bv-radius); font: inherit; font-size: .68rem; font-weight: 700; line-height: 1.1; color: var(--bv-muted); cursor: pointer; }
+  .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn:hover { background: var(--bv-hover); color: var(--bv-ink); }
+  .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-more { display: flex; flex-direction: column; gap: .25rem; position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: 17rem; max-inline-size: 100vw; z-index: 50; overflow-y: auto; overscroll-behavior: contain; padding: var(--bv-space-3) var(--bv-space-2); background: var(--bv-raised); border-inline-end: var(--bv-border); }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-heading { display: block; }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: var(--bv-space-3); }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item { flex-direction: row; justify-content: flex-start; gap: .75rem; padding: .4rem .85rem; font-size: var(--bv-text); line-height: 1.5; border-radius: var(--bv-radius-pill); text-align: start; min-block-size: var(--bv-control); }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: calc(.85rem + 1.4rem + .75rem); }
+  .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item > .bv-badge { position: static; margin-inline-start: auto; }
 }
 /* desktop: the same rail when the user collapsed the sidebar (button[data-bv-nav-toggle], bv.js) */
 @media (min-width: 1024px) {
@@ -94,8 +106,20 @@
   :root[data-bv-nav="rail"] .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } :root[data-bv-nav="rail"] .bv-app__brand > span { display: none; }
   :root[data-bv-nav="rail"] .bv-app__nav-footer { justify-content: center; } :root[data-bv-nav="rail"] .bv-app__nav-footer > :not(:first-child) { display: none; }
   :root[data-bv-nav="rail"] .bv-app__nav-heading { display: none; }
-  :root[data-bv-nav="rail"] .bv-app__nav-group + .bv-app__nav-group { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
-  :root[data-bv-nav="rail"] .bv-app__nav:has(.bv-app__nav-item > svg) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: .05rem; }
+  /* rail with data-bv-tab: only icon items are shown, a divider separates groups that have one, More opens all groups as a flyout */
+  :root[data-bv-nav="rail"] .bv-app__nav:not([data-open]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: 0; }
+  :root[data-bv-nav="rail"] .bv-app__nav:not([data-open]):has([data-bv-tab]) .bv-app__nav-item:not(:has(> svg)) { display: none; }
+  :root[data-bv-nav="rail"] .bv-app__nav:not([data-open]):has([data-bv-tab]) .bv-app__nav-group:not(:has(.bv-app__nav-item > svg)) { display: none; }
+  :root[data-bv-nav="rail"] .bv-app__nav:not([data-open]) .bv-app__nav-group:has(.bv-app__nav-item > svg) ~ .bv-app__nav-group:has(.bv-app__nav-item > svg) { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
+  :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-block-size: 3.4rem; padding: .4rem .05rem; border: 0; background: transparent; border-radius: var(--bv-radius); font: inherit; font-size: .68rem; font-weight: 700; line-height: 1.1; color: var(--bv-muted); cursor: pointer; }
+  :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn:hover { background: var(--bv-hover); color: var(--bv-ink); }
+  :root[data-bv-nav="rail"] .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-more { display: flex; flex-direction: column; gap: .25rem; position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: 17rem; max-inline-size: 100vw; z-index: 50; overflow-y: auto; overscroll-behavior: contain; padding: var(--bv-space-3) var(--bv-space-2); background: var(--bv-raised); border-inline-end: var(--bv-border); }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-heading { display: block; }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-group ~ .bv-app__nav-group { margin-block-start: var(--bv-space-3); }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item { flex-direction: row; justify-content: flex-start; gap: .75rem; padding: .4rem .85rem; font-size: var(--bv-text); line-height: 1.5; border-radius: var(--bv-radius-pill); text-align: start; min-block-size: var(--bv-control); }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: calc(.85rem + 1.4rem + .75rem); }
+  :root[data-bv-nav="rail"] .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item > .bv-badge { position: static; margin-inline-start: auto; }
 }
 
 /* phone: top bar + bottom tab bar + "More" sheet */
