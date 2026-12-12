@@ -4,148 +4,221 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Layouts, Bona Vulpes UI</title>
-  <meta name="description" content="The Bona Vulpes UI app shell and responsive layer: one markup, sidebar on desktop, tab bar on phones.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=f02387d7"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=ca6f0e6e">
+  <script src="v1/bv.js"></script>
+  <script src="v1/bv-data.js"></script>
+  <link rel="stylesheet" href="v1/bv.css">
   <link rel="stylesheet" href="doc.css">
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 18h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6M12 7.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L2 20h20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 17.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-ital" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M15 4L9 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
 </svg>
-<div class="doc-sticky">
-  <header class="bv-header">
-    <a class="bv-header__logo" href="./"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links" aria-label="Sections"><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a><a href="#preview">Preview</a><a href="#primitives">Primitives</a><a href="#reflow">Reflow</a><a href="#free">For free</a></nav>
-    <span class="bv-header__spacer"></span>
-    <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
-      <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
-    </button>
-  </header>
-</div>
-
-<main class="bv-container doc-main">
-  <section class="doc-hero">
-    <h1>One markup, <em>two</em> screens</h1>
-    <p>Build the page once with <code>.bv-app</code> and the layout primitives. Desktop gets a sidebar, tablets an icon rail, phones a bottom tab bar with a "More" sheet. Breakpoints: phone &lt; 768, tablet 768-1023, desktop &ge; 1024.</p>
-  </section>
-
-  <section class="doc-section" id="preview">
-    <h2>Phone and desktop, side by side</h2>
-    <p>Both frames load the same page, <a href="shell.html">shell.html</a>, at real sizes (390x844 and 1280x800). Resize this window or use the theme toggle: the frames follow it.</p>
-    <div class="pv-bar">
-      <div class="bv-group" data-bv-single role="group" aria-label="Preview">
-        <button class="bv-btn" aria-pressed="true" data-show="both">Both</button><button class="bv-btn" aria-pressed="false" data-show="phone">Phone</button><button class="bv-btn" aria-pressed="false" data-show="desktop">Desktop</button>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
+    <div class="bv-app__nav-more">
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g0">
+        <div class="bv-app__nav-heading" id="nav-g0">Start</div>
+        <a class="bv-app__nav-item" href="index.html" data-bv-tab><svg><use href="#i-home"/></svg><span>Home</span></a>
+        <a class="bv-app__nav-item" href="install.html"><span>Install</span></a>
+        <a class="bv-app__nav-item" href="adopt.html"><span>Adopt an app</span></a>
       </div>
-      <a class="bv-btn bv-btn--sm" href="shell.html" target="_blank" rel="noopener">Open full page</a>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g1">
+        <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
+        <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
+        <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
+        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
+        <div class="bv-app__nav-heading" id="nav-g2">Components</div>
+        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span>Components</span></a>
+        <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
+        <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
+        <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
+        <a class="bv-app__nav-item" href="components/alert.html"><span>Alert, banner and toast</span></a>
+        <a class="bv-app__nav-item" href="components/form.html"><span>Form field</span></a>
+        <a class="bv-app__nav-item" href="components/combo.html"><span>Combobox</span></a>
+        <a class="bv-app__nav-item" href="components/seg.html"><span>Segmented control, group and tabs</span></a>
+        <a class="bv-app__nav-item" href="components/dialog.html"><span>Dialog and sheet</span></a>
+        <a class="bv-app__nav-item" href="components/menu.html"><span>Menu and popup</span></a>
+        <a class="bv-app__nav-item" href="components/disclosure.html"><span>Disclosure and carousel</span></a>
+        <a class="bv-app__nav-item" href="components/list.html"><span>List, table and data table</span></a>
+        <a class="bv-app__nav-item" href="components/stat.html"><span>Stat card, spark and source</span></a>
+        <a class="bv-app__nav-item" href="components/state.html"><span>Four states</span></a>
+        <a class="bv-app__nav-item" href="components/chart.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="components/avatar.html"><span>Avatar, profile and rank</span></a>
+        <a class="bv-app__nav-item" href="components/swatch.html"><span>Colour swatch and identity dot</span></a>
+        <a class="bv-app__nav-item" href="components/chat.html"><span>Chat</span></a>
+        <a class="bv-app__nav-item" href="components/settings.html"><span>Settings</span></a>
+        <a class="bv-app__nav-item" href="components/shell.html"><span>App shell and page header</span></a>
+        <a class="bv-app__nav-item" href="components/layout.html"><span>Layout helpers</span></a>
+        <a class="bv-app__nav-item" href="components/text.html"><span>Text helpers and prose</span></a>
+        <a class="bv-app__nav-item" href="components/utilities.html"><span>Visibility utilities</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g3">
+        <div class="bv-app__nav-heading" id="nav-g3">Patterns</div>
+        <a class="bv-app__nav-item" href="layouts.html" aria-current="page"><span>Layouts</span></a>
+        <a class="bv-app__nav-item" href="forms.html"><span>Forms</span></a>
+        <a class="bv-app__nav-item" href="data.html"><span>Data</span></a>
+        <a class="bv-app__nav-item" href="charts.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="states.html"><span>States</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g4">
+        <div class="bv-app__nav-heading" id="nav-g4">Templates</div>
+        <a class="bv-app__nav-item" href="templates.html" data-bv-tab><svg><use href="#i-doc"/></svg><span>Templates</span></a>
+        <a class="bv-app__nav-item" href="page-templates.html"><span>Page templates</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g5">
+        <div class="bv-app__nav-heading" id="nav-g5">Guides</div>
+        <a class="bv-app__nav-item" href="versioning.html"><span>Versioning</span></a>
+        <a class="bv-app__nav-item" href="requests.html"><span>Requests</span></a>
+        <a class="bv-app__nav-item" href="upgrade.html"><span>Upgrade</span></a>
+      </div>
     </div>
-    <div class="pv-stage" id="stage" data-show="both">
-      <div class="pv-box pv-desktop"><span>Desktop 1280x800</span><div class="pv-frame" data-w="1280" data-h="800"><iframe src="shell.html" title="Desktop preview" loading="lazy"></iframe></div></div>
-      <div class="pv-box pv-phone"><span>Phone 390x844</span><div class="pv-frame" data-w="390" data-h="844"><iframe src="shell.html" title="Phone preview" loading="lazy"></iframe></div></div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <p class="bv-app__title">Patterns</p>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Layouts</h1><p class="bv-page-head__sub">One markup, two screens: phone and desktop from the same page.</p></div></header>
+<section class="bv-stack" id="preview">
+  <h2 class="bv-section-title">Phone and desktop, side by side</h2>
+  <p>Both frames load the same page, <a href="templates/shell.html">templates/shell.html</a>, at real sizes (390x844 and 1280x800). Resize this window or use the theme toggle: the frames follow it.</p>
+  <div class="pv-bar">
+    <div class="bv-group" data-bv-single role="group" aria-label="Preview">
+      <button class="bv-btn" aria-pressed="true" data-show="both">Both</button><button class="bv-btn" aria-pressed="false" data-show="phone">Phone</button><button class="bv-btn" aria-pressed="false" data-show="desktop">Desktop</button>
     </div>
-  </section>
+    <a class="bv-btn bv-btn--sm" href="templates/shell.html" target="_blank" rel="noopener">Open full page</a>
+  </div>
+  <div class="pv-stage" id="stage" data-show="both">
+    <div class="pv-box pv-desktop"><span>Desktop 1280x800</span><div class="pv-frame" data-w="1280" data-h="800"><iframe src="templates/shell.html" title="Desktop preview" loading="lazy"></iframe></div></div>
+    <div class="pv-box pv-phone"><span>Phone 390x844</span><div class="pv-frame" data-w="390" data-h="844"><iframe src="templates/shell.html" title="Phone preview" loading="lazy"></iframe></div></div>
+  </div>
+</section>
 
-  <section class="doc-section" id="shell">
-    <h2>App shell</h2>
-    <p>Same markup for every size. The page itself scrolls (not <code>.bv-app__main</code>), which keeps browser toolbar collapse, pull-to-refresh, scroll restoration and find-in-page working.</p>
-    <div class="doc-pair"><pre class="doc-code doc-code--full"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"&gt;
+<section class="bv-stack" id="shell">
+  <h2 class="bv-section-title">App shell</h2>
+      <p>Same markup for every size. The page itself scrolls (not <code>.bv-app__main</code>), which keeps browser toolbar collapse, pull-to-refresh, scroll restoration and find-in-page working.</p>
+      <pre><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"&gt;
 
-&lt;div class="bv-app"&gt;
-  &lt;nav class="bv-app__nav" aria-label="Main"&gt;
-    &lt;a class="bv-app__brand" href="/"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;App&lt;/span&gt;&lt;/a&gt;
-    &lt;a class="bv-app__nav-item" href="/" aria-current="page"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;Home&lt;/span&gt;&lt;/a&gt;
-    ... up to 4 items stay in the tab bar ...
-    &lt;div class="bv-app__nav-more"&gt;  &lt;!-- overflow items: sidebar on wide, "More" sheet on phones --&gt;
-      &lt;a class="bv-app__nav-item" href="/settings"&gt;...&lt;/a&gt;
+  &lt;div class="bv-app"&gt;
+    &lt;nav class="bv-app__nav" aria-label="Main"&gt;
+      &lt;a class="bv-app__brand" href="/"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;App&lt;/span&gt;&lt;/a&gt;
+      &lt;a class="bv-app__nav-item" href="/" aria-current="page"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;Home&lt;/span&gt;&lt;/a&gt;
+      ... up to 4 items stay in the tab bar ...
+      &lt;div class="bv-app__nav-more"&gt;  &lt;!-- overflow items: sidebar on wide, "More" sheet on phones --&gt;
+        &lt;a class="bv-app__nav-item" href="/settings"&gt;...&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;button class="bv-app__more-btn" data-bv-more aria-expanded="false"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;More&lt;/span&gt;&lt;/button&gt;
+      &lt;div class="bv-app__nav-footer"&gt;profile chip&lt;/div&gt;  &lt;!-- sidebar only --&gt;
+    &lt;/nav&gt;
+    &lt;div class="bv-app__body"&gt;
+      &lt;header class="bv-app__top"&gt;
+        &lt;button class="bv-btn bv-btn--ghost bv-btn--icon bv-app__back"&gt;...&lt;/button&gt;  &lt;!-- phones only --&gt;
+        &lt;h1 class="bv-app__title"&gt;Home&lt;/h1&gt;&lt;div class="bv-app__actions"&gt;...&lt;/div&gt;
+      &lt;/header&gt;
+      &lt;main class="bv-app__main bv-app__main--contained"&gt;...&lt;/main&gt;
     &lt;/div&gt;
-    &lt;button class="bv-app__more-btn" data-bv-more aria-expanded="false"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;span&gt;More&lt;/span&gt;&lt;/button&gt;
-    &lt;div class="bv-app__nav-footer"&gt;profile chip&lt;/div&gt;  &lt;!-- sidebar only --&gt;
-  &lt;/nav&gt;
-  &lt;div class="bv-app__body"&gt;
-    &lt;header class="bv-app__top"&gt;
-      &lt;button class="bv-btn bv-btn--ghost bv-btn--icon bv-app__back"&gt;...&lt;/button&gt;  &lt;!-- phones only --&gt;
-      &lt;h1 class="bv-app__title"&gt;Home&lt;/h1&gt;&lt;div class="bv-app__actions"&gt;...&lt;/div&gt;
-    &lt;/header&gt;
-    &lt;main class="bv-app__main bv-app__main--contained"&gt;...&lt;/main&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre></div>
-  </section>
+  &lt;/div&gt;</code></pre>
+</section>
 
-  <section class="doc-section" id="primitives">
-    <h2>Layout primitives</h2>
-    <p><code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (<code>--bv-grid-min</code>), <code>bv-switcher</code> (row when the children fit, column otherwise; <code>--bv-switch-at</code>), <code>bv-split--aside</code> (aside + main, wraps under the aside), <code>bv-scroll-x</code>. They look at their own container, so they behave in a narrow panel exactly as on a phone. Drag the resize handle of the demos below.</p>
-    <div>
-      <div class="doc-demo bv-stack doc-resize">
-        <div class="bv-switcher"><div class="bv-surface doc-box">switcher A</div><div class="bv-surface doc-box">switcher B</div><div class="bv-surface doc-box">switcher C</div></div>
-        <div class="bv-grid doc-gmin-7"><div class="bv-surface doc-box">grid</div><div class="bv-surface doc-box">auto</div><div class="bv-surface doc-box">fit</div><div class="bv-surface doc-box">cells</div></div>
-        <div class="bv-split bv-split--aside doc-aside-9"><div class="bv-surface doc-box">aside</div><div class="bv-surface doc-box">main takes the rest and wraps under the aside when narrow</div></div>
-      </div>
-    </div>
-    <p>Visibility: <code>bv-hide-phone</code>, <code>bv-hide-tablet</code>, <code>bv-hide-desktop</code>, <code>bv-only-touch</code>, <code>bv-only-mouse</code>.
-      <span class="bv-badge bv-badge--orange bv-hide-phone">hidden on phones</span><span class="bv-badge bv-badge--orange bv-hide-desktop">hidden on desktop</span><span class="bv-badge bv-badge--orange bv-only-touch">touch screens only</span></p>
-  </section>
+<section class="bv-stack" id="primitives">
+  <h2 class="bv-section-title">Layout primitives</h2>
+  <p><code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (<code>--bv-grid-min</code>), <code>bv-switcher</code> (row when the children fit, column otherwise; <code>--bv-switch-at</code>), <code>bv-split--aside</code> (aside + main, wraps under the aside), <code>bv-scroll-x</code>. They look at their own container, so they behave in a narrow panel exactly as on a phone. Drag the resize handle of the demos below.</p>
+  <div data-live class="bv-card bv-stack doc-resize">
+    <div class="bv-switcher"><div class="bv-card">switcher A</div><div class="bv-card">switcher B</div><div class="bv-card">switcher C</div></div>
+    <div class="bv-grid doc-gmin-7"><div class="bv-card">grid</div><div class="bv-card">auto</div><div class="bv-card">fit</div><div class="bv-card">cells</div></div>
+    <div class="bv-split bv-split--aside doc-aside-9"><div class="bv-card">aside</div><div class="bv-card">main takes the rest and wraps under the aside when narrow</div></div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d36">&lt;div class=&quot;bv-switcher&quot;&gt;&lt;div class=&quot;bv-card&quot;&gt;switcher A&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;switcher B&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;switcher C&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;bv-grid doc-gmin-7&quot;&gt;&lt;div class=&quot;bv-card&quot;&gt;grid&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;auto&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;fit&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;cells&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;bv-split bv-split--aside doc-aside-9&quot;&gt;&lt;div class=&quot;bv-card&quot;&gt;aside&lt;/div&gt;&lt;div class=&quot;bv-card&quot;&gt;main takes the rest and wraps under the aside when narrow&lt;/div&gt;&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d36">Copy</button></div></div></details>
+  <p>Visibility: <code>bv-hide-phone</code>, <code>bv-hide-tablet</code>, <code>bv-hide-desktop</code>, <code>bv-only-touch</code>, <code>bv-only-mouse</code>.
+    <span class="bv-badge bv-badge--orange bv-hide-phone">hidden on phones</span><span class="bv-badge bv-badge--orange bv-hide-desktop">hidden on desktop</span><span class="bv-badge bv-badge--orange bv-only-touch">touch screens only</span></p>
+</section>
 
-  <section class="doc-section" id="reflow">
-    <h2>Component reflow</h2>
-    <h3>Table to cards</h3>
-    <p><code>bv-table--stack</code> inside a <code>bv-table-wrap</code> becomes labelled card rows when the wrapper is narrower than 38rem (<code>data-label</code> on each cell).</p>
-    <div>
-      <div class="doc-demo doc-demo--alt doc-resize">
-        <div class="bv-table-wrap"><table class="bv-table bv-table--stack"><thead><tr><th>Item</th><th>Owner</th><th class="bv-num">Qty</th></tr></thead><tbody>
-          <tr><td data-label="Item">Bolo de laranja</td><td data-label="Owner">Ana</td><td data-label="Qty" class="bv-num">3</td></tr>
-          <tr><td data-label="Item">Arroz de pato</td><td data-label="Owner">Rui</td><td data-label="Qty" class="bv-num">12</td></tr></tbody></table></div>
-      </div>
-    </div>
-    <h3>Tabs and toolbars scroll sideways</h3>
-    <p>Tabs snap and fade at the edge that still has content; <code>bv-toolbar--scroll</code> and <code>bv-group--scroll</code> do the same.</p>
-    <div>
-      <div class="doc-demo bv-stack doc-resize doc-resize--w22">
-        <div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" id="lay-t1" aria-controls="lay-p1" aria-selected="true">Overview</button><button class="bv-tab" role="tab" id="lay-t2" aria-controls="lay-p2" aria-selected="false">Activity</button><button class="bv-tab" role="tab" id="lay-t3" aria-controls="lay-p3" aria-selected="false">Members</button><button class="bv-tab" role="tab" id="lay-t4" aria-controls="lay-p4" aria-selected="false">Billing</button><button class="bv-tab" role="tab" id="lay-t5" aria-controls="lay-p5" aria-selected="false">Settings</button></div><div class="bv-tabpanel" id="lay-p1" role="tabpanel" aria-labelledby="lay-t1">Overview panel.</div><div class="bv-tabpanel" id="lay-p2" role="tabpanel" aria-labelledby="lay-t2" hidden>Activity panel.</div><div class="bv-tabpanel" id="lay-p3" role="tabpanel" aria-labelledby="lay-t3" hidden>Members panel.</div><div class="bv-tabpanel" id="lay-p4" role="tabpanel" aria-labelledby="lay-t4" hidden>Billing panel.</div><div class="bv-tabpanel" id="lay-p5" role="tabpanel" aria-labelledby="lay-t5" hidden>Settings panel.</div>
-        <div class="bv-toolbar bv-toolbar--scroll"><button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Merge</button></div>
-      </div>
-    </div>
-    <h3>Dialog to bottom sheet, full-bleed cards</h3>
-    <p>Below 768px a <code>bv-dialog</code> slides up as a sheet with a grabber and safe-area padding (add <code>bv-dialog--center</code> to opt out). <code>bv-card--bleed</code> goes edge to edge on phones.</p>
-    <div class="bv-cluster"><button class="bv-btn bv-btn--primary" id="dlg-btn" commandfor="dlg" command="show-modal">Open dialog</button></div>
-    <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
-      <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
-      <div class="bv-dialog__body"><p>A centred box on desktop, a bottom sheet on a phone.</p></div>
-      <div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg" command="close">Close</button></div>
-    </dialog>
-  </section>
+<section class="bv-stack" id="reflow">
+  <h2 class="bv-section-title">Component reflow</h2>
+  <h3>Table to cards</h3>
+  <p><code>bv-table--stack</code> inside a <code>bv-table-wrap</code> becomes labelled card rows when the wrapper is narrower than 38rem (<code>data-label</code> on each cell).</p>
+  <div data-live class="bv-card doc-resize">
+    <div class="bv-table-wrap"><table class="bv-table bv-table--stack"><thead><tr><th>Item</th><th>Owner</th><th class="bv-num">Qty</th></tr></thead><tbody>
+      <tr><td data-label="Item">Bolo de laranja</td><td data-label="Owner">Ana</td><td data-label="Qty" class="bv-num">3</td></tr>
+      <tr><td data-label="Item">Arroz de pato</td><td data-label="Owner">Rui</td><td data-label="Qty" class="bv-num">12</td></tr></tbody></table></div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d37">&lt;div class=&quot;bv-table-wrap&quot;&gt;&lt;table class=&quot;bv-table bv-table--stack&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Item&lt;/th&gt;&lt;th&gt;Owner&lt;/th&gt;&lt;th class=&quot;bv-num&quot;&gt;Qty&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+  &lt;tr&gt;&lt;td data-label=&quot;Item&quot;&gt;Bolo de laranja&lt;/td&gt;&lt;td data-label=&quot;Owner&quot;&gt;Ana&lt;/td&gt;&lt;td data-label=&quot;Qty&quot; class=&quot;bv-num&quot;&gt;3&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td data-label=&quot;Item&quot;&gt;Arroz de pato&lt;/td&gt;&lt;td data-label=&quot;Owner&quot;&gt;Rui&lt;/td&gt;&lt;td data-label=&quot;Qty&quot; class=&quot;bv-num&quot;&gt;12&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d37">Copy</button></div></div></details>
+  <h3>Tabs and toolbars scroll sideways</h3>
+  <p>Tabs snap and fade at the edge that still has content; <code>bv-toolbar--scroll</code> and <code>bv-group--scroll</code> do the same.</p>
+  <div data-live class="bv-card bv-stack doc-resize doc-resize--w22">
+    <div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" id="lay-t1" aria-controls="lay-p1" aria-selected="true">Overview</button><button class="bv-tab" role="tab" id="lay-t2" aria-controls="lay-p2" aria-selected="false">Activity</button><button class="bv-tab" role="tab" id="lay-t3" aria-controls="lay-p3" aria-selected="false">Members</button><button class="bv-tab" role="tab" id="lay-t4" aria-controls="lay-p4" aria-selected="false">Billing</button><button class="bv-tab" role="tab" id="lay-t5" aria-controls="lay-p5" aria-selected="false">Settings</button></div><div class="bv-tabpanel" id="lay-p1" role="tabpanel" aria-labelledby="lay-t1">Overview panel.</div><div class="bv-tabpanel" id="lay-p2" role="tabpanel" aria-labelledby="lay-t2" hidden>Activity panel.</div><div class="bv-tabpanel" id="lay-p3" role="tabpanel" aria-labelledby="lay-t3" hidden>Members panel.</div><div class="bv-tabpanel" id="lay-p4" role="tabpanel" aria-labelledby="lay-t4" hidden>Billing panel.</div><div class="bv-tabpanel" id="lay-p5" role="tabpanel" aria-labelledby="lay-t5" hidden>Settings panel.</div>
+    <div class="bv-toolbar bv-toolbar--scroll"><button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Merge</button></div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d38">&lt;div class=&quot;bv-tabs&quot; role=&quot;tablist&quot;&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; id=&quot;lay-t1&quot; aria-controls=&quot;lay-p1&quot; aria-selected=&quot;true&quot;&gt;Overview&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; id=&quot;lay-t2&quot; aria-controls=&quot;lay-p2&quot; aria-selected=&quot;false&quot;&gt;Activity&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; id=&quot;lay-t3&quot; aria-controls=&quot;lay-p3&quot; aria-selected=&quot;false&quot;&gt;Members&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; id=&quot;lay-t4&quot; aria-controls=&quot;lay-p4&quot; aria-selected=&quot;false&quot;&gt;Billing&lt;/button&gt;&lt;button class=&quot;bv-tab&quot; role=&quot;tab&quot; id=&quot;lay-t5&quot; aria-controls=&quot;lay-p5&quot; aria-selected=&quot;false&quot;&gt;Settings&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;lay-p1&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;lay-t1&quot;&gt;Overview panel.&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;lay-p2&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;lay-t2&quot; hidden&gt;Activity panel.&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;lay-p3&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;lay-t3&quot; hidden&gt;Members panel.&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;lay-p4&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;lay-t4&quot; hidden&gt;Billing panel.&lt;/div&gt;&lt;div class=&quot;bv-tabpanel&quot; id=&quot;lay-p5&quot; role=&quot;tabpanel&quot; aria-labelledby=&quot;lay-t5&quot; hidden&gt;Settings panel.&lt;/div&gt;
+&lt;div class=&quot;bv-toolbar bv-toolbar--scroll&quot;&gt;&lt;button class=&quot;bv-btn bv-btn--sm&quot;&gt;Export&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--sm&quot;&gt;Print&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--sm&quot;&gt;Share&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--sm&quot;&gt;Archive&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--sm&quot;&gt;Merge&lt;/button&gt;&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d38">Copy</button></div></div></details>
+  <h3>Dialog to bottom sheet, full-bleed cards</h3>
+  <p>Below 768px a <code>bv-dialog</code> slides up as a sheet with a grabber and safe-area padding (add <code>bv-dialog--center</code> to opt out). <code>bv-card--bleed</code> goes edge to edge on phones.</p>
+  <div class="bv-cluster"><button class="bv-btn bv-btn--primary" id="dlg-btn" commandfor="dlg" command="show-modal">Open dialog</button></div>
+  <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
+    <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+    <div class="bv-dialog__body"><p>A centred box on desktop, a bottom sheet on a phone.</p></div>
+    <div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg" command="close">Close</button></div>
+  </dialog>
+</section>
 
-  <section class="doc-section" id="free">
-    <h2>The small things, fixed for you</h2>
-    <p>These live in the reset/base, so an app gets them without writing any CSS.</p>
-    <ul>
-      <li><b>No iOS zoom on focus:</b> fields are at least 16px on touch screens.</li>
-      <li><b>44px touch targets</b> under <code>(pointer: coarse)</code>: the <code>--bv-control*</code> tokens grow, checkboxes, switches, close buttons and window buttons get an invisible larger hit area.</li>
-      <li><b>No sticky hover:</b> every <code>:hover</code> rule is wrapped in <code>@media (hover: hover)</code> at build time (<code>scripts/hover-gate.mjs</code>).</li>
-      <li><b>No sideways blow-outs:</b> <code>min-width: 0</code> on children of kit layouts, long words and URLs wrap (<code>overflow-wrap: anywhere</code>), media is <code>max-inline-size: 100%</code>, dialog width no longer uses <code>100vw</code>, iOS date inputs are clamped. Nothing hides overflow globally; <code>scripts/responsive-check.sh</code> fails on any overflow.</li>
-      <li><b>Taps feel native:</b> <code>text-size-adjust: 100%</code>, no tap highlight, visible <code>:focus-visible</code>, <code>touch-action: manipulation</code> (no 300ms delay or double-tap zoom).</li>
-      <li><b>Scrolling behaves:</b> <code>overscroll-behavior: contain</code> on sheets, menus, tables and code; <code>scrollbar-gutter: stable</code> on desktop scrollers so content does not jump.</li>
-      <li><b>Safe areas and keyboard:</b> bars use <code>env(safe-area-inset-*)</code>, <code>100dvh</code> everywhere, and the tab bar and sticky action bar get out of the way while a text field is focused (use <code>interactive-widget=resizes-content</code>).</li>
-      <li><b>Fluid, not stepped:</b> headings, gutters and the top bar scale with <code>clamp()</code>; reduced motion zeroes the sheet and nav transitions.</li>
-    </ul>
-  </section>
-</main>
-<footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
+<section class="bv-stack" id="free">
+  <h2 class="bv-section-title">The small things, fixed for you</h2>
+  <p>These live in the reset/base, so an app gets them without writing any CSS.</p>
+  <ul>
+    <li><b>No iOS zoom on focus:</b> fields are at least 16px on touch screens.</li>
+    <li><b>44px touch targets</b> under <code>(pointer: coarse)</code>: the <code>--bv-control*</code> tokens grow, checkboxes, switches, close buttons and window buttons get an invisible larger hit area.</li>
+    <li><b>No sticky hover:</b> every <code>:hover</code> rule is wrapped in <code>@media (hover: hover)</code> at build time (<code>scripts/hover-gate.mjs</code>).</li>
+    <li><b>No sideways blow-outs:</b> <code>min-width: 0</code> on children of kit layouts, long words and URLs wrap (<code>overflow-wrap: anywhere</code>), media is <code>max-inline-size: 100%</code>, dialog width no longer uses <code>100vw</code>, iOS date inputs are clamped. Nothing hides overflow globally; <code>scripts/responsive-check.sh</code> fails on any overflow.</li>
+    <li><b>Taps feel native:</b> <code>text-size-adjust: 100%</code>, no tap highlight, visible <code>:focus-visible</code>, <code>touch-action: manipulation</code> (no 300ms delay or double-tap zoom).</li>
+    <li><b>Scrolling behaves:</b> <code>overscroll-behavior: contain</code> on sheets, menus, tables and code; <code>scrollbar-gutter: stable</code> on desktop scrollers so content does not jump.</li>
+    <li><b>Safe areas and keyboard:</b> bars use <code>env(safe-area-inset-*)</code>, <code>100dvh</code> everywhere, and the tab bar and sticky action bar get out of the way while a text field is focused (use <code>interactive-widget=resizes-content</code>).</li>
+    <li><b>Fluid, not stepped:</b> headings, gutters and the top bar scale with <code>clamp()</code>; reduced motion zeroes the sheet and nav transitions.</li>
+  </ul>
+</section>
 
+    </main>
+  </div>
+</div>
 <script src="layouts.js"></script>
 </body>
 </html>

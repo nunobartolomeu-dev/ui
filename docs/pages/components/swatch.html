@@ -1,0 +1,19 @@
+<section class="bv-stack" id="swatch">
+  <h2 class="bv-section-title">Colour swatch and identity dot</h2>
+  <p><code>bv-swatch</code> is a colour chip: <code>data-color="#e63946"</code> (bv.js writes <code>--bv-swatch</code> through the CSSOM, so no <code>style=</code> and a strict CSP works). Selected is <code>aria-pressed="true"</code> (ring and check), locked is <code>disabled</code> (struck through). <code>bv-dot</code> and <code>bv-avatar[data-color]</code> use the identity colour <code>--bv-identity</code> for a player, seat or member.</p>
+  <div data-demo id="swatch-demo">
+    <div class="bv-swatches" data-bv-single role="group" aria-label="Pick a colour">
+      <button class="bv-swatch" type="button" data-color="#e63946" aria-label="Red" aria-pressed="true"></button>
+      <button class="bv-swatch" type="button" data-color="#2a9d8f" aria-label="Teal" aria-pressed="false"></button>
+      <button class="bv-swatch" type="button" data-color="#264653" aria-label="Navy" aria-pressed="false"></button>
+      <button class="bv-swatch" type="button" data-color="#f4e285" aria-label="Sand" aria-pressed="false"></button>
+      <button class="bv-swatch bv-swatch--square" type="button" data-color="#8e44ad" aria-label="Purple, square" aria-pressed="false"></button>
+      <button class="bv-swatch" type="button" data-color="#6c757d" aria-label="Grey, locked" aria-pressed="false" disabled></button>
+    </div>
+    <div class="bv-cluster" id="dot-demo">
+      <span><span class="bv-dot" data-color="#e63946"></span> Rita</span>
+      <span><span class="bv-dot" data-color="#2a9d8f"></span> Rui</span>
+      <span><span class="bv-avatar bv-avatar--sm" data-color="#8e44ad">AO</span> Ana</span>
+    </div>
+  </div>
+</section>

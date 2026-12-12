@@ -1,0 +1,39 @@
+<section class="bv-stack" id="layout">
+  <h2 class="bv-section-title">Layout helpers in use</h2>
+  <p>More in <a href="layouts.html">Layouts</a> (app shell, phone and desktop side by side). <code>bv-container</code>, <code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (auto-fit, set <code>--bv-min</code>), <code>bv-split</code>. Gap via <code>--bv-gap</code>.</p>
+  <div data-demo class="bv-stack">
+    <div class="bv-split"><strong>bv-split</strong><div class="bv-cluster"><span class="bv-tag">cluster</span><span class="bv-tag">of</span><span class="bv-tag">tags</span></div></div>
+    <div class="bv-grid doc-min-8"><div class="bv-card">grid</div><div class="bv-card">auto</div><div class="bv-card">fit</div><div class="bv-card">cells</div></div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Narrow slot (container queries)</h2>
+  <p>Cards and stat tiles answer to the width of their own box, not the screen, so they reflow in a 280px sidebar.</p>
+  <div data-demo>
+    <div class="bv-stack doc-w-17" id="narrow-slot">
+      <article class="bv-card bv-card--wide"><div class="bv-card__media doc-bg-sunken" role="img" aria-label="Sample picture"></div><h4 class="bv-card__title">Wide card, narrow slot</h4><p>The picture moves above the text.</p></article>
+      <div class="bv-stat"><span class="bv-stat__label">Size saved</span><span class="bv-stat__value">412 KB</span><span class="bv-stat__delta">-63% smaller</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Full-width</h2>
+  <div data-demo class="bv-stack doc-maxw-20">
+    <button class="bv-btn bv-btn--block">Block button</button>
+    <div class="bv-group bv-group--fill" role="group" aria-label="Fill" data-bv-single><button class="bv-btn" aria-pressed="true">100%</button><button class="bv-btn" aria-pressed="false">200%</button><button class="bv-btn" aria-pressed="false">500%</button></div>
+    <div class="bv-tabs bv-tabs--fill" role="tablist"><button class="bv-tab" role="tab" aria-selected="true">Today</button><button class="bv-tab" role="tab" aria-selected="false">Week</button></div>
+  </div>
+</section>
+
+<section class="bv-stack" id="bare">
+  <h2 class="bv-section-title">Bare HTML</h2>
+  <div data-demo>
+    <h4>Headings, <a href="#layout">links</a>, <code>code</code> and <kbd>Ctrl</kbd>+<kbd>K</kbd></h4>
+    <p>Plain elements already look right without any class. <mark>Highlights</mark> too.</p>
+    <blockquote>Quotes get an accent rule.</blockquote>
+    <ul><li>Unordered lists</li><li>Get accent bullets</li></ul>
+    <ol><li>Ordered lists</li><li>Get accent numbers</li></ol>
+  </div>
+</section>

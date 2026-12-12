@@ -1,0 +1,17 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Button group</h2>
+  <p>Segmented (<code>data-bv-single</code>: one pressed) and toggle (<code>data-bv-toggle</code>: each button flips). Pressed = <code>aria-pressed="true"</code> or <code>.is-active</code>: solid accent colour, sunk into the shadow. bv.js does the flipping.</p>
+  <div data-demo>
+    <div class="bv-cluster">
+      <div class="bv-group" role="group" aria-label="View" data-bv-single>
+        <button class="bv-btn" aria-pressed="true">Day</button>
+        <button class="bv-btn" aria-pressed="false">Week</button>
+        <button class="bv-btn" aria-pressed="false">Month</button>
+      </div>
+      <div class="bv-group" role="group" aria-label="Format" data-bv-toggle>
+        <button class="bv-btn bv-btn--icon" aria-label="Bold" aria-pressed="false"><svg><use href="#i-bold"/></svg></button>
+        <button class="bv-btn bv-btn--icon" aria-label="Italic" aria-pressed="false"><svg><use href="#i-ital"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>

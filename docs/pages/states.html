@@ -1,0 +1,30 @@
+<section class="bv-stack" id="states">
+  <h2 class="bv-section-title">Four states on any container</h2>
+  <p><code>data-bv-state="loading|empty|error|noaccess|readonly"</code>. Loading paints the real content as skeleton shapes. Empty says why and offers a next step. Error has a sentence, a retry (<code>bv:retry</code>) and a reference. No access names what is missing and who grants it. Read-only keeps the content and adds a note.</p>
+  <div data-demo>
+    <div class="bv-group" role="group" aria-label="State of the demo card" data-bv-single id="state-pick">
+      <button class="bv-btn" type="button" data-state="">Content</button><button class="bv-btn" type="button" data-state="loading" aria-pressed="true">Loading</button><button class="bv-btn" type="button" data-state="empty">Empty</button><button class="bv-btn" type="button" data-state="error">Error</button><button class="bv-btn" type="button" data-state="noaccess">No access</button><button class="bv-btn" type="button" data-state="readonly">Read-only</button>
+    </div>
+    <p class="bv-muted doc-log" id="state-log" role="status"></p>
+    <div class="bv-card" id="state-demo" data-bv-state="loading"
+      data-empty-title="No recipes yet" data-empty-text="Add the first one, or import a photo of a handwritten card." data-empty-action="Add recipe"
+      data-error-title="We could not load your recipes" data-error-text="The server did not answer. Your data is safe." data-error-ref="RX-4F2K9"
+      data-noaccess-title="You need the Cook role" data-noaccess-text="This book is shared with cooks only." data-noaccess-who="Ask Rita, the book owner, to add you."
+      data-readonly-text="You can view this book, but not edit it." data-readonly-who="Ask Rita for edit access.">
+      <div class="bv-stack">
+        <h3>Family recipes</h3>
+        <p>Granny's soup, the Sunday roast and eleven more.</p>
+        <div class="bv-cluster"><span class="bv-badge">12 recipes</span><span class="bv-badge bv-badge--yellow">3 drafts</span></div>
+        <button class="bv-btn bv-btn--primary" type="button" data-bv-edit>Add recipe</button>
+      </div>
+    </div>
+    <p class="bv-muted doc-log">Each state on its own:</p>
+    <div class="bv-grid doc-gmin-18">
+      <div class="bv-card" data-bv-state="loading"><div class="bv-stack"><h3>Weekly report</h3><p>Visitors, secrets found and the error rate for the week.</p><button class="bv-btn" type="button">Download</button></div></div>
+      <div class="bv-card" data-bv-state="empty" data-empty-title="No results" data-empty-text="Nothing matches your search. Try a shorter word." data-empty-action="Clear search"><p>hidden content</p></div>
+      <div class="bv-card" data-bv-state="error" data-error-text="Please retry, or send us the reference." data-error-ref="E-7Q81"><p>hidden content</p></div>
+      <div class="bv-card" data-bv-state="noaccess" data-noaccess-text="Billing needs the Admin role." data-noaccess-who="Ask your workspace owner."><p>hidden content</p></div>
+      <div class="bv-card" data-bv-state="readonly" data-readonly-who="Ask the owner for edit access."><div class="bv-field"><label for="ro-name">Name</label><input id="ro-name" value="Sunday roast" data-bv-edit></div></div>
+    </div>
+  </div>
+</section>

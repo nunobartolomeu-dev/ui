@@ -15,7 +15,7 @@ document.getElementById("identity-demo").addEventListener("click", (e) => {
   if (b) window.bvIdentity(...SOURCES[b.dataset.source]);
 });
 
-// Page wiring that used to be inline in shell.html
+// Page wiring that used to be inline in the shell template
 {
   const nav = document.querySelector(".bv-app__nav");
   nav.addEventListener("click", (e) => {

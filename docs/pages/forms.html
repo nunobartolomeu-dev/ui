@@ -1,0 +1,60 @@
+<section class="bv-stack" id="forms">
+  <h2 class="bv-section-title">Fields</h2>
+  <p>Bare <code>input</code>, <code>textarea</code>, <code>select</code>, checkboxes and radios are styled automatically; the classes just add structure.</p>
+  <div data-demo>
+    <div class="bv-grid doc-min-15">
+      <div class="bv-field"><label for="f1">Name</label><input id="f1" placeholder="Reynard Fox"><span class="bv-hint">As it appears on your card.</span></div>
+      <div class="bv-field bv-field--error"><label for="f2">Email</label><input id="f2" type="email" value="not-an-email" aria-invalid="true"><span class="bv-hint">That does not look like an email.</span></div>
+      <div class="bv-field"><label for="f3">Habitat</label><select id="f3"><option>Forest</option><option>Meadow</option><option>City bins</option><option>Farmyard</option></select></div>
+      <div class="bv-field"><label for="f4">Search</label><div class="bv-input-group"><input class="bv-input" id="f4" type="search" placeholder="Find a den"><button class="bv-btn bv-btn--primary">Go</button></div></div>
+    </div>
+    <div class="bv-field"><label for="f5">Message</label><textarea id="f5" placeholder="Say something nice"></textarea></div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Checkbox, radio, switch, range</h2>
+  <div data-demo>
+    <div class="bv-cluster doc-gap-wide">
+      <label class="bv-check"><input type="checkbox" checked> Subscribe</label>
+      <label class="bv-check"><input type="checkbox"> Remember me</label>
+      <label class="bv-check"><input type="checkbox" disabled> Disabled</label>
+      <label class="bv-check"><input type="radio" name="r" checked> Small</label>
+      <label class="bv-check"><input type="radio" name="r"> Large</label>
+      <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Notifications</label>
+      <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch"> Sound</label>
+    </div>
+    <div class="bv-grid doc-min-14">
+      <div class="bv-field"><label for="rg">Volume</label><input id="rg" type="range" value="65"></div>
+      <div class="bv-field"><label for="rg2">Speed</label><input id="rg2" type="range" value="20" disabled></div>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Choice cards</h2>
+  <div data-demo>
+    <fieldset class="bv-choices">
+      <legend>How often?</legend>
+      <label class="bv-choice"><input type="radio" name="freq" checked><span class="bv-choice__text"><span class="bv-choice__title">Monthly</span><span class="bv-choice__hint">Resets on the 1st</span></span></label>
+      <label class="bv-choice"><input type="radio" name="freq"><span class="bv-choice__text"><span class="bv-choice__title">Weekly</span><span class="bv-choice__hint">Resets on Monday</span></span></label>
+      <label class="bv-choice"><input type="radio" name="freq"><span class="bv-choice__text"><span class="bv-choice__title">Once</span><span class="bv-choice__hint">Never resets</span></span></label>
+    </fieldset>
+  </div>
+</section>
+
+<section class="bv-stack" id="stacked">
+  <h2 class="bv-section-title">Quiet buttons, form rows, stacked cards</h2>
+  <p><code>.bv-btn--quiet</code> and <code>.bv-btn--quiet-danger</code> for row actions (use with <code>--sm</code>), <code>.bv-list__actions</code> inside list items, <code>.bv-form-row</code> (field + buttons that wrap), <code>.bv-actions</code>. Plain stacked <code>.bv-card</code>/<code>.bv-list</code>/<code>form</code> siblings get a gap on their own.</p>
+  <div data-demo>
+    <ul class="bv-list">
+      <li><div class="bv-list__item"><span class="bv-list__main">Ana Oliveira<span class="bv-list__sub">ana@example.com</span></span><span class="bv-list__actions"><button class="bv-btn bv-btn--sm bv-btn--quiet">Make admin</button><button class="bv-btn bv-btn--sm bv-btn--quiet-danger">Remove</button></span></div></li>
+      <li><div class="bv-list__item"><span class="bv-list__main">Rui Oliveira<span class="bv-list__sub">rui@example.com</span></span><span class="bv-list__actions"><button class="bv-btn bv-btn--sm bv-btn--quiet">Make admin</button><button class="bv-btn bv-btn--sm bv-btn--quiet-danger">Remove</button></span></div></li>
+    </ul>
+    <article class="bv-card"><h4 class="bv-card__title">First card</h4><p>Cards in plain flow keep a gap.</p></article>
+    <article class="bv-card"><h4 class="bv-card__title">Second card</h4><p>No touching.</p></article>
+    <form class="bv-card" data-bv-validate data-bv-continue novalidate>
+      <div class="bv-form-row"><input placeholder="Invite by email" aria-label="Email"><button class="bv-btn bv-btn--primary">Invite</button><button class="bv-btn">Copy link</button></div>
+    </form>
+  </div>
+</section>

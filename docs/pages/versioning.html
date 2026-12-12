@@ -1,0 +1,22 @@
+<section class="bv-stack" id="promise">
+  <h2 class="bv-section-title">The promise</h2>
+  <p>Versions read <b>Massive.Major.Minor</b>, as semver <code>major.minor.patch</code>.</p>
+  <ul class="bv-list">
+    <li class="bv-list__item"><span class="bv-list__main"><b>Minor</b><small class="bv-list__sub">Fixes. No change to markup or tokens an app relies on.</small></span></li>
+    <li class="bv-list__item"><span class="bv-list__main"><b>Major</b><small class="bv-list__sub">New parts, tokens, attributes and events, and deprecations. Never removes anything.</small></span></li>
+    <li class="bv-list__item"><span class="bv-list__main"><b>Massive</b><small class="bv-list__sub">The owner's call. May remove or rename; the only bump that can break an app, and it ships with an upgrade section.</small></span></li>
+  </ul>
+  <p>The public contract is class names, <code>data-bv-*</code> attributes, <code>--bv-*</code> tokens and <code>bv:*</code> events. The internal DOM that <code>bv.js</code> builds is not.</p>
+</section>
+
+<section class="bv-stack" id="deprecations">
+  <h2 class="bv-section-title">Deprecations</h2>
+  <p>A deprecated class logs once per page in the console: <code>bv: .bv-old is deprecated: use bv-new; removed in X.Y.Z</code>. It keeps working for at least one minor release, and for the whole major. Old token names stay as aliases until the next Massive. Fix the warning when you see it, before the next upgrade.</p>
+</section>
+
+<section class="bv-stack" id="frozen">
+  <h2 class="bv-section-title">Frozen API</h2>
+  <p><code>api/baseline.json</code> lists every class, part, modifier, token, <code>data-bv-*</code> attribute, <code>bv:*</code> event and global function. The quick check fails when anything in it is gone or renamed, which needs a Massive bump. New public API also fails until it is accepted on purpose.</p>
+  <pre><code id="frozen-cmd">node scripts/api-check.mjs --accept</code></pre>
+  <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#frozen-cmd">Copy</button></div>
+</section>

@@ -1,0 +1,31 @@
+<section class="bv-stack" id="link">
+  <h2 class="bv-section-title">Link it</h2>
+  <p>For a site or web app: two tags. The script is optional (theme toggle, toggle groups, toasts, dialogs and the other behaviour). The data script adds charts, formats, the four states, stat cards and the data table; load it after <code>bv.js</code>.</p>
+  <div class="bv-stack">
+    <pre><code id="install-link">&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css"&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js"&gt;&lt;/script&gt;      &lt;!-- optional, in the head --&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv-data.js"&gt;&lt;/script&gt; &lt;!-- only for data parts, after bv.js --&gt;</code></pre>
+    <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#install-link">Copy</button></div>
+  </div>
+  <p>Classes are <code>bv-*</code>, tokens <code>--bv-*</code>. The theme follows the system (<code>light-dark()</code>); force one with <code>data-theme="light|dark"</code> on <code>&lt;html&gt;</code>. Everything sits in cascade layers (<code>reset, tokens, base, components, utilities</code>), so your own unlayered CSS always wins.</p>
+</section>
+
+<section class="bv-stack" id="vendor">
+  <h2 class="bv-section-title">Vendor a copy</h2>
+  <p>Extensions (MV3 cannot load remote CSS) and offline apps copy the files instead. <code>vendor.sh</code> copies <code>bv.css</code>, <code>bv.js</code>, <code>bv.mjs</code>, <code>bv.d.ts</code> and <code>fonts/</code> (Fredoka, SIL OFL; keep <code>fonts/</code> next to <code>bv.css</code>), and writes <code>bv.version</code> and <code>app-conventions.py</code> next to them.</p>
+  <pre><code id="install-vendor">scripts/vendor.sh [--only bv.css,fonts] [--template &lt;name&gt;] [--mock] &lt;dest-dir&gt;</code></pre>
+  <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#install-vendor">Copy</button></div>
+  <p>Apps that keep their own components and only want the palette and type use <code>v1/bv-tokens.css</code>.</p>
+</section>
+
+<section class="bv-stack" id="conventions">
+  <h2 class="bv-section-title">Keep it honest</h2>
+  <p>One line in the app's check script runs the conventions test. It fails when a vendored kit file was edited, markup or app JS has <code>style=</code> or <code>on*=</code>, app CSS has a literal colour or restyles a <code>.bv-*</code> class, or an image has no <code>alt</code>.</p>
+  <pre><code id="install-conv">python3 -I &lt;vendor-dir&gt;/app-conventions.py .</code></pre>
+  <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#install-conv">Copy</button></div>
+</section>
+
+<section class="bv-stack" id="browsers">
+  <h2 class="bv-section-title">Browsers</h2>
+  <p>The last two years of Chromium, Firefox and Safari (WebKit). Behaviour, keyboard and accessibility gates run in all three. Everything static works without JavaScript; the script only enhances.</p>
+</section>

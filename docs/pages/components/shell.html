@@ -1,0 +1,73 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Window</h2>
+  <div data-demo>
+    <div class="bv-window">
+      <div class="bv-window__bar">
+        <span class="bv-window__title"><svg width="20" height="20"><use href="#i-fox"/></svg> Sumo Duel</span>
+        <span class="bv-window__controls">
+          <button class="bv-window__btn" aria-label="Minimise"><svg><use href="#i-min"/></svg></button>
+          <button class="bv-window__btn" aria-label="Maximise"><svg><use href="#i-box"/></svg></button>
+          <button class="bv-window__btn" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+        </span>
+      </div>
+      <div class="bv-window__body">
+        <div class="bv-cluster"><h3 class="doc-m-0">Sumo Duel</h3><span class="bv-badge bv-badge--live">Live</span></div>
+        <p>A reaction duel for two. Wait for it... wait for it... PUSH!</p>
+        <div class="bv-cluster"><span class="bv-tag">browser</span><span class="bv-tag">multiplayer</span><span class="bv-tag">reflexes</span></div>
+        <button class="bv-btn bv-btn--primary">Open Sumo Duel</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Toolbar, tabs, header</h2>
+  <div data-demo class="bv-stack">
+    <div class="bv-toolbar" role="toolbar" aria-label="Editor">
+      <div class="bv-toolbar__group"><button class="bv-btn bv-btn--sm bv-btn--icon" aria-label="Bold"><svg><use href="#i-bold"/></svg></button><button class="bv-btn bv-btn--sm bv-btn--icon" aria-label="Italic"><svg><use href="#i-ital"/></svg></button></div>
+      <div class="bv-toolbar__group"><button class="bv-btn bv-btn--sm bv-btn--ghost">Undo</button><button class="bv-btn bv-btn--sm bv-btn--ghost">Redo</button></div>
+      <span class="bv-toolbar__spacer"></span>
+      <button class="bv-btn bv-btn--sm bv-btn--primary">Save</button>
+    </div>
+    <div>
+      <div class="bv-tabs" role="tablist" id="tabs">
+        <button class="bv-tab" role="tab" aria-selected="true" aria-controls="p1">Overview</button>
+        <button class="bv-tab" role="tab" aria-selected="false" aria-controls="p2">Details</button>
+        <button class="bv-tab" role="tab" aria-selected="false" aria-controls="p3">Settings</button>
+      </div>
+      <div class="bv-tabpanel" id="p1" role="tabpanel">The overview panel. Tabs are plain buttons with <code>aria-selected</code>.</div>
+      <div class="bv-tabpanel" id="p2" role="tabpanel" hidden>Details live here.</div>
+      <div class="bv-tabpanel" id="p3" role="tabpanel" hidden>And settings here.</div>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack" id="app">
+  <h2 class="bv-section-title">App parts</h2>
+  <p>The pieces every app was building by hand. Screens that use them (sign in, chat, settings) are on <a href="templates.html">Screen templates</a>.</p>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Page header</h2>
+  <div data-demo>
+    <header class="bv-page-head">
+      <a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#app" aria-label="Back"><svg><use href="#i-back"/></svg></a>
+      <div class="bv-page-head__text"><h2 class="bv-page-head__title">Grandma's soups</h2><p class="bv-page-head__sub">24 recipes, 3 cooks</p></div>
+      <div class="bv-page-head__actions">
+        <button class="bv-btn bv-btn--icon" aria-label="Share" data-bv-tip="Share"><svg><use href="#i-share"/></svg></button>
+        <button class="bv-btn bv-btn--primary"><svg><use href="#i-plus"/></svg> Add recipe</button>
+      </div>
+    </header>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Footer</h2>
+  <div data-demo>
+    <footer class="bv-footer">
+      <div class="bv-footer__brand"><svg width="24" height="24"><use href="#i-fox"/></svg><span>&copy; <span data-bv-year></span> Bona Vulpes</span></div>
+      <span class="bv-footer__version">v1.2.3</span>
+      <nav class="bv-footer__links" aria-label="Footer"><a href="#top">Privacy</a><a href="#top">Terms</a><a href="#top">Contact</a></nav>
+    </footer>
+  </div>
+</section>

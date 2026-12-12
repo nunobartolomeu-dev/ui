@@ -1,0 +1,35 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Presets</h2>
+  <p>Every colour and style choice is a token an app overrides on <code>:root</code> after <code>bv.css</code>. Pick a preset: the whole page re-themes live. Overriding just <code>--bv-accent</code> already re-colours buttons, focus rings, tabs, sliders, bullets and more. Make your own in the <a href="theme.html">theme builder</a>.</p>
+  <div class="bv-group" role="group" aria-label="Theme preset" data-bv-single id="presets">
+    <button class="bv-btn" aria-pressed="true" data-preset="">Bona Vulpes</button>
+    <button class="bv-btn" aria-pressed="false" data-preset="olive">Olive</button>
+    <button class="bv-btn" aria-pressed="false" data-preset="mono">Mono</button>
+  </div>
+  <pre><code id="preset-code"></code></pre>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Try it</h2>
+  <p>The same parts under whichever preset is picked above.</p>
+  <div data-demo class="bv-stack" id="try">
+    <div class="bv-cluster">
+      <button class="bv-btn bv-btn--primary" type="button">Primary</button>
+      <button class="bv-btn" type="button">Default</button>
+      <label class="bv-check"><input type="checkbox" checked> Checked</label>
+      <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Switch</label>
+    </div>
+    <div class="bv-field"><label for="f1">Name</label><input class="bv-input" id="f1" value="Reynard Fox"></div>
+    <input type="range" value="60" aria-label="Volume">
+    <div class="bv-tabs" role="tablist">
+      <button class="bv-tab" role="tab" id="try-t1" aria-controls="try-p1" type="button" aria-selected="true">Overview</button>
+      <button class="bv-tab" role="tab" id="try-t2" aria-controls="try-p2" type="button" aria-selected="false">Details</button>
+    </div>
+    <div class="bv-tabpanel" id="try-p1" role="tabpanel" aria-labelledby="try-t1">Overview panel.</div>
+    <div class="bv-tabpanel" id="try-p2" role="tabpanel" aria-labelledby="try-t2" hidden>Details panel.</div>
+    <ul><li>A list with markers</li><li>in the accent colour</li></ul>
+    <div class="bv-banner"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 11v6M12 7.5v.1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span class="bv-banner__text"><b>Heads up.</b> Banners follow the preset too.</span></div>
+    <div class="bv-card"><h3 class="bv-card__title">A card</h3><p class="bv-muted">Outline, radius and shadow come from tokens.</p></div>
+    <div class="bv-window"><div class="bv-window__bar"><span class="bv-window__title">A window</span></div><div class="bv-window__body">Window body.</div></div>
+  </div>
+</section>

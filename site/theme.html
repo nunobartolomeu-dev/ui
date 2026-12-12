@@ -4,135 +4,214 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Theme builder, Bona Vulpes UI</title>
-  <meta name="description" content="Pick an accent, base colours, fonts, radius, border, shadow and size; see the whole kit restyle live; copy the :root block into your app.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=f02387d7"></script>
-  <link rel="stylesheet" href="v1/bv.css?v=ca6f0e6e">
+  <script src="v1/bv.js"></script>
+  <script src="v1/bv-data.js"></script>
+  <link rel="stylesheet" href="v1/bv.css">
   <link rel="stylesheet" href="doc.css">
-  <script src="theme.js" defer></script>
 </head>
 <body>
-<svg class="bv-sr-only" width="0" height="0" aria-hidden="true">
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 18h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6M12 7.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L2 20h20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 17.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ital" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M15 4L9 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
 </svg>
-<div class="doc-sticky">
-  <header class="bv-header">
-    <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
-    <nav class="doc-links" aria-label="Pages"><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav>
-    <span class="bv-header__spacer"></span>
-    <button class="bv-btn bv-btn--icon bv-btn--ghost doc-theme" data-bv-theme-toggle aria-label="Theme">
-      <svg data-i="system"><use href="#i-sys"/></svg><svg data-i="light"><use href="#i-sun"/></svg><svg data-i="dark"><use href="#i-moon"/></svg>
-    </button>
-  </header>
-</div>
-<main class="bv-container tb-main" id="top">
-  <section class="tb-head">
-    <h1>Theme builder</h1>
-    <p>Change a value and the whole page restyles, controls included. When it looks right, copy the <code>:root</code> block and paste it into your app's CSS after <code>bv.css</code>: the app then looks exactly like this page.</p>
-  </section>
-
-  <div class="tb-layout">
-    <form class="bv-card tb-controls" id="controls" aria-label="Theme controls" autocomplete="off">
-      <fieldset>
-        <legend>Accent</legend>
-        <div class="tb-colors">
-          <span id="l-accent">Brand colour</span><input class="tb-swatch" type="color" id="c-accent" aria-labelledby="l-accent" data-token="accent"><span></span>
-        </div>
-        <p class="tb-contrast" id="contrast-note" aria-live="polite">Text on the accent: dark, contrast 8.9:1 (AA needs 4.5).</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Base colours</legend>
-        <div class="tb-colors">
-          <span></span><span class="tb-colhead">Light</span><span class="tb-colhead">Dark</span>
-          <span id="l-bg">Page background</span><input class="tb-swatch" type="color" aria-label="Page background, light" data-token="bg" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Page background, dark" data-token="bg" data-scheme="dark">
-          <span id="l-panel">Panel (cards)</span><input class="tb-swatch" type="color" aria-label="Panel, light" data-token="panel" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Panel, dark" data-token="panel" data-scheme="dark">
-          <span id="l-ink">Text</span><input class="tb-swatch" type="color" aria-label="Text, light" data-token="ink" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Text, dark" data-token="ink" data-scheme="dark">
-          <span id="l-muted">Secondary text</span><input class="tb-swatch" type="color" aria-label="Secondary text, light" data-token="muted" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Secondary text, dark" data-token="muted" data-scheme="dark">
-          <span id="l-line">Outline + shadow</span><input class="tb-swatch" type="color" aria-label="Outline and shadow, light" data-token="line" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Outline and shadow, dark" data-token="line" data-scheme="dark">
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Type</legend>
-        <div class="bv-field"><label for="c-display">Display font (headings, big numbers)</label>
-          <select id="c-display" data-font="display"><option value="kit">Kit default (Fredoka)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
-        <div class="bv-field"><label for="c-body">Body font</label>
-          <select id="c-body" data-font="body"><option value="kit">Kit default (rounded system)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Shape and size</legend>
-        <div class="tb-knob"><label for="c-radius">Corner radius</label><output for="c-radius" id="o-radius">0.75 rem</output><input type="range" id="c-radius" min="0" max="1.5" step=".05" data-knob="radius"></div>
-        <div class="tb-knob"><label for="c-border">Border width</label><output for="c-border" id="o-border">2 px</output><input type="range" id="c-border" min="0" max="4" step=".5" data-knob="border"></div>
-        <div class="tb-knob"><label for="c-shadow">Shadow offset</label><output for="c-shadow" id="o-shadow">3 px</output><input type="range" id="c-shadow" min="0" max="8" step=".5" data-knob="shadow"></div>
-        <div class="tb-knob"><label for="c-scale">Overall size</label><output for="c-scale" id="o-scale">100%</output><input type="range" id="c-scale" min=".75" max="1.5" step=".05" data-knob="scale"></div>
-      </fieldset>
-
-      <div class="tb-actions">
-        <button class="bv-btn" type="button" id="reset">Reset to the kit</button>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
+    <div class="bv-app__nav-more">
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g0">
+        <div class="bv-app__nav-heading" id="nav-g0">Start</div>
+        <a class="bv-app__nav-item" href="index.html" data-bv-tab><svg><use href="#i-home"/></svg><span>Home</span></a>
+        <a class="bv-app__nav-item" href="install.html"><span>Install</span></a>
+        <a class="bv-app__nav-item" href="adopt.html"><span>Adopt an app</span></a>
       </div>
-    </form>
-
-    <div class="tb-preview">
-      <section class="bv-card" aria-labelledby="out-h">
-        <h2 id="out-h">Your :root block</h2>
-        <p class="bv-muted">Paste into your app's CSS after <code>bv.css</code>. Only what differs from the kit is listed.</p>
-        <pre class="tb-out"><code id="out">:root {
-  /* the kit's own look: nothing to override */
-}</code></pre>
-        <div class="tb-actions"><button class="bv-btn bv-btn--primary" type="button" id="copy">Copy the :root block</button></div>
-      </section>
-
-      <section class="tb-sample" id="preview" aria-label="Preview">
-        <h2>Preview</h2>
-        <div class="bv-cluster">
-          <button class="bv-btn bv-btn--primary" type="button">Primary</button>
-          <button class="bv-btn" type="button">Default</button>
-          <button class="bv-btn bv-btn--ghost" type="button">Ghost</button>
-          <button class="bv-btn bv-btn--danger" type="button">Delete</button>
-          <button class="bv-btn bv-btn--primary" type="button" disabled>Disabled</button>
-        </div>
-        <div class="bv-cluster">
-          <span class="bv-badge bv-badge--orange">Accent</span><span class="bv-badge bv-badge--live">Live</span><span class="bv-badge bv-badge--blue">Info</span><span class="bv-tag">tag</span>
-        </div>
-        <div class="tb-grid">
-          <div class="bv-field"><label for="p-name">Name</label><input id="p-name" value="Reynard Fox"><span class="bv-hint">As it appears on your card.</span></div>
-          <div class="bv-field"><label for="p-habitat">Habitat</label><select id="p-habitat"><option>Forest</option><option>Meadow</option></select></div>
-        </div>
-        <div class="bv-cluster">
-          <label class="bv-check"><input type="checkbox" checked> Subscribe</label>
-          <label class="bv-check"><input type="radio" name="p-r" checked> Small</label>
-          <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Notifications</label>
-        </div>
-        <div class="bv-field"><label for="p-vol">Volume</label><input id="p-vol" type="range" value="65"></div>
-        <div>
-          <div class="bv-tabs" role="tablist">
-            <button class="bv-tab" role="tab" id="thm-t1" aria-controls="thm-p1" type="button" aria-selected="true">Overview</button>
-            <button class="bv-tab" role="tab" id="thm-t2" aria-controls="thm-p2" type="button" aria-selected="false">Details</button>
-          </div>
-        <div class="bv-tabpanel" id="thm-p1" role="tabpanel" aria-labelledby="thm-t1">Overview panel.</div><div class="bv-tabpanel" id="thm-p2" role="tabpanel" aria-labelledby="thm-t2" hidden>Details panel.</div>
-        </div>
-        <div class="tb-grid">
-          <article class="bv-card"><h3 class="bv-card__title">A plain card</h3><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
-          <a class="bv-card bv-card--green" href="#preview"><h3 class="bv-card__title">An interactive card</h3><p class="bv-muted">A link, so it gets the chunky outline and shadow.</p></a>
-        </div>
-        <div class="bv-alert"><svg><use href="#i-info"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Heads up</span>The new version is ready to install.</div></div>
-        <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Saved</span>Your den is safe.</div></div>
-        <div class="bv-alert bv-alert--warning"><svg><use href="#i-warn"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Careful</span>This cannot be undone.</div></div>
-        <div class="bv-table-wrap"><table class="bv-table"><thead><tr><th>Fox</th><th>Habitat</th></tr></thead><tbody><tr><td>Reynard</td><td>Forest</td></tr><tr><td>Tod</td><td>Farmyard</td></tr></tbody></table></div>
-      </section>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g1">
+        <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
+        <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
+        <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
+        <a class="bv-app__nav-item" href="theme.html" data-bv-tab aria-current="page"><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
+        <div class="bv-app__nav-heading" id="nav-g2">Components</div>
+        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span>Components</span></a>
+        <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
+        <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
+        <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
+        <a class="bv-app__nav-item" href="components/alert.html"><span>Alert, banner and toast</span></a>
+        <a class="bv-app__nav-item" href="components/form.html"><span>Form field</span></a>
+        <a class="bv-app__nav-item" href="components/combo.html"><span>Combobox</span></a>
+        <a class="bv-app__nav-item" href="components/seg.html"><span>Segmented control, group and tabs</span></a>
+        <a class="bv-app__nav-item" href="components/dialog.html"><span>Dialog and sheet</span></a>
+        <a class="bv-app__nav-item" href="components/menu.html"><span>Menu and popup</span></a>
+        <a class="bv-app__nav-item" href="components/disclosure.html"><span>Disclosure and carousel</span></a>
+        <a class="bv-app__nav-item" href="components/list.html"><span>List, table and data table</span></a>
+        <a class="bv-app__nav-item" href="components/stat.html"><span>Stat card, spark and source</span></a>
+        <a class="bv-app__nav-item" href="components/state.html"><span>Four states</span></a>
+        <a class="bv-app__nav-item" href="components/chart.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="components/avatar.html"><span>Avatar, profile and rank</span></a>
+        <a class="bv-app__nav-item" href="components/swatch.html"><span>Colour swatch and identity dot</span></a>
+        <a class="bv-app__nav-item" href="components/chat.html"><span>Chat</span></a>
+        <a class="bv-app__nav-item" href="components/settings.html"><span>Settings</span></a>
+        <a class="bv-app__nav-item" href="components/shell.html"><span>App shell and page header</span></a>
+        <a class="bv-app__nav-item" href="components/layout.html"><span>Layout helpers</span></a>
+        <a class="bv-app__nav-item" href="components/text.html"><span>Text helpers and prose</span></a>
+        <a class="bv-app__nav-item" href="components/utilities.html"><span>Visibility utilities</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g3">
+        <div class="bv-app__nav-heading" id="nav-g3">Patterns</div>
+        <a class="bv-app__nav-item" href="layouts.html"><span>Layouts</span></a>
+        <a class="bv-app__nav-item" href="forms.html"><span>Forms</span></a>
+        <a class="bv-app__nav-item" href="data.html"><span>Data</span></a>
+        <a class="bv-app__nav-item" href="charts.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="states.html"><span>States</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g4">
+        <div class="bv-app__nav-heading" id="nav-g4">Templates</div>
+        <a class="bv-app__nav-item" href="templates.html" data-bv-tab><svg><use href="#i-doc"/></svg><span>Templates</span></a>
+        <a class="bv-app__nav-item" href="page-templates.html"><span>Page templates</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g5">
+        <div class="bv-app__nav-heading" id="nav-g5">Guides</div>
+        <a class="bv-app__nav-item" href="versioning.html"><span>Versioning</span></a>
+        <a class="bv-app__nav-item" href="requests.html"><span>Requests</span></a>
+        <a class="bv-app__nav-item" href="upgrade.html"><span>Upgrade</span></a>
+      </div>
     </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <p class="bv-app__title">Foundations</p>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Theme builder</h1><p class="bv-page-head__sub">Pick colours, fonts and radius; copy the :root block into your app.</p></div></header>
+<div class="bv-split bv-split--aside">
+  <form class="bv-card bv-stack" id="controls" aria-label="Theme controls" autocomplete="off">
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Accent</legend>
+      <div class="tb-colors">
+        <span id="l-accent">Brand colour</span><input class="tb-swatch" type="color" id="c-accent" aria-labelledby="l-accent" data-token="accent"><span></span>
+      </div>
+      <p class="bv-muted" id="contrast-note" aria-live="polite">Text on the accent: dark, contrast 8.9:1 (AA needs 4.5).</p>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Base colours</legend>
+      <div class="tb-colors">
+        <span></span><span class="tb-colhead">Light</span><span class="tb-colhead">Dark</span>
+        <span id="l-bg">Page background</span><input class="tb-swatch" type="color" aria-label="Page background, light" data-token="bg" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Page background, dark" data-token="bg" data-scheme="dark">
+        <span id="l-panel">Panel (cards)</span><input class="tb-swatch" type="color" aria-label="Panel, light" data-token="panel" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Panel, dark" data-token="panel" data-scheme="dark">
+        <span id="l-ink">Text</span><input class="tb-swatch" type="color" aria-label="Text, light" data-token="ink" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Text, dark" data-token="ink" data-scheme="dark">
+        <span id="l-muted">Secondary text</span><input class="tb-swatch" type="color" aria-label="Secondary text, light" data-token="muted" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Secondary text, dark" data-token="muted" data-scheme="dark">
+        <span id="l-line">Outline + shadow</span><input class="tb-swatch" type="color" aria-label="Outline and shadow, light" data-token="line" data-scheme="light"><input class="tb-swatch" type="color" aria-label="Outline and shadow, dark" data-token="line" data-scheme="dark">
+      </div>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Type</legend>
+      <div class="bv-field"><label for="c-display">Display font (headings, big numbers)</label>
+        <select id="c-display" data-font="display"><option value="kit">Kit default (Fredoka)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+      <div class="bv-field"><label for="c-body">Body font</label>
+        <select id="c-body" data-font="body"><option value="kit">Kit default (rounded system)</option><option value="system">System UI</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+    </fieldset>
+
+    <fieldset class="bv-stack">
+      <legend class="bv-section-title">Shape and size</legend>
+      <div class="tb-knob"><label for="c-radius">Corner radius</label><output for="c-radius" id="o-radius">0.75 rem</output><input type="range" id="c-radius" min="0" max="1.5" step=".05" data-knob="radius"></div>
+      <div class="tb-knob"><label for="c-border">Border width</label><output for="c-border" id="o-border">2 px</output><input type="range" id="c-border" min="0" max="4" step=".5" data-knob="border"></div>
+      <div class="tb-knob"><label for="c-shadow">Shadow offset</label><output for="c-shadow" id="o-shadow">3 px</output><input type="range" id="c-shadow" min="0" max="8" step=".5" data-knob="shadow"></div>
+      <div class="tb-knob"><label for="c-scale">Overall size</label><output for="c-scale" id="o-scale">100%</output><input type="range" id="c-scale" min=".75" max="1.5" step=".05" data-knob="scale"></div>
+    </fieldset>
+
+    <div class="bv-cluster">
+      <button class="bv-btn" type="button" id="reset">Reset to the kit</button>
+    </div>
+  </form>
+
+  <div class="bv-stack">
+    <section class="bv-card bv-stack" aria-labelledby="out-h">
+      <h2 class="bv-section-title" id="out-h">Your :root block</h2>
+      <p class="bv-muted">Paste into your app's CSS after <code>bv.css</code>. Only what differs from the kit is listed.</p>
+      <pre><code id="out">:root {
+/* the kit's own look: nothing to override */
+}</code></pre>
+      <div class="bv-cluster"><button class="bv-btn bv-btn--primary" type="button" id="copy">Copy the :root block</button></div>
+    </section>
+
+    <section class="bv-card bv-stack" id="preview" aria-label="Preview">
+      <h2 class="bv-section-title">Preview</h2>
+      <div class="bv-cluster">
+        <button class="bv-btn bv-btn--primary" type="button">Primary</button>
+        <button class="bv-btn" type="button">Default</button>
+        <button class="bv-btn bv-btn--ghost" type="button">Ghost</button>
+        <button class="bv-btn bv-btn--danger" type="button">Delete</button>
+        <button class="bv-btn bv-btn--primary" type="button" disabled>Disabled</button>
+      </div>
+      <div class="bv-cluster">
+        <span class="bv-badge bv-badge--orange">Accent</span><span class="bv-badge bv-badge--live">Live</span><span class="bv-badge bv-badge--blue">Info</span><span class="bv-tag">tag</span>
+      </div>
+      <div class="bv-grid">
+        <div class="bv-field"><label for="p-name">Name</label><input id="p-name" value="Reynard Fox"><span class="bv-hint">As it appears on your card.</span></div>
+        <div class="bv-field"><label for="p-habitat">Habitat</label><select id="p-habitat"><option>Forest</option><option>Meadow</option></select></div>
+      </div>
+      <div class="bv-cluster">
+        <label class="bv-check"><input type="checkbox" checked> Subscribe</label>
+        <label class="bv-check"><input type="radio" name="p-r" checked> Small</label>
+        <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Notifications</label>
+      </div>
+      <div class="bv-field"><label for="p-vol">Volume</label><input id="p-vol" type="range" value="65"></div>
+      <div>
+        <div class="bv-tabs" role="tablist">
+          <button class="bv-tab" role="tab" id="thm-t1" aria-controls="thm-p1" type="button" aria-selected="true">Overview</button>
+          <button class="bv-tab" role="tab" id="thm-t2" aria-controls="thm-p2" type="button" aria-selected="false">Details</button>
+        </div>
+      <div class="bv-tabpanel" id="thm-p1" role="tabpanel" aria-labelledby="thm-t1">Overview panel.</div><div class="bv-tabpanel" id="thm-p2" role="tabpanel" aria-labelledby="thm-t2" hidden>Details panel.</div>
+      </div>
+      <div class="bv-grid">
+        <article class="bv-card"><h3 class="bv-card__title">A plain card</h3><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
+        <a class="bv-card bv-card--green" href="#preview"><h3 class="bv-card__title">An interactive card</h3><p class="bv-muted">A link, so it gets the chunky outline and shadow.</p></a>
+      </div>
+      <div class="bv-alert"><svg><use href="#i-info"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Heads up</span>The new version is ready to install.</div></div>
+      <div class="bv-alert bv-alert--success"><svg><use href="#i-check"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Saved</span>Your den is safe.</div></div>
+      <div class="bv-alert bv-alert--warning"><svg><use href="#i-warn"/></svg><div class="bv-alert__body"><span class="bv-alert__title">Careful</span>This cannot be undone.</div></div>
+      <div class="bv-table-wrap"><table class="bv-table"><thead><tr><th>Fox</th><th>Habitat</th></tr></thead><tbody><tr><td>Reynard</td><td>Forest</td></tr><tr><td>Tod</td><td>Farmyard</td></tr></tbody></table></div>
+    </section>
   </div>
-</main>
-<footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
+</div>
+
+    </main>
+  </div>
+</div>
+<script src="theme.js"></script>
 </body>
 </html>

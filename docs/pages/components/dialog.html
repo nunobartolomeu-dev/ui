@@ -1,0 +1,50 @@
+<section class="bv-stack">
+  <h2 class="bv-section-title">Dialog</h2>
+  <p>The native <code>&lt;dialog&gt;</code> element, so focus trapping and Esc come free; <code>bv.js</code> closes it on a backdrop click too.</p>
+  <div data-demo>
+    <div class="bv-cluster">
+      <button class="bv-btn bv-btn--primary" id="dlg-btn" commandfor="dlg" command="show-modal">Open dialog</button>
+      <button class="bv-btn" data-bv-tip="CSS-only, no JS" tabindex="0">Hover me</button>
+      <button class="bv-btn bv-btn--ghost" data-bv-tip="Shown below" data-bv-tip-pos="bottom">Tooltip below</button>
+    </div>
+    <dialog class="bv-dialog" id="dlg">
+      <div class="bv-dialog__head">Delete this den? <button class="bv-window__btn" aria-label="Close" commandfor="dlg" command="close"><svg><use href="#i-x"/></svg></button></div>
+      <div class="bv-dialog__body"><p>Everything inside goes away. The foxes will be sad.</p></div>
+      <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Cancel</button><button class="bv-btn bv-btn--danger" value="ok">Delete</button></form>
+    </dialog>
+  </div>
+</section>
+
+<section class="bv-stack" id="confirm">
+  <h2 class="bv-section-title">Confirm</h2>
+  <p><code>bvConfirm(message, { confirm, cancel, danger, reason, run })</code> asks in a kit dialog and returns a Promise (false, true, or the typed reason). <code>run</code> keeps it open with a busy button while the work happens. Without JS of your own: <code>data-bv-confirm="Delete?"</code> on a button or form.</p>
+  <div data-demo>
+    <div class="bv-cluster">
+      <button class="bv-btn bv-btn--danger" type="button" id="confirm-js">Delete (JS)</button>
+      <button class="bv-btn bv-btn--danger" type="button" id="confirm-reason">Delete with reason</button>
+      <button class="bv-btn bv-btn--danger" type="button" id="confirm-run">Delete (slow, fails once)</button>
+      <button class="bv-btn" type="button" id="confirm-attr" data-bv-confirm="Reset all settings?" data-bv-confirm-label="Reset">Reset (attribute)</button>
+      <span class="bv-muted" id="confirm-out" role="status">No answer yet.</span>
+    </div>
+  </div>
+</section>
+
+<section class="bv-stack">
+  <h2 class="bv-section-title">Sheet</h2>
+  <p>A <code>&lt;dialog class="bv-sheet"&gt;</code> with the dialog's head, body and foot: a side panel on wide screens, a bottom sheet on phones. Open it with <code>commandfor</code> (no JS of your own); a click on the backdrop closes it, like every kit dialog. For a framework modal that is not a <code>&lt;dialog&gt;</code>, put a <code>.bv-scrim</code> behind it.</p>
+  <div data-demo>
+    <div class="bv-cluster">
+      <button class="bv-btn bv-btn--primary" commandfor="sheet" command="show-modal"><svg><use href="#i-filter"/></svg> Filters</button>
+    </div>
+    <dialog class="bv-sheet" id="sheet" aria-labelledby="sheet-title">
+      <div class="bv-dialog__head"><span id="sheet-title">Filters</span> <button class="bv-window__btn" aria-label="Close" commandfor="sheet" command="close"><svg><use href="#i-x"/></svg></button></div>
+      <div class="bv-dialog__body bv-stack">
+        <label class="bv-field"><span class="bv-label">Search</span><input placeholder="Recipe, ingredient..."></label>
+        <label class="bv-field"><span class="bv-label">Chapter</span><select><option>All</option><option>Soups</option><option>Desserts</option></select></label>
+        <label class="bv-check"><input type="checkbox" checked> Only with photos</label>
+        <label class="bv-check"><input type="checkbox"> Vegetarian</label>
+      </div>
+      <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Reset</button><button class="bv-btn bv-btn--primary" value="ok">Show 24 recipes</button></form>
+    </dialog>
+  </div>
+</section>

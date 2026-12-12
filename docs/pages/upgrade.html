@@ -1,0 +1,17 @@
+<section class="bv-stack" id="order">
+  <h2 class="bv-section-title">Moving from 0.x to 1.0</h2>
+  <p>For apps that vendored an older kit. Order: update the copy, run the conventions test, fix what it names, check the four states. Every step is additive or aliased in 0.x; 1.0 stops carrying the aliases.</p>
+  <ol class="bv-list">
+    <li class="bv-list__item"><b>Re-vendor.</b> <code>vendor.sh</code> also writes <code>bv.version</code> and <code>app-conventions.py</code>; the audit says how far behind a copy is.</li>
+    <li class="bv-list__item"><b>Wire the conventions test</b> into the app's check script and fix what it lists.</li>
+    <li class="bv-list__item"><b>bv-data.js split.</b> Charts, formats, the four states, stat and spark, the data table and the honest-data cues left <code>bv.js</code>: add <code>bv-data.js</code> after <code>bv.js</code> on pages that use them.</li>
+    <li class="bv-list__item"><b>Token tiers.</b> Override semantic tokens on <code>:root</code> only, with <code>light-dark(day, night)</code> pairs; never the raw palette. The <a href="theme.html">theme builder</a> prints the block.</li>
+    <li class="bv-list__item"><b><code>data-value</code> instead of inline styles.</b> Progress bars use <code>data-value</code>; remove every <code>style=</code> (strict CSP).</li>
+    <li class="bv-list__item"><b>Events.</b> Listen to the bubbling <code>bv:*</code> events instead of internal DOM; <code>bv-lang-change</code> goes in 1.0 (use <code>bv:select</code> with <code>kind: "lang"</code>).</li>
+    <li class="bv-list__item"><b>Dialogs and sheets</b> open with <code>commandfor</code> / <code>command="show-modal"</code> or <code>showModal()</code>, never a toggled class.</li>
+    <li class="bv-list__item"><b>States.</b> Replace hand-built spinners, empty and error blocks with <code>data-bv-state</code>; see <a href="states.html">States</a>.</li>
+    <li class="bv-list__item"><b>Page structure.</b> Start from the nearest <a href="templates.html">template</a>; replace own top bars, tab bars, sheets and avatars with kit parts.</li>
+    <li class="bv-list__item"><b>Compose apps:</b> re-run <code>vendor-compose.sh</code>.</li>
+  </ol>
+  <p>Anything the app cannot do with kit parts is a <a href="requests.html">request</a>, not a hand-built copy.</p>
+</section>

@@ -1,0 +1,57 @@
+<section class="bv-stack" id="trend">
+  <h2 class="bv-section-title">Trends over time</h2>
+  <p>Line and area show change over time: the table has one row per period and one column per series. Twenty weeks need no more than five labels: a time axis (<code>data-axis="time"</code>) thins its labels, and the dashed line is a reference (<code>data-refs="Goal=1800"</code>).</p>
+  <div data-demo><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><figure class="bv-chart" data-type="line" data-axis="time" data-refs="Goal=1800"><figcaption>Score per week</figcaption><table><thead><tr><th scope="col">Week</th><th scope="col">You</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">W1</th><td>1120</td><td>1000</td></tr><tr><th scope="row">W2</th><td>1180</td><td>1020</td></tr><tr><th scope="row">W3</th><td>1090</td><td>1040</td></tr><tr><th scope="row">W4</th><td>1240</td><td>1050</td></tr><tr><th scope="row">W5</th><td>1310</td><td>1080</td></tr><tr><th scope="row">W6</th><td>1280</td><td>1100</td></tr><tr><th scope="row">W7</th><td>1390</td><td>1120</td></tr><tr><th scope="row">W8</th><td>1450</td><td>1150</td></tr><tr><th scope="row">W9</th><td>1420</td><td>1170</td></tr><tr><th scope="row">W10</th><td>1530</td><td>1190</td></tr><tr><th scope="row">W11</th><td>1580</td><td>1210</td></tr><tr><th scope="row">W12</th><td>1510</td><td>1240</td></tr><tr><th scope="row">W13</th><td>1640</td><td>1260</td></tr><tr><th scope="row">W14</th><td>1700</td><td>1280</td></tr><tr><th scope="row">W15</th><td>1660</td><td>1300</td></tr><tr><th scope="row">W16</th><td>1790</td><td>1330</td></tr><tr><th scope="row">W17</th><td>1850</td><td>1350</td></tr><tr><th scope="row">W18</th><td>1820</td><td>1370</td></tr><tr><th scope="row">W19</th><td>1930</td><td>1400</td></tr><tr><th scope="row">W20</th><td>2010</td><td>1420</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="area" data-stacked data-axis="time"><figcaption>Time played per day (stacked, minutes)</figcaption><table><thead><tr><th scope="col">Day</th><th scope="col">Solo</th><th scope="col">Versus</th></tr></thead><tbody><tr><th scope="row">Mon</th><td>35</td><td>20</td></tr><tr><th scope="row">Tue</th><td>42</td><td>25</td></tr><tr><th scope="row">Wed</th><td>30</td><td>38</td></tr><tr><th scope="row">Thu</th><td>55</td><td>30</td></tr><tr><th scope="row">Fri</th><td>48</td><td>52</td></tr><tr><th scope="row">Sat</th><td>90</td><td>70</td></tr><tr><th scope="row">Sun</th><td>75</td><td>64</td></tr></tbody></table></figure></div>
+  </div></div>
+</section>
+
+<section class="bv-stack" id="compare">
+  <h2 class="bv-section-title">Comparing things</h2>
+  <p>Bars compare categories. <code>data-highlight</code> marks one row ("this month"), a cell's <code>data-target</code> draws a tick (the budget), <code>data-select</code> turns marks into buttons that emit <code>bv:select</code> (below the chart: the last event). Stacked bars can be <code>data-percent</code> for shares.</p>
+  <div data-demo><p class="bv-muted doc-log" id="chart-log">Click a bar: bv:select appears here.</p><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><figure class="bv-chart" data-type="bar" data-select data-format="currency" data-currency="EUR" data-decimals="0" data-highlight="Travel"><figcaption>Spending per category (€), tick = budget</figcaption><table><thead><tr><th scope="col">Category</th><th scope="col">Spent</th></tr></thead><tbody><tr><th scope="row">Food</th><td data-target="450">412</td></tr><tr><th scope="row">Rent</th><td data-target="900">900</td></tr><tr><th scope="row">Travel</th><td data-target="200">260</td></tr><tr><th scope="row">Fun</th><td data-target="180">140</td></tr><tr><th scope="row">Health</th><td data-target="100">85</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="bar" data-stacked data-percent><figcaption>Wins per mode by month (100%)</figcaption><table><thead><tr><th scope="col">Month</th><th scope="col">Quick</th><th scope="col">Ranked</th><th scope="col">Party</th></tr></thead><tbody><tr><th scope="row">Jan</th><td>40</td><td>35</td><td>25</td></tr><tr><th scope="row">Feb</th><td>38</td><td>40</td><td>22</td></tr><tr><th scope="row">Mar</th><td>30</td><td>45</td><td>25</td></tr><tr><th scope="row">Apr</th><td>28</td><td>44</td><td>28</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="ranked" data-highlight="You"><figcaption>Leaderboard (you highlighted)</figcaption><table><thead><tr><th scope="col">Player</th><th scope="col">Score</th></tr></thead><tbody><tr><th scope="row">Bruno</th><td>2410</td></tr><tr><th scope="row">Ana</th><td>2290</td></tr><tr><th scope="row">You</th><td>2105</td></tr><tr><th scope="row">Rui</th><td>1980</td></tr><tr><th scope="row">Marta</th><td>1760</td></tr><tr><th scope="row">Tiago</th><td>1540</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="ranked" data-format="currency" data-currency="EUR" data-decimals="0"><figcaption>What changed most this month (€)</figcaption><table><thead><tr><th scope="col">Category</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row">Travel</th><td>+260</td></tr><tr><th scope="row">Food</th><td>+90</td></tr><tr><th scope="row">Fun</th><td>-40</td></tr><tr><th scope="row">Health</th><td>-85</td></tr><tr><th scope="row">Rent</th><td>-120</td></tr></tbody></table></figure></div>
+  </div></div>
+</section>
+
+<section class="bv-stack" id="parts">
+  <h2 class="bv-section-title">Parts of a whole</h2>
+  <p>A donut shares one total among few slices (five at most; more are folded into "Other" with a console warning). A gauge compares one actual with its maximum and an optional target tick.</p>
+  <div data-demo><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><figure class="bv-chart" data-type="donut" data-format="currency" data-currency="EUR" data-decimals="0"><figcaption>Budget split</figcaption><table><thead><tr><th scope="col">Category</th><th scope="col">Spent</th></tr></thead><tbody><tr><th scope="row">Rent</th><td>900</td></tr><tr><th scope="row">Food</th><td>412</td></tr><tr><th scope="row">Travel</th><td>260</td></tr><tr><th scope="row">Fun</th><td>140</td></tr><tr><th scope="row">Health</th><td>85</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="gauge" data-max="60" data-target="45"><figcaption>Daily goal</figcaption><table><thead><tr><th scope="col">Measure</th><th scope="col">Minutes</th></tr></thead><tbody><tr><th scope="row">Minutes played</th><td>38</td></tr></tbody></table></figure></div>
+  </div></div>
+</section>
+
+<section class="bv-stack" id="flow">
+  <h2 class="bv-section-title">Flow</h2>
+  <p>A waterfall shows how a number moved (rows marked <code>data-total</code> are totals); a funnel shows drop-off from stage to stage.</p>
+  <div data-demo><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><figure class="bv-chart" data-type="waterfall" data-format="currency" data-currency="EUR" data-decimals="0"><figcaption>This month (€)</figcaption><table><thead><tr><th scope="col">Step</th><th scope="col">Amount</th></tr></thead><tbody><tr data-total><th scope="row">Start</th><td>1200</td></tr><tr><th scope="row">Salary</th><td>2400</td></tr><tr><th scope="row">Rent</th><td>-900</td></tr><tr><th scope="row">Food</th><td>-412</td></tr><tr><th scope="row">Travel</th><td>-260</td></tr><tr><th scope="row">Other</th><td>-190</td></tr><tr data-total><th scope="row">End</th><td>1838</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="funnel" ><figcaption>From sign-up to first game</figcaption><table><thead><tr><th scope="col">Stage</th><th scope="col">Players</th></tr></thead><tbody><tr><th scope="row">Signed up</th><td>1200</td></tr><tr><th scope="row">Verified</th><td>940</td></tr><tr><th scope="row">Opened lobby</th><td>760</td></tr><tr><th scope="row">Played a game</th><td>510</td></tr><tr><th scope="row">Played twice</th><td>330</td></tr></tbody></table></figure></div>
+  </div></div>
+</section>
+
+<section class="bv-stack" id="more">
+  <h2 class="bv-section-title">Two dimensions, and tiny</h2>
+  <p>Heat shows two dimensions at once; scatter two measures plus an optional size; a spark is a chart without axes, for under a big number.</p>
+  <div data-demo><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><figure class="bv-chart" data-type="heat" ><figcaption>Games by weekday and hour</figcaption><table><thead><tr><th scope="col">Day</th><th scope="col">Morning</th><th scope="col">Noon</th><th scope="col">Evening</th><th scope="col">Night</th></tr></thead><tbody><tr><th scope="row">Mon</th><td>2</td><td>5</td><td>9</td><td>4</td></tr><tr><th scope="row">Tue</th><td>3</td><td>6</td><td>11</td><td>5</td></tr><tr><th scope="row">Wed</th><td>2</td><td>4</td><td>8</td><td>6</td></tr><tr><th scope="row">Thu</th><td>4</td><td>7</td><td>12</td><td>6</td></tr><tr><th scope="row">Fri</th><td>6</td><td>12</td><td>20</td><td>14</td></tr><tr><th scope="row">Sat</th><td>9</td><td>18</td><td>26</td><td>19</td></tr><tr><th scope="row">Sun</th><td>7</td><td>14</td><td>22</td><td>12</td></tr></tbody></table></figure></div>
+    <div class="bv-card"><figure class="bv-chart" data-type="scatter" ><figcaption>Skill against games played (size = wins)</figcaption><table><thead><tr><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Skill</th><th scope="col">Wins</th></tr></thead><tbody><tr><th scope="row">Ana</th><td>120</td><td>2290</td><td>70</td></tr><tr><th scope="row">Bruno</th><td>310</td><td>2410</td><td>160</td></tr><tr><th scope="row">You</th><td>190</td><td>2105</td><td>80</td></tr><tr><th scope="row">Rui</th><td>90</td><td>1980</td><td>30</td></tr><tr><th scope="row">Marta</th><td>60</td><td>1760</td><td>18</td></tr><tr><th scope="row">Tiago</th><td>40</td><td>1540</td><td>9</td></tr></tbody></table></figure></div>
+  </div></div>
+</section>
+
+<section class="bv-stack" id="api">
+  <h2 class="bv-section-title">From code, and inside a stat</h2>
+  <p><code>bvChart(el, { type, labels, series })</code> draws a chart from fetched data (the table is built for you, so the fallback stays). A <code>spark</code> chart sits under a big number.</p>
+  <div data-demo><div class="bv-grid doc-gmin-22">
+    <div class="bv-card"><div id="fetched"></div></div>
+    <div class="bv-stat" data-trend="up" data-judgement="good"><span class="bv-stat__label">Revenue</span><span class="bv-stat__value" data-bv-format="currency" data-currency="EUR" data-notation="compact" data-value="48200"></span><span class="bv-stat__delta">12% more than last month</span>
+      <figure class="bv-chart" data-type="spark" data-c="good"><table><thead><tr><th scope="col">Month</th><th scope="col">Revenue</th></tr></thead><tbody><tr><th scope="row">Jul</th><td>31000</td></tr><tr><th scope="row">Aug</th><td>34000</td></tr><tr><th scope="row">Sep</th><td>33000</td></tr><tr><th scope="row">Oct</th><td>41000</td></tr><tr><th scope="row">Nov</th><td>43000</td></tr><tr><th scope="row">Dec</th><td>48200</td></tr></tbody></table></figure>
+    </div>
+  </div></div>
+</section>

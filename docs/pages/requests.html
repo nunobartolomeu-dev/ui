@@ -1,0 +1,21 @@
+<section class="bv-stack" id="when">
+  <h2 class="bv-section-title">When to ask</h2>
+  <p>An app that needs something the kit does not have, or gets wrong, files a request instead of building it. One request is one task in the task list, project <code>ui</code>. The app does <b>not</b> build it itself in the meantime.</p>
+  <ul class="bv-list">
+    <li class="bv-list__item">A part is missing (the app would have to hand-build it), or a kit part has a bug.</li>
+    <li class="bv-list__item">A part cannot express what the app needs: a token, a size, a state, an event.</li>
+    <li class="bv-list__item">The conventions test or the audit flags something the app cannot fix with existing parts.</li>
+  </ul>
+  <p class="bv-muted">Not a request: the app's own content (a game board, a recipe photo layout), or a different look for one app. Apps change tokens only.</p>
+</section>
+
+<section class="bv-stack" id="how">
+  <h2 class="bv-section-title">How to ask</h2>
+  <p>Clear enough that someone who has never seen the app can build it from the task alone.</p>
+  <ol class="bv-list">
+    <li class="bv-list__item"><b>Need</b>, as behaviour, not CSS: "the number needs a small grey note under it".</li>
+    <li class="bv-list__item"><b>Kit today</b>: what you tried and why it falls short. "Nothing close" is valid.</li>
+    <li class="bv-list__item"><b>Done when</b>: one check you can see.</li>
+  </ol>
+  <p>One gap per task. Bugs go into the next kit chunk; ideas wait for a yes or no. Either way it ships in a release whose changelog names the task, and the app picks it up by re-vendoring. Meanwhile the app uses the closest part as is and leaves a <code>// kit: #&lt;task&gt;</code> comment where it falls short: no overrides, no hand-built copy.</p>
+</section>
