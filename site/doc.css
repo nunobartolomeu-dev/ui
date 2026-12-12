@@ -40,7 +40,6 @@
 @media (max-width: 34rem) { .ic-stats { grid-template-columns: 1fr; } }
 
 /* template frames (the screen templates shown inside a card) */
-.doc-bleed { padding: 0; overflow: clip; display: block; background: var(--bv-bg); }
 .doc-frame-chat { block-size: 36rem; display: flex; flex-direction: column; }
 .doc-frame-popup { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--bv-space-4); padding: var(--bv-space-4); max-inline-size: 100%; }
 .doc-frame-settings { padding: var(--bv-space-3) var(--bv-gutter) var(--bv-space-5); max-inline-size: 44rem; }
@@ -53,19 +52,9 @@
 /* size knobs for kit layout parts (kit gap K1: no attribute for these yet) */
 .doc-self-start { justify-self: start; }
 .doc-items-start { align-items: start; }
-.doc-min-8 { --bv-min: 8rem; }
-.doc-min-11 { --bv-min: 11rem; }
-.doc-min-14 { --bv-min: 14rem; }
-.doc-min-15 { --bv-min: 15rem; }
 .doc-gap-wide { --bv-gap: 1.5rem; }
-.doc-gmin-18 { --bv-grid-min: 18rem; }
-.doc-gmin-22 { --bv-grid-min: 22rem; }
-.doc-gmin-7 { --bv-grid-min: 7rem; }
-.doc-aside-9 { --bv-aside: 9rem; }
 .doc-slide-22 { --bv-slide: min(80%, 22rem); }
 .doc-popup-320 { --bv-popup-width: 320px; outline: var(--bv-border-soft); }
-.doc-resize { resize: horizontal; overflow: auto; max-inline-size: 100%; min-inline-size: 16rem; }
-.doc-resize--w22 { min-inline-size: 14rem; inline-size: 22rem; }
 .doc-w-17 { inline-size: 17.5rem; }
 .doc-maxw-20 { max-inline-size: 20rem; }
 .doc-maxw-none { max-inline-size: none; }

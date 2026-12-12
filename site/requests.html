@@ -6,9 +6,9 @@
   <title>Requests, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=f02387d7"></script>
+  <script src="v1/bv.js?v=8e5884c9"></script>
   <script src="v1/bv-data.js?v=f0045a9a" defer></script>
-  <link rel="stylesheet" href="v1/bv.css?v=ca6f0e6e">
+  <link rel="stylesheet" href="v1/bv.css?v=35269048">
   <link rel="stylesheet" href="doc.css">
 </head>
 <body>
@@ -54,11 +54,11 @@
         <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
         <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
         <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
-        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span class="bv-hide-phone">Theme builder</span><span class="bv-hide-tablet bv-hide-desktop">Theme</span></a>
       </div>
       <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
         <div class="bv-app__nav-heading" id="nav-g2">Components</div>
-        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span>Components</span></a>
+        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span class="bv-hide-phone">All components</span><span class="bv-hide-tablet bv-hide-desktop">Parts</span></a>
         <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
         <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
         <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
@@ -108,35 +108,39 @@
   </nav>
   <div class="bv-app__body">
     <header class="bv-app__top">
-      <p class="bv-app__title">Guides</p>
+      <p class="bv-app__title">Requests</p>
       <div class="bv-app__actions">
         <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
       </div>
     </header>
     <main class="bv-app__main bv-app__main--contained bv-stack">
       <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Requests</h1><p class="bv-page-head__sub">How an app asks the kit for something it does not have.</p></div></header>
-<section class="bv-stack" id="when">
-  <h2 class="bv-section-title">When to ask</h2>
-  <p>An app that needs something the kit does not have, or gets wrong, files a request instead of building it. One request is one task in the task list, project <code>ui</code>. The app does <b>not</b> build it itself in the meantime.</p>
-  <ul class="bv-list">
-    <li class="bv-list__item">A part is missing (the app would have to hand-build it), or a kit part has a bug.</li>
-    <li class="bv-list__item">A part cannot express what the app needs: a token, a size, a state, an event.</li>
-    <li class="bv-list__item">The conventions test or the audit flags something the app cannot fix with existing parts.</li>
-  </ul>
-  <p class="bv-muted">Not a request: the app's own content (a game board, a recipe photo layout), or a different look for one app. Apps change tokens only.</p>
+<p>For any app (Receitas, Sumo Duel, Moni…) that needs something the kit doesn't have or gets wrong. One request = one task in the task list, in project <code>ui</code>. The app does <b>not</b> build it itself in the meantime.</p>
+<section class="bv-stack" id="when-to-file">
+<h2 class="bv-section-title">When to file</h2>
+<ul class="bv-list"><li class="bv-list__item"><span class="bv-list__main">A part is missing (the app would have to hand-build it), or a kit part has a bug.</span></li><li class="bv-list__item"><span class="bv-list__main">A kit part can't express what the app needs (a token, a size, a state, an event).</span></li><li class="bv-list__item"><span class="bv-list__main"><code>app-conventions.py</code> or <code>kit-audit.py</code> flags something the app can't fix with existing kit parts.</span></li></ul>
+<p><b>Not</b> a kit request: the app's own content (a game board, a recipe photo layout). Build that in the app from kit tokens and layout primitives. A different <em>look</em> for one app is never a request either: apps change tokens only.</p>
 </section>
-
 <section class="bv-stack" id="how">
-  <h2 class="bv-section-title">How to ask</h2>
-  <p>Clear enough that someone who has never seen the app can build it from the task alone.</p>
-  <ol class="bv-list">
-    <li class="bv-list__item"><b>Need</b>, as behaviour, not CSS: "the number needs a small grey note under it".</li>
-    <li class="bv-list__item"><b>Kit today</b>: what you tried and why it falls short. "Nothing close" is valid.</li>
-    <li class="bv-list__item"><b>Done when</b>: one check you can see.</li>
-  </ol>
-  <p>One gap per task. Bugs go into the next kit chunk; ideas wait for a yes or no. Either way it ships in a release whose changelog names the task, and the app picks it up by re-vendoring. Meanwhile the app uses the closest part as is and leaves a <code>// kit: #&lt;task&gt;</code> comment where it falls short: no overrides, no hand-built copy.</p>
+<h2 class="bv-section-title">How</h2>
+<pre tabindex="0"><code>~/personal/scripts/todo.sh add "Kit: &lt;part&gt; &lt;what is missing or wrong&gt;" -p ui -w claude -k bug|idea -a UI -r normal \
+  -l "&lt;link to the app screen or screenshot&gt;" \
+  -n "From: &lt;app&gt; &lt;screen&gt;. Need: &lt;what the screen must do&gt;. Kit today: &lt;closest part, or none&gt;. In the app now: &lt;file:line of the workaround, or none&gt;. Done when: &lt;one check&gt;"</code></pre>
+<ul class="bv-list"><li class="bv-list__item"><span class="bv-list__main"><b>Title</b> (max 200 chars) says the part and the gap, e.g. <code>Kit: bv-stat has no note line under the number</code>.</span></li><li class="bv-list__item"><span class="bv-list__main"><code>-k bug</code> when a kit part is wrong, <code>-k idea</code> when something is missing. The user picks which ideas get built.</span></li><li class="bv-list__item"><span class="bv-list__main"><code>-r urgent</code> only if the app can't ship without it.</span></li><li class="bv-list__item"><span class="bv-list__main">Attach a screenshot (or a link to the live screen): the user decides from pictures, not prose.</span></li><li class="bv-list__item"><span class="bv-list__main">One gap per task. Five gaps = five tasks.</span></li></ul>
 </section>
-
+<section class="bv-stack" id="how-clear">
+<h2 class="bv-section-title">How clear</h2>
+<p>Clear enough that a worker who has never seen the app can build it from the task alone:</p>
+<ol class="bv-list"><li class="bv-list__item"><span class="bv-list__main"><b>Need</b>, as behaviour, not CSS: "the number needs a small grey note under it", not "add margin-top: 4px".</span></li><li class="bv-list__item"><span class="bv-list__main"><b>Kit today</b>: what you tried and why it falls short. "Nothing close" is a valid answer.</span></li><li class="bv-list__item"><span class="bv-list__main"><b>Done when</b>: one check you can see, e.g. "the stat demo on /data shows a note line in light and dark".</span></li></ol>
+</section>
+<section class="bv-stack" id="meanwhile-in-the-app">
+<h2 class="bv-section-title">Meanwhile, in the app</h2>
+<p>Use the closest kit part as is and add a <code>// kit: #&lt;task&gt;</code> comment where it falls short. No overrides, no hand-built copy: <code>app-conventions.py</code> fails those. When the kit release ships the part, re-vendor and remove the comment.</p>
+</section>
+<section class="bv-stack" id="what-happens-next">
+<h2 class="bv-section-title">What happens next</h2>
+<p>Bugs go into the next kit chunk. Ideas wait for the user's yes or no. Either way it ships in a kit release (CHANGELOG names the task), and the app picks it up by re-vendoring.</p>
+</section>
     </main>
   </div>
 </div>

@@ -42,10 +42,10 @@
 <section class="bv-stack" id="primitives">
   <h2 class="bv-section-title">Layout primitives</h2>
   <p><code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (<code>--bv-grid-min</code>), <code>bv-switcher</code> (row when the children fit, column otherwise; <code>--bv-switch-at</code>), <code>bv-split--aside</code> (aside + main, wraps under the aside), <code>bv-scroll-x</code>. They look at their own container, so they behave in a narrow panel exactly as on a phone. Drag the resize handle of the demos below.</p>
-  <div data-demo class="bv-stack doc-resize">
+  <div data-demo class="bv-stack bv-resizable">
     <div class="bv-switcher"><div class="bv-card">switcher A</div><div class="bv-card">switcher B</div><div class="bv-card">switcher C</div></div>
-    <div class="bv-grid doc-gmin-7"><div class="bv-card">grid</div><div class="bv-card">auto</div><div class="bv-card">fit</div><div class="bv-card">cells</div></div>
-    <div class="bv-split bv-split--aside doc-aside-9"><div class="bv-card">aside</div><div class="bv-card">main takes the rest and wraps under the aside when narrow</div></div>
+    <div class="bv-grid" data-min="7rem"><div class="bv-card">grid</div><div class="bv-card">auto</div><div class="bv-card">fit</div><div class="bv-card">cells</div></div>
+    <div class="bv-split bv-split--aside" data-min="9rem"><div class="bv-card">aside</div><div class="bv-card">main takes the rest and wraps under the aside when narrow</div></div>
   </div>
   <p>Visibility: <code>bv-hide-phone</code>, <code>bv-hide-tablet</code>, <code>bv-hide-desktop</code>, <code>bv-only-touch</code>, <code>bv-only-mouse</code>.
     <span class="bv-badge bv-badge--orange bv-hide-phone">hidden on phones</span><span class="bv-badge bv-badge--orange bv-hide-desktop">hidden on desktop</span><span class="bv-badge bv-badge--orange bv-only-touch">touch screens only</span></p>
@@ -55,14 +55,14 @@
   <h2 class="bv-section-title">Component reflow</h2>
   <h3>Table to cards</h3>
   <p><code>bv-table--stack</code> inside a <code>bv-table-wrap</code> becomes labelled card rows when the wrapper is narrower than 38rem (<code>data-label</code> on each cell).</p>
-  <div data-demo class="doc-resize">
+  <div data-demo class="bv-resizable">
     <div class="bv-table-wrap"><table class="bv-table bv-table--stack"><thead><tr><th>Item</th><th>Owner</th><th class="bv-num">Qty</th></tr></thead><tbody>
       <tr><td data-label="Item">Bolo de laranja</td><td data-label="Owner">Ana</td><td data-label="Qty" class="bv-num">3</td></tr>
       <tr><td data-label="Item">Arroz de pato</td><td data-label="Owner">Rui</td><td data-label="Qty" class="bv-num">12</td></tr></tbody></table></div>
   </div>
   <h3>Tabs and toolbars scroll sideways</h3>
   <p>Tabs snap and fade at the edge that still has content; <code>bv-toolbar--scroll</code> and <code>bv-group--scroll</code> do the same.</p>
-  <div data-demo class="bv-stack doc-resize doc-resize--w22">
+  <div data-demo class="bv-stack bv-resizable">
     <div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" id="lay-t1" aria-controls="lay-p1" aria-selected="true">Overview</button><button class="bv-tab" role="tab" id="lay-t2" aria-controls="lay-p2" aria-selected="false">Activity</button><button class="bv-tab" role="tab" id="lay-t3" aria-controls="lay-p3" aria-selected="false">Members</button><button class="bv-tab" role="tab" id="lay-t4" aria-controls="lay-p4" aria-selected="false">Billing</button><button class="bv-tab" role="tab" id="lay-t5" aria-controls="lay-p5" aria-selected="false">Settings</button></div><div class="bv-tabpanel" id="lay-p1" role="tabpanel" aria-labelledby="lay-t1">Overview panel.</div><div class="bv-tabpanel" id="lay-p2" role="tabpanel" aria-labelledby="lay-t2" hidden>Activity panel.</div><div class="bv-tabpanel" id="lay-p3" role="tabpanel" aria-labelledby="lay-t3" hidden>Members panel.</div><div class="bv-tabpanel" id="lay-p4" role="tabpanel" aria-labelledby="lay-t4" hidden>Billing panel.</div><div class="bv-tabpanel" id="lay-p5" role="tabpanel" aria-labelledby="lay-t5" hidden>Settings panel.</div>
     <div class="bv-toolbar bv-toolbar--scroll"><button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Merge</button></div>
   </div>

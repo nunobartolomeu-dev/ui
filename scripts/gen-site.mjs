@@ -1,6 +1,7 @@
 // Site generator: docs/site.mjs (nav) + docs/components.mjs (+ parts, modifiers and tokens read from src/*.css) -> site/components/<id>.html + index.html, each inside the kit app shell.
 // Fails (exit 1) when a `.bv-*` class used in src/*.css is in no entry, or an entry lists a class that does not exist. Run by scripts/build.sh.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
+import { mdToHtml } from "./md.mjs";
 import entries from "../docs/components.mjs";
 import { groups, componentScripts } from "../docs/site.mjs";
 
@@ -38,9 +39,9 @@ const ico = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
 // Every page lives in site/<dir>/; `root` is the way back to site/ ("" or "../").
 // current = the href (as in docs/site.mjs) of the entry that gets aria-current="page".
-const page = ({ title, group, sub, actions, current, body, scripts = [], root = "../" }) => {
+const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }) => {
   const link = (href) => root + href;
-  const item = (i) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.tab ? " data-bv-tab" : ""}${i.href === current ? ' aria-current="page"' : ""}>${i.tab ? ico(i.tab) : ""}<span>${esc(i.name)}</span></a>`;
+  const item = (i) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.tab ? " data-bv-tab" : ""}${i.href === current ? ' aria-current="page"' : ""}>${i.tab ? ico(i.tab) : ""}${i.short ? `<span class="bv-hide-phone">${esc(i.name)}</span><span class="bv-hide-tablet bv-hide-desktop">${esc(i.short)}</span>` : `<span>${esc(i.name)}</span>`}</a>`;
   const moreHtml = groups.map((g, n) => `<div class="bv-app__nav-group" role="group" aria-labelledby="nav-g${n}">
         <div class="bv-app__nav-heading" id="nav-g${n}">${esc(g.name)}</div>
         ${g.items.map(item).join("\n        ")}
@@ -74,7 +75,7 @@ const page = ({ title, group, sub, actions, current, body, scripts = [], root = 
   </nav>
   <div class="bv-app__body">
     <header class="bv-app__top">
-      <p class="bv-app__title">${esc(group)}</p>
+      <p class="bv-app__title">${esc(title)}</p>
       <div class="bv-app__actions">
         <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
       </div>
@@ -106,8 +107,8 @@ const demos = (html) => {
     for (const t of html.slice(i).matchAll(/<(\/?)div\b/g)) { depth += t[1] ? -1 : 1; if (!depth) { i += t.index; break; } }
     const inner = html.slice(m.index + m[0].length, i);
     const end = i + "</div>".length;
-    const attrs = m[2].replace(/\sclass="([^"]*)"/, (_, c) => ` class="bv-card${m[1] === "bleed" ? " doc-bleed" : ""} ${c}"`);
-    const open = ` data-live${/class="/.test(attrs) ? attrs : `${attrs} class="bv-card${m[1] === "bleed" ? " doc-bleed" : ""}"`}`;
+    const attrs = m[2].replace(/\sclass="([^"]*)"/, (_, c) => ` class="bv-card${m[1] === "bleed" ? " bv-card--flush" : ""} ${c}"`);
+    const open = ` data-live${/class="/.test(attrs) ? attrs : `${attrs} class="bv-card${m[1] === "bleed" ? " bv-card--flush" : ""}"`}`;
     const id = `code-d${++demoN}`;
     const block = `<div${open}>${inner}</div>
 <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="${id}">${esc(dedent(inner))}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#${id}">Copy</button></div></div></details>`;
@@ -143,8 +144,8 @@ writeFileSync("site/components/index.html", page({ title: "Components", group: "
 // Every other page: the fragment docs/pages/<page>.html in the shell (a fragment may start with <!--actions: ...--> for the page head buttons).
 let pages = 0;
 for (const g of groups) for (const it of g.items) {
-  if (!it.page) continue;
-  let html = fragment(it.page);
+  if (!it.page && !it.md) continue;
+  let html = it.md ? mdToHtml(readFileSync(`docs/${it.md}`, "utf8")) : fragment(it.page);
   const actions = html.match(/^<!--actions:([\s\S]*?)-->\n?/);
   if (actions) html = html.slice(actions[0].length);
   writeFileSync(`site/${it.href}`, page({ title: it.title ?? it.name, group: g.name, sub: it.sub, actions: actions?.[1].trim(), current: it.href, body: html, scripts: it.scripts ?? [], root: "" }));

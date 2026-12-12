@@ -6,9 +6,9 @@
   <title>Versioning, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="v1/bv.js?v=f02387d7"></script>
+  <script src="v1/bv.js?v=8e5884c9"></script>
   <script src="v1/bv-data.js?v=f0045a9a" defer></script>
-  <link rel="stylesheet" href="v1/bv.css?v=ca6f0e6e">
+  <link rel="stylesheet" href="v1/bv.css?v=35269048">
   <link rel="stylesheet" href="doc.css">
 </head>
 <body>
@@ -54,11 +54,11 @@
         <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
         <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
         <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
-        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span>Theme</span></a>
+        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span class="bv-hide-phone">Theme builder</span><span class="bv-hide-tablet bv-hide-desktop">Theme</span></a>
       </div>
       <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
         <div class="bv-app__nav-heading" id="nav-g2">Components</div>
-        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span>Components</span></a>
+        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span class="bv-hide-phone">All components</span><span class="bv-hide-tablet bv-hide-desktop">Parts</span></a>
         <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
         <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
         <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
@@ -108,36 +108,28 @@
   </nav>
   <div class="bv-app__body">
     <header class="bv-app__top">
-      <p class="bv-app__title">Guides</p>
+      <p class="bv-app__title">Versioning</p>
       <div class="bv-app__actions">
         <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
       </div>
     </header>
     <main class="bv-app__main bv-app__main--contained bv-stack">
       <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Versioning</h1><p class="bv-page-head__sub">What a version number promises, and how deprecations work.</p></div></header>
-<section class="bv-stack" id="promise">
-  <h2 class="bv-section-title">The promise</h2>
-  <p>Versions read <b>Massive.Major.Minor</b>, as semver <code>major.minor.patch</code>.</p>
-  <ul class="bv-list">
-    <li class="bv-list__item"><span class="bv-list__main"><b>Minor</b><small class="bv-list__sub">Fixes. No change to markup or tokens an app relies on.</small></span></li>
-    <li class="bv-list__item"><span class="bv-list__main"><b>Major</b><small class="bv-list__sub">New parts, tokens, attributes and events, and deprecations. Never removes anything.</small></span></li>
-    <li class="bv-list__item"><span class="bv-list__main"><b>Massive</b><small class="bv-list__sub">The owner's call. May remove or rename; the only bump that can break an app, and it ships with an upgrade section.</small></span></li>
-  </ul>
-  <p>The public contract is class names, <code>data-bv-*</code> attributes, <code>--bv-*</code> tokens and <code>bv:*</code> events. The internal DOM that <code>bv.js</code> builds is not.</p>
+<section class="bv-stack" id="the-promise">
+<h2 class="bv-section-title">The promise</h2>
+<p>Versions read <b>Massive.Major.Minor</b>, as semver <code>major.minor.patch</code>.</p>
+<ul class="bv-list"><li class="bv-list__item"><span class="bv-list__main"><b>Minor</b>: fixes. No change to markup or tokens an app relies on.</span></li><li class="bv-list__item"><span class="bv-list__main"><b>Major</b>: new parts, tokens, attributes and events, and deprecations. Never removes anything.</span></li><li class="bv-list__item"><span class="bv-list__main"><b>Massive</b>: the owner's call. May remove or rename; the only bump that can break an app, and it ships with an upgrade section.</span></li></ul>
+<p>The public contract is class names, <code>data-bv-*</code> attributes, <code>--bv-*</code> tokens and <code>bv:*</code> events. The internal DOM that <code>bv.js</code> builds is not.</p>
 </section>
-
 <section class="bv-stack" id="deprecations">
-  <h2 class="bv-section-title">Deprecations</h2>
-  <p>A deprecated class logs once per page in the console: <code>bv: .bv-old is deprecated: use bv-new; removed in X.Y.Z</code>. It keeps working for at least one minor release, and for the whole major. Old token names stay as aliases until the next Massive. Fix the warning when you see it, before the next upgrade.</p>
+<h2 class="bv-section-title">Deprecations</h2>
+<p>A deprecated class logs once per page in the console: <code>bv: .bv-old is deprecated: use bv-new; removed in X.Y.Z</code>. It keeps working for at least one minor release, and for the whole major. Old token names stay as aliases until the next Massive. Fix the warning when you see it, before the next upgrade.</p>
 </section>
-
-<section class="bv-stack" id="frozen">
-  <h2 class="bv-section-title">Frozen API</h2>
-  <p><code>api/baseline.json</code> lists every class, part, modifier, token, <code>data-bv-*</code> attribute, <code>bv:*</code> event and global function. The quick check fails when anything in it is gone or renamed, which needs a Massive bump. New public API also fails until it is accepted on purpose.</p>
-  <pre><code id="frozen-cmd">node scripts/api-check.mjs --accept</code></pre>
-  <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#frozen-cmd">Copy</button></div>
+<section class="bv-stack" id="frozen-api">
+<h2 class="bv-section-title">Frozen API</h2>
+<p><code>api/baseline.json</code> lists every class, part, modifier, token, <code>data-bv-*</code> attribute, <code>bv:*</code> event and global function. The quick check fails when anything in it is gone or renamed, which needs a Massive bump. New public API also fails until it is accepted on purpose.</p>
+<pre tabindex="0"><code>node scripts/api-check.mjs --accept</code></pre>
 </section>
-
     </main>
   </div>
 </div>
