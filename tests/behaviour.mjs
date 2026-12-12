@@ -420,6 +420,13 @@ async function formsIdentity() {
   const env = await s.page.evaluate(() => { const e = document.querySelector("[data-bv-slot=env]"); window.bvIdentity({ name: "X Y", env: "prod" }); const prod = [e.hidden, e.textContent]; window.bvIdentity({ name: "X Y", env: "staging" }); const stg = [e.hidden, e.textContent]; return { prod, stg, hosts: ["localhost", "127.0.0.1", "dev.app.com", "app-staging.x.io", "app.bonavulpes.com", "ui.bonavulpes.com", "device.example.com"].map((h) => window.bvHostEnv(h)).join() }; });
   check(env.prod[0] === true && env.prod[1] === "" && env.stg[0] === false && env.stg[1] === "staging", "identity: an explicit env wins; prod hides the badge");
   check(env.hosts === "dev,dev,dev,staging,prod,prod,prod", `identity: the host rule (${env.hosts})`);
+  await s.page.route("**/ver-ok.json", (route) => route.fulfill({ json: { version: "9.8.7" } }));
+  await s.page.evaluate(() => document.body.insertAdjacentHTML("beforeend", `<footer id="vs"><span id="v1" data-bv-slot="version" data-version="2.0.1">x</span><span id="v2" data-bv-slot="version" data-src="/ver-ok.json">x</span><span id="v3" data-bv-slot="version" data-src="/ver-missing.json">v0 as written</span></footer>`));
+  await sleep(500);
+  const vs = await s.page.evaluate(() => ["v1", "v2", "v3"].map((i) => document.getElementById(i).textContent));
+  check(vs.join("|") === "v2.0.1|v9.8.7|v0 as written", `version slot: data-version, /version.json field, failed fetch keeps markup (${vs.join("|")})`);
+  await s.page.evaluate(() => window.bvIdentity({ name: "A" }));
+  check((await s.page.evaluate(() => document.getElementById("v2").textContent)) === "v9.8.7", "version slot: bvIdentity does not reset it");
   const vis = await s.page.evaluate(() => { window.bvIdentity({ name: "A" }); return getComputedStyle(document.querySelector("[data-bv-slot=env]")).display; });
   check(vis !== "none", "identity: env badge is displayed on dev");
   // the loader: [data-bv-identity] fetches the URL (401 signed out, 403 no access)

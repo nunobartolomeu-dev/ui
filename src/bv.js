@@ -3,7 +3,7 @@
    (bvThemeSwitch(el, { label, labels: {system, light, dark}, iconsOnly }) or data-label / data-label-system|light|dark on an empty element).
    Language picker: bvLangPicker(el, { label, value, options: [{ value, label, flag }] }) (or data-options JSON on [data-bv-lang]);
    fires "bv-lang-change" (detail.value) on the element. Keep this script in <head>, synchronous: it sets data-theme before first paint.
-   Footer: [data-bv-year] gets the current year.
+   Footer: [data-bv-year] gets the current year; [data-bv-slot="version"] gets "v1.2.3" from data-version or /version.json (data-src).
    Toggle group: .bv-group[data-bv-toggle] (each button flips aria-pressed) or [data-bv-single] (one pressed at a time).
    Dismiss: a .bv-close inside .bv-banner/.bv-alert/.bv-toast hides it (sets hidden; toasts are removed).
    Banner: bvBanner("Saved", { type, timeout: 0 }) slides a full-width bar down from under the .bv-header (top of the screen if none).
@@ -679,6 +679,7 @@ export const bvIdentity = (data, { adapter = "me" } = {}) => {
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-bv-slot]"))) {
     const kind = el.dataset.bvSlot;
     if (kind === "env") { envSlot(el, data?.env || who.env); continue; }
+    if (kind === "version") continue; // filled from version.json / data-version, never by the identity
     if (!slotOrig.has(el)) slotOrig.set(el, [...el.childNodes]);
     const v = kind === "name" ? who.name || who.email : who[kind];
     if (kind === "avatar" && v === undefined && who.name) { el.replaceChildren(initials(who.name).toUpperCase()); continue; }
@@ -692,6 +693,12 @@ export const bvIdentity = (data, { adapter = "me" } = {}) => {
 };
 g.bvIdentity = bvIdentity;
 g.bvHostEnv = bvHostEnv;
+/** [data-bv-slot="version"]: "v1.2.3" from data-version (a build stamp) or, failing that, the "version" field of data-src (default /version.json). Fetch fails: the markup stays as written. */
+const versionSlot = async (/** @type {HTMLElement} */ el) => {
+  const put = (/** @type {string} */ v) => { el.textContent = /^v/i.test(v) ? v : `v${v}`; };
+  if (el.dataset.version) return put(el.dataset.version);
+  try { const r = await fetch(el.dataset.src || "/version.json", { headers: { accept: "application/json" } }); const v = r.ok && (await r.json()).version; if (v) put(String(v)); } catch {}
+};
 const identityLoad = async (/** @type {HTMLElement} */ el) => {
   const url = el.dataset.bvIdentity; const adapter = el.dataset.bvIdentityAdapter || (url.includes("/cdn-cgi/access/") ? "cf-access" : "me");
   try {
@@ -756,6 +763,7 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("source", ".bv-source", sourcePill);
   each("provider", "[data-bv-provider]", provider);
   each("env", '[data-bv-slot="env"]', (el) => envSlot(el, undefined));
+  each("version", '[data-bv-slot="version"]', versionSlot);
   each("identity", "[data-bv-identity]", identityLoad);
   if (n) { apply(get()); navSet(navGet()); }
   return n;
