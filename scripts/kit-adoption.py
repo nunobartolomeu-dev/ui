@@ -760,7 +760,7 @@ def sec_gaps(S):
                 if "bv-empty__title" in m.group(1):
                     f["kit part misused"].append(ev(S, p, m.start(), "bv-empty__title used as the page <h1>"))
             for m in re.finditer(r"<(button|a)\b" + ATTRS + r">(.*?)</\1>", m_t, re.S):
-                if PROVIDER.search(m.group(2) + m.group(3)) and not re.search(r"bv-provider|data-bv-provider|bv-identity|data-bv-slot", m.group(2) + m.group(3)):
+                if PROVIDER.search(re.sub(r"\bhref=(\"[^\"]*\"|'[^']*')", "", m.group(2)) + m.group(3)) and not re.search(r"bv-provider|data-bv-provider|bv-identity|data-bv-slot", m.group(2) + m.group(3)):
                     f["hand-drawn sign-in / Google button (kit has the identity button)"].append(ev(S, p, m.start(), f"<{m.group(1)}{m.group(2)[:40].rstrip()}>"))
         # dialogs created in code: length of the enclosing function (to the next top-level function) must exceed 30 lines
         code = t if p.suffix in SCRIPT_EXT else "".join(re.findall(r"<script[^>]*>.*?</script>", t, re.S))
