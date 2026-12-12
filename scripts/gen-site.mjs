@@ -30,8 +30,11 @@ const cell = (v) => {
   if (v && typeof v === "object") return `<span class="bv-badge bv-badge--yellow">Gap</span> <small>${esc(v.gap)}</small>`;
   if (v.startsWith("n/a:")) return `<span class="bv-muted">n/a</span> <small>${esc(v.slice(4).trim())}</small>`;
   const [f, ...n] = v.split("::");
-  return `<span class="bv-badge bv-badge--success">Proven</span> <small><code>${esc(f)}</code> ${esc(n.join("::"))}</small>`;
+  const name = n.join("::").replace(/\$\{[^}]*\}/g, "").replace(/\s+([:,])/g, "$1").replace(/\s+/g, " ").replace(/^:\s*|[:\s]+$/g, "").trim();
+  const file = f === "responsive.conf" ? "responsive gate" : f.replace(/^.*\//, "").replace(/\.(mjs|conf)$/, "");
+  return `<span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/${esc(f)}">${esc(file)}</a> · ${esc(PRETTY[v] ?? name)}</small>`;
 };
+const PRETTY = { "tests/gate.mjs::axe ${name}:": "accessibility scan, light and dark", "tests/gate.mjs::motion ${file}: reduced motion": "reduced motion leaves nothing moving", "tests/gate.mjs::forced ${name}: states differ": "forced colours: states stay distinguishable" };
 const completeness = (c) => {
   const row = (label, v) => `<tr><th scope="row">${label}</th><td>${cell(v)}</td></tr>`;
   const rows = DIM_LABELS.map(([k, l]) => row(l, c[k])).join("");
