@@ -613,6 +613,17 @@ async function navGroups() {
   await page.setViewportSize({ width: 1440, height: 900 }); await sleep(150);
   r = await info();
   check(r.bar.length === 0 && r.inGroups === r.all.length, "nav groups: back on desktop the tab items return to their groups");
+  // a bv-badge inside the More button (unread count) must not sit on the label, on the phone bar or in the rail
+  await page.evaluate(() => { const b = document.createElement("span"); b.className = "bv-badge"; b.textContent = "12"; document.querySelector(".bv-app__more-btn").append(b); });
+  for (const [w, name] of [[390, "phone bar"], [900, "rail"]]) {
+    await page.setViewportSize({ width: w, height: 800 }); await sleep(150);
+    const m = await page.evaluate(() => {
+      const btn = document.querySelector(".bv-app__more-btn"), badge = btn.querySelector(".bv-badge"), label = btn.querySelector("span:not(.bv-badge)");
+      const [a, b, c] = [badge, label, btn].map((e) => e.getBoundingClientRect());
+      return { shown: a.width > 0 && b.width > 0, overlap: a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, inside: a.left >= c.left - 1 && a.right <= c.right + 1 };
+    });
+    check(m.shown && !m.overlap && m.inside, `nav groups, ${name} (${w}px): a bv-badge in the More button does not overlap its label and stays inside the button (${JSON.stringify(m)})`);
+  }
   await ctx.close();
 }
 

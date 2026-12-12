@@ -24,6 +24,23 @@ const mods = (cls) => uniq(css.match(new RegExp(`\\.${cls}--[a-z0-9]+(?:-[a-z0-9
 const tokens = (cls) => uniq(css.match(new RegExp(`--${cls}(?:-[a-z0-9]+)*(?=\\s*:)`, "g")) ?? []);
 const list = (items, empty) => (items.length ? `<ul class="bv-list">${items.map((i) => `<li class="bv-list__item">${md(i)}</li>`).join("")}</ul>` : `<p class="bv-muted">${empty}</p>`);
 
+// Completeness table + States strip (bar 4): what is proven for the component and by which test, plus live examples of its states.
+const DIM_LABELS = [["dark", "Dark"], ["forced", "Forced colours"], ["motion", "Reduced motion"], ["keyboard", "Keyboard"], ["name", "Screen-reader name"], ["phone", "Phone"]];
+const cell = (v) => {
+  if (v && typeof v === "object") return `<span class="bv-badge bv-badge--yellow">Gap</span> <small>${esc(v.gap)}</small>`;
+  if (v.startsWith("n/a:")) return `<span class="bv-muted">n/a</span> <small>${esc(v.slice(4).trim())}</small>`;
+  const [f, ...n] = v.split("::");
+  return `<span class="bv-badge bv-badge--success">Proven</span> <small><code>${esc(f)}</code> ${esc(n.join("::"))}</small>`;
+};
+const completeness = (c) => {
+  const row = (label, v) => `<tr><th scope="row">${label}</th><td>${cell(v)}</td></tr>`;
+  const rows = DIM_LABELS.map(([k, l]) => row(l, c[k])).join("");
+  const st = Object.entries(c.states);
+  const strip = st.length ? `<div class="bv-grid">${st.map(([k, v]) => `<div class="bv-card bv-stack"><h3 class="bv-section-title">${k[0].toUpperCase()}${k.slice(1)}</h3>${c.demos[k] ? `<div class="bv-cluster">${c.demos[k]}</div>` : `<p class="bv-muted">No static example: see the live example above.</p>`}<p>${cell(v)}</p></div>`).join("")}</div>` : `<p class="bv-muted">No states of its own.</p>`;
+  return `${section("Completeness", `<div class="bv-table-wrap"><table class="bv-table"><caption class="bv-sr-only">What is proven for this component</caption><thead><tr><th scope="col">Check</th><th scope="col">Proof</th></tr></thead><tbody>${rows}</tbody></table></div>`)}
+${section("States", strip)}`;
+};
+
 const ICONS = {
   fox: `<symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>`,
   home: `<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
@@ -133,6 +150,7 @@ for (const e of entries) {
     section("Tokens", tags(uniq(all.flatMap((c) => tokens(c))), "No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see Theming).")),
     section("Events", list(e.events, "None.")),
     section("Accessibility", `<p>${md(e.a11y)}</p>`),
+    completeness(e.complete),
     `      <div class="bv-grid">${card(`<h2 class="bv-section-title">Do</h2>${list(e.dos, "")}`)}${card(`<h2 class="bv-section-title">Don't</h2>${list(e.donts, "")}`)}</div>`,
   ].filter(Boolean).join("\n");
   writeFileSync(`site/components/${e.id}.html`, page({ title: e.name, group: "Components", sub: first(e.what), current: `components/${e.id}.html`, body, scripts: componentScripts[e.id] ?? [] }));
