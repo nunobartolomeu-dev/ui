@@ -14,6 +14,8 @@ android {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
   }
+  // Theme.Bv (generated XML theme, compose/res) compiles here too, so a broken theme fails the widget build
+  sourceSets.getByName("main").res.srcDir("../res")
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 kotlin {

@@ -3,6 +3,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import com.bonavulpes.ui.BvEmpty
 import com.bonavulpes.ui.BvErrorState
 import com.bonavulpes.ui.BvErrorText
 import com.bonavulpes.ui.BvFonts
+import com.bonavulpes.ui.BvGoogleButton
 import com.bonavulpes.ui.BvJudgement
 import com.bonavulpes.ui.BvLanguage
 import com.bonavulpes.ui.BvLanguagePicker
@@ -40,17 +42,22 @@ import com.bonavulpes.ui.BvNoAccessState
 import com.bonavulpes.ui.BvPageHead
 import com.bonavulpes.ui.BvPodium
 import com.bonavulpes.ui.BvPodiumEntry
+import com.bonavulpes.ui.BvProgress
 import com.bonavulpes.ui.BvRankRow
 import com.bonavulpes.ui.BvReadOnlyNote
+import com.bonavulpes.ui.BvSeg
+import com.bonavulpes.ui.BvSegOption
 import com.bonavulpes.ui.BvSettingRow
 import com.bonavulpes.ui.BvSettingsGroup
 import com.bonavulpes.ui.BvSheetContent
 import com.bonavulpes.ui.BvSlider
+import com.bonavulpes.ui.BvSpinner
 import com.bonavulpes.ui.BvStat
 import com.bonavulpes.ui.BvStepper
 import com.bonavulpes.ui.BvSwitch
 import com.bonavulpes.ui.BvTag
 import com.bonavulpes.ui.BvTagKind
+import com.bonavulpes.ui.BvTextField
 import com.bonavulpes.ui.BvTheme
 import com.bonavulpes.ui.BvTrend
 import org.jetbrains.skia.EncodedImageFormat
@@ -150,6 +157,60 @@ private fun Parts(
         }) {
           BvSettingRow("Only with photos", first = true) { BvSwitch(true, {}) }
           BvSettingRow("Vegetarian") { BvSwitch(false, {}) }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun FormParts(
+  dark: Boolean,
+  fredoka: FontFamily,
+) {
+  BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
+    var tab by remember { mutableStateOf(1) }
+    var level by remember { mutableStateOf(0) }
+    var text by remember { mutableStateOf("Rita") }
+    Column(Modifier.fillMaxSize().background(Bv.colors.bg).padding(28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Column(Modifier.width(520.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+          Text("Segmented (tabs)", style = MaterialTheme.typography.titleMedium)
+          BvSeg(listOf(BvSegOption("Clues"), BvSegOption("Animals"), BvSegOption("Rules")), tab, { tab = it })
+          Text("Segmented (single choice, second line, one disabled)", style = MaterialTheme.typography.titleMedium)
+          BvSeg(
+            listOf(
+              BvSegOption("Easy", "12/100"),
+              BvSegOption("Medium", "0/100"),
+              BvSegOption("Hard", "0/100"),
+              BvSegOption("Expert", "0/100", enabled = false),
+            ),
+            level,
+            { level = it },
+            radio = true,
+          )
+          Text("Text field", style = MaterialTheme.typography.titleMedium)
+          BvTextField(text, { text = it }, label = "Name", hint = "Shown to your family.")
+          BvTextField("", {}, label = "Email", placeholder = "rita@example.com")
+          BvTextField("rita@", {}, label = "Email", error = "Enter a full email, like rita@example.com.")
+          BvTextField("Locked", {}, label = "Disabled", enabled = false)
+          BvTextField("A few\nlines of text", {}, label = "Notes", singleLine = false, minLines = 3)
+        }
+        Column(Modifier.width(520.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+          Text("Google button", style = MaterialTheme.typography.titleMedium)
+          BvGoogleButton({})
+          BvGoogleButton({}, text = "Continue with Google", modifier = Modifier.fillMaxWidth())
+          BvGoogleButton({}, enabled = false)
+          Text("Progress", style = MaterialTheme.typography.titleMedium)
+          BvProgress(0.62f)
+          BvProgress(0.3f, small = true)
+          BvProgress(0f)
+          BvProgress(null)
+          Text("Spinner", style = MaterialTheme.typography.titleMedium)
+          Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            BvSpinner()
+            BvSpinner(large = true)
+          }
         }
       }
     }
@@ -285,6 +346,9 @@ fun main(args: Array<String>) {
     val scene4 = ImageComposeScene(width = 1500, height = 1250, density = Density(1.5f)) { DataParts(dark, fredoka) }
     File(out, if (dark) "data-dark.png" else "data-light.png").writeBytes(scene4.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
     scene4.close()
+    val scene5 = ImageComposeScene(width = 1240, height = 1150, density = Density(1.5f)) { FormParts(dark, fredoka) }
+    File(out, if (dark) "form-dark.png" else "form-light.png").writeBytes(scene5.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
+    scene5.close()
   }
   println("rendered to $out")
 }

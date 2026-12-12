@@ -72,7 +72,7 @@ abstract class Shots(
     val w = (300 * density).toInt()
     view.measure(
       View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-      View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+      View.MeasureSpec.makeMeasureSpec((200 * density).toInt(), View.MeasureSpec.EXACTLY),
     )
     view.layout(0, 0, view.measuredWidth, view.measuredHeight)
     val bmp = Bitmap.createBitmap(view.measuredWidth, view.measuredHeight, Bitmap.Config.ARGB_8888)

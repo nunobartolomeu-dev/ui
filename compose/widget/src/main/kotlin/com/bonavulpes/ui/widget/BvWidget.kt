@@ -17,6 +17,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
@@ -48,7 +49,11 @@ object BvWidget {
   val small = TextStyle(color = muted, fontSize = 12.sp)
 }
 
-/** Outer widget surface: kit outline (line colour) around a panel, kit radius. Put the parts inside. */
+/**
+ * Outer widget surface: kit outline (line colour) around a panel, kit radius. Put the parts inside.
+ * The panel fills the widget's whole size (outline and panel both), so no `fillMaxSize()` column is needed inside;
+ * a part with `defaultWeight()` inside pushes the rest (e.g. the add button) to the bottom.
+ */
 @Composable
 fun BvWidgetContainer(
   modifier: GlanceModifier = GlanceModifier,
@@ -57,7 +62,9 @@ fun BvWidgetContainer(
   val s = BvWidget.shape
   Box(
     modifier =
-      modifier
+      GlanceModifier
+        .fillMaxSize()
+        .then(modifier)
         .appWidgetBackground()
         .background(BvWidget.line)
         .cornerRadius(s.radiusLg)
@@ -66,7 +73,7 @@ fun BvWidgetContainer(
     Column(
       modifier =
         GlanceModifier
-          .fillMaxWidth()
+          .fillMaxSize()
           .background(BvWidget.panel)
           .cornerRadius(s.radiusLg - s.borderWidth)
           .padding(12.dp),

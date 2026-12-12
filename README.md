@@ -58,7 +58,7 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 - **Already there, often missed:** toasts `bvToast("Saved", { type })`, page banners `bvBanner()`, tooltips `data-bv-tip="..."`, skeletons `bv-skeleton`, the range slider is styled (orange fill via bv.js).
 
 ## Compose Multiplatform
-`compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`.
+`compose/` is the Kotlin twin (package `com.bonavulpes.ui`): `BvTheme { }` (light/dark from the system, MaterialTheme mapping), `BvButton`, `BvCard`, `BvSwitch`, `BvSlider`, `BvBadge`, plus `BvSheet`/`BvSheetContent`, `BvAvatar`, `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider`, `BvSettingsGroup`/`BvSettingRow` (`BvAppParts.kt`), `BvChoice`, `BvRankRow`, `BvPodium`, `BvStepper` (`BvGameParts.kt`), `BvSeg`, `BvTextField`, `BvProgress`, `BvSpinner`, `BvGoogleButton` (`BvFormParts.kt`). Fredoka is a variable font: register each weight with `FontVariation.weight(...)` (see `BvTheme`). `BvTokens.kt` is generated from `src/tokens.css` (`scripts/gen-compose-tokens.mjs`, run by `scripts/build.sh`), so CSS and Kotlin cannot drift. Use: `scripts/vendor-compose.sh <app>/src/commonMain/kotlin/com/bonavulpes/ui [fonts-dir]` (needs `compose.material3`; Fredoka.ttf in `compose/fonts/`, pass it as `BvTheme(fonts = BvFonts(display = ...))`). Preview PNGs: `scripts/compose-preview.sh`. Native Activities: `compose/res/values{,-night}/bv_theme.xml` is the generated Android XML theme `Theme.Bv` (window background, status/nav bars, text and accent colours, splash background), copied by `scripts/vendor-compose.sh <dest> <fonts-dir> <app>/src/main/res`; use `android:theme="@style/Theme.Bv"` and no colours of your own.
 
 Data parts (`BvDataParts.kt`): `BvStat` (label, value, delta with trend glyph, judgement, verdict), `BvTag` (plain, demo, AI), the four states `BvLoadingState` / `BvEmpty` / `BvErrorState` / `BvNoAccessState`, `BvReadOnlyNote`, `BvSkeleton`. `scripts/compose-preview.sh` renders `components`, `parts`, `games` and `data` sheets (light + dark).
 
@@ -69,9 +69,9 @@ Data parts (`BvDataParts.kt`): `BvStat` (label, value, delta with trend glyph, j
 | Button (`bv-btn`) | twin `BvButton` | | Menu, popup | web-only (use the platform menu) |
 | Card, surface | twin `BvCard` | | Dialog | web-only (system dialog); sheet: twin `BvSheet` |
 | Badge | twin `BvBadge` | | Disclosure, carousel | planned |
-| Tag, demo/AI cues | twin `BvTag` | | Tabs, segmented, group | planned (`BvSeg`, needed by bicharada) |
+| Tag, demo/AI cues | twin `BvTag` | | Tabs, segmented, group | twin `BvSeg` (tabs or single choice); button group planned |
 | Alert, banner, toast | planned | | Combobox | web-only (use the platform picker) |
-| Field, input, hint | planned | | List, table, data table | planned (list row: `BvSettingRow`); data table web-only |
+| Field, input, hint | twin `BvTextField` | | List, table, data table | planned (list row: `BvSettingRow`); data table web-only |
 | Switch | twin `BvSwitch` | | Stat card (`bv-stat`) | twin `BvStat` |
 | Slider | twin `BvSlider` | | Spark, charts | planned |
 | Choice (radio/check card) | twin `BvChoice` | | Four states | twin `BvLoadingState`, `BvEmpty`, `BvErrorState`, `BvNoAccessState`, `BvReadOnlyNote` |
@@ -79,6 +79,7 @@ Data parts (`BvDataParts.kt`): `BvStat` (label, value, delta with trend glyph, j
 | Settings rows | twin `BvSettingsGroup`, `BvSettingRow` | | Language picker, flag | twin `BvLanguagePicker`, `BvFlag` |
 | Page head, empty, error text, divider | twin `BvPageHead`, `BvEmpty`, `BvErrorText`, `BvDivider` | | App shell, toolbar, window | web-only (the app's own navigation) |
 | Chat, seats, lobby, profile, notif | planned | | Layout and text helpers, utilities | web-only (Compose layouts) |
+| Progress, spinner | twin `BvProgress`, `BvSpinner` | | Provider sign-in (Google) | twin `BvGoogleButton` |
 
 
 ## Theming
