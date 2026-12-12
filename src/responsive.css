@@ -43,6 +43,13 @@
 .bv-app__nav-item[aria-current] > .bv-badge { background: var(--bv-panel); color: var(--bv-ink); } /* the accent badge would vanish on the accent row */
 .bv-app__nav-more { display: contents; } /* overflow items: part of the sidebar on wide screens, the "More" sheet on phones */
 .bv-app__more-btn { display: none; } /* the phone "More" tab */
+/* grouped nav (bv-app__nav-group): a labelled set of items; headings are muted small caps, groups are separated by space (sidebar) or a divider (rail) */
+.bv-app__nav-group { display: flex; flex-direction: column; gap: .25rem; min-inline-size: 0; }
+.bv-app__nav-group + .bv-app__nav-group { margin-block-start: var(--bv-space-3); }
+.bv-app__nav-group:not(:has(.bv-app__nav-item)) { display: none; } /* every item moved to the phone bar (data-bv-tab) */
+.bv-app__nav-heading { padding: .15rem .85rem .3rem; font-size: var(--bv-text-sm); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--bv-muted); }
+/* items without an icon in a nav that has icons: their text lines up with the icon items' text, no bullet */
+.bv-app__nav:has(.bv-app__nav-item > svg) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: calc(.85rem + 1.4rem + .75rem); }
 .bv-app__nav-footer { margin-block-start: auto; padding-block-start: var(--bv-space-2); border-block-start: var(--bv-border-soft); display: flex; align-items: center; gap: .6rem; min-inline-size: 0; }
 .bv-app__top {
   position: sticky; inset-block-start: 0; z-index: 20; min-block-size: var(--bv-topbar-h);
@@ -68,6 +75,9 @@
   .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   .bv-app__nav > .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } .bv-app__brand > span { display: none; }
   .bv-app__nav-footer { justify-content: center; } .bv-app__nav-footer > :not(:first-child) { display: none; }
+  .bv-app__nav-heading { display: none; }
+  .bv-app__nav-group + .bv-app__nav-group { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
+  .bv-app__nav:has(.bv-app__nav-item > svg) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: .05rem; }
 }
 /* desktop: the same rail when the user collapsed the sidebar (button[data-bv-nav-toggle], bv.js) */
 @media (min-width: 1024px) {
@@ -83,6 +93,9 @@
   :root[data-bv-nav="rail"] .bv-app__nav-item > .bv-badge { position: absolute; inset-block-start: .1rem; inset-inline-end: .1rem; margin: 0; padding-inline: .3rem; min-inline-size: 1.1rem; font-size: .65rem; line-height: 1.2; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); }
   :root[data-bv-nav="rail"] .bv-app__brand { justify-content: center; padding-inline: 0; margin-inline: -.3rem; } :root[data-bv-nav="rail"] .bv-app__brand > span { display: none; }
   :root[data-bv-nav="rail"] .bv-app__nav-footer { justify-content: center; } :root[data-bv-nav="rail"] .bv-app__nav-footer > :not(:first-child) { display: none; }
+  :root[data-bv-nav="rail"] .bv-app__nav-heading { display: none; }
+  :root[data-bv-nav="rail"] .bv-app__nav-group + .bv-app__nav-group { margin-block-start: .25rem; padding-block-start: .25rem; border-block-start: var(--bv-border-soft); }
+  :root[data-bv-nav="rail"] .bv-app__nav:has(.bv-app__nav-item > svg) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: .05rem; }
 }
 
 /* phone: top bar + bottom tab bar + "More" sheet */
@@ -118,6 +131,7 @@
   }
   .bv-app__nav-more::before { content: ""; position: absolute; inset-block-start: .55rem; inset-inline: 0; margin-inline: auto; inline-size: 2.5rem; block-size: .3rem; border-radius: calc(99 * var(--bv-u)); background: var(--bv-soft-line); }
   .bv-app__nav-more .bv-app__nav-item { flex: none; flex-direction: row; justify-content: flex-start; gap: .75rem; min-block-size: 3rem; padding: .4rem .85rem; border-radius: var(--bv-radius); font-size: var(--bv-text); text-align: start; }
+  .bv-app__nav-group + .bv-app__nav-group { margin-block-start: var(--bv-space-2); }
   .bv-app__nav-more .bv-app__nav-item[aria-current] { background: var(--bv-accent); color: var(--bv-on-accent); box-shadow: none; }
   .bv-app__nav-more .bv-app__nav-item[aria-current] > svg { color: inherit; }
   .bv-app__nav[data-open] .bv-app__nav-more { visibility: visible; translate: 0; opacity: 1; pointer-events: auto; transition-delay: 0s; }

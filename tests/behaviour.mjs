@@ -565,6 +565,48 @@ async function formsIdentity() {
   await s.ctx.close();
 }
 
+// ---- Grouped app nav (#558): data-bv-tab items are the phone bar, groups keep every item on desktop, the rail hides headings ----
+async function navGroups() {
+  const { ctx, page } = await newPage("components/button.html", { width: 1440, height: 900 });
+  const info = () => page.evaluate(() => {
+    const nav = document.querySelector(".bv-app__nav");
+    const vis = (e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none" && r.width > 0; };
+    return {
+      bar: [...nav.querySelectorAll(":scope > .bv-app__nav-item")].map((e) => e.textContent.trim()),
+      all: [...nav.querySelectorAll(".bv-app__nav-item")].map((e) => e.textContent.trim()),
+      inGroups: [...nav.querySelectorAll(".bv-app__nav-group .bv-app__nav-item")].length,
+      headings: [...nav.querySelectorAll(".bv-app__nav-heading")].filter(vis).map((e) => e.textContent.trim()),
+      groups: [...nav.querySelectorAll(".bv-app__nav-group")].filter(vis).length,
+      tabs: nav.querySelectorAll("[data-bv-tab]").length,
+      named: [...nav.querySelectorAll(".bv-app__nav-group")].every((g) => g.getAttribute("role") === "group" && document.getElementById(g.getAttribute("aria-labelledby"))),
+      order: [...nav.querySelectorAll("a, button")].filter(vis).map((e) => e.textContent.trim()),
+    };
+  });
+  let r = await info();
+  check(r.bar.length === 0 && r.headings.length >= 5 && r.inGroups === r.all.length, `nav groups, desktop: every item stays in its group, nothing above the groups (${r.headings.length} headings, ${r.inGroups}/${r.all.length} in groups)`);
+  check(r.named, "nav groups: each is role=group named by its heading");
+  const iconless = await page.evaluate(() => { const i = [...document.querySelectorAll(".bv-app__nav-item")]; const a = i.find((e) => e.querySelector("svg")), b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span").getBoundingClientRect().left, b.querySelector("span").getBoundingClientRect().left]; });
+  check(Math.abs(iconless[0] - iconless[1]) < 1.5, `nav groups: an item without an icon lines its text up with icon items (${iconless.join(" vs ")})`);
+  await page.setViewportSize({ width: 900, height: 900 });
+  r = await info();
+  check(r.headings.length === 0 && r.groups >= 5, `nav groups, rail: headings hidden, groups still shown (${r.headings.length} headings, ${r.groups} groups)`);
+  const div = await page.evaluate(() => getComputedStyle(document.querySelectorAll(".bv-app__nav-group")[1]).borderTopWidth);
+  check(parseFloat(div) > 0, "nav groups, rail: a divider replaces the heading");
+  await page.setViewportSize({ width: 390, height: 800 }); await sleep(150);
+  r = await info();
+  check(r.bar.length === r.tabs && r.bar.length === 4 && r.bar.join() === "Home,Theme builder,All components,Screen templates", `nav groups, phone: the bar is exactly the data-bv-tab items (${r.bar.join()})`);
+  check(r.order.join() === `${r.bar.join()},More`, `nav groups, phone: Tab order = bar items then More (${r.order.join()})`);
+  await page.locator("[data-bv-more]").click();
+  r = await info();
+  check(r.headings.length >= 4 && r.headings.includes("Start"), `nav groups, phone: the More sheet shows group headings (${r.headings.join()})`);
+  check(r.all.filter((x) => r.bar.includes(x)).length === r.bar.length && r.all.length === r.inGroups + r.bar.length, "nav groups, phone: no item is duplicated (bar + groups = all)");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 900 }); await sleep(150);
+  r = await info();
+  check(r.bar.length === 0 && r.inGroups === r.all.length, "nav groups: back on desktop the tab items return to their groups");
+  await ctx.close();
+}
+
 // ---- Charts (#449 #450): every type draws from its table, the table is the fallback, limits warn, marks emit bv:select ----
 async function charts() {
   const { ctx, page } = await newPage("charts.html");
@@ -764,7 +806,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
