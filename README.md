@@ -299,6 +299,7 @@ Evergreen browsers only, tested on every check (a11y, keyboard, interactive stat
 ## Behaviour (bv.js)
 One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (classic `<script>`, sets `window.bvToast` etc.), `v1/bv.mjs` (ES module: `import { bvToast, bvBanner, bvThemeSwitch, bvLangPicker, bvTheme, wire } from "./bv.mjs"`) and `v1/bv.d.ts` (types from the JSDoc; `tsc --checkJs` is part of the build). It touches `document` on import: in SSR frameworks import it on the client only (`onMount`, `useEffect`, `import()`).
 - **Auto-wiring:** everything is wired on load, and markup added later (SPA routes, Svelte/React re-renders) is wired by a `MutationObserver`. Each element is wired once, so `wire()` (also `window.bvWire`) is safe to call again; it returns how many elements were new (0 = nothing to do). Click/keyboard behaviour is delegated on `document`, so it never needs re-attaching.
+- **Copy:** `<button data-bv-copy="#room-code">` copies the text (or `.value` of an input) of the element with that id; `data-bv-copy="some text"` copies the literal text. Uses the Clipboard API (secure context only), shows a "Copied" toast and fires `bv:copy`; on failure an error toast shows and no event fires. Give icon-only buttons an `aria-label`.
 - **Tabs:** `[role=tablist] > [role=tab][aria-controls]` (bv.js moves `aria-selected` and shows/hides the panels).
 - **No inline styles needed:** bv.js only sets custom properties through the CSSOM, which `style-src 'self'` allows. `<div class="bv-progress" role="progressbar" data-value="62">` is sized by `data-value` (bv.js sets `--value: 62%`; change the attribute to update it). The kit's own markup never needs `style=""`. `site/csp/` is the proof: served with `style-src 'self'; script-src 'self'` (`_headers` and a `<meta>`), and the gate fails on any violation.
 - **Events:** every interactive component fires a bubbling `CustomEvent` named `bv:*` from its root element, typed in `bv.d.ts` (`BvEventMap`). Listen on the element or on `document`. Selection events fire when the selection changes (picking the already-selected tab or segment is silent); menu picks always fire.
@@ -318,6 +319,7 @@ One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (
 | `bv:action` | action button of `data-bv-state="empty"` or `"signedout"` | `{ state: "empty" \| "signedout", label }` |
 | `bv:invalid` | `form[data-bv-validate]` whose submit was stopped | `{ count, fields }` |
 | `bv:continue` | "Continue with N problems?" button (`data-bv-continue`), cancelable | `{ problems }` |
+| `bv:copy` | `[data-bv-copy]` button, once the clipboard write worked | `{ value }` (the copied text) |
 
 The older `bv-lang-change` and `bv-combo-change` events still fire. Native `<select>` keeps its native `change`.
 - **Frameworks:** `examples/react` and `examples/sveltekit` are tiny Vite apps (built in Docker by `scripts/examples.sh`, tested by `scripts/gate-browser.sh examples`). Let the framework render the markup and leave the state bv.js owns (`aria-selected`, `aria-pressed`, `open`, `hidden` on panels) uncontrolled; React re-renders and Svelte updates keep it.

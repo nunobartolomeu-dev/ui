@@ -14,12 +14,12 @@
   <nav class="bv-cluster doc-top" aria-label="Site"><a href="../index.html">Bona Vulpes UI</a><a href="index.html">Components</a><a href="../layouts.html">Layouts</a><a href="../data.html">Data</a><a href="../charts.html">Charts</a><a href="../templates.html">Templates</a><a href="../templates/dashboard.html">Page templates</a><a href="../theme.html">Theme builder</a><button class="bv-btn bv-btn--sm" type="button" data-bv-theme-toggle>Theme</button></nav>
   <main class="bv-container bv-stack bv-gap-3 doc-ref">
     <h1>Text helpers and prose</h1>
-    <p><code>bv-prose</code> styles long-form HTML (with <code>bv-prose__toc</code>/<code>__meta</code>); <code>bv-code</code> code block; <code>bv-section-title</code>; <code>bv-muted</code>, <code>bv-text-center</code>, <code>bv-nowrap</code>, <code>bv-mt-0</code>; <code>bv-scroll-x</code>/<code>bv-scroll-fade</code> for horizontal scrollers.</p>
+    <p><code>bv-prose</code> styles long-form HTML (with <code>bv-prose__toc</code>/<code>__meta</code>); <code>bv-code</code> the join-code box for a short token (room code, invite code): display font, wide letter spacing, wraps inside itself, with <code>bv-code__text</code> and an optional copy button; commands, snippets and long values are not join codes: use <code>&lt;pre&gt;&lt;code&gt;</code> (mono, scrolls sideways) with a <code>data-bv-copy</code> button; <code>bv-section-title</code>; <code>bv-muted</code>, <code>bv-text-center</code>, <code>bv-nowrap</code>, <code>bv-mt-0</code>; <code>bv-scroll-x</code>/<code>bv-scroll-fade</code> for horizontal scrollers.</p>
     <h2>When</h2><p>Articles, docs, small text adjustments.</p>
     <h2>Example</h2>
     <div class="bv-card doc-live"><article class="bv-prose"><h2>Title</h2><p>Body text with a <a href="#x">link</a>.</p></article>
 <p class="bv-muted">Secondary text</p></div>
-    <pre class="bv-code"><code>&lt;article class=&quot;bv-prose&quot;&gt;&lt;h2&gt;Title&lt;/h2&gt;&lt;p&gt;Body text with a &lt;a href=&quot;#x&quot;&gt;link&lt;/a&gt;.&lt;/p&gt;&lt;/article&gt;
+    <pre><code>&lt;article class=&quot;bv-prose&quot;&gt;&lt;h2&gt;Title&lt;/h2&gt;&lt;p&gt;Body text with a &lt;a href=&quot;#x&quot;&gt;link&lt;/a&gt;.&lt;/p&gt;&lt;/article&gt;
 &lt;p class=&quot;bv-muted&quot;&gt;Secondary text&lt;/p&gt;</code></pre>
     <h2>Classes</h2><p><code>bv-prose</code> <code>bv-code</code> <code>bv-section-title</code> <code>bv-muted</code> <code>bv-text-center</code> <code>bv-nowrap</code> <code>bv-mt-0</code> <code>bv-scroll-fade</code> <code>bv-scroll-x</code></p>
     <h2>Parts and modifiers</h2><p><code>bv-code__text</code> <code>bv-prose__meta</code> <code>bv-prose__toc</code></p>

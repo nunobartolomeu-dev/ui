@@ -30,10 +30,11 @@ import { format } from "./format.js";
  * @typedef {{ state: "empty" | "signedout", label: string }} BvActionDetail
  * @typedef {{ count: number, fields: string[] }} BvInvalidDetail
  * @typedef {{ problems: number }} BvContinueDetail
+ * @typedef {{ value: string }} BvCopyDetail
  * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" }} BvDismissDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
- * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail> }} BvEventMap
+ * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail>, "bv:copy": CustomEvent<BvCopyDetail> }} BvEventMap
  * @typedef {"system" | "light" | "dark"} BvTheme
  * @typedef {{ value: string, label: string, flag?: string }} BvLangOption
  */
@@ -256,6 +257,23 @@ document.addEventListener("click", (e) => {
   const box = /** @type {HTMLElement | null} */ (up(e, ".bv-close")?.closest(".bv-banner, .bv-alert, .bv-toast"));
   if (box?.matches(".bv-toast, .bv-banner--float")) dismissToast(box, "close-button");
   else if (box) { box.hidden = true; emit(box, "dismiss", { kind: kindOf(box), reason: "close-button" }); }
+});
+
+// ---- copy: <button data-bv-copy="#id"> copies that element's value/text, data-bv-copy="text" copies the literal text; toast + bv:copy ----
+document.addEventListener("click", async (e) => {
+  const b = /** @type {HTMLElement | null} */ (up(e, "[data-bv-copy]")); if (!b || b.matches(":disabled")) return;
+  const spec = b.dataset.bvCopy ?? "";
+  const src = spec.startsWith("#") ? document.querySelector(spec) : null;
+  const value = src ? ("value" in src ? String(/** @type {HTMLInputElement} */ (src).value) : text(src)) : spec;
+  try {
+    if (!navigator.clipboard) throw new Error("no clipboard");
+    await navigator.clipboard.writeText(value);
+  } catch {
+    bvToast("Could not copy. Select the text and copy it by hand.", { type: "danger" });
+    return;
+  }
+  bvToast("Copied", { type: "success", timeout: 2000 });
+  emit(b, "copy", { value });
 });
 
 // ---- tabs: [role=tablist] > [role=tab][aria-controls]: aria-selected moves, the panels show/hide ----
