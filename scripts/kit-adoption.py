@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -25,6 +26,7 @@ KIT = KIT_ROOT / "site" / "v1"
 PRUNE = {"node_modules", ".git", ".claude", "build", "dist", ".svelte-kit", ".output", ".tools", "coverage", "target", ".gradle",
          "playwright-report", ".next", ".cache", "out", "__pycache__", ".venv", ".idea", ".wxt", ".turbo", "installed", "_app",
          "prototype", "e2e", "tests", "test", "__tests__", "fixtures"}  # plus every dot-directory
+NOT_UI = {"devtools", "console", "scripts"}  # dev tooling and console code: scanned only for check wiring, never as app UI
 NATIVE = {"android", "ios"}  # build copies: kit files are listed, nothing else is read
 STYLE_EXT, MARKUP_EXT, SCRIPT_EXT = {".css", ".scss"}, {".html", ".svelte", ".tsx", ".jsx", ".vue", ".astro"}, {".js", ".ts", ".mjs", ".jsx", ".tsx"}
 KIT_NAMES = ["bv.css", "bv.js", "bv.mjs", "bv-data.js", "bv-data.mjs", "bv-tokens.css", "bv-scoped.css", "bv-mock.js"]
@@ -69,13 +71,19 @@ class Scan:
             except ValueError:
                 pass
         self.files, self.kit_copies, self.fonts_dirs = [], {}, {}
+        self.tracked, self.tracked_dirs = self.git_files(root)  # .gitignore is respected inside a git repo (build output, generated copies)
         for d, dirs, names in os.walk(root):
             dp = Path(d)
             rel = dp.relative_to(root)
-            dirs[:] = sorted(x for x in dirs if x not in PRUNE and not x.startswith(".") and not self.ignored(str(rel / x)))
+            dirs[:] = sorted(x for x in dirs if x not in PRUNE | NOT_UI and not x.startswith(".") and not self.ignored(str(rel / x))
+                             and (self.tracked_dirs is None or str(rel / x) in self.tracked_dirs))
             native = bool(NATIVE & set(rel.parts))
             for n in sorted(names):
                 p = dp / n
+                if self.tracked is not None and str(rel / n) not in self.tracked:
+                    continue
+                if re.fullmatch(r"test([-_.][\w.-]*)?\.(js|ts|mjs)", n):  # a test script is not app UI
+                    continue
                 if n in KIT_NAMES or n == "bv.version":
                     self.kit_copies.setdefault(dp, []).append(n)
                     continue
@@ -88,6 +96,22 @@ class Scan:
                 if p.suffix in STYLE_EXT | MARKUP_EXT | SCRIPT_EXT | {".kt", ".rs"} and p.stat().st_size < MAX_BYTES:
                     self.files.append(p)
         self._t = {}
+
+    @staticmethod
+    def git_files(root):
+        """(set of files, set of their parent dirs) from `git ls-files -co --exclude-standard`, or (None, None) outside a git repo."""
+        try:
+            r = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return None, None
+        if r.returncode != 0:
+            return None, None
+        files = {x for x in r.stdout.decode(errors="ignore").split("\0") if x}
+        dirs = {"."}
+        for f in files:
+            parts = f.split("/")[:-1]
+            dirs |= {"/".join(parts[:i]) for i in range(1, len(parts) + 1)}
+        return files, dirs
 
     def ignored(self, rel):
         rel = rel.lstrip("./")
@@ -113,6 +137,11 @@ class Scan:
 
     def by_ext(self, exts):
         return [p for p in self.files if p.suffix in exts]
+
+
+def scored(findings):
+    """Score of a findings dict: every category except the ones marked (info)."""
+    return sum(len(v) for k, v in findings.items() if "(info)" not in k)
 
 
 def ln(text, idx):
@@ -323,6 +352,11 @@ def sec_parts(S):
 
 
 # ---------------------------------------------------------------- 4 own css
+GLOBAL_EL = re.compile(r"(?:html\s+|body\s+)?(?:small|button|input|select|textarea|a|label|h[1-6]|p|ul|ol|table|dialog|summary|code|pre|hr)(?::[\w-]+(?:\([^)]*\))?)*")
+TAILWIND = re.compile(r"(?:(?:sm|md|lg|xl|2xl|hover|focus|dark|active|disabled|group-hover):)*-?(?:flex(?:-\w+)?|grid|inline-flex|block|inline-block|hidden|truncate|relative|absolute|fixed|sticky|"
+                      r"(?:gap|space-[xy]|p[xytrbl]?|m[xytrbl]?|w|h|min-w|max-w|min-h|max-h|top|left|right|bottom|z|opacity|col-span|grid-cols|order|basis)-(?:\d+(?:\.\d+)?|px|auto|full|screen|\[[^\]]+\]|\d+/\d+)|"
+                      r"text-(?:xs|sm|base|lg|xl|\dxl|center|left|right)|font-(?:bold|medium|semibold|normal|mono)|rounded(?:-\w+)?|items-\w+|justify-\w+|overflow-\w+|shadow(?:-\w+)?|border(?:-[trbl])?|"
+                      r"(?:bg|text|border|ring|fill|stroke)-[a-z]+-\d{2,3}|(?:bg|text|border)-(?:white|black|transparent|current))")
 def css_chunks(S):
     for p in S.files:
         if p.suffix in STYLE_EXT | MARKUP_EXT:
@@ -360,13 +394,40 @@ def sec_css(S, au):
                     px["font-family outside tokens"].append(f"{where} `{sel[-50:]}` {val.strip()[:40]}")
         for m in re.finditer(r"@font-face", clean):
             px["font-family outside tokens"].append(f"{S.rel(p)}:{off + css[:m.start()].count(chr(10)) + 1} @font-face (fonts come from the kit)")
+    gl = []
+    for p, css, off in css_chunks(S):
+        clean = blank(css, r"/\*.*?\*/")
+        for m in audit_mod.SEL_RE.finditer(clean):
+            sel, body = m.group(1).strip(), m.group(2)
+            if sel.startswith("@") or not body.strip():
+                continue
+            for part in sel.split("\n")[-1].split(","):
+                if GLOBAL_EL.fullmatch(part.strip()):
+                    gl.append(f"{S.rel(p)}:{off + css[: m.start()].count(chr(10)) + 1} `{part.strip()}` (global element rule: restyles the kit's own parts)")
+    tw, tw_total = [], 0
+    for p in S.files:
+        if p.suffix in MARKUP_EXT:
+            n = sum(1 for m in re.finditer(r"""\b(?:class|className)\s*=\s*(?:\{\s*)?["'`]([^"'`]*)["'`]""", markup_only(S.text(p))) for c in m.group(1).split() if TAILWIND.fullmatch(c))
+            if n:
+                tw.append(f"{S.rel(p)}: {n} Tailwind utility classes")
+                tw_total += n
+    kt = []
+    for p in S.files:
+        if p.suffix == ".kt" and not re.match(r"Bv\w*\.kt", p.name):
+            t = S.text(p)
+            for m in re.finditer(r"(?<![\w.])(Button|OutlinedButton|TextButton|FilledTonalButton|Card|ElevatedCard|OutlinedCard|Switch|Slider|Badge)\s*\(", t):
+                if "androidx.compose.material3" in t:
+                    kt.append(ev(S, p, m.start(), f"Material3 {m.group(1)} (Bv{'Button' if 'Button' in m.group(1) else m.group(1).replace('Elevated', '').replace('Outlined', '')} exists)"))
+            for m in re.finditer(r"\bMaterialTheme\b", t):
+                kt.append(ev(S, p, m.start(), "MaterialTheme (use BvTheme / BvTokens)"))
     hb = {}
     for x in au["handbuilt"]:
         hb.setdefault(x.split(":")[0], []).append(x.split(": ", 1)[1])
     handbuilt = [f"{k}: {v}" for k, vs in sorted(hb.items(), key=lambda kv: -len(kv[1])) for v in vs if not S.own((re.match(r"`\.([^`]+)`", v) or [0, ""])[1])]
     findings = {"restyles kit class (.bv-*)": au["overrides"], "hand-built kit part (by name)": handbuilt, "literal colours in rules": au["colours"],
-                "!important": au["important"], **px, "Compose: own composable / literal colour": au["compose"]}
-    return {"lines": lines, "rules": rules, "own_classes": len(own_classes), "findings": findings, "score": sum(len(v) for v in findings.values())}
+                "!important": au["important"], **px, "global element selector (restyles kit parts)": gl, "Compose: own composable / literal colour": au["compose"],
+                "Compose: Material3 component or MaterialTheme where a Bv twin exists": kt, f"Tailwind utility classes ({tw_total} in {len(tw)} files; info)": tw}
+    return {"lines": lines, "rules": rules, "own_classes": len(own_classes), "findings": findings, "score": scored(findings)}
 
 
 # ---------------------------------------------------------------- 5 theme
@@ -409,7 +470,14 @@ def sec_theme(S, au):
                 if tiers.get(d.group(1)) == "base" and d.group(1) in palette:
                     line = off + css[: m.start()].count("\n") + 1
                     flagged["raw palette used"].append(f"{S.rel(p)}:{line} {d.group(1)} in `{sel[:40]}`")
-    return {"overrides": sorted(set(set_tokens)), "findings": flagged, "score": sum(len(v) for v in flagged.values())}
+    flagged["theme set from script (style.setProperty of colour tokens: declare themes as CSS :root[data-theme] blocks with light-dark())"] = []
+    for p in S.files:
+        if p.suffix in SCRIPT_EXT | {".svelte", ".vue"}:
+            t = S.text(p)
+            if "--bv-" in t or re.search(r"theme", p.name, re.I):
+                for m in re.finditer(r"\.style\.setProperty\(|documentElement\.style\.cssText", t):
+                    flagged["theme set from script (style.setProperty of colour tokens: declare themes as CSS :root[data-theme] blocks with light-dark())"].append(ev(S, p, m.start(), m.group(0)))
+    return {"overrides": sorted(set(set_tokens)), "findings": flagged, "score": scored(flagged)}
 
 
 # ---------------------------------------------------------------- 6 conventions
@@ -417,7 +485,7 @@ def sec_conv(S):
     class R(type(Path())):
         def rglob(self, pattern):
             for d, dirs, names in os.walk(self):
-                dirs[:] = [x for x in dirs if x not in PRUNE and not x.startswith(".")]
+                dirs[:] = [x for x in dirs if x not in PRUNE | NOT_UI and not x.startswith(".")]
                 for n in names:
                     if fnmatch.fnmatch(n, pattern) and (n == "bv.version" or pattern != "*" or not (KIT_FILE.match(n) or (n.endswith((".css", ".js", ".mjs")) and is_kit_banner(Path(d) / n)))):
                         yield Path(d) / n
@@ -444,8 +512,19 @@ def sec_conv(S):
                 src = ""
             if re.match(r"\s*(//|\*|/\*|<!--|#)", src) or re.search(r"(?<![:\"'])//.*<img", src):
                 continue  # inside a comment
-            by_rule.setdefault(m.group(2), []).append(f"{m.group(1)} {m.group(3)[:90]}")
-    return {"findings": by_rule, "score": sum(len(v) for v in by_rule.values())}
+            key = m.group(2)
+            if key == "inline" and re.search(r"(?<![\w-])style\s*[:=]\s*\{|\bstyle:[\w-]+\s*=|[:@]style\s*=", src) and fl.endswith((".tsx", ".jsx", ".svelte", ".vue")):
+                key = "inline-bound (info)"  # framework style bindings go through the CSSOM: CSP-safe, not an inline-style finding
+            by_rule.setdefault(key, []).append(f"{m.group(1)} {m.group(3)[:90]}")
+    for k, v in by_rule.items():  # the same line is reported once (style= seen as markup and as built in JS)
+        seen, out = set(), []
+        for x in v:
+            loc = x.split(" ", 1)[0]
+            if (k, loc) not in seen:
+                seen.add((k, loc))
+                out.append(x)
+        by_rule[k] = out
+    return {"findings": by_rule, "score": scored(by_rule)}
 
 
 # ---------------------------------------------------------------- 7 behaviour
@@ -494,10 +573,19 @@ def sec_behaviour(S):
             for m in re.finditer(r"<(\w+)\b" + ATTRS + r">", markup_only(S.text(p))):
                 if re.search(r"\brole=[\"']tab[\"']", m.group(2)) and "bv-tab" not in m.group(2):
                     found["own tabs"].append(ev(S, p, m.start(), f'<{m.group(1)} role="tab"> without bv-tab'))
+    found["destructive handler (delete/remove/clear) with no confirm in the file"] = []
+    for p, t in code_files(S):
+        if re.search(r"[Cc]onfirm|showModal|<dialog|bv-dialog|ConfirmDialog|window\.confirm", t):
+            continue
+        lines = t.split("\n")
+        for m in re.finditer(r"(?:function\s+|(?:const|let|var)\s+)((?:delete|remove|clear|destroy|wipe|reset)[A-Z_]\w*|\w*?(?:Delete|Remove|Clear|Destroy|Wipe)\w*)\s*(?:=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>|\()", t):
+            at = t.count("\n", 0, m.start())
+            if re.search(r"fetch\(|\.delete\(|\bDELETE\b|mutate|supabase|\.splice\(|localStorage\.removeItem|\.remove\(\)|invoke\(|axios|api\.", "\n".join(lines[at: at + 14])):
+                found["destructive handler (delete/remove/clear) with no confirm in the file"].append(ev(S, p, m.start(), m.group(1)))
     deprecated = [f"{x}: use bv:select kind=lang" for x in ["bv-lang-change"] if events.get(x)]
     return {"findings": found, "bv_events": dict(events), "deprecated": deprecated,
             "bv.js loaded": loaded["bv.js"][:3] or False, "bv-data.js loaded": loaded["bv-data.js"][:3] or False,
-            "score": sum(len(v) for v in found.values()) + len(deprecated)}
+            "score": scored(found) + len(deprecated)}
 
 
 # ---------------------------------------------------------------- 8 states and data
@@ -535,11 +623,15 @@ def sec_states(S):
                     fmt.append(ev(S, p, m.start(), m.group(0)))
                 for m in AGO.finditer(tt):
                     ago.append(ev(S, p, m.start(), m.group(0)[:40].strip()))
-    findings = {"views that fetch data (info)": fetchers, "data view without any of the four states (fetch/load, no data-bv-state in file or folder)": nostate,
+    textload = []
+    for p in S.files:
+        if p.suffix in MARKUP_EXT and not re.search(r"(^|/)(tests?|e2e|scripts)/", S.rel(p)):
+            for m in re.finditer(r"<(?:p|div|span|small)\b[^>]*>\s*(?:\{[^}<]*[Ll]oading[^}<]*\}|\{\s*\$?_?t\(\s*[\"'`]\w*[Ll]oading\w*[\"'`]\s*\)\s*\}|[Ll]oading\b[^<]{0,12})\s*</(?:p|div|span|small)>", markup_only(S.text(p))):
+                textload.append(ev(S, p, m.start(), m.group(0)[:50].replace("\n", " ")))
+    findings = {"text-only loading state (<p>loading; use data-bv-state=loading)": textload, "views that fetch data (info)": fetchers, "data view without any of the four states (fetch/load, no data-bv-state in file or folder)": nostate,
                 "hand-built spinner/empty/error class": spinners, "own number/date formatting (bvFormat / data-bv-format would do)": fmt,
                 "hand-rolled relative time (ago(), ' ago'; bvFormat relative would do)": ago}
-    scored = {k: v for k, v in findings.items() if "(info)" not in k}
-    return {"findings": findings, "uses_data_bv_state": len(state_files), "score": sum(len(v) for v in scored.values())}
+    return {"findings": findings, "uses_data_bv_state": len(state_files), "score": scored(findings)}
 
 
 # ---------------------------------------------------------------- 9 shell
@@ -569,11 +661,18 @@ def sec_shell(S, use):
 # ---------------------------------------------------------------- 10 a11y
 def sec_a11y(S, conv):
     f = {"img without alt": [x for x in conv["findings"].get("alt", [])], "icon button without aria-label": [], "clickable div/span/li without role": [],
-         "input without a label": [], "more than one h1 per page": [], "toggle by class without aria-pressed/selected/checked/current": [], "toast without a live region (role=status / aria-live)": []}
+         "input without a label": [], "more than one h1 per page": [], "toggle by class without aria-pressed/selected/checked/current": [], "toast without a live region (role=status / aria-live)": [],
+         "label without htmlFor/for or a wrapped control": [], "page without an h1": [], "tabs without panels (role=tab, no tabpanel / aria-controls in the file)": []}
+    aria_dirs = {}  # the class toggle and the aria set may live in sibling files (markup + game.js)
+    for p in S.files:
+        if p.suffix in MARKUP_EXT | SCRIPT_EXT and re.search(r"setAttribute\(\s*[\"'`]aria-(?:pressed|selected|checked|current)|aria-(?:pressed|selected)=", S.text(p)):
+            aria_dirs[p.parent] = True
     for p in S.files:
         if p.suffix in MARKUP_EXT | SCRIPT_EXT:
             t0 = S.text(p)
-            aria = re.search(r"aria-(?:pressed|selected|checked|current)", t0)
+            if re.search(r"""role=["']tab["']|setAttribute\(\s*["']role["']\s*,\s*["']tab["']""", t0) and not re.search(r"tabpanel|aria-controls", t0):
+                f["tabs without panels (role=tab, no tabpanel / aria-controls in the file)"].append(ev(S, p, re.search(r"role|setAttribute", t0).start(), "role=tab"))
+            aria = re.search(r"aria-(?:pressed|selected|checked|current)|aria-\$\{|\.aria(?:Pressed|Selected|Checked|Current)\b|toggleAttribute\(\s*[\"']aria", t0) or aria_dirs.get(p.parent)
             for m in re.finditer(r"""classList\.(?:toggle|add)\(\s*["'](?:selected|active|on|is-active|is-selected|checked|chosen)["']|\bclass:(?:selected|active|on)\b""", t0):
                 if not aria:
                     f["toggle by class without aria-pressed/selected/checked/current"].append(ev(S, p, m.start(), m.group(0)[:50]))
@@ -603,11 +702,17 @@ def sec_a11y(S, conv):
             if wrapped or (idm and re.search(r"\bfor=[\"']%s[\"']|\bhtmlFor=[\"']%s[\"']" % (re.escape(idm.group(1)), re.escape(idm.group(1))), t)):
                 continue
             f["input without a label"].append(ev(S, p, m.start(), f"<{m.group(1)}{' ' + a.strip()[:30] if a.strip() else ''}>"))
+        for m in re.finditer(r"<label\b" + ATTRS + r">(.*?)</label>", t, re.S):
+            if not re.search(r"\b(?:htmlFor|for)\s*=|\{\s*\.\.\.", m.group(1)) and not re.search(r"<(?:input|select|textarea|Input|Select|Textarea|Checkbox|Switch|slot)\b|\{children\}|\{@render", m.group(2)):
+                f["label without htmlFor/for or a wrapped control"].append(ev(S, p, m.start(), "<label> not tied to a control"))
+        if (p.suffix == ".html" and re.search(r"<(?:html|body)\b", t)) or p.name == "+page.svelte":
+            if not re.search(r"<h1\b|\bbv-page-head\b|<PageHead", t) and not re.search(r"(^|/)(components|partials|fragments)/", S.rel(p)):
+                f["page without an h1"].append(ev(S, p, 0, "no <h1>"))
         if p.suffix in {".html", ".svelte", ".vue", ".astro"}:
             h1 = [m.start() for m in re.finditer(r"<h1\b", t)]
             if len(h1) > 1:
                 f["more than one h1 per page"].append(ev(S, p, h1[1], f"{len(h1)} <h1> in one file"))
-    return {"findings": f, "score": sum(len(v) for v in f.values())}
+    return {"findings": f, "score": scored(f)}
 
 
 # ---------------------------------------------------------------- 11 gaps the other checks miss
@@ -629,7 +734,7 @@ def extra_files(root):
 
 
 def sec_gaps(S):
-    f = {"style= on SVG elements (sprites, icons)": [], "style= on HTML elements": [], "dialog built in JS (more than 30 lines)": [],
+    f = {"style= on SVG elements (sprites, icons)": [], "style= on HTML elements": [], "style bound by the framework (style={...} / style:prop; CSSOM, CSP-safe; info)": [], "identical copy-pasted dialog/sheet head (make it one component)": [], "dialog built in JS (more than 30 lines)": [],
          "inline <script> block (blocks a strict CSP)": [], "kit part misused": [], "data view without any of the four states": [], "generic error text without a retry": [], "hand-drawn sign-in / Google button (kit has the identity button)": []}
     for p in S.files:
         if p.suffix not in MARKUP_EXT | SCRIPT_EXT or re.search(r"(^|/)(functions|server|api|worker)s?(/|$)|\+server\.", S.rel(p)):
@@ -640,8 +745,10 @@ def sec_gaps(S):
         if p.suffix in MARKUP_EXT:
             m_t = markup_only(t)
             for m in re.finditer(r"<(\w+)\b" + ATTRS + r">", m_t):
-                if re.search(r"\sstyle\s*=", m.group(2)):
-                    f["style= on SVG elements (sprites, icons)" if m.group(1) in SVG_TAGS else "style= on HTML elements"].append(ev(S, p, m.start(), f"<{m.group(1)} style=...>"))
+                sm = re.search(r"\s(?::|v-bind:)?style(?::[\w-]+)?\s*=\s*(.)", m.group(2))
+                if sm:
+                    bound = p.suffix != ".html" and (sm.group(1) == "{" or ":" in sm.group(0).split("=")[0] or "{" in m.group(2)[sm.start():sm.start() + 80])
+                    f["style bound by the framework (style={...} / style:prop; CSSOM, CSP-safe; info)" if bound else "style= on SVG elements (sprites, icons)" if m.group(1) in SVG_TAGS else "style= on HTML elements"].append(ev(S, p, m.start(), f"<{m.group(1)} style...>"))
             if p.suffix == ".html":
                 for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", re.sub(r"<!--.*?-->", lambda x: re.sub(r"[^\n]", " ", x.group(0)), t, flags=re.S), re.S):
                     if "src=" not in m.group(1) and not re.search(r"type=[\"'](?:application/(?:ld\+)?json|importmap|speculationrules)", m.group(1)) and m.group(2).strip():
@@ -671,6 +778,15 @@ def sec_gaps(S):
                 window = "\n".join(lines[max(0, at - 5): at + 6])
                 if not re.search(r"retry|try again|Try again|Retry|data-bv-state", window):
                     f["generic error text without a retry"].append(f"{S.rel(p)}:{at + 1} {m.group(0)}")
+    heads = {}  # dialogs/sheets whose head markup (tags + classes, no text) is identical: copy-pasted instead of one component
+    for p in S.files:
+        if p.suffix in MARKUP_EXT:
+            for m in re.finditer(r"<dialog\b" + ATTRS + r">\s*(<div\b[^>]*dialog__head[^>]*>.{0,600}?</div>)", markup_only(S.text(p)), re.S):
+                skel = tuple(re.findall(r"<(/?\w+)(?:[^>]*?\bclass=[\"']([^\"']*)[\"'])?", m.group(0)))
+                heads.setdefault(skel, []).append(ev(S, p, m.start(), "<dialog> + same head markup"))
+    for v in heads.values():
+        if len(v) >= 3:
+            f["identical copy-pasted dialog/sheet head (make it one component)"] += v
     # (f) is the kit check wired into the app's own checks, and is it skipped in CI?
     wired, skipped = {"app-conventions": [], "kit-audit": []}, []
     csp, unsafe = [], []
@@ -681,7 +797,7 @@ def sec_gaps(S):
         for i, ln_ in enumerate(lines):
             if is_check and not ln_.lstrip().startswith("#"):
                 for k in wired:
-                    if k in ln_ and not re.search(r"\becho\b.*skipped", ln_):
+                    if (k in ln_ or ("kit-adoption" in ln_ and "--ratchet" in ln_)) and not re.search(r"\becho\b.*skipped", ln_):
                         wired[k].append(f"{S.rel(p)}:{i + 1}")
                         if any(re.search(r"\bCI\b", x) for x in lines[max(0, i - 4): i + 1]) and any(re.search(r"skip", x, re.I) for x in lines[max(0, i - 4): i + 4]):
                             note = f"{S.rel(p)}:{i + 1} {k} is skipped when CI is set (or its tool is missing in CI)"
@@ -704,7 +820,7 @@ def sec_gaps(S):
     f["kit check skipped in CI"] = skipped
     f["no Content-Security-Policy / unsafe-inline"] = ([] if csp or ext else [csp_note]) + unsafe
     # (c): fetch/load views with none of the four states (computed in section 8; repeated here as a count)
-    return {"findings": f, "wiring": wiring, "csp": csp_note, "score": sum(len(v) for v in f.values())}
+    return {"findings": f, "wiring": wiring, "csp": csp_note, "score": scored(f)}
 
 
 # ---------------------------------------------------------------- run + render
