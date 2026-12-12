@@ -273,7 +273,12 @@ fun BvSwatch(
   ) {
     if (locked) {
       Canvas(Modifier.fillMaxSize()) {
-        drawLine(c.ink, Offset(size.width * .92f, size.height * .08f), Offset(size.width * .08f, size.height * .92f), strokeWidth = 3.dp.toPx())
+        drawLine(
+          c.ink,
+          Offset(size.width * .92f, size.height * .08f),
+          Offset(size.width * .08f, size.height * .92f),
+          strokeWidth = 3.dp.toPx(),
+        )
       }
     }
   }
