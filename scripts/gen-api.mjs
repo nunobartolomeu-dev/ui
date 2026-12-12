@@ -30,7 +30,7 @@ for (const m of tok.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)) {
 // attributes: data-bv-* in CSS selectors or read/written by JS
 // (minus state flags bv.js sets itself: they are internals, not markup an app writes)
 const INTERNAL_ATTRS = new Set(["data-bv-anchored", "data-bv-chart", "data-bv-ready"]);
-for (const [, a] of (sel + "\n" + js).matchAll(/\b(data-bv-[a-z0-9-]+)/g)) if (!INTERNAL_ATTRS.has(a)) sets.attributes.add(a);
+for (const [, a] of (`${sel}\n${js}`).matchAll(/\b(data-bv-[a-z0-9-]+)/g)) if (!INTERNAL_ATTRS.has(a)) sets.attributes.add(a);
 // events: bv:* dispatched (emit("x") or literal "bv:x")
 for (const [, e] of js.matchAll(/["'`]bv:([a-z-]+)["'`]/g)) sets.events.add(`bv:${e}`);
 for (const [, e] of js.matchAll(/\bemit\(\s*[^,()]+,\s*["']([a-z-]+)["']/g)) sets.events.add(`bv:${e}`);
@@ -43,7 +43,7 @@ for (const [k, v] of Object.entries(sets)) if (k !== "tokens") out[k] = [...v].s
 out.tokens = Object.fromEntries(Object.entries(tokens).sort(([a], [b]) => (a < b ? -1 : 1)));
 const ordered = { classes: out.classes, parts: out.parts, modifiers: out.modifiers, tokens: out.tokens, attributes: out.attributes, events: out.events, functions: out.functions };
 mkdirSync("api", { recursive: true });
-const text = JSON.stringify(ordered, null, 1) + "\n";
+const text = `${JSON.stringify(ordered, null, 1)}\n`;
 
 writeFileSync("api/current.json", text);
 console.log("api/current.json:", Object.entries(ordered).map(([k, v]) => `${k} ${Array.isArray(v) ? v.length : Object.keys(v).length}`).join(", "));

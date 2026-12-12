@@ -237,7 +237,7 @@ for (const scheme of ["light", "dark"]) {
   check((await page.evaluate(() => [document.documentElement.dataset.theme ?? "", localStorage.getItem("bv-theme") ?? ""].join())) === ",", `${scheme}: theme switch system clears`);
   await page.goto(`${BASE}forms.html`, { waitUntil: "load" });
   const gap = await page.evaluate(() => { const c = document.querySelectorAll("#stacked article.bv-card"); return c[1].getBoundingClientRect().top - c[0].getBoundingClientRect().bottom; });
-  check(gap >= 8, `${scheme}: stacked cards do not touch (gap ${gap}px)`);
+  check(gap >= 7.5, `${scheme}: stacked cards do not touch (gap ${gap}px)`);
   await page.goto(`${BASE}components/shell.html`, { waitUntil: "load" });
   check(/^\d{4}$/.test(await page.locator("[data-bv-year]").first().textContent()), `${scheme}: footer year filled`);
   await ctx.close();

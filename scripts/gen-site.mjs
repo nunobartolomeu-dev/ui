@@ -75,7 +75,9 @@ const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON}">
   <script src="${root}v1/bv.js"></script>
-  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer"}></script>
+  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer blocking=\"render\""}></script>
+${scripts.map((f) => `  <script src="${root}${f}" defer blocking="render"></script>`).join("\n")}
+  <link rel="preload" href="${root}v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}v1/bv.css">
   <link rel="stylesheet" href="${root}doc.css">
 </head>
@@ -106,7 +108,6 @@ ${body}
     </main>
   </div>
 </div>
-${scripts.map((f) => `<script src="${root}${f}"></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -119,11 +120,13 @@ const tags = (items, empty) => (items.length ? `<div class="bv-cluster">${items.
 // <div data-demo ...>live example</div> -> a bv-card with the example, then its code (from the same markup) in a bv-disclosure with a copy button.
 const dedent = (s) => { const L = s.replace(/^\n+|\s+$/g, "").split("\n"); const n = Math.min(...L.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length)); return L.map((l) => l.slice(n)).join("\n"); };
 let demoN = 0;
-const demos = (html) => {
+const demos = (src) => {
+  let html = src;
   for (;;) {
     const m = /<div data-demo(?:="([a-z]*)")?([^>]*)>/.exec(html);
     if (!m) return html;
-    let depth = 1, i = m.index + m[0].length;
+    let depth = 1;
+    let i = m.index + m[0].length;
     for (const t of html.slice(i).matchAll(/<(\/?)div\b/g)) { depth += t[1] ? -1 : 1; if (!depth) { i += t.index; break; } }
     const inner = html.slice(m.index + m[0].length, i);
     const end = i + "</div>".length;

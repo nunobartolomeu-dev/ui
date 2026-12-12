@@ -6,8 +6,10 @@ import { execFileSync } from "node:child_process";
 execFileSync("node", ["scripts/gen-api.mjs"], { stdio: "ignore" });
 const load = (f) => JSON.parse(readFileSync(f, "utf8"));
 const items = (m) => new Set(Object.entries(m).flatMap(([k, v]) => (Array.isArray(v) ? v : Object.keys(v)).map((x) => `${k}: ${x}`)));
-const A = items(load("api/baseline.json")), B = items(load("api/current.json"));
-const removed = [...A].filter((x) => !B.has(x)), added = [...B].filter((x) => !A.has(x));
+const A = items(load("api/baseline.json"));
+const B = items(load("api/current.json"));
+const removed = [...A].filter((x) => !B.has(x));
+const added = [...B].filter((x) => !A.has(x));
 
 if (removed.length) {
   console.error(`removed/renamed public API (needs a Massive bump; see README "Versioning promise"):\n  ${removed.join("\n  ")}`);

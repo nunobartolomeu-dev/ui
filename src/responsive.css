@@ -148,6 +148,9 @@
   .bv-app__more-btn { position: relative; }
   .bv-app__more-btn > .bv-badge { position: absolute; inset-block-start: .15rem; inset-inline-end: 22%; margin: 0; box-shadow: 0 0 0 calc(2 * var(--bv-u)) var(--bv-panel); } /* an app puts a bv-badge inside: the count of what More hides; it sits on the corner of the icon, off the label */
   .bv-app__more-btn[aria-expanded="true"] { color: var(--bv-ink); box-shadow: inset 0 calc(3 * var(--bv-u)) 0 var(--bv-accent); }
+  /* grouped nav: bv.js moves the data-bv-tab items into the bar after load; More keeps its final width (a fifth) and stays at the end, so nothing shifts when they arrive */
+  .bv-app__nav:has([data-bv-tab]) { justify-content: flex-end; }
+  .bv-app__nav:has([data-bv-tab]) .bv-app__more-btn { flex: 0 0 20%; }
   /* bottom sheet, shown when the nav has [data-open] (bv.js toggles it from the More button) */
   .bv-app__nav-more {
     display: grid; gap: calc(2 * var(--bv-u)); position: fixed; inset: auto 0 calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)) 0; z-index: 41;

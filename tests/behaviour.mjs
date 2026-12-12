@@ -97,12 +97,14 @@ async function confirmPart() {
   check(true, "confirm: retry succeeds and closes");
   await page.evaluate(() => { document.getElementById("confirm-out").textContent = ""; });
   await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn").first().click();
+  await dlg.waitFor({ state: "detached" });  // dialog.close() fires "close" (which removes the dialog) as a queued task, after click() returns
   check(await dlg.count() === 0 && (await page.locator("#confirm-out").textContent()) === "", "data-bv-confirm: declined button click never reaches the app handler");
   await page.locator("#confirm-attr").click(); await dlg.locator(".bv-btn--primary").click();
   await page.waitForFunction(() => /Reset confirmed/.test(document.getElementById("confirm-out").textContent));
   check(true, "data-bv-confirm: confirmed button click goes through once");
   await page.evaluate(() => { window.__sub = 0; document.body.insertAdjacentHTML("beforeend", '<form id="cf" data-bv-confirm="Send it?" onsubmit="window.__sub++;return false"><button id="cfb">Send</button></form>'); });
   await page.locator("#cfb").click(); await dlg.locator(".bv-btn").first().click();
+  await dlg.waitFor({ state: "detached" });
   check(await page.evaluate(() => window.__sub) === 0, "data-bv-confirm: declined form is not submitted");
   await page.locator("#cfb").click(); await dlg.locator(".bv-btn--primary").click();
   await page.waitForFunction(() => window.__sub === 1);
@@ -589,14 +591,15 @@ async function navGroups() {
   let r = await info();
   check(r.bar.length === 0 && r.headings.length >= 5 && r.inGroups === r.all.length, `nav groups, desktop: every item stays in its group, nothing above the groups (${r.headings.length} headings, ${r.inGroups}/${r.all.length} in groups)`);
   check(r.named, "nav groups: each is role=group named by its heading");
-  const iconless = await page.evaluate(() => { const i = [...document.querySelectorAll(".bv-app__nav-item")]; const a = i.find((e) => e.querySelector("svg")), b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span").getBoundingClientRect().left, b.querySelector("span").getBoundingClientRect().left]; });
+  const iconless = await page.evaluate(() => { const i = [...document.querySelectorAll(".bv-app__nav-item")]; const a = i.find((e) => e.querySelector("svg"));
+const b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span").getBoundingClientRect().left, b.querySelector("span").getBoundingClientRect().left]; });
   check(Math.abs(iconless[0] - iconless[1]) < 1.5, `nav groups: an item without an icon lines its text up with icon items (${iconless.join(" vs ")})`);
   await page.setViewportSize({ width: 900, height: 900 }); await sleep(150);
   r = await info();
   const railItems = await page.evaluate(() => [...document.querySelectorAll(".bv-app__nav-item")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => !!e.querySelector("svg")));
   check(r.headings.length === 0 && railItems.length > 0 && railItems.every(Boolean), `nav groups, rail: headings hidden, only icon items shown (${railItems.length} items)`);
   const div = await page.evaluate(() => { const g = [...document.querySelectorAll(".bv-app__nav-group")].filter((e) => e.getBoundingClientRect().width > 0); return [g.length, getComputedStyle(g[1]).borderTopWidth]; });
-  check(div[0] >= 3 && parseFloat(div[1]) > 0, `nav groups, rail: a divider between groups that have visible items (${div.join(" / ")})`);
+  check(div[0] >= 3 && Number.parseFloat(div[1]) > 0, `nav groups, rail: a divider between groups that have visible items (${div.join(" / ")})`);
   await page.locator("[data-bv-more]").click();
   r = await info();
   check(r.headings.includes("Start") && r.headings.length === 6, `nav groups, rail: More opens a sheet with all groups and headings (${r.headings.length})`);
@@ -620,7 +623,9 @@ async function navGroups() {
   for (const [w, name] of [[390, "phone bar"], [900, "rail"]]) {
     await page.setViewportSize({ width: w, height: 800 }); await sleep(150);
     const m = await page.evaluate(() => {
-      const btn = document.querySelector(".bv-app__more-btn"), badge = btn.querySelector(".bv-badge"), label = btn.querySelector("span:not(.bv-badge)");
+      const btn = document.querySelector(".bv-app__more-btn");
+      const badge = btn.querySelector(".bv-badge");
+      const label = btn.querySelector("span:not(.bv-badge)");
       const [a, b, c] = [badge, label, btn].map((e) => e.getBoundingClientRect());
       return { shown: a.width > 0 && b.width > 0, overlap: a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, inside: a.left >= c.left - 1 && a.right <= c.right + 1 };
     });
@@ -833,6 +838,7 @@ async function shotsFormsIdentity() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
+  if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
