@@ -116,9 +116,10 @@
         <div class="bv-field"><label for="p-vol">Volume</label><input id="p-vol" type="range" value="65"></div>
         <div>
           <div class="bv-tabs" role="tablist">
-            <button class="bv-tab" role="tab" type="button" aria-selected="true">Overview</button>
-            <button class="bv-tab" role="tab" type="button" aria-selected="false">Details</button>
+            <button class="bv-tab" role="tab" id="thm-t1" aria-controls="thm-p1" type="button" aria-selected="true">Overview</button>
+            <button class="bv-tab" role="tab" id="thm-t2" aria-controls="thm-p2" type="button" aria-selected="false">Details</button>
           </div>
+        <div class="bv-tabpanel" id="thm-p1" role="tabpanel" aria-labelledby="thm-t1">Overview panel.</div><div class="bv-tabpanel" id="thm-p2" role="tabpanel" aria-labelledby="thm-t2" hidden>Details panel.</div>
         </div>
         <div class="tb-grid">
           <article class="bv-card"><h3 class="bv-card__title">A plain card</h3><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>

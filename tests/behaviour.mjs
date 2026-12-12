@@ -287,9 +287,9 @@ async function eventsAndCsp() {
     await run(`${kind} close button`, [`bv:close:${kind}`], click(`#${id} [command=close]`));
   }
   // dismiss
-  await run("toast shown", [], click("#toast-btn"));
+  await run("toast shown", [], click("#notify-btn"));
   await run("toast close", ["bv:dismiss:toast:close-button"], click(".bv-toast .bv-close"), 400);
-  await run("toast timeout", ["bv:dismiss:toast:timeout"], click("#toast-timeout"), 900);
+  await run("toast timeout", ["bv:dismiss:toast:timeout"], click("#notify-timed"), 900);
   await run("banner shown", [], click("#banner-btn"));
   await run("banner close", ["bv:dismiss:banner:close-button"], click(".bv-banners .bv-close"), 400);
   await run("inline banner close", ["bv:dismiss:banner:close-button"], click("#inline-banner .bv-close"));

@@ -23,6 +23,4 @@ document.getElementById("identity-demo").addEventListener("click", (e) => {
     for (const x of nav.querySelectorAll("[aria-current]")) x.removeAttribute("aria-current");
     a.setAttribute("aria-current", "page"); document.getElementById("title").textContent = a.textContent.trim();
   });
-  const tabs = document.querySelector(".bv-tabs");
-  tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) for (const x of tabs.children) x.setAttribute("aria-selected", String(x === t)); });
 }
