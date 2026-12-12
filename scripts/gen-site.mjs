@@ -75,7 +75,7 @@ const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON}">
   <script src="${root}v1/bv.js"></script>
-  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer"}></script>
+  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer blocking=\"render\""}></script>
   <link rel="preload" href="${root}v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}v1/bv.css">
   <link rel="stylesheet" href="${root}doc.css">
