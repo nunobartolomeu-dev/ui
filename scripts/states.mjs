@@ -132,7 +132,7 @@ for (const scheme of ["light", "dark"]) {
   await snap(lm, "09a-list-menu");
   await lm.locator(".bv-list__item").nth(1).hover(); await lm.locator(".bv-menu button").first().hover(); await settle(page);
   await snap(lm, "09b-list-menu-hover");
-  await snap(page.locator("#layout .doc-demo--panel"), "09c-bare-lists");
+  await snap(page.locator("#layout .doc-demo--alt"), "09c-bare-lists");
 
   await ctx.close();
 }

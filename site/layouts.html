@@ -121,7 +121,7 @@
     </div>
     <h3>Dialog to bottom sheet, full-bleed cards</h3>
     <p>Below 768px a <code>bv-dialog</code> slides up as a sheet with a grabber and safe-area padding (add <code>bv-dialog--center</code> to opt out). <code>bv-card--bleed</code> goes edge to edge on phones.</p>
-    <div class="bv-cluster"><button class="bv-btn bv-btn--primary" commandfor="dlg" command="show-modal">Open dialog</button></div>
+    <div class="bv-cluster"><button class="bv-btn bv-btn--primary" id="dlg-btn" commandfor="dlg" command="show-modal">Open dialog</button></div>
     <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
       <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
       <div class="bv-dialog__body"><p>A centred box on desktop, a bottom sheet on a phone.</p></div>
