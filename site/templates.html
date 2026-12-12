@@ -53,7 +53,7 @@
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" style="fill:var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
@@ -68,7 +68,7 @@
   <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-ital" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M15 4L9 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </svg>
-<div class="doc-sticky" style="position:sticky;top:0;z-index:20">
+<div class="doc-sticky">
   <header class="bv-header">
     <a class="bv-header__logo" href="index.html"><svg><use href="#i-fox"/></svg> Bona Vulpes UI</a>
     <nav class="doc-links bv-scroll-fade" aria-label="Templates"><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a><a href="#auth">Sign in</a><a href="#form">Form</a><a href="#chat">Chat</a><a href="#settings">Settings</a><a href="#status">Status</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="#master-detail">List+detail</a><a href="#onboarding">Onboarding</a><a href="#popup">Popup</a><a href="#lobby">Lobby</a><a href="#legal">Legal</a><a href="theme.html">Theme builder</a></nav>
@@ -165,7 +165,7 @@
       <header class="bv-page-head">
         <a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#chat" aria-label="Back"><svg><use href="#i-back"/></svg></a>
         <span class="bv-avatar">RO</span>
-        <div class="bv-page-head__text"><h3 class="bv-page-head__title" style="font-size:var(--bv-text-lg)">Rita Oliveira</h3><p class="bv-page-head__sub">Online</p></div>
+        <div class="bv-page-head__text"><h3 class="bv-page-head__title doc-text-lg">Rita Oliveira</h3><p class="bv-page-head__sub">Online</p></div>
       </header>
       <div class="bv-chat">
         <ol class="bv-chat__list" aria-label="Messages">
@@ -183,7 +183,7 @@
           <hr>
           <button role="menuitem" class="bv-menu__danger"><svg><use href="#i-trash"/></svg> Delete</button>
         </div>
-        <form class="bv-chat__composer" onsubmit="return false">
+        <form class="bv-chat__composer" data-bv-validate data-bv-continue novalidate>
           <textarea rows="1" placeholder="Message" aria-label="Message"></textarea>
           <button class="bv-btn bv-btn--primary bv-btn--icon" aria-label="Send"><svg><use href="#i-send"/></svg></button>
         </form>
@@ -211,7 +211,7 @@
         </div>
         <h4 class="bv-settings__title">Account</h4>
         <div class="bv-settings__group">
-          <a class="bv-setting" href="#settings"><span class="bv-avatar">RO</span><span class="bv-setting__text"><span class="bv-setting__label">Rita Oliveira</span><span class="bv-setting__hint">rita@example.com</span></span><svg width="20" height="20" style="rotate:180deg"><use href="#i-back"/></svg></a>
+          <a class="bv-setting" href="#settings"><span class="bv-avatar">RO</span><span class="bv-setting__text"><span class="bv-setting__label">Rita Oliveira</span><span class="bv-setting__hint">rita@example.com</span></span><svg width="20" height="20" class="doc-flip"><use href="#i-back"/></svg></a>
           <button class="bv-setting bv-setting--danger" type="button"><span class="bv-setting__text"><span class="bv-setting__label">Sign out</span></span></button>
         </div>
       </div>
@@ -242,7 +242,7 @@
         <main class="bv-status-page" aria-busy="true"><div class="bv-empty">
           <span class="bv-spinner bv-spinner--lg" role="status" aria-label="Loading"></span>
           <h1 class="bv-empty__title">Loading</h1>
-          <div class="bv-status-page__skeleton"><div class="bv-skeleton" style="block-size:1rem"></div><div class="bv-skeleton" style="block-size:1rem;inline-size:70%;justify-self:center"></div></div>
+          <div class="bv-status-page__skeleton"><div class="bv-skeleton doc-skel-1"></div><div class="bv-skeleton doc-skel-70"></div></div>
         </div></main>
       </div></div>
     </div>
@@ -293,7 +293,7 @@
     <h2>List and detail</h2>
     <p>On wide screens <code>bv-split bv-split--aside</code> shows the <code>bv-list</code> (current row has <code>aria-current</code>) beside <code>bv-detail</code>. On phones the app shows only the list; opening a row shows the detail as its own screen with a back button (both phone screens below).</p>
     <div class="doc-screens">
-      <div class="doc-pair" style="grid-column:1/-1"><div class="doc-screen doc-screen--settings" style="max-inline-size:none">
+      <div class="doc-pair doc-span-all"><div class="doc-screen doc-screen--settings doc-maxw-none">
         <div class="bv-split bv-split--aside">
           <ul class="bv-list">
             <li><a class="bv-list__item" href="#master-detail"><span class="bv-list__main">Arroz doce<span class="bv-list__sub">Sweets</span></span></a></li>
@@ -406,7 +406,7 @@
     <h2>Legal and privacy</h2>
     <p><code>bv-prose</code>: a readable column (68ch max) with heading spacing and a <code>bv-prose__toc</code> contents list, under a page head.</p>
     <div class="doc-pair"><div class="doc-screen">
-      <header class="bv-page-head" style="padding-inline:var(--bv-gutter)"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#legal" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Privacy</h3><p class="bv-page-head__sub">Updated 1 December 2026</p></div></header>
+      <header class="bv-page-head doc-pad-gutter"><a class="bv-btn bv-btn--icon bv-btn--ghost bv-page-head__back" href="#legal" aria-label="Back"><svg><use href="#i-back"/></svg></a><div class="bv-page-head__text"><h3 class="bv-page-head__title">Privacy</h3><p class="bv-page-head__sub">Updated 1 December 2026</p></div></header>
       <article class="bv-prose">
         <nav class="bv-prose__toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#lg-data">What we keep</a></li><li><a href="#lg-use">How we use it</a></li><li><a href="#lg-rights">Your choices</a></li></ol></nav>
         <h2 id="lg-data">What we keep</h2>
@@ -421,14 +421,6 @@
   </section>
 </main>
 <footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
-<script>
-  const dedent = (s) => { const L = s.replace(/^\n+|\s+$/g, "").split("\n"); const n = Math.min(...L.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length)); return L.map((l) => l.slice(n)).join("\n"); };
-  document.querySelectorAll(".doc-screen").forEach((d) => {
-    const det = document.createElement("details"), sum = document.createElement("summary"), pre = document.createElement("pre"), c = document.createElement("code");
-    sum.textContent = "Show code"; pre.className = "doc-code"; c.textContent = dedent(d.innerHTML); pre.append(c); det.append(sum, pre); d.after(det);
-  });
-  bvLangPicker(document.getElementById("st-lang-pick"), { label: "Language", value: "pt", options: [{ value: "pt", label: "Português" }, { value: "en", label: "English", flag: "gb" }, { value: "es", label: "Español" }] });
-</script>
 <script src="forms.js"></script>
 </body>
 </html>

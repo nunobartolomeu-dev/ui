@@ -66,7 +66,7 @@
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" style="fill:var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
@@ -99,7 +99,7 @@
 
 <main class="bv-container doc-main" id="top">
   <section class="doc-hero">
-    <span class="bv-badge bv-badge--live" style="justify-self:start">Live</span>
+    <span class="bv-badge bv-badge--live doc-self-start">Live</span>
     <h1>Friendly, chunky, <em>tidy</em>.</h1>
     <p>One small stylesheet for every Bona Vulpes app, site and extension. If it has a thick outline and a hard shadow, you can press it. Cream by day, dark grey by night. Plain CSS, no framework, no dependencies.</p>
     <div class="bv-cluster">
@@ -160,10 +160,10 @@
       </div>
     </div>
     <p class="bv-muted"><small>Above: only kit components. Every outlined, shadowed thing is pressable; everything calm is just content.</small></p>
-    <details class="doc-install">
-      <summary style="cursor:pointer;font-weight:700;color:var(--bv-muted)">Install</summary>
-      <pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=37f99685"&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=1609efb3"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
+    <details class="doc-install bv-disclosure">
+      <summary>Install</summary>
+      <div class="bv-disclosure__body"><pre class="doc-code"><code>&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=37f99685"&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=1609efb3"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre></div>
     </details>
   </section>
 
@@ -181,7 +181,7 @@
       <button class="bv-btn" aria-pressed="false" data-preset="olive">Olive</button>
       <button class="bv-btn" aria-pressed="false" data-preset="mono">Mono</button>
     </div>
-    <pre class="doc-code" style="max-block-size:none"><code id="preset-code"></code></pre>
+    <pre class="doc-code doc-code--full"><code id="preset-code"></code></pre>
   </section>
 
   <section class="doc-section" id="buttons">
@@ -232,7 +232,7 @@
     <p>Bare <code>input</code>, <code>textarea</code>, <code>select</code>, checkboxes and radios are styled automatically; the classes just add structure.</p>
     <div>
       <div class="doc-demo">
-        <div class="bv-grid" style="--bv-min:15rem">
+        <div class="bv-grid doc-min-15">
           <div class="bv-field"><label for="f1">Name</label><input id="f1" placeholder="Reynard Fox"><span class="bv-hint">As it appears on your card.</span></div>
           <div class="bv-field bv-field--error"><label for="f2">Email</label><input id="f2" type="email" value="not-an-email" aria-invalid="true"><span class="bv-hint">That does not look like an email.</span></div>
           <div class="bv-field"><label for="f3">Habitat</label><select id="f3"><option>Forest</option><option>Meadow</option><option>City bins</option><option>Farmyard</option></select></div>
@@ -244,7 +244,7 @@
     <h3>Checkbox, radio, switch, range</h3>
     <div>
       <div class="doc-demo">
-        <div class="bv-cluster" style="--bv-gap:1.5rem">
+        <div class="bv-cluster doc-gap-wide">
           <label class="bv-check"><input type="checkbox" checked> Subscribe</label>
           <label class="bv-check"><input type="checkbox"> Remember me</label>
           <label class="bv-check"><input type="checkbox" disabled> Disabled</label>
@@ -253,7 +253,7 @@
           <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch" checked> Notifications</label>
           <label class="bv-check"><input class="bv-switch" type="checkbox" role="switch"> Sound</label>
         </div>
-        <div class="bv-grid" style="--bv-min:14rem">
+        <div class="bv-grid doc-min-14">
           <div class="bv-field"><label for="rg">Volume</label><input id="rg" type="range" value="65"></div>
           <div class="bv-field"><label for="rg2">Speed</label><input id="rg2" type="range" value="20" disabled></div>
         </div>
@@ -267,14 +267,14 @@
     <p>Cards are container-query aware: <code>.bv-card--wide</code> puts the media beside the text once the card is wide enough.</p>
     <div>
       <div class="doc-demo">
-        <div class="bv-grid" style="--bv-min:14rem">
-          <article class="bv-card"><span class="bv-badge bv-badge--orange" style="justify-self:start">News</span><h4 class="bv-card__title">A plain card</h4><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
-          <a class="bv-card bv-card--green" href="#surfaces"><span class="bv-badge" style="justify-self:start">Live</span><h4 class="bv-card__title">An interactive card</h4><p class="bv-muted">It is a link, so it gets the chunky outline and shadow: lift on hover, sink on press.</p></a>
+        <div class="bv-grid doc-min-14">
+          <article class="bv-card"><span class="bv-badge bv-badge--orange doc-self-start">News</span><h4 class="bv-card__title">A plain card</h4><p class="bv-muted">Passive: soft thin outline, no shadow.</p></article>
+          <a class="bv-card bv-card--green" href="#surfaces"><span class="bv-badge doc-self-start">Live</span><h4 class="bv-card__title">An interactive card</h4><p class="bv-muted">It is a link, so it gets the chunky outline and shadow: lift on hover, sink on press.</p></a>
           <article class="bv-card bv-card--yellow"><h4 class="bv-card__title">Tinted</h4><p>A soft tint of the accent (neutral with a stripe in dark).</p></article>
           <article class="bv-card bv-card--blue"><h4 class="bv-card__title">Info blue</h4><p>Works in both themes.</p></article>
         </div>
         <article class="bv-card bv-card--wide">
-          <div class="bv-card__media" style="background:repeating-linear-gradient(45deg,var(--bv-accent) 0 14px,var(--bv-cream) 14px 28px)"></div>
+          <div class="bv-card__media doc-stripes"></div>
           <h4 class="bv-card__title">Wide card</h4>
           <p class="bv-muted">Resize the window: below 30rem this stacks, above it the media moves to the side.</p>
           <div class="bv-cluster"><span class="bv-tag">container</span><span class="bv-tag">queries</span></div>
@@ -294,7 +294,7 @@
             </span>
           </div>
           <div class="bv-window__body">
-            <div class="bv-cluster"><h3 style="margin:0">Sumo Duel</h3><span class="bv-badge bv-badge--live">Live</span></div>
+            <div class="bv-cluster"><h3 class="doc-m-0">Sumo Duel</h3><span class="bv-badge bv-badge--live">Live</span></div>
             <p>A reaction duel for two. Wait for it... wait for it... PUSH!</p>
             <div class="bv-cluster"><span class="bv-tag">browser</span><span class="bv-tag">multiplayer</span><span class="bv-tag">reflexes</span></div>
             <button class="bv-btn bv-btn--primary">Open Sumo Duel</button>
@@ -379,12 +379,12 @@
     <div>
       <div class="doc-demo">
         <div class="bv-cluster">
-          <button class="bv-btn bv-btn--primary" id="dlg-btn">Open dialog</button>
+          <button class="bv-btn bv-btn--primary" commandfor="dlg" command="show-modal">Open dialog</button>
           <button class="bv-btn" data-bv-tip="CSS-only, no JS" tabindex="0">Hover me</button>
           <button class="bv-btn bv-btn--ghost" data-bv-tip="Shown below" data-bv-tip-pos="bottom">Tooltip below</button>
         </div>
         <dialog class="bv-dialog" id="dlg">
-          <div class="bv-dialog__head">Delete this den? <button class="bv-window__btn" aria-label="Close" onclick="this.closest('dialog').close()"><svg><use href="#i-x"/></svg></button></div>
+          <div class="bv-dialog__head">Delete this den? <button class="bv-window__btn" aria-label="Close" commandfor="dlg" command="close"><svg><use href="#i-x"/></svg></button></div>
           <div class="bv-dialog__body"><p>Everything inside goes away. The foxes will be sad.</p></div>
           <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Cancel</button><button class="bv-btn bv-btn--danger" value="ok">Delete</button></form>
         </dialog>
@@ -428,7 +428,7 @@
         <progress max="100" value="64" aria-label="Upload"></progress>
         <progress aria-label="Working"></progress>
         <progress class="bv-progress--sm" max="100" value="40" aria-label="Thin"></progress>
-        <div class="bv-cluster"><span class="bv-spinner" role="status" aria-label="Loading"></span><span class="bv-spinner bv-spinner--lg"></span><div class="bv-skeleton" style="inline-size:10rem;block-size:1.2rem"></div></div>
+        <div class="bv-cluster"><span class="bv-spinner" role="status" aria-label="Loading"></span><span class="bv-spinner bv-spinner--lg"></span><div class="bv-skeleton doc-skel-line"></div></div>
       </div>
     </div>
   </section>
@@ -549,7 +549,7 @@
     <h3>Carousel</h3>
     <div>
       <div class="doc-demo">
-        <div class="bv-carousel" data-bv-carousel style="--bv-slide: min(80%, 22rem)">
+        <div class="bv-carousel doc-slide-22" data-bv-carousel>
           <div class="bv-carousel__track">
             <div class="bv-card bv-card--orange"><h4 class="bv-card__title">Spring</h4><p>Peas, broad beans, lamb.</p></div>
             <div class="bv-card bv-card--green"><h4 class="bv-card__title">Summer</h4><p>Tomatoes, sardines, peaches.</p></div>
@@ -566,7 +566,7 @@
     <h3>Stat cards</h3>
     <div>
       <div class="doc-demo">
-        <div class="bv-grid" style="--bv-min:11rem">
+        <div class="bv-grid doc-min-11">
           <div class="bv-stat"><span class="bv-stat__label">Visitors</span><span class="bv-stat__value">12,480</span><span class="bv-stat__delta">+8.2% this week</span></div>
           <div class="bv-stat"><span class="bv-stat__label">Secrets found</span><span class="bv-stat__value">17 / 25</span><span class="bv-stat__delta">+3 today</span></div>
           <div class="bv-stat"><span class="bv-stat__label">Error rate</span><span class="bv-stat__value">0.4%</span><span class="bv-stat__delta bv-stat__delta--down">-0.1% vs last week</span></div>
@@ -576,7 +576,7 @@
     <h3>List and menu</h3>
     <div>
       <div class="doc-demo">
-        <div class="bv-grid" style="--bv-min:15rem;align-items:start">
+        <div class="bv-grid doc-min-15 doc-items-start">
           <ul class="bv-list">
             <li><a class="bv-list__item" href="#data" aria-current="page"><span class="bv-list__main">Sumo Duel<span class="bv-list__sub">Reaction game</span></span><span class="bv-badge">Live</span></a></li>
             <li><a class="bv-list__item" href="#data"><span class="bv-list__main">Tricky Snatchers<span class="bv-list__sub">Party game</span></span></a></li>
@@ -640,22 +640,22 @@
     <div>
       <div class="doc-demo bv-stack">
         <div class="bv-split"><strong>bv-split</strong><div class="bv-cluster"><span class="bv-tag">cluster</span><span class="bv-tag">of</span><span class="bv-tag">tags</span></div></div>
-        <div class="bv-grid" style="--bv-min:8rem"><div class="bv-surface" style="padding:1rem">grid</div><div class="bv-surface" style="padding:1rem">auto</div><div class="bv-surface" style="padding:1rem">fit</div><div class="bv-surface" style="padding:1rem">cells</div></div>
+        <div class="bv-grid doc-min-8"><div class="bv-surface doc-box">grid</div><div class="bv-surface doc-box">auto</div><div class="bv-surface doc-box">fit</div><div class="bv-surface doc-box">cells</div></div>
       </div>
     </div>
     <h3>Narrow slot (container queries)</h3>
     <p>Cards and stat tiles answer to the width of their own box, not the screen, so they reflow in a 280px sidebar.</p>
     <div>
       <div class="doc-demo">
-        <div class="bv-stack" id="narrow-slot" style="inline-size:17.5rem">
-          <article class="bv-card bv-card--wide"><div class="bv-card__media" role="img" aria-label="Sample picture" style="background:var(--bv-sunken)"></div><h4 class="bv-card__title">Wide card, narrow slot</h4><p>The picture moves above the text.</p></article>
+        <div class="bv-stack doc-w-17" id="narrow-slot">
+          <article class="bv-card bv-card--wide"><div class="bv-card__media doc-bg-sunken" role="img" aria-label="Sample picture"></div><h4 class="bv-card__title">Wide card, narrow slot</h4><p>The picture moves above the text.</p></article>
           <div class="bv-stat"><span class="bv-stat__label">Size saved</span><span class="bv-stat__value">412 KB</span><span class="bv-stat__delta">-63% smaller</span></div>
         </div>
       </div>
     </div>
     <h3>Full-width</h3>
     <div>
-      <div class="doc-demo bv-stack" style="max-inline-size:20rem">
+      <div class="doc-demo bv-stack doc-maxw-20">
         <button class="bv-btn bv-btn--block">Block button</button>
         <div class="bv-group bv-group--fill" role="group" aria-label="Fill" data-bv-single><button class="bv-btn" aria-pressed="true">100%</button><button class="bv-btn" aria-pressed="false">200%</button><button class="bv-btn" aria-pressed="false">500%</button></div>
         <div class="bv-tabs bv-tabs--fill" role="tablist"><button class="bv-tab" role="tab" aria-selected="true">Today</button><button class="bv-tab" role="tab" aria-selected="false">Week</button></div>
@@ -668,7 +668,7 @@
     <h3>Extension popup</h3>
     <div>
       <div class="doc-demo">
-        <div class="bv-popup" style="--bv-popup-width:320px;outline:var(--bv-border-soft)">
+        <div class="bv-popup doc-popup-320">
           <div class="bv-popup__head"><h2>Sound Booster</h2><span class="bv-badge bv-badge--orange">100%</span></div>
           <div class="bv-field"><label for="pp-vol">Volume</label><input type="range" id="pp-vol" min="0" max="1000" value="100"></div>
           <button class="bv-btn">Reset</button>
@@ -698,7 +698,7 @@
         </ul>
         <article class="bv-card"><h4 class="bv-card__title">First card</h4><p>Cards in plain flow keep a gap.</p></article>
         <article class="bv-card"><h4 class="bv-card__title">Second card</h4><p>No touching.</p></article>
-        <form class="bv-card" onsubmit="return false">
+        <form class="bv-card" data-bv-validate data-bv-continue novalidate>
           <div class="bv-form-row"><input placeholder="Invite by email" aria-label="Email"><button class="bv-btn bv-btn--primary">Invite</button><button class="bv-btn">Copy link</button></div>
         </form>
       </div>
@@ -727,69 +727,6 @@
 <footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
 <footer><div class="bv-container bv-split"><span>Bona Vulpes UI <span data-bv-slot="version"></span></span><span>Plain CSS. Light and dark. <a href="v1/bv.css?v=37f99685">bv.css</a></span></div></footer>
 
-<script>
-  // docs only: snippets are generated from the live demos, so they cannot drift.
-  const dedent = (s) => { const L = s.replace(/^\n+|\s+$/g, "").split("\n"); const n = Math.min(...L.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length)); return L.map((l) => l.slice(n)).join("\n"); };
-  document.querySelectorAll(".doc-demo").forEach((d) => {
-    const det = document.createElement("details"), sum = document.createElement("summary"), pre = document.createElement("pre"), c = document.createElement("code");
-    sum.textContent = "Show code"; pre.className = "doc-code"; c.textContent = dedent(d.innerHTML); pre.append(c); det.append(sum, pre);
-    d.after(det); d.parentElement.classList.add("doc-pair");
-  });
-  document.getElementById("swatches").innerHTML = [["bg", "Background"], ["panel", "Panel"], ["raised", "Raised"], ["sunken", "Sunken"], ["ink", "Ink"], ["muted", "Muted"], ["line", "Line"], ["link", "Link"], ["accent", "Accent"], ["success", "Success"], ["warning", "Warning"], ["danger", "Danger"], ["info", "Info"]]
-    .map(([k, n]) => `<div class="doc-swatch"><i style="--c:var(--bv-${k})"></i><span><b>${n}</b>--bv-${k}</span></div>`).join("");
-
-  // Theming demo: the presets are plain CSS an app would paste after bv.css; the snippet shown is the exact CSS applied.
-  const PRESETS = {
-    "": "/* Bona Vulpes: the defaults, nothing to override */",
-    olive: `--bv-accent: #7f9d3f;
---bv-on-accent: #141a08;
---bv-bg: light-dark(#f3f0df, #151713);
---bv-panel: light-dark(#fbf9ee, #23251e);
---bv-ink: light-dark(#262a1b, #ecefe2);
---bv-muted: light-dark(#575c47, #a5aa96);
---bv-line: light-dark(#262a1b, #000);
---bv-font-display: Georgia, "Times New Roman", serif;
---bv-font-body: "Trebuchet MS", "Gill Sans", sans-serif;
---bv-radius-base: 1.1rem;
---bv-shadow-offset: 2px;`,
-    mono: `--bv-accent: light-dark(#2f6fed, #6b9bff);
---bv-on-accent: light-dark(#fff, #0b1020);
---bv-bg: light-dark(#f6f7f9, #0f1012);
---bv-panel: light-dark(#fff, #17181b);
---bv-ink: light-dark(#111418, #e8eaee);
---bv-muted: light-dark(#5a6270, #9aa1ad);
---bv-line: light-dark(#8a93a1, #3a3d44);
---bv-font-display: Inter, system-ui, sans-serif;
---bv-font-body: Inter, system-ui, sans-serif;
---bv-border-width: 1px;
---bv-border-width-soft: 1px;
---bv-shadow-offset: 0px;
---bv-radius-base: .375rem;`,
-  };
-  const presetStyle = document.head.appendChild(document.createElement("style"));
-  presetStyle.textContent = Object.entries(PRESETS).filter(([k]) => k).map(([k, v]) => `:root[data-preset="${k}"] {\n${v}\n}`).join("\n");
-  document.getElementById("presets").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-preset]"); if (!b) return;
-    const k = b.dataset.preset; document.documentElement.dataset.preset = k;
-    document.getElementById("preset-code").textContent = k ? `:root {\n  ${PRESETS[k].split("\n").join("\n  ")}\n}` : PRESETS[k];
-  });
-  document.getElementById("preset-code").textContent = PRESETS[""];
-  bvLangPicker(document.getElementById("lang-demo"), { label: "Language", value: "pt", options: [{ value: "pt", label: "Português" }, { value: "en", label: "English", flag: "gb" }, { value: "es", label: "Español" }, { value: "ru", label: "Русский" }, { value: "fr", label: "Français" }, { value: "de", label: "Deutsch" }, { value: "it", label: "Italiano" }] });
-  document.getElementById("dlg-btn").onclick = () => document.getElementById("dlg").showModal();
-  const cOut = document.getElementById("confirm-out"); let tries = 0;
-  const say = (t) => (cOut.textContent = t);
-  document.getElementById("confirm-js").onclick = async () => say(`Answer: ${await bvConfirm("Delete this den? Everything inside goes away.", { title: "Delete den", confirm: "Delete", danger: true })}`);
-  document.getElementById("confirm-reason").onclick = async () => say(`Answer: ${await bvConfirm("Why remove this fox?", { confirm: "Remove", danger: true, reason: "Reason" })}`);
-  document.getElementById("confirm-run").onclick = async () => say(`Answer: ${await bvConfirm("Delete on the server?", { confirm: "Delete", danger: true, run: async () => { await new Promise((r) => setTimeout(r, 600)); if (!tries++) throw new Error("Server said no. Try again."); } })}`);
-  document.getElementById("confirm-attr").addEventListener("click", () => say("Reset confirmed."));
-  const TOASTS = { info: ["Update ready", "Reload to get the latest version."], success: ["Saved", "Fresh from the oven."], warning: ["Careful", "This cannot be undone."], danger: ["Failed", "The chicken coop is locked."] };
-  document.getElementById("toast-undo").onclick = () => bvToast("Recipe deleted.", { type: "success", action: { label: "Undo", onClick: () => bvToast("Restored.", { type: "info" }) } });
-  let keyed = 0;
-  document.getElementById("toast-key").onclick = () => bvToast(`Saving... ${++keyed} change${keyed > 1 ? "s" : ""}`, { key: "saving" });
-  document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => { const t = b.dataset.toast; bvToast(TOASTS[t][1], { title: TOASTS[t][0], type: t }); }));
-  const BANNERS = { info: ["New version.", "Reload to get the latest foxes."], success: ["Backup done.", "Everything is safe."], warning: ["Almost full.", "You have used 92% of your space."], danger: ["Offline.", "Changes will sync when you are back."] };
-  document.querySelectorAll("[data-banner]").forEach((b) => (b.onclick = () => { const [t, m] = BANNERS[b.dataset.banner]; bvBanner(m, { title: t, type: b.dataset.banner, timeout: b.dataset.banner === "success" ? 4000 : 0 }); }));
-  document.getElementById("banners-reset").onclick = () => document.querySelectorAll("#banners .bv-banner").forEach((x) => (x.hidden = false));
-</script>
+<script src="index.js"></script>
 </body>
 </html>

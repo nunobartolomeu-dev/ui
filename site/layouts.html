@@ -73,7 +73,7 @@
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
-  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" style="fill:var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 19c3 4 13 4 16 0-1 4-4 7-8 7s-7-3-8-7z" fill="var(--bv-panel)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/><path d="M14.5 21.500h3l-1.5 1.600z" fill="currentColor"/></symbol>
   <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.100L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
@@ -123,7 +123,7 @@
   <section class="doc-section" id="shell">
     <h2>App shell</h2>
     <p>Same markup for every size. The page itself scrolls (not <code>.bv-app__main</code>), which keeps browser toolbar collapse, pull-to-refresh, scroll restoration and find-in-page working.</p>
-    <div class="doc-pair"><pre class="doc-code" style="max-block-size:none"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"&gt;
+    <div class="doc-pair"><pre class="doc-code doc-code--full"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"&gt;
 
 &lt;div class="bv-app"&gt;
   &lt;nav class="bv-app__nav" aria-label="Main"&gt;
@@ -150,10 +150,10 @@
     <h2>Layout primitives</h2>
     <p><code>bv-stack</code>, <code>bv-cluster</code>, <code>bv-grid</code> (<code>--bv-grid-min</code>), <code>bv-switcher</code> (row when the children fit, column otherwise; <code>--bv-switch-at</code>), <code>bv-split--aside</code> (aside + main, wraps under the aside), <code>bv-scroll-x</code>. They look at their own container, so they behave in a narrow panel exactly as on a phone. Drag the resize handle of the demos below.</p>
     <div>
-      <div class="doc-demo bv-stack" style="resize: horizontal; overflow: auto; max-inline-size: 100%; min-inline-size: 16rem">
-        <div class="bv-switcher"><div class="bv-surface" style="padding:1rem">switcher A</div><div class="bv-surface" style="padding:1rem">switcher B</div><div class="bv-surface" style="padding:1rem">switcher C</div></div>
-        <div class="bv-grid" style="--bv-grid-min: 7rem"><div class="bv-surface" style="padding:1rem">grid</div><div class="bv-surface" style="padding:1rem">auto</div><div class="bv-surface" style="padding:1rem">fit</div><div class="bv-surface" style="padding:1rem">cells</div></div>
-        <div class="bv-split bv-split--aside" style="--bv-aside: 9rem"><div class="bv-surface" style="padding:1rem">aside</div><div class="bv-surface" style="padding:1rem">main takes the rest and wraps under the aside when narrow</div></div>
+      <div class="doc-demo bv-stack doc-resize">
+        <div class="bv-switcher"><div class="bv-surface doc-box">switcher A</div><div class="bv-surface doc-box">switcher B</div><div class="bv-surface doc-box">switcher C</div></div>
+        <div class="bv-grid doc-gmin-7"><div class="bv-surface doc-box">grid</div><div class="bv-surface doc-box">auto</div><div class="bv-surface doc-box">fit</div><div class="bv-surface doc-box">cells</div></div>
+        <div class="bv-split bv-split--aside doc-aside-9"><div class="bv-surface doc-box">aside</div><div class="bv-surface doc-box">main takes the rest and wraps under the aside when narrow</div></div>
       </div>
     </div>
     <p>Visibility: <code>bv-hide-phone</code>, <code>bv-hide-tablet</code>, <code>bv-hide-desktop</code>, <code>bv-only-touch</code>, <code>bv-only-mouse</code>.
@@ -165,7 +165,7 @@
     <h3>Table to cards</h3>
     <p><code>bv-table--stack</code> inside a <code>bv-table-wrap</code> becomes labelled card rows when the wrapper is narrower than 38rem (<code>data-label</code> on each cell).</p>
     <div>
-      <div class="doc-demo doc-demo--panel" style="resize: horizontal; overflow: auto; max-inline-size: 100%; min-inline-size: 16rem">
+      <div class="doc-demo doc-demo--panel doc-resize">
         <div class="bv-table-wrap"><table class="bv-table bv-table--stack"><thead><tr><th>Item</th><th>Owner</th><th class="bv-num">Qty</th></tr></thead><tbody>
           <tr><td data-label="Item">Bolo de laranja</td><td data-label="Owner">Ana</td><td data-label="Qty" class="bv-num">3</td></tr>
           <tr><td data-label="Item">Arroz de pato</td><td data-label="Owner">Rui</td><td data-label="Qty" class="bv-num">12</td></tr></tbody></table></div>
@@ -174,18 +174,18 @@
     <h3>Tabs and toolbars scroll sideways</h3>
     <p>Tabs snap and fade at the edge that still has content; <code>bv-toolbar--scroll</code> and <code>bv-group--scroll</code> do the same.</p>
     <div>
-      <div class="doc-demo bv-stack" style="resize: horizontal; overflow: auto; max-inline-size: 100%; min-inline-size: 14rem; inline-size: 22rem">
+      <div class="doc-demo bv-stack doc-resize doc-resize--w22">
         <div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" aria-selected="true">Overview</button><button class="bv-tab" role="tab" aria-selected="false">Activity</button><button class="bv-tab" role="tab" aria-selected="false">Members</button><button class="bv-tab" role="tab" aria-selected="false">Billing</button><button class="bv-tab" role="tab" aria-selected="false">Settings</button></div>
         <div class="bv-toolbar bv-toolbar--scroll"><button class="bv-btn bv-btn--sm">Export</button><button class="bv-btn bv-btn--sm">Print</button><button class="bv-btn bv-btn--sm">Share</button><button class="bv-btn bv-btn--sm">Archive</button><button class="bv-btn bv-btn--sm">Merge</button></div>
       </div>
     </div>
     <h3>Dialog to bottom sheet, full-bleed cards</h3>
     <p>Below 768px a <code>bv-dialog</code> slides up as a sheet with a grabber and safe-area padding (add <code>bv-dialog--center</code> to opt out). <code>bv-card--bleed</code> goes edge to edge on phones.</p>
-    <div class="bv-cluster"><button class="bv-btn bv-btn--primary" id="dlg-btn">Open dialog</button></div>
+    <div class="bv-cluster"><button class="bv-btn bv-btn--primary" commandfor="dlg" command="show-modal">Open dialog</button></div>
     <dialog class="bv-dialog" id="dlg" aria-labelledby="dlg-t">
-      <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" onclick="this.closest('dialog').close()"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+      <div class="bv-dialog__head"><span id="dlg-t">Hello</span><button class="bv-btn bv-btn--icon bv-btn--sm" aria-label="Close" commandfor="dlg" command="close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
       <div class="bv-dialog__body"><p>A centred box on desktop, a bottom sheet on a phone.</p></div>
-      <div class="bv-dialog__foot"><button class="bv-btn" onclick="this.closest('dialog').close()">Close</button></div>
+      <div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg" command="close">Close</button></div>
     </dialog>
   </section>
 
@@ -206,21 +206,6 @@
 </main>
 <footer><div class="bv-container bv-stack"><nav class="bv-cluster" aria-label="All pages"><b>All pages</b><a href="components/index.html">Components</a><a href="layouts.html">Layouts</a><a href="data.html">Data</a><a href="charts.html">Charts</a><a href="templates.html">Templates</a><a href="templates/dashboard.html">Page templates</a><a href="theme.html">Theme builder</a></nav></div></footer>
 
-<script>
-  document.getElementById("dlg-btn").onclick = () => document.getElementById("dlg").showModal();
-  const stage = document.getElementById("stage");
-  document.querySelector(".pv-bar .bv-group").addEventListener("click", (e) => { const b = e.target.closest("[data-show]"); if (b) { stage.dataset.show = b.dataset.show; fit(); } });
-  // scale each fixed-size frame to fit the stage (desktop gets the remaining room next to the phone)
-  function fit() {
-    const avail = stage.clientWidth - 32, both = stage.dataset.show === "both" && avail > 900;
-    for (const f of stage.querySelectorAll(".pv-frame")) {
-      const w = +f.dataset.w, h = +f.dataset.h, phone = w < 500;
-      const room = phone ? Math.min(avail, w) : both ? avail - 390 - 80 : avail;
-      const s = Math.min(1, Math.max(.2, room / w));
-      f.style.cssText = `--w:${w}px;--h:${h}px;--s:${s};inline-size:${w * s}px;block-size:${h * s}px`;
-    }
-  }
-  new ResizeObserver(fit).observe(stage); fit();
-</script>
+<script src="layouts.js"></script>
 </body>
 </html>

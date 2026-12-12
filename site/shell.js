@@ -14,3 +14,15 @@ document.getElementById("identity-demo").addEventListener("click", (e) => {
   const b = e.target.closest("[data-source]");
   if (b) window.bvIdentity(...SOURCES[b.dataset.source]);
 });
+
+// Page wiring that used to be inline in shell.html
+{
+  const nav = document.querySelector(".bv-app__nav");
+  nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a.bv-app__nav-item"); if (!a) return; e.preventDefault();
+    for (const x of nav.querySelectorAll("[aria-current]")) x.removeAttribute("aria-current");
+    a.setAttribute("aria-current", "page"); document.getElementById("title").textContent = a.textContent.trim();
+  });
+  const tabs = document.querySelector(".bv-tabs");
+  tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) for (const x of tabs.children) x.setAttribute("aria-selected", String(x === t)); });
+}
