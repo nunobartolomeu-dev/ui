@@ -803,12 +803,55 @@ def render(r):
     return "\n".join(x for x in out if x != "") + "\n"
 
 
+RATCHET_SKIP = {"2 Stack", "3 Kit parts used"}  # informational: more screens or more parts used is not a regression
+
+
+def evidence_of(sec):
+    out = []
+    for v in (sec.get("findings") or {}).values():
+        out += v
+    if not out:
+        out = [f"{c['dir']}: " + ", ".join(f"{f['name']} {f['state']}" for f in c["files"] if f["state"] != "current") for c in sec.get("copies", [])]
+    return [x for x in out if x][:3]
+
+
+def ratchet(r, path, update):
+    counts = {k: v for k, v in r["score"].items() if k not in RATCHET_SKIP}
+    base = Path(path)
+    if update:
+        base.parent.mkdir(parents=True, exist_ok=True)
+        base.write_text(json.dumps({"kit_version": r["kit_version"], "counts": counts}, indent=1) + "\n")
+        print(f"kit-adoption ratchet: baseline written to {path}")
+        return 0
+    if not base.exists():
+        print(f"kit-adoption ratchet: no baseline at {path}; create it with --update")
+        return 1
+    old = json.loads(base.read_text()).get("counts", {})
+    rose = [(k, old.get(k, 0), v) for k, v in counts.items() if v > old.get(k, 0)]
+    fell = [(k, old[k], v) for k, v in counts.items() if k in old and v < old[k]]
+    for k, a, b in rose:
+        print(f"kit-adoption ratchet: {k} rose {a} -> {b}")
+        for e in evidence_of(r["sections"][k]):
+            print(f"  e.g. {e[:160]}")
+    if fell and not rose:
+        print("kit-adoption ratchet: improved (" + ", ".join(f"{k} {a}->{b}" for k, a, b in fell) + "); lock it in with --update")
+    if not rose and not fell:
+        print("kit-adoption ratchet: ok (no section above its baseline)")
+    return 1 if rose else 0
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args:
-        sys.exit("usage: kit-adoption.py <repo-dir> [--json]")
-    r = scan(Path(args[0]).resolve())
-    if "--json" in sys.argv:
+    import argparse
+    ap = argparse.ArgumentParser(description="Kit adoption scan of one app (read-only).")
+    ap.add_argument("repo")
+    ap.add_argument("--json", action="store_true", help="JSON instead of markdown")
+    ap.add_argument("--ratchet", metavar="BASELINE.json", help="exit 1 when a section count is above the baseline (works for any repo)")
+    ap.add_argument("--update", action="store_true", help="with --ratchet: rewrite the baseline from the current counts")
+    a = ap.parse_args()
+    r = scan(Path(a.repo).resolve())
+    if a.ratchet:
+        sys.exit(ratchet(r, a.ratchet, a.update))
+    if a.json:
         json.dump(cap_json(r), sys.stdout, indent=1)
         print()
     else:
