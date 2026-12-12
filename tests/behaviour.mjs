@@ -690,6 +690,35 @@ async function templates() {
 }
 
 // Screenshots of every page template (shots mode): phone + desktop, light + dark, full page -> /out/template-<name>-<scheme>-<size>.png
+// Screenshots of the "parts A" additions (version slot, confirm, dense rows, popup, swatch + dot, toast action): phone + desktop, light + dark -> /out/<name>-<scheme>-<size>.png
+async function shotsPartsA() {
+  for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
+    const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
+    const page = await ctx.newPage();
+    await page.route("**/version.json", (r) => r.fulfill({ json: { version: "1.2.3" } }));
+    await page.goto(`${BASE}index.html`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    const shot = async (name, sel) => { const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
+    await shot("version-slot", "footer >> nth=-1");
+    await shot("dense-rows", "#dense-list + p + div");
+    await shot("swatch-dot", "#swatch + p + div");
+    await page.locator("#confirm-reason").scrollIntoViewIfNeeded(); await page.locator("#confirm-reason").click();
+    await page.locator("dialog.bv-confirm input").fill("too many tails");
+    await page.screenshot({ path: `/out/confirm-reason-${scheme}-${size}.png` });
+    await page.locator("dialog.bv-confirm .bv-btn:not(.bv-btn--danger)").click();
+    await page.locator("#confirm-js").click();
+    await page.screenshot({ path: `/out/confirm-${scheme}-${size}.png` });
+    await page.locator("dialog.bv-confirm .bv-btn:not(.bv-btn--danger)").click();
+    await page.locator("#toast-undo").scrollIntoViewIfNeeded(); await page.locator("#toast-undo").click();
+    await page.screenshot({ path: `/out/toast-action-${scheme}-${size}.png` });
+    await page.goto(`${BASE}templates.html#popup`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("#popup").screenshot({ path: `/out/popup-${scheme}-${size}.png` });
+    await ctx.close();
+  }
+}
+
 async function shotsTemplates() {
   for (const scheme of ["light", "dark"]) for (const [size, vp] of Object.entries({ phone: { width: 390, height: 844 }, desktop: { width: 1100, height: 900 } })) {
     const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce", colorScheme: scheme });
@@ -734,7 +763,7 @@ async function shotsFormsIdentity() {
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await charts(); await templates(); }
-  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); }
+  if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }
