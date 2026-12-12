@@ -82,7 +82,7 @@ def main():
             for m in SEL.finditer(blank_comments(css)):
                 sel, body, start = m.group(1).strip().split("\n")[-1].strip(), m.group(2), off + m.start(2)
                 if re.search(r"\.bv-|\[class[*^~]?=[\"']?bv-", sel) and not sel.startswith("@"):
-                    add(off + m.start(1), "overrides", f"`{sel[:70]}` restyles a kit class; use tokens or fix the kit")
+                    add(off + m.start(1) + len(m.group(1).rstrip()) - 1, "overrides", f"`{sel[:70]}` restyles a kit class; use tokens or fix the kit")
                 for d in re.finditer(r"([\w-]+)\s*:\s*([^;]+)", body):
                     if not d.group(1).startswith("--") and COLOUR.search(d.group(2)):
                         add(start + d.start(), "colours", f"`{d.group(1)}: {d.group(2).strip()[:40]}`: use var(--bv-*) or an app token")

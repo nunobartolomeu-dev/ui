@@ -471,7 +471,7 @@ BEHAVIOUR = {
     "own toast": r"(?:function|const|let|var)\s+\w*[Tt]oast\w*\s*[=(]|class(?:Name)?\s*=\s*[\"'`][^\"'`]*\btoast\b",
     "own tabs": r"[\"']aria-selected[\"']|(?:function|const|let)\s+(?:render|switch|select|set|show|init|activate|change)\w*Tab\w*\s*[=(]",
     "own theme toggle": r"matchMedia\(\s*[\"'`]\(prefers-color-scheme|setAttribute\(\s*[\"']data-(?:bv-)?theme|localStorage\.\w+\(\s*[\"'][\w-]*theme|color-scheme\s*=",
-    "own modal/dialog code": r"(?:function|const|let)\s+(?:open|close|show|hide)\w*(?:Modal|Dialog|Sheet|Drawer)\w*\s*[=(]|\.show(?:Modal)?\(\)\s*;?\s*//\s*own",
+    "native confirm()/alert()/prompt() (use a kit dialog or toast)": r"(?<![\w.$])(?:window\.)?(?:confirm|alert|prompt)\s*\(\s*[^)\s]",
 }
 
 
@@ -503,11 +503,13 @@ def sec_behaviour(S):
 # ---------------------------------------------------------------- 8 states and data
 FETCH = re.compile(r"\bfetch\(|supabase|\.from\(\s*[\"']|export\s+(?:const|async function|function)\s+load\b|createClient\(|axios\.|XMLHttpRequest|useQuery\(|invoke\(")
 HOMEMADE = re.compile(r"""(?<![\w-])(?:spinner|loading|loader|skeleton|empty|empty-state|error|err|errmsg|error-msg|no-results|placeholder-empty)(?:[-_][\w-]+)?(?![\w-])""")
-FORMAT = re.compile(r"toLocale(?:Date|Time)?String\(|Intl\.(?:NumberFormat|DateTimeFormat|RelativeTimeFormat)|\.toFixed\(|new Date\([^)]*\)\.(?:toDateString|toISOString)")
+AGO = re.compile(r"(?:function\s+|(?:const|let|var)\s+)(\w*[aA]go|relative\w*|fromNow|timeSince|\w*RelTime\w*)\s*(?:=|\()|[\"'`][^\"'`\n]*\bago\b")
+DOM = re.compile(r"\bdocument\.|\bwindow\.|innerHTML|textContent|querySelector|getElementById|localStorage|addEventListener|\$\(")
+FORMAT = re.compile(r"toLocale(?:Date|Time)?String\(|Intl\.(?:NumberFormat|DateTimeFormat|RelativeTimeFormat)|\.toFixed\(")
 
 
 def sec_states(S):
-    fetchers, nostate, spinners, fmt = [], [], [], []
+    fetchers, nostate, spinners, fmt, ago = [], [], [], [], []
     state_files = {p for p in S.files if "data-bv-state" in S.text(p)}
     state_dirs = {p.parent for p in state_files}
     for p in S.files:
@@ -528,10 +530,14 @@ def sec_states(S):
                         spinners.append(ev(S, p, m.start(), f"class `{c}`"))
         if p.suffix in MARKUP_EXT | SCRIPT_EXT:
             tt = blank(t, r"/\*.*?\*/|//[^\n]*|<!--.*?-->") if p.suffix != ".html" else t
-            for m in FORMAT.finditer(tt):
-                fmt.append(ev(S, p, m.start(), m.group(0)))
+            if p.suffix in MARKUP_EXT or DOM.search(tt):  # server code formats for storage and APIs, not for the screen
+                for m in FORMAT.finditer(tt):
+                    fmt.append(ev(S, p, m.start(), m.group(0)))
+                for m in AGO.finditer(tt):
+                    ago.append(ev(S, p, m.start(), m.group(0)[:40].strip()))
     findings = {"views that fetch data (info)": fetchers, "data view without any of the four states (fetch/load, no data-bv-state in file or folder)": nostate,
-                "hand-built spinner/empty/error class": spinners, "own number/date formatting (bvFormat / data-bv-format would do)": fmt}
+                "hand-built spinner/empty/error class": spinners, "own number/date formatting (bvFormat / data-bv-format would do)": fmt,
+                "hand-rolled relative time (ago(), ' ago'; bvFormat relative would do)": ago}
     scored = {k: v for k, v in findings.items() if "(info)" not in k}
     return {"findings": findings, "uses_data_bv_state": len(state_files), "score": sum(len(v) for v in scored.values())}
 
@@ -563,8 +569,18 @@ def sec_shell(S, use):
 # ---------------------------------------------------------------- 10 a11y
 def sec_a11y(S, conv):
     f = {"img without alt": [x for x in conv["findings"].get("alt", [])], "icon button without aria-label": [], "clickable div/span/li without role": [],
-         "input without a label": [], "more than one h1 per page": []}
+         "input without a label": [], "more than one h1 per page": [], "toggle by class without aria-pressed/selected/checked/current": [], "toast without a live region (role=status / aria-live)": []}
     for p in S.files:
+        if p.suffix in MARKUP_EXT | SCRIPT_EXT:
+            t0 = S.text(p)
+            aria = re.search(r"aria-(?:pressed|selected|checked|current)", t0)
+            for m in re.finditer(r"""classList\.(?:toggle|add)\(\s*["'](?:selected|active|on|is-active|is-selected|checked|chosen)["']|\bclass:(?:selected|active|on)\b""", t0):
+                if not aria:
+                    f["toggle by class without aria-pressed/selected/checked/current"].append(ev(S, p, m.start(), m.group(0)[:50]))
+                    break
+            tm = re.search(r"""(?:\.id|\.className|\bid|\bclass|\bclassName)\s*=\s*["'`][^"'`]*(?<![\w-])toasts?\b""", t0)
+            if tm and not re.search(r"aria-live|role\s*=\s*[\"']?(?:status|alert)|setAttribute\(\s*[\"']role|\.role\s*=", t0):
+                f["toast without a live region (role=status / aria-live)"].append(ev(S, p, tm.start(), "toast element created, no live region in this file"))
         if p.suffix not in MARKUP_EXT:
             continue
         t = markup_only(S.text(p))
@@ -614,7 +630,7 @@ def extra_files(root):
 
 def sec_gaps(S):
     f = {"style= on SVG elements (sprites, icons)": [], "style= on HTML elements": [], "dialog built in JS (more than 30 lines)": [],
-         "data view without any of the four states": [], "generic error text without a retry": [], "hand-drawn sign-in / Google button (kit has the identity button)": []}
+         "inline <script> block (blocks a strict CSP)": [], "kit part misused": [], "data view without any of the four states": [], "generic error text without a retry": [], "hand-drawn sign-in / Google button (kit has the identity button)": []}
     for p in S.files:
         if p.suffix not in MARKUP_EXT | SCRIPT_EXT or re.search(r"(^|/)(functions|server|api|worker)s?(/|$)|\+server\.", S.rel(p)):
             continue
@@ -626,6 +642,16 @@ def sec_gaps(S):
             for m in re.finditer(r"<(\w+)\b" + ATTRS + r">", m_t):
                 if re.search(r"\sstyle\s*=", m.group(2)):
                     f["style= on SVG elements (sprites, icons)" if m.group(1) in SVG_TAGS else "style= on HTML elements"].append(ev(S, p, m.start(), f"<{m.group(1)} style=...>"))
+            if p.suffix == ".html":
+                for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", re.sub(r"<!--.*?-->", lambda x: re.sub(r"[^\n]", " ", x.group(0)), t, flags=re.S), re.S):
+                    if "src=" not in m.group(1) and not re.search(r"type=[\"'](?:application/(?:ld\+)?json|importmap|speculationrules)", m.group(1)) and m.group(2).strip():
+                        f["inline <script> block (blocks a strict CSP)"].append(ev(S, p, m.start(), f"{m.group(2).strip().count(chr(10)) + 1} lines"))
+            for m in re.finditer(r"<(\w+)\b" + ATTRS + r">([^<]{60,})</\1>", m_t):
+                if re.search(r"\bbv-code\b", m.group(2)):
+                    f["kit part misused"].append(ev(S, p, m.start(), f"bv-code holding {len(m.group(3))} chars (a long command is a code block, not inline code)"))
+            for m in re.finditer(r"<h1\b" + ATTRS + r">", m_t):
+                if "bv-empty__title" in m.group(1):
+                    f["kit part misused"].append(ev(S, p, m.start(), "bv-empty__title used as the page <h1>"))
             for m in re.finditer(r"<(button|a)\b" + ATTRS + r">(.*?)</\1>", m_t, re.S):
                 if PROVIDER.search(m.group(2) + m.group(3)) and not re.search(r"bv-provider|data-bv-provider|bv-identity|data-bv-slot", m.group(2) + m.group(3)):
                     f["hand-drawn sign-in / Google button (kit has the identity button)"].append(ev(S, p, m.start(), f"<{m.group(1)}{m.group(2)[:40].rstrip()}>"))
@@ -634,7 +660,7 @@ def sec_gaps(S):
         if code:
             lines = code.split("\n")
             starts = [i for i, l in enumerate(lines) if re.match(r"\s{0,2}(?:export\s+)?(?:async\s+)?function\b|\s{0,2}(?:export\s+)?(?:const|let)\s+\w+\s*=\s*(?:async\s*)?\(", l)]
-            for m in re.finditer(r"""\b(?:createElement|el|h|create)\(\s*["'`]dialog["'`]|<dialog\b""", code):
+            for m in re.finditer(r"""\b(?:createElement|el|h|create)\(\s*["'`]dialog["'`]""" + ("" if p.suffix in {".jsx", ".tsx"} else r"|<dialog\b"), code):
                 at = code.count("\n", 0, m.start())
                 a = max([i for i in starts if i <= at] or [0])
                 b = min([i for i in starts if i > at] or [len(lines)])
@@ -698,9 +724,6 @@ def scan(root: Path):
         "5 Theme": sec_theme(S, au), "6 Conventions": conv, "7 Behaviour": sec_behaviour(S), "8 States and data": sec_states(S),
         "9 Shell": sec_shell(S, parts), "10 Accessibility smells": sec_a11y(S, conv), "11 Gaps": sec_gaps(S),
     }
-    # kit-audit's "theme" findings (single-value colours) are already covered in 5; add any it found that 5 did not
-    sections["5 Theme"]["findings"]["colour not a light-dark() pair"] += [x for x in au["theme"] if x not in sections["5 Theme"]["findings"]["colour not a light-dark() pair"]]
-    sections["5 Theme"]["score"] = sum(len(v) for v in sections["5 Theme"]["findings"].values())
     return {"app": root.name, "kit_version": sections["1 Kit copy"]["kit_version"], "score": {k: v["score"] for k, v in sections.items()}, "sections": sections}
 
 
