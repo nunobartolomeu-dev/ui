@@ -1,0 +1,116 @@
+// Site generator: docs/site.mjs (nav) + docs/components.mjs (+ parts, modifiers and tokens read from src/*.css) -> site/components/<id>.html + index.html, each inside the kit app shell.
+// Fails (exit 1) when a `.bv-*` class used in src/*.css is in no entry, or an entry lists a class that does not exist. Run by scripts/build.sh.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import entries from "../docs/components.mjs";
+import { tabs, groups } from "../docs/site.mjs";
+
+const css = readdirSync("src").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`src/${f}`, "utf8")).join("\n");
+const used = new Set(css.match(/\.bv-[a-z0-9]+(?:-[a-z0-9]+)*/g)?.map((c) => c.slice(1)));
+const listed = new Set(entries.flatMap((e) => e.classes));
+const missing = [...used].filter((c) => !listed.has(c));
+const stale = [...listed].filter((c) => !used.has(c));
+if (missing.length || stale.length) {
+  if (missing.length) console.error(`site: no entry in docs/components.mjs for: ${missing.join(", ")}`);
+  if (stale.length) console.error(`site: entries list classes that do not exist in src/*.css: ${stale.join(", ")}`);
+  process.exit(1);
+}
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const uniq = (a) => [...new Set(a)].sort();
+const parts = (cls) => uniq(css.match(new RegExp(`\\.${cls}__[a-z0-9]+(?:-[a-z0-9]+)*`, "g")) ?? []).map((x) => x.slice(1));
+const mods = (cls) => uniq(css.match(new RegExp(`\\.${cls}--[a-z0-9]+(?:-[a-z0-9]+)*`, "g")) ?? []).map((x) => x.slice(1));
+const tokens = (cls) => uniq(css.match(new RegExp(`--${cls}(?:-[a-z0-9]+)*(?=\\s*:)`, "g")) ?? []);
+const list = (items, empty) => (items.length ? `<ul class="bv-list">${items.map((i) => `<li class="bv-list__item">${md(i)}</li>`).join("")}</ul>` : `<p class="bv-muted">${empty}</p>`);
+
+const ICONS = {
+  fox: `<symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>`,
+  home: `<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
+  box: `<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>`,
+  doc: `<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>`,
+  brush: `<symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>`,
+  dots: `<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>`,
+  sun: `<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>`,
+  dot: `<symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/></symbol>`,
+};
+const FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E`;
+const ico = (n) => `<svg><use href="#i-${n}"/></svg>`;
+
+// Every page lives in site/<dir>/; `root` is the way back to site/ ("" or "../").
+// current = the href (as in docs/site.mjs) of the entry that gets aria-current="page".
+const page = ({ title, current, body, root = "../" }) => {
+  const link = (href) => root + href;
+  const item = (i, icon) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.href === current ? ' aria-current="page"' : ""}>${ico(icon)}<span>${esc(i.name)}</span></a>`;
+  const tabHtml = tabs.map((t) => item(t, t.icon)).join("\n    ");
+  const moreHtml = groups.map((g) => `<h2 class="bv-section-title">${esc(g.name)}</h2>\n      ${g.items.map((i) => item(i, "dot")).join("\n      ")}`).join("\n      ");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>${esc(title)}, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="${FAVICON}">
+  <script src="${root}v1/bv.js"></script>
+  <script src="${root}v1/bv-data.js" defer></script>
+  <link rel="stylesheet" href="${root}v1/bv.css">
+  <link rel="stylesheet" href="${root}doc.css">
+</head>
+<body>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  ${Object.values(ICONS).join("\n  ")}
+</svg>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="${root}index.html">${ico("fox")}<span>Bona Vulpes UI</span></a>
+    ${tabHtml}
+    <div class="bv-app__nav-more">
+      ${moreHtml}
+    </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More">${ico("dots")}<span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="${root}version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <h1 class="bv-app__title">${esc(title)}</h1>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+${body}
+    </main>
+  </div>
+</div>
+</body>
+</html>
+`;
+};
+
+const section = (title, inner) => `      <section class="bv-stack"><h2 class="bv-section-title">${title}</h2>${inner}</section>`;
+const card = (inner) => `<div class="bv-card bv-stack">${inner}</div>`;
+const tags = (items, empty) => (items.length ? `<div class="bv-cluster">${items.map((i) => `<code class="bv-tag">${esc(i)}</code>`).join("")}</div>` : `<p class="bv-muted">${empty}</p>`);
+
+mkdirSync("site/components", { recursive: true });
+for (const e of entries) {
+  const all = e.classes;
+  const body = [
+    `      <p>${md(e.what)}</p>`,
+    section("When", `<p>${md(e.when)}</p>`),
+    section("Example", `<div class="bv-card doc-live">${e.markup}</div>
+      <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre class="doc-code doc-code--full"><code id="code-${e.id}">${esc(e.markup)}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-${e.id}">Copy</button></div></div></details>`),
+    section("Classes", tags(all, "")),
+    section("Parts and modifiers", tags(uniq(all.flatMap((c) => [...parts(c), ...mods(c)])), "None: the base class is enough.")),
+    section("Tokens", tags(uniq(all.flatMap((c) => tokens(c))), "No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see the README Theming section).")),
+    section("Events", list(e.events, "None.")),
+    section("Accessibility", `<p>${md(e.a11y)}</p>`),
+    `      <div class="bv-grid">${card(`<h2 class="bv-section-title">Do</h2>${list(e.dos, "")}`)}${card(`<h2 class="bv-section-title">Don't</h2>${list(e.donts, "")}`)}</div>`,
+    `      <p>Demo: <a href="../${e.see}">${e.see}</a></p>`,
+  ].join("\n");
+  writeFileSync(`site/components/${e.id}.html`, page({ title: e.name, current: `components/${e.id}.html`, body }));
+}
+const idx = `      <p>One page per component: what it is, when to use it, markup, tokens, events, accessibility, do and don't. Generated from <code>docs/components.mjs</code> and <code>src/*.css</code>; a build fails when a <code>.bv-*</code> class has no entry.</p>
+      <ul class="bv-list">${entries.map((e) => `<li class="bv-list__item"><a class="bv-list__main" href="${e.id}.html">${esc(e.name)}<small class="bv-list__sub">${esc(e.classes.join(" "))}</small></a></li>`).join("")}</ul>`;
+writeFileSync("site/components/index.html", page({ title: "Components", current: "components/index.html", body: idx }));
+console.log(`site: ${entries.length + 1} pages, ${used.size} classes covered`);

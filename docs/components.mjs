@@ -1,4 +1,4 @@
-// Single source of the component reference (site/components/*.html is generated from it by scripts/gen-components.mjs).
+// Single source of the component reference (site/components/*.html is generated from it by scripts/gen-site.mjs).
 // One entry per component: `classes` lists every base `.bv-*` class it owns (the check fails when a class in src/*.css is in no entry).
 // Parts (`__x`), modifiers (`--x`) and tokens (`--bv-<name>-*` used inside the component's rules) are read from src/*.css by the generator.
 // Fields: id, name, classes, what, when, markup (live example + copyable snippet), events (bv:* it fires), a11y, dos, donts, see (demo page).
