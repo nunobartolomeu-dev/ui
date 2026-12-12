@@ -35,6 +35,7 @@ if want app-conventions.py; then cp "$kit/scripts/app-conventions.py" "$1/"; fi
 if want fonts; then mkdir -p "$1/fonts"; cp "$src"/fonts/* "$1/fonts/"; fi
 if want flags; then mkdir -p "$1/flags"; cp "$src"/flags/* "$1/flags/"; fi
 # bv.version: kit version + sha256 of every vendored kit file; scripts/app-conventions.py checks the files against it, kit-audit shows how far behind the app is.
+# shellcheck disable=SC2086  # $copied is a word list on purpose
 ( cd "$1" && { echo "version $(cat "$kit/VERSION")"; [ -z "$copied" ] || sha256sum $copied; } > bv.version )
 [ "$mock" -eq 0 ] || cp "$src/bv-mock.js" "$1/"
 if [ -n "$tpl" ]; then

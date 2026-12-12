@@ -659,7 +659,7 @@ def sec_gaps(S):
         code = t if p.suffix in SCRIPT_EXT else "".join(re.findall(r"<script[^>]*>.*?</script>", t, re.S))
         if code:
             lines = code.split("\n")
-            starts = [i for i, l in enumerate(lines) if re.match(r"\s{0,2}(?:export\s+)?(?:async\s+)?function\b|\s{0,2}(?:export\s+)?(?:const|let)\s+\w+\s*=\s*(?:async\s*)?\(", l)]
+            starts = [i for i, ln_ in enumerate(lines) if re.match(r"\s{0,2}(?:export\s+)?(?:async\s+)?function\b|\s{0,2}(?:export\s+)?(?:const|let)\s+\w+\s*=\s*(?:async\s*)?\(", ln_)]
             for m in re.finditer(r"""\b(?:createElement|el|h|create)\(\s*["'`]dialog["'`]""" + ("" if p.suffix in {".jsx", ".tsx"} else r"|<dialog\b"), code):
                 at = code.count("\n", 0, m.start())
                 a = max([i for i in starts if i <= at] or [0])
@@ -678,18 +678,18 @@ def sec_gaps(S):
         t = p.read_text(errors="ignore")
         lines = t.split("\n")
         is_check = p.suffix in (".sh", ".yml", ".yaml") or p.name in ("Makefile", "package.json")
-        for i, l in enumerate(lines):
-            if is_check and not l.lstrip().startswith("#"):
+        for i, ln_ in enumerate(lines):
+            if is_check and not ln_.lstrip().startswith("#"):
                 for k in wired:
-                    if k in l and not re.search(r"\becho\b.*skipped", l):
+                    if k in ln_ and not re.search(r"\becho\b.*skipped", ln_):
                         wired[k].append(f"{S.rel(p)}:{i + 1}")
                         if any(re.search(r"\bCI\b", x) for x in lines[max(0, i - 4): i + 1]) and any(re.search(r"skip", x, re.I) for x in lines[max(0, i - 4): i + 4]):
                             note = f"{S.rel(p)}:{i + 1} {k} is skipped when CI is set (or its tool is missing in CI)"
                             if not any(x.endswith(f"{k} is skipped when CI is set (or its tool is missing in CI)") and x.startswith(S.rel(p) + ":") for x in skipped):
                                 skipped.append(note)
-            if re.search(r"Content-Security-Policy", l, re.I):
+            if re.search(r"Content-Security-Policy", ln_, re.I):
                 csp.append(f"{S.rel(p)}:{i + 1}")
-                if "unsafe-inline" in l:
+                if "unsafe-inline" in ln_:
                     unsafe.append(f"{S.rel(p)}:{i + 1} CSP allows unsafe-inline")
     for p in S.files:
         if p.suffix in MARKUP_EXT | SCRIPT_EXT | {".rs"}:
@@ -793,7 +793,7 @@ def render(r):
             out.append(f"- kit shell classes used: {sh['kit_shell_classes'] or 'none'}")
         if num == "11":
             g = s["11 Gaps"]
-            out.append(f"- check wiring: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in g["wiring"].items()) + f"; {g['csp']}")
+            out.append("- check wiring: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in g["wiring"].items()) + f"; {g['csp']}")
         if num == "6" and not fnd:
             out.append("- clean")
         for cat, items in fnd.items():
