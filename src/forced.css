@@ -6,7 +6,7 @@
   :focus-visible { outline: calc(2 * var(--bv-u)) solid Highlight; outline-offset: calc(2 * var(--bv-u)); }
   /* selected / pressed / checked / current: inverted (Highlight fill) so it reads without orange */
   :is(.bv-btn, .bv-tab, .bv-seg > button, .bv-menu > :is(button, a), .bv-list__item, .bv-header__nav a, .bv-app__nav-item, .bv-combo__list > [role="option"], .bv-lang__list [role="option"], .bv-rank > li, .bv-choice):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-active),
-  .bv-choice:has(:checked), .bv-menu > :is(button, a):is(:hover, :focus-visible), .bv-lang__list [role="option"]:is(:hover, :focus-visible), .bv-btn--primary {
+  .bv-choice:has(:checked), .bv-menu > :is(button, a):is(:hover, :focus-visible), .bv-lang__list [role="option"]:is(:hover, :focus-visible), .bv-btn--primary, .bv-combo__list > [role="option"][data-active] {
     background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none;
   }
   .bv-btn--primary:is(:hover, :focus-visible) { outline-color: CanvasText; }
@@ -27,6 +27,9 @@
   .bv-progress, :where(progress) { forced-color-adjust: none; border-color: ButtonText; background: Field; }
   :where(progress)::-webkit-progress-value, :where(progress)::-moz-progress-bar, .bv-progress:not(progress)::before { background: Highlight; }
   .bv-spinner { border-color: GrayText; border-block-start-color: Highlight; forced-color-adjust: none; }
+  /* carousel dots: a filled dot is the page, the current one is Highlight (its colour is a background, which forced colours would erase) */
+  .bv-carousel__dots > button::before { background: GrayText; forced-color-adjust: none; }
+  .bv-carousel__dots > button[aria-current="true"]::before { background: Highlight; }
   /* badges, tooltips and tiles keep an edge, since their fills collapse to the page colour */
   .bv-badge, [data-bv-tip]::after, .bv-avatar { border: var(--bv-border-width) solid CanvasText; }
   .bv-skeleton { background: GrayText; forced-color-adjust: none; }
