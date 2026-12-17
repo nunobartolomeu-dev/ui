@@ -32,6 +32,7 @@ async function newPage(url, viewport = { width: 1000, height: 900 }) {
   page.on("pageerror", (e) => { errors.push(e.message); check(false, `${url} page error: ${e.message}`); });
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(RECORDER);
+  await page.clock.setFixedTime(new Date("2026-12-11T12:00:00Z")); // Date fixed like tests/gate.mjs: data.html's relative times ("8 days ago") must not drift with the calendar
   await page.goto(BASE + url, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, errors };

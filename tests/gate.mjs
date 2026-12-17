@@ -22,6 +22,8 @@ const PAGES = ["", "components/", "templates/"].flatMap((d) => fs.readdirSync(`/
 const slug = (file) => file.replace(/\.html$/, "").replace(/\//g, "-");
 const PRESETS = ["", "olive", "mono"]; // only theming.html has the preset switcher
 let browser;
+// Independent pages (each has its own context) go through a small pool: at most POOL at once in this one browser (default 4); results do not depend on the order.
+const pool = async (items, fn) => { const q = [...items]; const worker = async () => { while (q.length) await fn(q.shift()); }; await Promise.all(Array.from({ length: Math.min(+process.env.POOL || 4, q.length) }, worker)); };
 let fails = 0;
 const check = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${engine === "chromium" ? "" : `[${engine}] `}${msg}`); };
 
@@ -45,7 +47,7 @@ async function open(scheme, url, viewport = { width: 1280, height: 900 }) {
 // ---- axe: every demo page, light + dark (+ every preset on the theming page) ----
 async function a11yMode() {
   const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-  for (const scheme of SCHEMES) for (const file of PAGES) for (const preset of file === "theming.html" && engine === "chromium" ? PRESETS : [""]) {
+  await pool(SCHEMES.flatMap((scheme) => PAGES.flatMap((file) => (file === "theming.html" && engine === "chromium" ? PRESETS : [""]).map((preset) => ({ scheme, file, preset })))), async ({ scheme, file, preset }) => {
     const { ctx, page } = await open(scheme, file);
     if (preset) await page.evaluate((p) => { document.documentElement.dataset.preset = p; }, preset);
     const res = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -53,7 +55,7 @@ async function a11yMode() {
     check(res.violations.length === 0, `axe ${name}: ${res.violations.length} violations`);
     for (const v of res.violations) console.log(`     ${v.id} (${v.impact}): ${v.help}\n${v.nodes.slice(0, 6).map((n) => `       ${n.target.join(" ")}  ${(n.any[0]?.message || n.failureSummary || "").split("\n")[0]}`).join("\n")}${v.nodes.length > 6 ? `\n       ... +${v.nodes.length - 6} more` : ""}`);
     await ctx.close();
-  }
+  });
 }
 
 // ---- keyboard: every interactive component driven with the keyboard only (Tab / Shift+Tab / Enter / Space / arrows / Home / End / Esc) ----
@@ -422,7 +424,7 @@ async function visualMode() {
     return out;
   };
   fs.mkdirSync("/out/baselines", { recursive: true });
-  for (const scheme of SCHEMES) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES) {
+  await pool(SCHEMES.flatMap((scheme) => Object.entries(SIZES).flatMap(([size, vp]) => PAGES.map((file) => ({ scheme, size, vp, file })))), async ({ scheme, size, vp, file }) => {
     const name = `${slug(file)}-${scheme}-${size}`;
     const { ctx, page } = await open(scheme, file, vp);
     await page.addStyleTag({ content: "html{scroll-behavior:auto!important} *,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
@@ -438,16 +440,16 @@ async function visualMode() {
     const png = PNG.sync.read(buf);
     const entry = { width: png.width, height: png.height, strips: stripHashes(png) };
     next[name] = entry;
-    if (UPDATE) { fs.writeFileSync(`/out/baselines/${name}.png`, buf); console.log(`wrote ${name} (${entry.strips.length} strips)`); continue; }
+    if (UPDATE) { fs.writeFileSync(`/out/baselines/${name}.png`, buf); console.log(`wrote ${name} (${entry.strips.length} strips)`); return; }
     const base = old[name];
-    if (!base) { changed.push(name); console.log(`chng visual ${name}: no baseline (run scripts/update-baselines.sh)`); continue; }
+    if (!base) { changed.push(name); console.log(`chng visual ${name}: no baseline (run scripts/update-baselines.sh)`); return; }
     if (base.width !== entry.width || base.height !== entry.height) {
       changed.push(name); console.log(`chng visual ${name}: size ${entry.width}x${entry.height} differs from baseline ${base.width}x${base.height}`);
-      fs.writeFileSync(`/out/actual-${name}.png`, buf); continue;
+      fs.writeFileSync(`/out/actual-${name}.png`, buf); return;
     }
     const bad = entry.strips.flatMap((h, i) => (h === base.strips[i] ? [] : [i]));
     console.log(`${bad.length ? "chng" : "ok  "} visual ${name}: ${bad.length ? `strips differ at y=${bad.map((i) => `${i * STRIP}-${Math.min(png.height, (i + 1) * STRIP)}`).join(", ")}` : "identical"}`);
-    if (!bad.length) continue;
+    if (!bad.length) return;
     changed.push(name);
     fs.writeFileSync(`/out/actual-${name}.png`, buf);
     const cached = `/out/baselines/${name}.png`;
@@ -459,8 +461,10 @@ async function visualMode() {
         fs.writeFileSync(`/out/diff-${name}.png`, PNG.sync.write(diff));
       }
     }
-  }
-  if (UPDATE) fs.writeFileSync(MANIFEST, `${JSON.stringify(next, null, 1)}\n`);
+  });
+  const inOrder = Object.fromEntries(SCHEMES.flatMap((scheme) => Object.keys(SIZES).flatMap((size) => PAGES.map((file) => `${slug(file)}-${scheme}-${size}`))).filter((n) => next[n]).map((n) => [n, next[n]])); // serial order, whatever order the pool finished in
+  changed.sort();
+  if (UPDATE) fs.writeFileSync(MANIFEST, `${JSON.stringify(inOrder, null, 1)}\n`);
   else for (const n of Object.keys(old)) if (!next[n]) { changed.push(n); console.log(`chng visual: stale baseline ${n} (page removed? run scripts/update-baselines.sh)`); }
   if (changed.length) console.log(`visual: ${changed.length} pages changed: ${changed.join(", ")} (diff images in /out = the step's gate dir: diff-<name>.png, actual-<name>.png; intended? scripts/update-baselines.sh)`);
 }

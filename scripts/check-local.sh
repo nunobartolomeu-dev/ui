@@ -8,6 +8,7 @@ WT=$(basename "$PWD") # one log/out dir per worktree: parallel worktrees must no
 LOGS="${LOGS:-$HOME/.cache/review/ui-check-$WT}"; rm -rf "$LOGS"; mkdir -p "$LOGS"
 GATE="${GATE:-$HOME/.cache/review/ui-gate-$WT}"
 RES="$LOGS/results"; : > "$RES"
+T0=$(date +%s)
 
 # step <name> <rerun command shown on failure> <command...>: runs the command (output -> $LOGS/<name>.log), records "name|status|seconds|rerun".
 step() {
@@ -17,7 +18,7 @@ step() {
   echo "$name|$st|$(($(date +%s) - t0))|$rerun" >> "$RES"
 }
 # par <step args...>: like step, in the background, but at most $GATE_JOBS at once (a token pipe is the semaphore).
-GATE_JOBS="${GATE_JOBS:-3}"
+GATE_JOBS="${GATE_JOBS:-5}"
 TOK=$(mktemp -u); mkfifo "$TOK"; exec 3<>"$TOK"; rm -f "$TOK"
 i=0; while [ "$i" -lt "$GATE_JOBS" ]; do echo >&3; i=$((i + 1)); done
 # shellcheck disable=SC2329  # called below
@@ -32,19 +33,21 @@ states() { out=$(BROWSER="$1" scripts/states.sh "$HOME/.cache/review/ui5${2:-}" 
 # Static kind never runs npm ci in check.sh: install the locked node deps here (stylelint, eslint, axe, playwright gate).
 step npm-ci "scripts/node.sh npm ci" scripts/node.sh npm ci --no-audit --no-fund
 # Lint (stylelint standard + no literal colours outside src/tokens.css; eslint for bv.js, scripts and tests), 0 warnings.
-step stylelint 'scripts/node.sh npx stylelint "src/*.css"' scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
-step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-warnings 0
+step stylelint 'scripts/node.sh npx stylelint "src/*.css"' scripts/node.sh npx stylelint "src/*.css" --max-warnings 0 &
+step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-warnings 0 &
+step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs &  # bv.format unit tests per locale (node, no browser)
 step build "scripts/build.sh" scripts/build.sh
-# bv.format unit tests per locale (node, no browser)
-step unit "scripts/node.sh node --test tests/format.test.mjs" scripts/node.sh node --test tests/format.test.mjs
 # frozen public API: nothing in api/baseline.json may disappear; additions need --accept
 step api-freeze "scripts/node.sh node scripts/api-check.mjs" scripts/node.sh node scripts/api-check.mjs
 # adoption ratchet: the demo site (site/) may not get worse than tests/adoption-baseline.json (fix findings, then scripts: python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json --update)
 step adoption-ratchet "python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json" python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json
 step site-conventions "scripts/site-conventions.sh" scripts/site-conventions.sh
+wait # the lint/unit steps started above
 
 # Browser part: one gate at a time on the machine (waits for another worktree's check, scripts/gate-lock.sh).
+TL=$(date +%s)
 . scripts/gate-lock.sh
+LOCKWAIT=$(($(date +%s) - TL)) # time spent waiting for another worktree's check: not ours, shown apart
 
 # One wave (#481), each browser its own container, at most $GATE_JOBS (default 3) containers at once:
 #  - interactive state tests (hover/click/focus/select/toasts/banners/theming, light + dark) on Chromium, Firefox, WebKit; every theme preset on Chromium, the default theme on all three;
@@ -52,13 +55,14 @@ step site-conventions "scripts/site-conventions.sh" scripts/site-conventions.sh
 #  - Chromium-only modes: AA contrast over the token pairs, --bv-scale, and the platform modes
 #    (layers, forced-colors, reduced motion, RTL, anchor positioning).
 # Separate out dirs so the parallel runs do not share gate.txt.
+# Longest first (a long step started last would stretch the wave). Visual joins the wave: it compares pixels, not time, so load does not change what it reports.
+par step visual "scripts/gate-browser.sh visual   (diffs in $GATE/visual)" env OUT="$GATE/visual" scripts/gate-browser.sh visual
+for b in firefox webkit chromium; do par step "a11y-$b" "BROWSERS=$b scripts/gate-browser.sh a11y" env BROWSERS=$b OUT="$GATE/a11y-$b" scripts/gate-browser.sh a11y; done
 par step states-chromium "scripts/states.sh" states chromium
 par step states-firefox "BROWSER=firefox scripts/states.sh" states firefox -firefox
 par step states-webkit "BROWSER=webkit scripts/states.sh" states webkit -webkit
 for b in chromium firefox webkit; do
-  for m in a11y keyboard; do
-    par step "$m-$b" "BROWSERS=$b scripts/gate-browser.sh $m" env BROWSERS=$b OUT="$GATE/$m-$b" scripts/gate-browser.sh "$m"
-  done
+  par step "keyboard-$b" "BROWSERS=$b scripts/gate-browser.sh keyboard" env BROWSERS=$b OUT="$GATE/keyboard-$b" scripts/gate-browser.sh keyboard
 done
 for m in contrast scale theme layers forced motion rtl anchor; do
   par step "$m" "scripts/gate-browser.sh $m" env BROWSERS=chromium OUT="$GATE/$m" scripts/gate-browser.sh "$m"
@@ -73,10 +77,9 @@ done
 par step examples "scripts/examples.sh && scripts/gate-browser.sh examples" build_examples
 wait
 
-# Sequential last (timing-sensitive, the machine is quiet by now): visual regression (every demo page x light/dark x phone/desktop against
-# the pixel-hash manifest tests/visual/manifest.json; intended change? scripts/update-baselines.sh, review, commit) and the size/CLS budget.
-# Visual is a report, never a blocker (#496): the step passes; "changed" shows in the table when the log has a "visual: N pages changed" line.
-step visual "scripts/gate-browser.sh visual   (diffs in $GATE/visual)" env OUT="$GATE/visual" scripts/gate-browser.sh visual
+# Alone at the end (timing-sensitive, the machine is quiet by now): the size/CLS budget.
+# Visual (in the wave) compares every demo page x light/dark x phone/desktop against the pixel-hash manifest tests/visual/manifest.json; intended change? scripts/update-baselines.sh, review, commit.
+# It is a report, never a blocker (#496): the step passes; "changed" shows in the table when the log has a "visual: N pages changed" line.
 step perf "scripts/gate-browser.sh perf" gate perf
 
 # Summary
@@ -91,6 +94,9 @@ while IFS='|' read -r name st secs rerun; do
 done < "$RES"
 if [ -f "$LOGS/visual.log" ]; then grep '^visual: [0-9]* pages changed' "$LOGS/visual.log" | sed 's/^/REPORT /' | cut -c1-400; fi
 printf '%-18s %-7s %5ss  (sum of steps; parallel steps overlap)\n' total "" "$total"
+# wall time: the whole check (check.sh start, qa included) when run by it, else this script alone
+up=$(ps -o etimes= -p "$PPID" 2>/dev/null | tr -d ' '); case "$up" in '' | *[!0-9]*) up=$(($(date +%s) - T0));; esac
+printf '%-18s %-7s %5ss  (wall clock since check.sh started, before responsive; %ss of it waiting for the gate lock)\n' wall "" "$up" "$LOCKWAIT"
 if [ "$fails" -gt 0 ]; then
   while IFS='|' read -r name st secs rerun; do
     [ "$st" = FAIL ] || continue
