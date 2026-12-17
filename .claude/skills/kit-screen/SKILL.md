@@ -5,13 +5,13 @@ description: Build or change a screen in an app with the Bona Vulpes UI kit (ven
 
 # Build a screen with the kit
 
-The kit lives in `~/personal/ui` (`README.md`, `site/templates.html`, `site/shell.html`, `site/components/`). Screens are composed from kit parts; the app adds content, never its own look.
+The kit lives in `~/personal/ui` (`README.md`, `site/templates.html`, `site/templates/`, `site/components/`). Screens are composed from kit parts; the app adds content, never its own look.
 
 ## 1. Vendor the current kit
 `~/personal/ui/scripts/vendor.sh <app>/<vendor-dir>`; confirm with `python3 -I ~/personal/ui/scripts/kit-audit.py <app>` that the copy says `current`. Never edit vendored files. A missing part or a bug is a kit fix in `ui` first (small task in the task list), then re-vendor.
 
 ## 2. Pick the closest template
-Open `~/personal/ui/site/templates.html` and `shell.html` (sections: sign in, form, chat, settings, status page, profile, notifications, master-detail, onboarding, lobby, legal; the app shell). Copy the nearest one and edit the content. For a single part, read its page in `site/components/<name>.html` (markup, events, a11y, do/don't). Data views: `site/data.html` (stat, four states, table, cues) and `charts.html`.
+Open `~/personal/ui/site/templates.html` (screen sections) and `site/templates/` (full pages: shell, board, dashboard, detail, form, states, table). Copy the nearest one and edit the content. For a single part, read its page in `site/components/<name>.html` (markup, events, a11y, do/don't). Data views: `site/data.html` (stat, four states, table, cues) and `charts.html`.
 
 ## 3. Rules
 - Kit classes only; no `.bv-*` overrides, no `style=`, no `on*=`, no literal colours (use `var(--bv-*)` or an app token declared on `:root`), `alt` on every image. Layout through `bv-stack`, `bv-cluster`, `bv-grid`, `bv-split`.

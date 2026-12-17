@@ -11,7 +11,7 @@ hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.s
 `scripts/check.sh` must be green once before the PR/push (it is what CI runs; visual diffs are for review, not a gate: they print as "changed" and never fail it; `nice -n 10`, it takes the cross-worktree gate lock, at most `GATE_JOBS`=3 containers). Per commit run `scripts/check-quick.sh [gate modes]` (lint, ktlint when `compose/` changed, build, Chromium-only a11y + theme by default). Fix the cause, never skip a step. The public API is frozen (`api/baseline.json`): removing/renaming fails; new API needs `node scripts/api-check.mjs --accept` and committing `api/`.
 
 ## Rules
-- main only; pushing main deploys **dev** only. Prod ships when the release-please PR is merged (same CI run).
+- One branch + PR per chunk, docs-only to main (house rule); pushing main deploys **dev** only. Prod ships when the release-please PR is merged (same CI run).
 - Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`...): `fix` bumps the last number, `feat` the middle one
   (Massive.Major.Minor = semver major.minor.patch). The Massive number is the user's: never use `!` or
   `BREAKING CHANGE` without their say (to reach 1.0.0 use a `Release-As: 1.0.0` footer when told).
