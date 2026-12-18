@@ -13,10 +13,12 @@ const settle = async (pg) => {
   await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await pg.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)), null, { timeout: 8000 }).catch(() => {});
 };
+// Independent scheme/viewport runs (each has its own context) go through a small pool: at most POOL at once in this one browser (default 4).
+const pool = async (items, fn) => { const q = [...items]; const worker = async () => { while (q.length) await fn(q.shift()); }; await Promise.all(Array.from({ length: Math.min(+process.env.POOL || 4, q.length) }, worker)); };
 const failed = [];
 const check = (ok, msg) => { if (!ok) { fails++; failed.push(msg); } console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); };
 
-for (const scheme of ["light", "dark"]) {
+await pool(["light", "dark"], async (scheme) => {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.5 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `${scheme} page error: ${e.message}`));
@@ -143,10 +145,10 @@ for (const scheme of ["light", "dark"]) {
   await snap(page.locator("#bare [data-live]"), "09c-bare-lists");
 
   await ctx.close();
-}
+});
 
 // ---- Theming: every preset must change the representative elements, and nothing may stay orange / Fredoka ----
-for (const scheme of ["light", "dark"]) {
+await pool(["light", "dark"], async (scheme) => {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => check(false, `theming ${scheme} page error: ${e.message}`));
@@ -241,10 +243,10 @@ for (const scheme of ["light", "dark"]) {
   await page.goto(`${BASE}components/shell.html`, { waitUntil: "load" });
   check(/^\d{4}$/.test(await page.locator("[data-bv-year]").first().textContent()), `${scheme}: footer year filled`);
   await ctx.close();
-}
+});
 
 // ---- 0.3 additions (survey 2026-12-02): sheet, backdrop close, touch sizes; desktop + phone, light + dark ----
-for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+await pool(["light", "dark"].flatMap((sc) => [[1200, 900, "desk"], [390, 800, "phone"]].map(([w, h, lb]) => [sc, w, h, lb])), async ([scheme, vw, vh, label]) => {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}`;
@@ -373,10 +375,10 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
     check(pad === "16px", `${tag}: card padding is 16px on phones (${pad})`);
   }
   await ctx.close();
-}
+});
 
 // ---- templates page: auth, chat, settings (desktop + phone, light + dark) ----
-for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+await pool(["light", "dark"].flatMap((sc) => [[1200, 900, "desk"], [390, 800, "phone"]].map(([w, h, lb]) => [sc, w, h, lb])), async ([scheme, vw, vh, label]) => {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}/templates`;
@@ -415,9 +417,9 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   check(sw.x + sw.width <= rb.x + rb.width && sw.x > rb.x + rb.width / 2 && sw.y > rb.y && sw.y + sw.height < rb.y + rb.height, `${tag}: setting switch sits at the row end`);
   check(rb.height >= 44, `${tag}: setting row is touch-sized (${rb.height})`);
   await ctx.close();
-}
+});
 // ---- templates page 2: status, profile, notifications, list+detail, onboarding, lobby, prose ----
-for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 900, "desk"], [390, 800, "phone"]]) {
+await pool(["light", "dark"].flatMap((sc) => [[1200, 900, "desk"], [390, 800, "phone"]].map(([w, h, lb]) => [sc, w, h, lb])), async ([scheme, vw, vh, label]) => {
   const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: vw, height: vh }, deviceScaleFactor: 1.5, hasTouch: label === "phone" });
   const page = await ctx.newPage();
   const tag = `${scheme}/${label}/templates2`;
@@ -468,7 +470,7 @@ for (const scheme of ["light", "dark"]) for (const [vw, vh, label] of [[1200, 90
   const ch = await page.locator("#legal .bv-prose p").first().evaluate((p) => { const m = document.createElement("span"); m.style.cssText = "position:absolute;visibility:hidden;width:100ch"; p.append(m); const w = m.getBoundingClientRect().width; m.remove(); return p.getBoundingClientRect().width / (w / 100); });
   check(ch <= 75, `${tag}: prose line length <= 75ch (${ch.toFixed(0)})`);
   await ctx.close();
-}
+});
 await browser.close();
 if (fails) console.log(`FAILED checks:\n  ${failed.join("\n  ")}`); // last lines: check.sh shows only a log tail
 console.log(fails ? `${fails} FAILED` : "all checks passed");
