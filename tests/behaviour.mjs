@@ -199,14 +199,14 @@ async function denseTaskParts() {
   const fold = page.locator("#day details.bv-fold").last(); const wasOpen = await fold.evaluate((d) => d.open);
   await fold.locator("summary").click();
   check((await fold.evaluate((d) => d.open)) !== wasOpen, "fold: pressing the head opens/closes the group");
-  await page.goto(BASE + "templates/tasks.html#agenda"); await page.evaluate(RECORDER);
+  await page.goto(`${BASE}templates/tasks.html#agenda`); await page.evaluate(RECORDER);
   const total = await page.locator("#agenda-list .bv-row").count();
   await page.locator("#filters [data-value=Home]").click();
   const homeOnly = await page.evaluate(() => [...document.querySelectorAll("#agenda-list .bv-row")].every((r) => r.dataset.topic === "Home") && document.querySelectorAll("#agenda-list .bv-row").length > 0);
   check(homeOnly && (await page.locator("#agenda-list .bv-row").count()) < total, "chips: choosing Home filters the agenda");
   check(await page.evaluate(() => window.__ev.includes("bv:select:segment:Home")), "chips: bv:select kind segment fired");
   check(await page.evaluate(() => { const c = document.getElementById("filters"); return c.scrollWidth > c.clientWidth && getComputedStyle(c).overflowX === "auto" && c.getBoundingClientRect().height < 60; }), "chips: one line, scrolls sideways on the phone");
-  await page.goto(BASE + "templates/tasks.html#task");
+  await page.goto(`${BASE}templates/tasks.html#task`);
   check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop")].every((p) => p.getBoundingClientRect().height < 60 && p.querySelector(".bv-prop__label") && p.querySelector(".bv-prop__value"))), "property rows: one line each (label + value)");
   await page.locator(".bv-props .bv-prop").first().focus(); await page.keyboard.press("Tab");
   check(await page.evaluate(() => document.activeElement.classList.contains("bv-prop")), "property rows: each row is a tab stop");
@@ -214,7 +214,7 @@ async function denseTaskParts() {
   check(!(await steps.evaluate((d) => d.open)), "fold: the steps section collapses");
   await page.locator("[data-view=task] details.bv-fold").nth(1).locator("summary").click();
   for (const hash of ["today", "agenda", "task"]) {
-    await page.goto(BASE + `templates/tasks.html#${hash}`);
+    await page.goto(`${BASE}templates/tasks.html#${hash}`);
     const ax = await new AxeBuilder({ page }).analyze();
     check(ax.violations.length === 0, `tasks template (${hash}): axe ${ax.violations.length} violations ${ax.violations.map((v) => `${v.id}:${v.nodes[0]?.target}`)}`);
   }

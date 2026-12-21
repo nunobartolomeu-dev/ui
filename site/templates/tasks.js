@@ -56,9 +56,10 @@ const strip = $("#strip").bvDayStrip;
 const marked = () => [...new Set(TASKS.filter((t) => !t[8]).map((t) => t[2]))].filter((d) => d >= TODAY);
 const renderDay = () => {
   const day = strip.value;
-  const mine = TASKS.filter((t) => t[2] === day && (day === TODAY || true));
+  const mine = TASKS.filter((t) => t[2] === day);
   const overdue = day === TODAY ? TASKS.filter((t) => t[2] < TODAY && !t[8]) : [];
-  const open = mine.filter((t) => !t[8]), done = mine.filter((t) => t[8]);
+  const open = mine.filter((t) => !t[8]);
+  const done = mine.filter((t) => t[8]);
   $("#day").innerHTML = fold("Overdue", overdue, { danger: true }) + fold(day === TODAY ? "Today" : rel(day), open) + fold("Done", done, { open: false }) +
     (!overdue.length && !mine.length ? `<div class="bv-empty"><h3 class="bv-empty__title">Nothing planned</h3><p>Swipe sideways for another day.</p></div>` : "");
   const total = mine.length + overdue.length;
