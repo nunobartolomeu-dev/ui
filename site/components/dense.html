@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Dense rows, fold, chips and property rows, Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="../v1/bv.js?v=2707c089"></script>
+  <script src="../v1/bv-data.js?v=f0045a9a" defer blocking="render"></script>
+
+  <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../v1/bv.css?v=b0de44fc">
+  <link rel="stylesheet" href="../doc.css">
+</head>
+<body>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.400 0 2-.8 2-1.700 0-1.300-1-1.500-1-2.600 0-1 .8-1.700 1.800-1.700H17a4 4 0 004-4c0-4-4-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.300" fill="currentColor"/><circle cx="12" cy="7.500" r="1.300" fill="currentColor"/><circle cx="16" cy="10" r="1.300" fill="currentColor"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 16v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 18h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6M12 7.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L2 20h20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v5M12 17.500v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 010 8H7zM7 12h7a4 4 0 010 8H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ital" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M15 4L9 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
+</svg>
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="../index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
+    <div class="bv-app__nav-more">
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g0">
+        <div class="bv-app__nav-heading" id="nav-g0">Start</div>
+        <a class="bv-app__nav-item" href="../index.html" data-bv-tab><svg><use href="#i-home"/></svg><span>Home</span></a>
+        <a class="bv-app__nav-item" href="../install.html"><span>Install</span></a>
+        <a class="bv-app__nav-item" href="../adopt.html"><span>Adopt an app</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g1">
+        <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
+        <a class="bv-app__nav-item" href="../tokens.html"><span>Tokens</span></a>
+        <a class="bv-app__nav-item" href="../theming.html"><span>Theming</span></a>
+        <a class="bv-app__nav-item" href="../theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span class="bv-hide-phone">Theme builder</span><span class="bv-hide-tablet bv-hide-desktop">Theme</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
+        <div class="bv-app__nav-heading" id="nav-g2">Components</div>
+        <a class="bv-app__nav-item" href="../components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span class="bv-hide-phone">All components</span><span class="bv-hide-tablet bv-hide-desktop">Parts</span></a>
+        <a class="bv-app__nav-item" href="../components/button.html"><span>Button</span></a>
+        <a class="bv-app__nav-item" href="../components/card.html"><span>Card and surface</span></a>
+        <a class="bv-app__nav-item" href="../components/badge.html"><span>Badge and tag</span></a>
+        <a class="bv-app__nav-item" href="../components/alert.html"><span>Alert, banner and toast</span></a>
+        <a class="bv-app__nav-item" href="../components/form.html"><span>Form field</span></a>
+        <a class="bv-app__nav-item" href="../components/combo.html"><span>Combobox</span></a>
+        <a class="bv-app__nav-item" href="../components/seg.html"><span>Segmented control, group and tabs</span></a>
+        <a class="bv-app__nav-item" href="../components/dialog.html"><span>Dialog and sheet</span></a>
+        <a class="bv-app__nav-item" href="../components/menu.html"><span>Menu and popup</span></a>
+        <a class="bv-app__nav-item" href="../components/disclosure.html"><span>Disclosure and carousel</span></a>
+        <a class="bv-app__nav-item" href="../components/list.html"><span>List, table and data table</span></a>
+        <a class="bv-app__nav-item" href="../components/stat.html"><span>Stat card, spark and source</span></a>
+        <a class="bv-app__nav-item" href="../components/state.html"><span>Four states</span></a>
+        <a class="bv-app__nav-item" href="../components/chart.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="../components/avatar.html"><span>Avatar, profile and rank</span></a>
+        <a class="bv-app__nav-item" href="../components/swatch.html"><span>Colour swatch and identity dot</span></a>
+        <a class="bv-app__nav-item" href="../components/chat.html"><span>Chat</span></a>
+        <a class="bv-app__nav-item" href="../components/settings.html"><span>Settings</span></a>
+        <a class="bv-app__nav-item" href="../components/shell.html"><span>App shell and page header</span></a>
+        <a class="bv-app__nav-item" href="../components/dense.html" aria-current="page"><span>Dense rows, fold, chips and property rows</span></a>
+        <a class="bv-app__nav-item" href="../components/daystrip.html"><span>Day strip and swipe days</span></a>
+        <a class="bv-app__nav-item" href="../components/layout.html"><span>Layout helpers</span></a>
+        <a class="bv-app__nav-item" href="../components/text.html"><span>Text helpers and prose</span></a>
+        <a class="bv-app__nav-item" href="../components/utilities.html"><span>Visibility utilities</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g3">
+        <div class="bv-app__nav-heading" id="nav-g3">Patterns</div>
+        <a class="bv-app__nav-item" href="../layouts.html"><span>Layouts</span></a>
+        <a class="bv-app__nav-item" href="../forms.html"><span>Forms</span></a>
+        <a class="bv-app__nav-item" href="../data.html"><span>Data</span></a>
+        <a class="bv-app__nav-item" href="../charts.html"><span>Charts</span></a>
+        <a class="bv-app__nav-item" href="../states.html"><span>States</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g4">
+        <div class="bv-app__nav-heading" id="nav-g4">Templates</div>
+        <a class="bv-app__nav-item" href="../templates.html" data-bv-tab><svg><use href="#i-doc"/></svg><span>Templates</span></a>
+        <a class="bv-app__nav-item" href="../page-templates.html"><span>Page templates</span></a>
+      </div>
+      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g5">
+        <div class="bv-app__nav-heading" id="nav-g5">Guides</div>
+        <a class="bv-app__nav-item" href="../versioning.html"><span>Versioning</span></a>
+        <a class="bv-app__nav-item" href="../requests.html"><span>Requests</span></a>
+        <a class="bv-app__nav-item" href="../upgrade.html"><span>Upgrade</span></a>
+      </div>
+    </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="../version.json"></small></span></div>
+  </nav>
+  <div class="bv-app__body">
+    <header class="bv-app__top">
+      <p class="bv-app__title">Dense rows, fold, chips and property rows</p>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Dense rows, fold, chips and property rows</h1><p class="bv-page-head__sub">The parts of a dense task / agenda screen (Todoist, TickTick density: 10+ rows on a phone).</p></div></header>
+      <section class="bv-stack"><h2 class="bv-section-title">What</h2><p>The parts of a dense task / agenda screen (Todoist, TickTick density: 10+ rows on a phone). <code>bv-rows</code> is one group of <code>bv-row</code>s separated by hairlines (no card per row; edge to edge on phones). A row = a round <code>bv-row__tick</code> button (44 px touch area, <code>aria-pressed</code>, ring by <code>data-state</code> due / overdue / done) + one <code>bv-row__main</code> link (plain <code>bv-row__title</code>, max 2 lines, and one muted <code>bv-row__meta</code> line of pieces: <code>bv-row__date</code> coloured by state, <code>bv-row__topic</code> with a <code>bv-dot</code>, #labels, small icons) + an optional <code>bv-row__end</code> (time or count). No per-row buttons and no row gestures. <code>bv-fold</code> is a titled group with a count (<code>bv-fold__head</code>, <code>__title</code>, <code>__count</code>, <code>--danger</code>), collapsible when it is a <code>&lt;details&gt;</code>. <code>bv-chips</code> is a one-line horizontally scrolling filter row of <code>bv-chip</code> buttons (<code>aria-pressed</code>; <code>data-bv-single</code> on the row = one at a time, fires bv:select kind &quot;segment&quot; with <code>data-value</code>). <code>bv-props</code> / <code>bv-prop</code> are the property rows of a detail screen: icon, label, value on one line, the row (button, link or label) is the edit target; <code>data-tone=&quot;due|overdue&quot;</code> colours the value.</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">When</h2><p>Task lists, agendas, inboxes, detail screens with many fields. Not for tables of records (use the data table) or a few big actions.</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card bv-cluster"><div class="bv-chips" role="group" aria-label="Filter" data-bv-single><button class="bv-chip" type="button" data-value="all" aria-pressed="true">All <span class="bv-chip__n">5</span></button><button class="bv-chip" type="button" data-value="home" aria-pressed="false">Home <span class="bv-chip__n">2</span></button></div>
+<details class="bv-fold" open><summary class="bv-fold__head bv-fold__head--danger"><span class="bv-fold__title">Overdue</span><span class="bv-fold__count">1</span></summary><ul class="bv-rows"><li class="bv-row" data-state="overdue"><button class="bv-row__tick" type="button" aria-pressed="false" aria-label="Mark done: Call the plumber"></button><a class="bv-row__main" href="#t16"><span class="bv-row__title">Call the plumber</span><span class="bv-row__meta"><span class="bv-row__date">2 days ago</span><span class="bv-row__topic"><span class="bv-dot" data-color="#e76f51"></span>Home</span><span>#urgent</span></span></a><span class="bv-row__end">09:00</span></li></ul></details>
+<div class="bv-props"><button class="bv-prop" type="button" data-tone="due"><span class="bv-prop__label">Due</span><span class="bv-prop__value">Today, 09:00</span><i class="bv-prop__chev"></i></button></div></div>
+      <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-dense">&lt;div class=&quot;bv-chips&quot; role=&quot;group&quot; aria-label=&quot;Filter&quot; data-bv-single&gt;&lt;button class=&quot;bv-chip&quot; type=&quot;button&quot; data-value=&quot;all&quot; aria-pressed=&quot;true&quot;&gt;All &lt;span class=&quot;bv-chip__n&quot;&gt;5&lt;/span&gt;&lt;/button&gt;&lt;button class=&quot;bv-chip&quot; type=&quot;button&quot; data-value=&quot;home&quot; aria-pressed=&quot;false&quot;&gt;Home &lt;span class=&quot;bv-chip__n&quot;&gt;2&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
+&lt;details class=&quot;bv-fold&quot; open&gt;&lt;summary class=&quot;bv-fold__head bv-fold__head--danger&quot;&gt;&lt;span class=&quot;bv-fold__title&quot;&gt;Overdue&lt;/span&gt;&lt;span class=&quot;bv-fold__count&quot;&gt;1&lt;/span&gt;&lt;/summary&gt;&lt;ul class=&quot;bv-rows&quot;&gt;&lt;li class=&quot;bv-row&quot; data-state=&quot;overdue&quot;&gt;&lt;button class=&quot;bv-row__tick&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-label=&quot;Mark done: Call the plumber&quot;&gt;&lt;/button&gt;&lt;a class=&quot;bv-row__main&quot; href=&quot;#t16&quot;&gt;&lt;span class=&quot;bv-row__title&quot;&gt;Call the plumber&lt;/span&gt;&lt;span class=&quot;bv-row__meta&quot;&gt;&lt;span class=&quot;bv-row__date&quot;&gt;2 days ago&lt;/span&gt;&lt;span class=&quot;bv-row__topic&quot;&gt;&lt;span class=&quot;bv-dot&quot; data-color=&quot;#e76f51&quot;&gt;&lt;/span&gt;Home&lt;/span&gt;&lt;span&gt;#urgent&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;&lt;span class=&quot;bv-row__end&quot;&gt;09:00&lt;/span&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/details&gt;
+&lt;div class=&quot;bv-props&quot;&gt;&lt;button class=&quot;bv-prop&quot; type=&quot;button&quot; data-tone=&quot;due&quot;&gt;&lt;span class=&quot;bv-prop__label&quot;&gt;Due&lt;/span&gt;&lt;span class=&quot;bv-prop__value&quot;&gt;Today, 09:00&lt;/span&gt;&lt;i class=&quot;bv-prop__chev&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-dense">Copy</button></div></div></details></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-rows</code><code class="bv-tag">bv-row</code><code class="bv-tag">bv-fold</code><code class="bv-tag">bv-chips</code><code class="bv-tag">bv-chip</code><code class="bv-tag">bv-props</code><code class="bv-tag">bv-prop</code></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Parts and modifiers</h2><div class="bv-cluster"><code class="bv-tag">bv-chip--sm</code><code class="bv-tag">bv-chip__n</code><code class="bv-tag">bv-fold__body</code><code class="bv-tag">bv-fold__count</code><code class="bv-tag">bv-fold__head</code><code class="bv-tag">bv-fold__title</code><code class="bv-tag">bv-prop__chev</code><code class="bv-tag">bv-prop__icon</code><code class="bv-tag">bv-prop__label</code><code class="bv-tag">bv-prop__value</code><code class="bv-tag">bv-row__date</code><code class="bv-tag">bv-row__end</code><code class="bv-tag">bv-row__main</code><code class="bv-tag">bv-row__meta</code><code class="bv-tag">bv-row__tick</code><code class="bv-tag">bv-row__title</code><code class="bv-tag">bv-row__topic</code></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Tokens</h2><p class="bv-muted">No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see Theming).</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Events</h2><ul class="bv-list"><li class="bv-list__item">bv:select (chips with data-bv-single: detail.kind &quot;segment&quot;, value = data-value)</li></ul></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Accessibility</h2><p>The tick is a real <code>&lt;button aria-pressed&gt;</code> with a label that names the task; the title link is a separate <code>&lt;a&gt;</code> (no nested controls). State is never colour alone: done is also struck through and shows a check, overdue is also in the date text. A fold is a native <code>&lt;details&gt;</code>. Chips: <code>aria-pressed</code>, arrow keys with <code>data-bv-single</code>. Property rows are buttons or links: Enter/Space.</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Completeness</h2><div class="bv-table-wrap"><table class="bv-table"><caption class="bv-sr-only">What is proven for this component</caption><thead><tr><th scope="col">Check</th><th scope="col">Proof</th></tr></thead><tbody><tr><th scope="row">Dark</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · accessibility scan, light and dark</small></td></tr><tr><th scope="row">Forced colours</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · [&quot;dense&quot;,</small></td></tr><tr><th scope="row">Reduced motion</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · reduced motion leaves nothing moving</small></td></tr><tr><th scope="row">Keyboard</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/behaviour.mjs">behaviour</a> · property rows: each row is a tab stop</small></td></tr><tr><th scope="row">Screen-reader name</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · accessibility scan, light and dark</small></td></tr><tr><th scope="row">Phone</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/behaviour.mjs">behaviour</a> · dense rows</small></td></tr></tbody></table></div></section>
+      <section class="bv-stack"><h2 class="bv-section-title">States</h2><div class="bv-grid"><div class="bv-card bv-stack"><h3 class="bv-section-title">Hover</h3><p class="bv-muted">No static example: see the live example above.</p><p><span class="bv-badge bv-badge--yellow">Gap</span> <small>hover is gated behind @media (hover: hover) by scripts/hover-gate.mjs, but no test asserts the hover style</small></p></div><div class="bv-card bv-stack"><h3 class="bv-section-title">Focus</h3><p class="bv-muted">No static example: see the live example above.</p><p><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/behaviour.mjs">behaviour</a> · day strip: arrows in the strip move the day and the focus</small></p></div><div class="bv-card bv-stack"><h3 class="bv-section-title">Pressed</h3><p class="bv-muted">No static example: see the live example above.</p><p><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/behaviour.mjs">behaviour</a> · dense row: ticking a row updates the done count</small></p></div><div class="bv-card bv-stack"><h3 class="bv-section-title">Disabled</h3><p class="bv-muted">No static example: see the live example above.</p><p><span class="bv-badge bv-badge--yellow">Gap</span> <small>no disabled row or chip example or test</small></p></div></div></section>
+      <div class="bv-grid"><div class="bv-card bv-stack"><h2 class="bv-section-title">Do</h2><ul class="bv-list"><li class="bv-list__item">One meta line, the muted pieces that matter</li><li class="bv-list__item">Put the date piece first when it is overdue</li></ul></div><div class="bv-card bv-stack"><h2 class="bv-section-title">Don't</h2><ul class="bv-list"><li class="bv-list__item">Card per row</li><li class="bv-list__item">Action buttons or swipe gestures on rows</li><li class="bv-list__item">More than 2 title lines</li></ul></div></div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

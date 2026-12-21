@@ -151,6 +151,76 @@ async function denseRows() {
   }
 }
 
+// ---- dense task parts: rows, fold, day strip + swipe, chips, property rows (templates/tasks.html, phone) ----
+async function denseTaskParts() {
+  const { page, ctx } = await newPage("templates/tasks.html", { width: 390, height: 844 });
+  const title = () => page.locator("#day-title").textContent();
+  const picked = () => page.locator("#strip [aria-pressed=true]").getAttribute("data-date");
+  const swipe = (dx, dy = 4) => page.evaluate(([dx, dy]) => {
+    const a = document.getElementById("day"); const r = a.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + 120;
+    const ev = (t, X, Y) => a.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true, clientX: X, clientY: Y }));
+    ev("pointerdown", x, y); ev("pointermove", x + dx / 2, y + dy / 2); ev("pointermove", x + dx, y + dy); ev("pointerup", x + dx, y + dy);
+  }, [dx, dy]);
+  const visibleRows = await page.evaluate(() => [...document.querySelectorAll("#day .bv-row")].filter((r) => r.getBoundingClientRect().bottom <= innerHeight - 70).length);
+  check(visibleRows >= 10, `dense rows: ${visibleRows} rows visible above the tab bar on a 390x844 phone (want 10+)`);
+  const h = await page.evaluate(() => Math.min(...[...document.querySelectorAll("#day .bv-row")].map((r) => r.getBoundingClientRect().height)));
+  check(h >= 43.5, `dense rows: shortest row ${h}px keeps a 44px touch height`);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector(".bv-app__top")).display === "none"), "page head: no top bar on the phone");
+  check(await page.evaluate(() => !document.querySelector("#day .bv-row__title").closest("a").querySelector("button") && document.querySelector("#day .bv-row__tick").closest("a") === null), "dense row: tick is outside the link (no nested controls)");
+  const tb = await page.locator("#day .bv-row__tick").first().boundingBox();
+  check(tb.width >= 43.5 && tb.height >= 43.5, `dense row: tick touch area ${tb.width}x${tb.height}`);
+  check((await picked()) === "2026-12-21" && (await title()) === "Today", "day strip: today selected on load");
+  await page.locator("#strip [data-date='2026-12-22']").click();
+  check((await title()) === "Tomorrow" && (await picked()) === "2026-12-22", "day strip: pressing a day opens it");
+  check(await page.evaluate(() => window.__ev.includes("bv:select:day:2026-12-22")), "day strip: bv:select kind day fired with the date");
+  check(await page.locator("#to-today").isVisible(), "page head: the Today chip shows on another day");
+  await page.locator("#to-today").click();
+  check((await picked()) === "2026-12-21" && !(await page.locator("#to-today").isVisible()), "page head: the Today chip goes back and hides");
+  await swipe(-160);
+  check((await picked()) === "2026-12-22", "swipe days: a left swipe goes to the next day");
+  await swipe(160);
+  check((await picked()) === "2026-12-21", "swipe days: a right swipe goes back a day");
+  await swipe(-30);
+  check((await picked()) === "2026-12-21", "swipe days: a short swipe does nothing");
+  await swipe(-160, 200);
+  check((await picked()) === "2026-12-21", "swipe days: a mostly vertical drag does nothing");
+  await page.locator("body").click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press("ArrowRight");
+  check((await picked()) === "2026-12-22", "swipe days: ArrowRight steps a day");
+  await page.keyboard.press("ArrowLeft");
+  check((await picked()) === "2026-12-21", "swipe days: ArrowLeft steps back");
+  await page.locator("#strip [aria-pressed=true]").focus(); await page.keyboard.press("ArrowRight");
+  check((await picked()) === "2026-12-22" && await page.evaluate(() => document.activeElement.dataset.date === "2026-12-22"), "day strip: arrows in the strip move the day and the focus");
+  await page.locator("#to-today").click();
+  const tick = page.locator("#day .bv-row__tick").first(); const before = await tick.getAttribute("aria-pressed");
+  const doneBefore = await page.locator("#day-sub").textContent();
+  await tick.click();
+  check((await page.locator("#day-sub").textContent()) !== doneBefore && before === "false", "dense row: ticking a row updates the done count");
+  const fold = page.locator("#day details.bv-fold").last(); const wasOpen = await fold.evaluate((d) => d.open);
+  await fold.locator("summary").click();
+  check((await fold.evaluate((d) => d.open)) !== wasOpen, "fold: pressing the head opens/closes the group");
+  await page.goto(BASE + "templates/tasks.html#agenda"); await page.evaluate(RECORDER);
+  const total = await page.locator("#agenda-list .bv-row").count();
+  await page.locator("#filters [data-value=Home]").click();
+  const homeOnly = await page.evaluate(() => [...document.querySelectorAll("#agenda-list .bv-row")].every((r) => r.dataset.topic === "Home") && document.querySelectorAll("#agenda-list .bv-row").length > 0);
+  check(homeOnly && (await page.locator("#agenda-list .bv-row").count()) < total, "chips: choosing Home filters the agenda");
+  check(await page.evaluate(() => window.__ev.includes("bv:select:segment:Home")), "chips: bv:select kind segment fired");
+  check(await page.evaluate(() => { const c = document.getElementById("filters"); return c.scrollWidth > c.clientWidth && getComputedStyle(c).overflowX === "auto" && c.getBoundingClientRect().height < 60; }), "chips: one line, scrolls sideways on the phone");
+  await page.goto(BASE + "templates/tasks.html#task");
+  check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop")].every((p) => p.getBoundingClientRect().height < 60 && p.querySelector(".bv-prop__label") && p.querySelector(".bv-prop__value"))), "property rows: one line each (label + value)");
+  await page.locator(".bv-props .bv-prop").first().focus(); await page.keyboard.press("Tab");
+  check(await page.evaluate(() => document.activeElement.classList.contains("bv-prop")), "property rows: each row is a tab stop");
+  const steps = page.locator("[data-view=task] details.bv-fold").first(); await steps.locator("summary").click();
+  check(!(await steps.evaluate((d) => d.open)), "fold: the steps section collapses");
+  await page.locator("[data-view=task] details.bv-fold").nth(1).locator("summary").click();
+  for (const hash of ["today", "agenda", "task"]) {
+    await page.goto(BASE + `templates/tasks.html#${hash}`);
+    const ax = await new AxeBuilder({ page }).analyze();
+    check(ax.violations.length === 0, `tasks template (${hash}): axe ${ax.violations.length} violations ${ax.violations.map((v) => `${v.id}:${v.nodes[0]?.target}`)}`);
+  }
+  await ctx.close();
+}
+
 // ---- swatch + identity dot (G9, G14): data-color via CSSOM under the strict CSP page, states, late markup ----
 async function swatchPart() {
   const { ctx, page } = await newPage("components/swatch.html");
@@ -240,7 +310,7 @@ async function wiring() {
     const mod = await import("../v1/bv.mjs");
     return { keys: Object.keys(mod).sort().join(), again: mod.wire(), ssr: typeof mod.wire };
   });
-  check(esm.keys === "bvBanner,bvConfirm,bvHostEnv,bvIdentity,bvLangPicker,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
+  check(esm.keys === "bvBanner,bvConfirm,bvDayStrip,bvHostEnv,bvIdentity,bvLangPicker,bvSwipeDays,bvTheme,bvThemeSwitch,bvToast,wire", `bv.mjs exports ${esm.keys}`);
   check(esm.again === 0, "bv.mjs (ES module): wiring again is a no-op");
   const built = await m.page.evaluate(() => [document.querySelectorAll("[data-bv-theme-switch] button[role=radio]").length, document.querySelectorAll("#lang .bv-lang__btn").length]);
   check(built[0] === 3 && built[1] === 1, `bv.mjs wired the page on load (theme switch ${built[0]} radios, language picker ${built[1]})`);
@@ -840,7 +910,7 @@ async function shotsFormsIdentity() {
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

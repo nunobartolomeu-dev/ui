@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-21 · Dense task parts for the TODO app
+- **What:** new kit parts `bv-rows`/`bv-row` (dense task row, tick + one link + one meta line), `bv-fold` (group head with count, collapsible), `bv-daystrip` + `bvDayStrip`/`bvSwipeDays` (week strip, swipe/arrow days, `bv:step`), `bv-chips` (one-line filter row), `bv-props`/`bv-prop` (property rows), `bv-page-head--plain` and `bv-app__top--phone-hidden` (no bar on phones). Demo: `templates/tasks.html` (Today / Agenda / Task).
+- **Why:** owner wants the TODO app Todoist/TickTick-dense with swipe + week strip between days, no row gestures, no top bar on the phone.
+- **Open:** the real app still has to adopt the parts; `bv.css`/`bv.js` budgets re-recorded (+1.8 KB css, +2.3 KB js gzip); no mouse drag for swipe (touch/pen and arrow keys only).
+
 ## 2026-12-12 · Adoption reports, kit gaps and burn-and-rebuild (continued)  _(session 2f96697f, claude-opus-5-5)_
 - **Asked:** finish the 17 app adoption reports, rank the kit gaps, and get the kit ready for TODO v2 to pilot it.
 - **Decided:**

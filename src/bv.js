@@ -18,13 +18,17 @@
    Carousel: .bv-carousel[data-bv-carousel] gets dots (aria-current on the visible slide). Chat: .bv-chat__list starts at the newest
    message and stays pinned to the bottom when messages are added while you are there.
    Colour: [data-color="#e63946"] paints a .bv-swatch (--bv-swatch) or the identity colour of a .bv-dot / .bv-avatar (--bv-identity) through the CSSOM.
+   Day strip: <div class="bv-daystrip" data-bv-daystrip data-value="2026-12-21" [data-today] [data-locale] [data-week-start="1"] [data-marked="2026-12-22,..."]> builds a Mon-Sun row paged by week;
+   bvDayStrip(el, opts) returns { value, set(date, emit?), mark(dates), today() }, also on el.bvDayStrip; a day press fires bv:select (kind "day", value "YYYY-MM-DD").
+   Swipe days: [data-bv-swipe="#strip"] (or bvSwipeDays(el)): swiping the area sideways (touch/pen, vertical scroll untouched) or Left/Right keys fire bv:step (detail.step -1|1, cancelable), slide the content out and in
+   (not with prefers-reduced-motion), and, when it names a strip, move that strip by a day (its bv:select fires). Chips: .bv-chips[data-bv-single] one-at-a-time filter row (bv:select kind "segment").
    Tabs: [role=tablist] > [role=tab][aria-controls] switches aria-selected + the panels. Events: every component fires bubbling bv:select / bv:change /
    bv:dismiss / bv:open / bv:close CustomEvents (README "Behaviour"). Markup added later is wired by a MutationObserver (wire() = no-op when done).
    Confirm: bvConfirm("Delete?", { confirm, cancel, danger, reason, run }) -> Promise; [data-bv-confirm="Delete?"] on a button or form.
    Toast: bvToast("Saved", { title, type: "info|success|warning|danger", timeout: 4000 }); timeout 0 = stays until closed. */
 import { format } from "./format.js";
 /**
- * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart", value: string, label: string, rows?: string[] }} BvSelectDetail
+ * @typedef {{ kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart" | "day", value: string, label: string, rows?: string[] }} BvSelectDetail
  * @typedef {{ kind: "switch" | "slider" | "stepper" | "toggle" | "page", value: boolean | number, name: string }} BvChangeDetail
  * @typedef {{ column: string, index: number, direction: "ascending" | "descending" | "none" }} BvSortDetail
  * @typedef {{ value: string, count: number }} BvFilterDetail
@@ -36,7 +40,8 @@ import { format } from "./format.js";
  * @typedef {{ kind: "toast" | "banner" | "alert" | "dialog" | "sheet", reason: "close-button" | "timeout" | "backdrop" | "escape" | "action" }} BvDismissDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu" }} BvOpenDetail
  * @typedef {{ kind: "dialog" | "sheet" | "menu", returnValue?: string }} BvCloseDetail
- * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail>, "bv:copy": CustomEvent<BvCopyDetail> }} BvEventMap
+ * @typedef {{ "bv:select": CustomEvent<BvSelectDetail>, "bv:change": CustomEvent<BvChangeDetail>, "bv:dismiss": CustomEvent<BvDismissDetail>, "bv:open": CustomEvent<BvOpenDetail>, "bv:close": CustomEvent<BvCloseDetail>, "bv:sort": CustomEvent<BvSortDetail>, "bv:filter": CustomEvent<BvFilterDetail>, "bv:retry": CustomEvent<BvRetryDetail>, "bv:action": CustomEvent<BvActionDetail>, "bv:invalid": CustomEvent<BvInvalidDetail>, "bv:continue": CustomEvent<BvContinueDetail>, "bv:copy": CustomEvent<BvCopyDetail>, "bv:step": CustomEvent<BvStepDetail> }} BvEventMap
+ * @typedef {{ step: -1 | 1, via: "swipe" | "key" }} BvStepDetail
  * @typedef {"system" | "light" | "dark"} BvTheme
  * @typedef {{ value: string, label: string, flag?: string }} BvLangOption
  */
@@ -269,7 +274,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button");
+  const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button");
   if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled && b.getAttribute("aria-disabled") !== "true") {
     const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
     if (grp.hasAttribute("data-bv-single")) {
@@ -315,7 +320,7 @@ document.addEventListener("click", (e) => {
 
 // ---- roving tabindex + arrow keys (WAI-ARIA tabs pattern) for tabs and data-bv-single groups: Tab reaches the selected item only; ----
 // Left/Right (flipped in RTL; Up/Down when aria-orientation="vertical") move focus AND select, Home/End jump to the first/last; wraps.
-const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button';
+const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button';
 const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
 const rove = (/** @type {HTMLElement} */ list) => {
   const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
@@ -465,6 +470,134 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("focusout", (e) => { const c = up(e, ".bv-combo"); if (c && !c.contains(/** @type {Node | null} */ (/** @type {FocusEvent} */ (e).relatedTarget))) comboOpen(c, false); });
 document.addEventListener("click", (e) => { const c = up(e, ".bv-combo"); if (c && T(e).matches('[role="combobox"]') && comboParts(c).list.hidden) comboFilter(c); });
+
+// ---- day strip: [data-bv-daystrip] = a Mon-Sun row paged by week, one button per day (aria-pressed = the selected day, aria-current="date" = today, data-mark = has items) ----
+const pad2 = (/** @type {number} */ n) => String(n).padStart(2, "0");
+const isoDay = (/** @type {Date} */ d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseDay = (/** @type {string} */ s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (/** @type {string} */ s, /** @type {number} */ n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return isoDay(d); };
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/**
+ * Build a day strip in `el`. Options default to its data-* attributes (value, today, locale, week-start, marked).
+ * @param {HTMLElement} el
+ * @param {{ value?: string, today?: string, locale?: string, weekStart?: number, marked?: string[] }} [opts]
+ * @returns {{ readonly value: string, set: (date: string, emit?: boolean) => void, mark: (dates: string[]) => void, today: (emit?: boolean) => void }}
+ */
+export function bvDayStrip(el, opts = {}) {
+  const d = el.dataset;
+  const today = opts.today || d.today || isoDay(new Date());
+  const locale = opts.locale || d.locale || document.documentElement.lang || undefined;
+  const weekStart = opts.weekStart ?? (d.weekStart === undefined ? 1 : Number(d.weekStart));
+  let value = opts.value || d.value || today;
+  let marked = new Set(opts.marked || (d.marked ? d.marked.split(",").map((x) => x.trim()) : []));
+  const wd = new Intl.DateTimeFormat(locale, { weekday: "narrow" }); const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
+  if (!el.getAttribute("role")) el.setAttribute("role", "group");
+  const track = mk("div", "bv-daystrip__track"); el.replaceChildren(track);
+  let first = ""; const SPAN = 26; // weeks each side of the selected day; a date outside re-centres the strip
+  const weekOf = (/** @type {string} */ s) => addDays(s, -((parseDay(s).getDay() - weekStart + 7) % 7));
+  const page = (/** @type {string} */ s) => Math.round((parseDay(weekOf(s)).getTime() - parseDay(first).getTime()) / 6048e5);
+  const days = () => /** @type {HTMLButtonElement[]} */ ([...track.querySelectorAll(".bv-daystrip__day")]);
+  const refresh = () => {
+    for (const b of days()) {
+      const day = /** @type {string} */ (b.dataset.date); const on = day === value;
+      b.setAttribute("aria-pressed", String(on)); b.tabIndex = on ? 0 : -1;
+      if (day === today) b.setAttribute("aria-current", "date"); else b.removeAttribute("aria-current");
+      if (marked.has(day)) b.setAttribute("data-mark", ""); else b.removeAttribute("data-mark");
+    }
+  };
+  const align = (/** @type {boolean} */ smooth) => {
+    if (track.clientWidth) track.scrollTo({ left: page(value) * track.clientWidth * (getComputedStyle(track).direction === "rtl" ? -1 : 1), behavior: smooth && !reduced() ? "smooth" : "instant" });
+  };
+  const render = () => {
+    first = addDays(weekOf(value), -7 * SPAN); const weeks = [];
+    for (let w = 0; w <= 2 * SPAN; w++) {
+      const week = mk("div", "bv-daystrip__week");
+      for (let i = 0; i < 7; i++) {
+        const day = addDays(first, w * 7 + i); const dt = parseDay(day); const b = mk("button", "bv-daystrip__day"); b.type = "button"; b.dataset.date = day;
+        const wdEl = mk("span", "bv-daystrip__wd", wd.format(dt)); const numEl = mk("span", "bv-daystrip__num", String(dt.getDate())); wdEl.setAttribute("aria-hidden", "true"); numEl.setAttribute("aria-hidden", "true");
+        b.append(wdEl, numEl, mk("span", "bv-sr-only", long.format(dt)));
+        week.append(b);
+      }
+      weeks.push(week);
+    }
+    track.replaceChildren(...weeks); refresh(); align(false);
+  };
+  const api = {
+    get value() { return value; },
+    set(/** @type {string} */ date, /** @type {boolean} */ fire = false) {
+      const was = value; value = date;
+      if (page(date) < 0 || page(date) > 2 * SPAN) render(); else { refresh(); align(true); }
+      if (fire && date !== was) emit(el, "select", { kind: "day", value: date, label: long.format(parseDay(date)) });
+    },
+    mark(/** @type {string[]} */ dates) { marked = new Set(dates); refresh(); },
+    today(fire = false) { api.set(today, fire); },
+  };
+  el.addEventListener("click", (e) => { const b = up(e, ".bv-daystrip__day"); if (b && b.dataset.date !== value) api.set(/** @type {string} */ (b.dataset.date), true); });
+  el.addEventListener("keydown", (e) => {
+    const b = up(e, ".bv-daystrip__day"); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (!step) return;
+    e.preventDefault(); api.set(addDays(value, step), true); days().find((x) => x.dataset.date === value)?.focus();
+  });
+  addEventListener("resize", () => align(false));
+  render();
+  /** @type {any} */ (el).bvDayStrip = api;
+  return api;
+}
+g.bvDayStrip = bvDayStrip;
+
+// ---- swipe days: the content area follows a sideways swipe, fires bv:step, and slides the next day in ----
+/** @param {HTMLElement} area  @param {{ strip?: string }} [opts] */
+export function bvSwipeDays(area, opts = {}) {
+  const sel = opts.strip || area.dataset.bvSwipe || "";
+  const rtl = () => getComputedStyle(area).direction === "rtl";
+  let busy = false; let id = -1; let sx = 0; let sy = 0; let t0 = 0; let dx = 0; let drag = false;
+  const fire = (/** @type {-1|1} */ step, /** @type {"swipe"|"key"} */ via) => {
+    const ev = new CustomEvent("bv:step", { bubbles: true, cancelable: true, detail: { step, via } });
+    area.dispatchEvent(ev);
+    const strip = sel ? /** @type {any} */ (document.querySelector(sel))?.bvDayStrip : null;
+    if (!ev.defaultPrevented && strip) strip.set(addDays(strip.value, step), true);
+  };
+  const reset = () => { for (const a of area.getAnimations()) a.cancel(); area.style.translate = ""; };
+  const go = async (/** @type {-1|1} */ step, /** @type {"swipe"|"key"} */ via, from = 0) => {
+    if (busy) return; busy = true;
+    try {
+      if (reduced()) { fire(step, via); return; }
+      const w = area.clientWidth || 320; const dir = rtl() ? -step : step; // dir 1 = the content leaves towards the start side
+      await area.animate([{ translate: `${from}px 0`, opacity: 1 }, { translate: `${-dir * w * 0.35}px 0`, opacity: 0 }], { duration: 110, easing: "ease-in", fill: "forwards" }).finished;
+      reset(); fire(step, via);
+      await area.animate([{ translate: `${dir * w * 0.35}px 0`, opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "ease-out" }).finished;
+    } catch {} finally { reset(); busy = false; }
+  };
+  const swallow = (/** @type {Event} */ c) => { c.stopPropagation(); c.preventDefault(); };
+  area.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || !e.isPrimary || busy || /** @type {HTMLElement} */ (e.target).closest("input, textarea, select, .bv-chips, .bv-scroll-x, .bv-table-wrap, [data-bv-no-swipe]")) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY; t0 = e.timeStamp; dx = 0; drag = false;
+  });
+  area.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== id) return;
+    const mx = e.clientX - sx; const my = e.clientY - sy;
+    if (!drag) { if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.5) drag = true; else return; }
+    dx = mx; area.style.translate = `${dx}px 0`;
+  });
+  const end = (/** @type {PointerEvent} */ e, /** @type {boolean} */ cancel) => {
+    if (e.pointerId !== id) return; id = -1; if (!drag) return; drag = false;
+    addEventListener("click", swallow, { capture: true, once: true }); setTimeout(() => removeEventListener("click", swallow, true), 50); // the lift of a drag is not a tap
+    const quick = Math.abs(dx) / Math.max(1, e.timeStamp - t0) > 0.5 && Math.abs(dx) > 40;
+    if (!cancel && (Math.abs(dx) > Math.min(90, area.clientWidth * 0.25) || quick)) void go(/** @type {-1|1} */ ((dx > 0 ? -1 : 1) * (rtl() ? -1 : 1)), "swipe", dx);
+    else if (reduced()) area.style.translate = "";
+    else { const from = dx; area.style.translate = ""; area.animate([{ translate: `${from}px 0` }, { translate: "0 0" }], { duration: 150, easing: "ease-out" }); }
+  };
+  area.addEventListener("pointerup", (e) => end(e, false));
+  area.addEventListener("pointercancel", (e) => end(e, true));
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight") || !area.isConnected || area.offsetParent === null) return;
+    const t = /** @type {HTMLElement} */ (e.target);
+    if (t.closest?.('input, textarea, select, [contenteditable], [role="tab"], [role="slider"], [role="radio"], [role="combobox"], [role="menuitem"], [role="listbox"], .bv-daystrip, .bv-chips[data-bv-single], .bv-group[data-bv-single]') || document.querySelector("dialog[open], [popover]:popover-open")) return;
+    e.preventDefault(); void go(/** @type {-1|1} */ ((e.key === "ArrowRight" ? 1 : -1) * (rtl() ? -1 : 1)), "key");
+  });
+}
+g.bvSwipeDays = bvSwipeDays;
 
 // ---- carousel dots ----
 const carousel = (c) => {
@@ -855,7 +988,9 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("stepper", ".bv-stepper", stepSync);
   each("carousel", ".bv-carousel[data-bv-carousel]", carousel);
   each("chat", ".bv-chat__list", chat);
-  each("rove", '[role="tablist"], .bv-group[data-bv-single], .bv-swatches[data-bv-single]', rove);
+  each("rove", '[role="tablist"], .bv-group[data-bv-single], .bv-swatches[data-bv-single], .bv-chips[data-bv-single]', rove);
+  each("daystrip", "[data-bv-daystrip]", (el) => bvDayStrip(el));
+  each("swipe", "[data-bv-swipe]", (el) => bvSwipeDays(el));
   each("color", "[data-color]", paint);
   each("navtoggle", "[data-bv-nav-toggle]", () => {});
   each("bar", BARS, sizeBar);

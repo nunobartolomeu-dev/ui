@@ -634,6 +634,9 @@ if (want("forced")) {
     // shell: current nav item differs, nav keeps its boundary
     ["shell", "components/shell.html", ".bv-tab[aria-selected=true]", "box;text;differs:.bv-tab:not([aria-selected=true])"], ["shell", "templates/shell.html", ".bv-app__nav-item[aria-current]", "text;differs:.bv-app__nav-item:not([aria-current])"],
     ["shell", "templates/shell.html", ".bv-app__nav-item", "focus"],
+    // dense rows and day strip (tasks template): the tick ring keeps a border, the selected day differs, the fold count is boxed
+    ["dense", "templates/tasks.html", "#day .bv-row__title", "text"], ["dense", "templates/tasks.html", "#day .bv-fold__count", "box;text"], ["dense", "templates/tasks.html", "#day .bv-row__main", "focus"],
+    ["daystrip", "templates/tasks.html", ".bv-daystrip__day[aria-pressed=true]", "box;text;differs:.bv-daystrip__day[aria-pressed=false]"],
     // text: prose is readable, links stay underlined
     ["text", "components/text.html", ".bv-prose", "text"], ["text", "components/text.html", ".bv-prose a", "text;cue:underline"],
   ];
