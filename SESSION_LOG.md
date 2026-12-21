@@ -7,6 +7,99 @@ Newest first. Written automatically at the end of each Claude Code session (see 
 - **Why:** owner wants the TODO app Todoist/TickTick-dense with swipe + week strip between days, no row gestures, no top bar on the phone.
 - **Open:** the real app still has to adopt the parts; `bv.css`/`bv.js` budgets re-recorded (+1.8 KB css, +2.3 KB js gzip); no mouse drag for swipe (touch/pen and arrow keys only).
 
+## 2026-12-14 · Lint repair, main repair and kit PR #47 (continued)  _(session e1140b09)_
+- **Asked:** (carried over from the earlier entry) get ui main green again after Biome lint errors and merges that skipped CI, then land kit forced-colours and keyboard work.
+- **Decided:**
+  - Local full check is the only merge gate while GitHub Actions is blocked. `land.sh` gained a local mode that merges only on a green full-check log for the PR's exact commit (Claude).
+  - Biome added to the quick check so lint fails per commit (Claude).
+  - Lint fixes: Biome auto-fixed 10, a Haiku worker rewrote 6 (Claude).
+  - Merge order: lint fix, then kit #47 (Claude).
+  - Confirm-dialog flake fixed in the test, not with a wait. Folded into #49 and #48 closed (Claude).
+  - Build outputs on #47 regenerated with the kit's build script, not merged by hand (Claude).
+- **Claude said / flagged:**
+  - The 9 PRs merged without CI broke far more than lint: 38 failing steps across 4 problems.
+  - Added a house rule: when CI can't run, merge only on a green local full check of that exact commit.
+  - Page-jump check still flaked (3 of 5 runs failed on a different page). Filed as #570.
+- **Done:**
+  - Kit phone bar no longer jumps on load (More button space reserved, heading font preloaded, scripts run before first paint). Limit unchanged.
+  - Rule-break scanner no longer counts GitHub links. Count down from 5 to 2.
+  - Firefox stacked-cards check allows half a pixel.
+  - Kit #47 merged: forced colours on all 16 components, keyboard tests, and two kit fixes (carousel dot, combobox active option).
+  - ui main repaired and green via #49 on the local log.
+- **Open:**
+  - Billing #569: local full checks as merge gate until Jan 1 reset, plus cutting CI usage. Needs user decision. Nothing deploys until resolved.
+  - Bicharada: may apply database change to live DB and release PR #4? Needs user decision, and a release waits on #569.
+  - #570 page-jump flake (Claude).
+  - #567 missing disabled and loading states, #564 phone proof per component page, #566 hover tests (Claude, in that order).
+  - Next app onto the kit (Claude, after the above).
+- **Commits:**
+  - 7fa5941 fix: repair main after CI outage (lint, phone bar CLS, ratchet, rounding) (#49)
+
+## 2026-12-12 · Demo site rebuild, polish, kit gaps and CI outage (continued)  _(session e1140b09)_
+- **Asked:** no direct request in this part; work followed background task notifications.
+- **Decided:** kit gets `bv-resizable` and `bv-card--flush` as frozen public parts (Claude: useful for split panes).
+- **Decided:** Android widget quick-add returns to a small dialog box, not a full screen (Claude sent PR #25 back for it).
+- **Decided:** `land.sh` merges only when every check succeeds (Claude: fixed its own bug, which merged #38–#46 without CI).
+- **Claude said / flagged:** TODO v2 PRs get no CI, so regressions merge unnoticed (fix: task #364, now urgent).
+- **Claude said / flagged:** GitHub Actions billing block since about 19:00 stops all CI; likely the free-tier 2,000-minute cap (not verified).
+- **Claude said / flagged:** nothing yet tests or screenshots the More badge; to be added in the next kit task.
+- **Claude said / flagged:** the phone Components tab now reads "Parts" to fit five tabs.
+- **Done:** demo site rebuilt and merged (PR #44): 39 pages from one generator, homepage about 1,600 px tall, down from 17,700.
+- **Done:** site polish merged (PR #45): page title in top bar, clearer sidebar labels, phone buttons left-aligned, Guides generated from docs, one-off demo size settings removed.
+- **Done:** per-component completeness check merged (PR #46): each page lists the tests proving dark mode, forced colours, reduced motion, keyboard, screen reader, phone and states. Found 55 gaps.
+- **Done:** TODO v2 Android rework merged (PR #25): small widget box, one-line field, orange Add button, scrolling Setup screen.
+- **Done:** TODO v2 sprite regression fixed and merged (PR #26); full check passed on that branch.
+- **Done:** local full ui check run on main to verify PRs #38–#46 (command exited 0; result not yet reported).
+- **Open:** CI on every pull request (#364): Claude, urgent, waiting for a free worker slot.
+- **Open:** forced-colours and keyboard tests (#563, #565) in progress; gap tasks #564, #566, #567 queued. Claude.
+- **Open:** pick CI billing option for #569; Claude recommends option 1 (local full checks as merge gate until Jan 1, plus CI cuts). User to decide.
+- **Open:** may Claude apply the database change to the live Bicharada database and release the app (PR #4)? User to decide.
+- **Open:** TODO v2 Google sign-in on dev (#540): user to test and report.
+- **Open:** keep "Parts" or revert to "Components" on phone tab. User to decide.
+- **Commits:**
+  - cc77864 feat: demo site rebuilt from the generator, short home (#44)
+  - a5cf0ae fix: site polish, More badge, rail footer, min-size attribute (#45)
+  - d2b895e feat: completeness matrix on every component page (#46)
+
+## 2026-12-12 · Kit alpha.2, TODO v2 chunks 1-3, Bicharada 200 levels and 30-day replay, demo rebuild  _(session e1140b09)_
+- **Asked:** finish the UI kit so it lasts 5 years, move TODO v2 onto it, add Bicharada's 200 levels and a 30-day replay rule, and rebuild the demo site.
+- **Decided:** release kit as 1.0.0-alpha.2 via a Release-As commit (Claude, to match how alpha was cut).
+- **Decided:** TODO v2 stays 0.0.0 until it replaces the current TODO (user).
+- **Decided:** phone bar is Today, Home, Health, People, More; Map and Settings go under More (user: "ok").
+- **Decided:** Bicharada gets 200 levels per difficulty; the first 100 stay unchanged (Claude, user approved).
+- **Decided:** 30-day replay rule covers leaderboard and personal best; daily puzzle and endless mode unaffected (user: "Yes").
+- **Decided:** approved the 5-year checklist and demo rebuild plan, including sidebar grouping (user, task #550).
+- **User said:** don't invent rules; Claude's invented "stop workers" rule was deleted after user pushed back (user).
+- **User said:** "We do want to reach 100%"; current kit and demo output is not good enough (user).
+- **Claude said / flagged:** TODO v2 has no PR CI, only main; existing kit task #364 covers it.
+- **Claude said / flagged:** Google sign-in under the new CSP header is unverified; the header is the first suspect if it breaks.
+- **Claude said / flagged:** the cost of worker setup and re-derived checks was high; built `worker.sh` and `land.sh` to cut it.
+- **Done:** kit 1.0.0-alpha.2 released; kit parts, dense rows, grouped nav, frozen-API check, WebKit tests merged.
+- **Done:** TODO v2 chunks 1-3 merged, plus the Today redesign and phone nav (PR #24).
+- **Done:** Bicharada 200 levels and dependency fix live in production; replay rule ready in PR #4, not merged.
+- **Done:** demo site: component pages generated in the kit layout, the old hand-written ones deleted.
+- **Open (user):** approve applying the Bicharada DB change and releasing the replay rule (PR #4).
+- **Open (user):** sign in with Google on dev, on phone and computer (task #540).
+- **Open (Claude):** finish the demo rebuild (#554, #555); kit follow-ups #559 (rail footer wrap, More badge).
+- **Open (parked):** TODO v2 chunk 4 and the remaining nav items until the weekly reset.
+- **Commits:**
+  - 9d68bc6 feat: Compose twin gaps (Theme.Bv XML, widget fill, BvSeg/TextField/Progress/Google) (#32)
+  - 09964f8 docs: session log, adoption reports and parts
+  - cab6bf1 fix: check-quick runs ktlint when compose/ changed (#34)
+  - f051cbd feat: kit parts A (G3, G5, G6, G7, G9, G12, G14) (#33)
+  - ed05d9e chore: release as 1.0.0-alpha.2
+  - 913429f chore(main): release 1.0.0-alpha.2 (#29)
+  - 59194af fix: demo site follows the kit rules (no style=, handlers, inline scripts; one demo stylesheet) (#35)
+  - 8678362 fix: stat rows two-up on phones; demo-site a11y leftovers + CSP header (#37)
+  - 46a9508 docs: plan, kit 5-year bar and demo-site rebuild
+  - d6d79c9 docs: demo site behaviour list (before the rebuild) (#38)
+  - 455b79b feat: frozen public API manifest and check (#39)
+  - 15ae1a9 test: behaviour and a11y gates run in WebKit (#40)
+  - 10554eb docs: plan, WebKit was already covered
+  - 086f4f2 fix: kit-audit prereleases, loading hides mixed text (#41)
+  - a4ad4fd feat: site generator and kit app shell for the component pages (#42)
+  - 3e8043b feat: grouped app nav (#43)
+
 ## 2026-12-12 · Adoption reports, kit gaps and burn-and-rebuild (continued)  _(session 2f96697f, claude-opus-5-5)_
 - **Asked:** finish the 17 app adoption reports, rank the kit gaps, and get the kit ready for TODO v2 to pilot it.
 - **Decided:**
