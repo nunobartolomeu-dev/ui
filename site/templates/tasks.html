@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Tasks example (dense), Bona Vulpes UI</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="../v1/bv.js?v=2707c089"></script>
+  <script src="../v1/bv-data.js?v=f0045a9a"></script>
+  <link rel="stylesheet" href="../v1/bv.css?v=b0de44fc">
+</head>
+<body>
+<svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
+  <symbol id="i-fox" viewBox="0 0 32 32"><path d="M3 3l9 5.5h8L29 3v15c0 6.5-6.5 11-13 11S3 24.5 3 18z" fill="var(--bv-accent)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11.5" cy="15" r="1.6" fill="currentColor"/><circle cx="20.5" cy="15" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15" rx="2.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M3.500 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 013-3h12l-3-3M20 13v2a3 3 0 01-3 3H5l3 3" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="7.500" cy="8.500" r="1.400" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2.500h9V19H3z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="bv-app">
+  <nav class="bv-app__nav" aria-label="Main">
+    <a class="bv-app__brand" href="#"><svg><use href="#i-fox"/></svg><span>Foxtask</span></a>
+    <a class="bv-app__nav-item" href="#today" data-view-link="today" aria-current="page"><svg><use href="#i-today"/></svg><span>Today</span></a>
+    <a class="bv-app__nav-item" href="#agenda" data-view-link="agenda"><svg><use href="#i-cal"/></svg><span>Agenda</span></a>
+    <a class="bv-app__nav-item" href="#task" data-view-link="task"><svg><use href="#i-doc"/></svg><span>Task</span></a>
+    <div class="bv-app__nav-more">
+      <a class="bv-app__nav-item" href="#settings"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
+    </div>
+    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
+    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </nav>
+
+  <div class="bv-app__body">
+    <header class="bv-app__top bv-app__top--phone-hidden">
+      <p class="bv-app__title" id="title">Tasks</p>
+      <div class="bv-app__actions">
+        <button class="bv-btn bv-btn--ghost bv-btn--icon" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+        <button class="bv-btn bv-btn--primary" type="button" aria-label="Add task"><svg width="18" height="18"><use href="#i-plus"/></svg><span>Add task</span></button>
+      </div>
+    </header>
+
+    <main class="bv-app__main bv-app__main--contained bv-stack">
+
+      <section data-view="today" class="bv-stack bv-gap-1">
+        <header class="bv-page-head bv-page-head--plain">
+          <div class="bv-page-head__text"><h1 class="bv-page-head__title" id="day-title">Today</h1><p class="bv-page-head__sub" id="day-sub">Monday 21 December</p></div>
+          <div class="bv-page-head__actions"><button class="bv-chip" type="button" id="to-today" hidden>Today</button></div>
+        </header>
+        <div class="bv-daystrip" id="strip" data-bv-daystrip data-today="2026-12-21" data-value="2026-12-21" data-locale="en-GB" aria-label="Week"></div>
+        <div id="day" data-bv-swipe="#strip" class="bv-stack bv-gap-1"></div>
+      </section>
+
+      <section data-view="agenda" class="bv-stack bv-gap-1" hidden>
+        <header class="bv-page-head bv-page-head--plain">
+          <div class="bv-page-head__text"><h2 class="bv-page-head__title" role="heading" aria-level="1">Agenda</h2><p class="bv-page-head__sub">Next 7 days</p></div>
+        </header>
+        <div class="bv-chips" id="filters" role="group" aria-label="Topic" data-bv-single>
+          <button class="bv-chip" type="button" data-value="all" aria-pressed="true">All <span class="bv-chip__n" id="n-all"></span></button>
+          <button class="bv-chip" type="button" data-value="Home" aria-pressed="false">Home <span class="bv-chip__n" id="n-Home"></span></button>
+          <button class="bv-chip" type="button" data-value="Health" aria-pressed="false">Health <span class="bv-chip__n" id="n-Health"></span></button>
+          <button class="bv-chip" type="button" data-value="Work" aria-pressed="false">Work <span class="bv-chip__n" id="n-Work"></span></button>
+          <button class="bv-chip" type="button" data-value="Money" aria-pressed="false">Money <span class="bv-chip__n" id="n-Money"></span></button>
+          <button class="bv-chip" type="button" data-value="Family" aria-pressed="false">Family <span class="bv-chip__n" id="n-Family"></span></button>
+        </div>
+        <div id="agenda-list" class="bv-stack bv-gap-1"></div>
+      </section>
+
+      <section data-view="task" class="bv-stack" hidden>
+        <header class="bv-page-head bv-page-head--plain">
+          <a class="bv-btn bv-btn--ghost bv-btn--icon bv-page-head__back" href="#today" aria-label="Back"><svg width="20" height="20"><use href="#i-back"/></svg></a>
+          <div class="bv-page-head__text"><h2 class="bv-page-head__title" role="heading" aria-level="1">Take vitamins (morning)</h2><p class="bv-page-head__sub">#2 · created 3 Dec</p></div>
+        </header>
+        <div class="bv-props">
+          <button class="bv-prop" type="button" data-tone="due"><svg class="bv-prop__icon"><use href="#i-cal"/></svg><span class="bv-prop__label">Due</span><span class="bv-prop__value">Today, 09:00</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-repeat"/></svg><span class="bv-prop__label">Repeat</span><span class="bv-prop__value">Every day</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-folder"/></svg><span class="bv-prop__label">Topic</span><span class="bv-prop__value"><span class="bv-dot" data-color="#2a9d8f"></span> Health</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-tag"/></svg><span class="bv-prop__label">Labels</span><span class="bv-prop__value"><span class="bv-tag">morning</span><span class="bv-tag">habit</span></span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-bell"/></svg><span class="bv-prop__label">Reminder</span><span class="bv-prop__value">15 min before</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-lock"/></svg><span class="bv-prop__label">Needs OK</span><span class="bv-prop__value bv-prop__value--empty">No</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-text"/></svg><span class="bv-prop__label">Notes</span><span class="bv-prop__value bv-prop__value--empty">Add a note</span><i class="bv-prop__chev"></i></button>
+        </div>
+        <div class="bv-stack bv-gap-1">
+          <details class="bv-fold" open>
+            <summary class="bv-fold__head"><span class="bv-fold__title">Steps</span><span class="bv-fold__count">1/3</span></summary>
+            <ul class="bv-rows">
+              <li class="bv-row" data-state="done"><button class="bv-row__tick" type="button" aria-pressed="true" aria-label="Mark step not done"></button><span class="bv-row__main"><span class="bv-row__title">Vitamin D</span></span></li>
+              <li class="bv-row" data-state="due"><button class="bv-row__tick" type="button" aria-pressed="false" aria-label="Mark step done"></button><span class="bv-row__main"><span class="bv-row__title">Omega 3</span></span></li>
+              <li class="bv-row" data-state="due"><button class="bv-row__tick" type="button" aria-pressed="false" aria-label="Mark step done"></button><span class="bv-row__main"><span class="bv-row__title">Magnesium</span></span></li>
+            </ul>
+          </details>
+          <details class="bv-fold"><summary class="bv-fold__head"><span class="bv-fold__title">Log</span><span class="bv-fold__count">12</span></summary><div class="bv-fold__body bv-muted">Done 20 Dec, done 19 Dec, skipped 18 Dec, done 17 Dec...</div></details>
+          <details class="bv-fold"><summary class="bv-fold__head"><span class="bv-fold__title">Links</span><span class="bv-fold__count">1</span></summary><div class="bv-fold__body bv-muted">Blocked by #1 Water the plants</div></details>
+          <details class="bv-fold"><summary class="bv-fold__head"><span class="bv-fold__title">History</span><span class="bv-fold__count">4</span></summary><div class="bv-fold__body bv-muted">Due time changed 08:00 to 09:00 (you, 14 Dec)</div></details>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script src="tasks.js"></script>
+</body>
+</html>

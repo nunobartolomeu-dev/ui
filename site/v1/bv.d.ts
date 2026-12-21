@@ -1,5 +1,5 @@
 export type BvSelectDetail = {
-    kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart";
+    kind: "tab" | "segment" | "menu" | "theme" | "lang" | "combo" | "rows" | "chart" | "day";
     value: string;
     label: string;
     rows?: string[];
@@ -60,6 +60,11 @@ export type BvEventMap = {
     "bv:invalid": CustomEvent<BvInvalidDetail>;
     "bv:continue": CustomEvent<BvContinueDetail>;
     "bv:copy": CustomEvent<BvCopyDetail>;
+    "bv:step": CustomEvent<BvStepDetail>;
+};
+export type BvStepDetail = {
+    step: -1 | 1;
+    via: "swipe" | "key";
 };
 export type BvTheme = "system" | "light" | "dark";
 export type BvLangOption = {
@@ -90,6 +95,28 @@ export declare const bvLangPicker: (/** @type {HTMLElement} */ el: HTMLElement, 
     value?: string;
     options?: BvLangOption[];
 }) => void;
+/**
+ * Build a day strip in `el`. Options default to its data-* attributes (value, today, locale, week-start, marked).
+ * @param {HTMLElement} el
+ * @param {{ value?: string, today?: string, locale?: string, weekStart?: number, marked?: string[] }} [opts]
+ * @returns {{ readonly value: string, set: (date: string, emit?: boolean) => void, mark: (dates: string[]) => void, today: (emit?: boolean) => void }}
+ */
+export declare function bvDayStrip(el: HTMLElement, opts?: {
+    value?: string;
+    today?: string;
+    locale?: string;
+    weekStart?: number;
+    marked?: string[];
+}): {
+    readonly value: string;
+    set: (date: string, emit?: boolean) => void;
+    mark: (dates: string[]) => void;
+    today: (emit?: boolean) => void;
+};
+/** @param {HTMLElement} area  @param {{ strip?: string }} [opts] */
+export declare function bvSwipeDays(area: HTMLElement, opts?: {
+    strip?: string;
+}): void;
 export declare const bvToast: (/** @type {string} */ message: string, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title, type, action, key, timeout }?: {
     title?: string;
     type?: "info" | "success" | "warning" | "danger";
