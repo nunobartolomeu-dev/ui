@@ -50,3 +50,27 @@ test("bad input comes back as text, timestamps and Dates work", () => {
   assert.equal(format("date", String(NOW.getTime()), { locale: "en" }), "Dec 11, 2026");
   assert.equal(format("number", "1234.5", { locale: "en" }), "1,234.5");
 });
+
+test("weekday date styles follow the locale", () => {
+  const d = new Date(2026, 11, 21); // Monday, local time
+  assert.equal(flat(format("date", d, { locale: "en-GB", dateStyle: "weekday" })), "Mon 21 Dec");
+  assert.equal(flat(format("date", d, { locale: "en-GB", dateStyle: "weekdayLong" })), "Monday 21 December");
+  assert.equal(flat(format("date", "2026-12-21", { locale: "en-GB", dateStyle: "weekday" })), "Mon 21 Dec"); // a date-only string is a calendar day in any time zone
+  assert.match(flat(format("date", d, { locale: "pt-PT", dateStyle: "weekdayLong" })), /segunda-feira.*21.*dezembro/);
+  assert.match(flat(format("datetime", d, { locale: "en-GB", dateStyle: "weekday" })), /^Mon 21 Dec/);
+});
+
+test("late counts calendar days", () => {
+  const now = new Date(2026, 11, 21, 23, 30);
+  const late = (v, locale = "en") => format("late", v, { locale, now });
+  assert.equal(late("2026-12-19"), "2 days late");
+  assert.equal(late("2026-12-20"), "1 day late");
+  assert.equal(late(new Date(2026, 11, 20, 0, 5)), "1 day late"); // calendar days, not 24-hour spans
+  assert.equal(late("2026-12-21"), "today");
+  assert.equal(late("2026-12-22"), "tomorrow");
+  assert.equal(late("2026-12-01"), "20 days late");
+  assert.equal(late("2026-12-19", "pt"), "2 dias de atraso");
+  assert.equal(late("2026-12-19", "es"), "2 días de retraso");
+  assert.match(late("2026-12-19", "ru"), /2 дня/);
+  assert.equal(late("nope"), "nope");
+});

@@ -41,6 +41,22 @@
 .bv-row__topic .bv-dot { inline-size: .6em; block-size: .6em; }
 .bv-row__end { flex: none; align-self: center; padding-inline-start: var(--bv-space-2); font-size: var(--bv-text-sm); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--bv-muted); }
 .bv-row[data-state="done"] .bv-row__meta, .bv-row[data-state="done"] .bv-row__date { color: var(--bv-muted); font-weight: 400; }
+/* tickless row (notes, topics, people, map): the same row without the tick. A leading slot (.bv-row__lead: icon or .bv-dot, same 2.75rem as the tick, so the text lines up with task rows) and a trailing
+   .bv-row__end (count), .bv-row__chev (chevron) or .bv-row__more (the one 44px menu button). With no lead the text starts at the gutter. */
+.bv-row__lead { flex: none; align-self: stretch; display: grid; place-items: center; inline-size: 2.75rem; color: var(--bv-muted); }
+.bv-row__lead > svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.bv-row__lead > .bv-dot { inline-size: .7rem; block-size: .7rem; }
+.bv-row:not(:has(> .bv-row__tick, > .bv-row__lead)) > .bv-row__main { padding-inline-start: var(--bv-space-3); }
+.bv-row:has(> .bv-row__more) { padding-inline-end: 0; }
+.bv-row__more {
+  flex: none; align-self: center; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; padding: 0; color: var(--bv-muted); background: transparent; border: 0; border-radius: var(--bv-radius-sm); cursor: pointer;
+  transition: background-color var(--bv-fast), color var(--bv-fast);
+}
+.bv-row__more > svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.bv-row__more:hover { background: var(--bv-hover-strong); color: var(--bv-ink); }
+.bv-row__more:focus-visible { outline-offset: calc(-3 * var(--bv-u)); }
+.bv-row__chev { flex: none; align-self: center; inline-size: .5rem; block-size: .5rem; margin-inline-start: var(--bv-space-2); border-inline-end: calc(2 * var(--bv-u)) solid var(--bv-muted); border-block-end: calc(2 * var(--bv-u)) solid var(--bv-muted); rotate: -45deg; }
+.bv-row__lead + .bv-row__main .bv-row__title { font-weight: 600; }
 @media (max-width: 767px) { .bv-rows { margin-inline: calc(var(--bv-gutter, var(--bv-space-3)) * -1); } }
 @media (min-width: 768px) { .bv-rows { border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; } }
 
@@ -92,7 +108,12 @@ details.bv-fold > summary.bv-fold__head:focus-visible { outline-offset: calc(2 *
   font: inherit; font-size: var(--bv-text-sm); font-weight: 700; color: var(--bv-ink); background: var(--bv-panel); border: var(--bv-border-width-soft) solid var(--bv-edge);
   border-radius: var(--bv-radius-pill); cursor: pointer; text-decoration: none; transition: background-color var(--bv-fast), color var(--bv-fast);
 }
-.bv-chip::after { content: ""; position: absolute; inset: -.3rem -.1rem; } /* a finger-sized hit area without a taller chip */
+.bv-chip::after { content: ""; position: absolute; inset: -.3rem -.1rem; } /* mouse: a slightly larger hit area without a taller chip */
+@media (pointer: coarse) { /* fingers: the chip itself is 44px tall (real box, so touch checks need no exemption); the row drops its padding so density barely changes */
+  .bv-chip, .bv-chip--sm { min-block-size: 2.75rem; }
+  .bv-chip::after { display: none; }
+  .bv-chips { padding-block: 0; }
+}
 .bv-chip:hover { background: var(--bv-hover-strong); }
 .bv-chip[aria-pressed="true"], .bv-chip[aria-current] { background: var(--bv-accent); color: var(--bv-on-accent); box-shadow: var(--bv-shadow-sm); }
 .bv-chip:focus-visible { outline-offset: calc(2 * var(--bv-u)); }
@@ -123,8 +144,26 @@ details.bv-fold > summary.bv-fold__head:focus-visible { outline-offset: calc(2 *
 .bv-prop__icon { flex: none; inline-size: 1.25rem; block-size: 1.25rem; color: var(--bv-muted); }
 .bv-prop__label { flex: none; min-inline-size: 5.5rem; color: var(--bv-muted); font-size: var(--bv-text-sm); font-weight: 600; }
 .bv-prop__value { flex: 1; min-inline-size: 0; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; font-weight: 600; overflow-wrap: anywhere; }
+.bv-prop:has(> .bv-prop__hint) { flex-wrap: wrap; row-gap: 0; padding-block-end: .5rem; }
+.bv-prop__hint { order: 9; flex: 1 1 100%; margin-block-start: -.1rem; padding-inline-start: calc(1.25rem + var(--bv-space-3)); font-size: var(--bv-text-sm); font-weight: 400; line-height: 1.35; color: var(--bv-muted); } /* a muted explanation under the row (can wrap) instead of a tooltip */
+.bv-prop > .bv-prop__chev { order: 0; }
 .bv-prop__value--empty { color: var(--bv-muted); font-weight: 400; }
 .bv-prop[data-tone="overdue"] .bv-prop__value { color: var(--bv-danger-ink); }
 .bv-prop[data-tone="due"] .bv-prop__value { color: color-mix(in oklab, var(--bv-accent) 45%, var(--bv-ink)); }
 .bv-prop > .bv-prop__chev { flex: none; inline-size: .5rem; block-size: .5rem; border-inline-end: calc(2 * var(--bv-u)) solid var(--bv-muted); border-block-end: calc(2 * var(--bv-u)) solid var(--bv-muted); rotate: -45deg; }
 .bv-prop > input, .bv-prop > select { flex: 1; min-inline-size: 0; }
+
+/* ---------- borderless field (detail pages): looks like text until it is hovered or focused. .bv-input--title = a heading-sized one. Textareas grow with their text (field-sizing). ---------- */
+:is(input, textarea).bv-input--bare {
+  inline-size: 100%; min-block-size: 0; padding: .35rem .25rem; font: inherit; color: inherit; background: transparent; border: 0; border-radius: var(--bv-radius-sm); box-shadow: none; resize: none; field-sizing: content;
+  transition: background-color var(--bv-fast);
+}
+textarea.bv-input--bare { min-block-size: 3.5rem; line-height: 1.5; }
+:is(input, textarea).bv-input--bare:hover:not(:disabled) { background: var(--bv-hover); }
+:is(input, textarea).bv-input--bare:focus-visible { background: transparent; border: 0; box-shadow: none; outline: calc(3 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(1 * var(--bv-u)); }
+:is(input, textarea).bv-input--bare::placeholder { color: var(--bv-muted); opacity: .8; }
+:is(input, textarea).bv-input--title { font-family: var(--bv-font-display); font-weight: 800; font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2rem); line-height: 1.15; }
+textarea.bv-input--title { min-block-size: 0; line-height: 1.15; }
+
+/* ---------- reading width: the app main of a dense list screen. Phones stay edge to edge (rows bleed to the screen edge on their own); from 768px the page is capped and centred. Override with --bv-reading-max. ---------- */
+.bv-app__main.bv-app__main--reading { inline-size: 100%; max-inline-size: var(--bv-reading-max, 44rem); margin-inline: auto; }

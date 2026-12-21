@@ -190,6 +190,9 @@
   .bv-app .bv-actionbar { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); padding-block-end: var(--bv-space-3); }
 }
 
+/* --block: phone detail pages, one wide primary button (Save) that fills the bar; from 768px it is the normal right-aligned bar */
+@media (max-width: 767px) { .bv-actionbar--block > .bv-btn { flex: 1 1 0; } }
+
 /* ---------- layout primitives (the base ones live in layout.css) ---------- */
 /* switcher: a row when every child fits at --bv-switch-at (default 30rem) of the container, otherwise a column. No media or
    container query needed: the flex-basis flips to 0 or "huge" depending on the container width, so it also works in a narrow panel. */

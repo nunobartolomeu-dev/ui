@@ -6,9 +6,9 @@
   <title>Tasks example (dense), Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="../v1/bv.js?v=2707c089"></script>
-  <script src="../v1/bv-data.js?v=f0045a9a"></script>
-  <link rel="stylesheet" href="../v1/bv.css?v=b0de44fc">
+  <script src="../v1/bv.js?v=143c4bbd"></script>
+  <script src="../v1/bv-data.js?v=5f56b9e1"></script>
+  <link rel="stylesheet" href="../v1/bv.css?v=2410666b">
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
@@ -34,6 +34,7 @@
     <a class="bv-app__brand" href="#"><svg><use href="#i-fox"/></svg><span>Foxtask</span></a>
     <a class="bv-app__nav-item" href="#today" data-view-link="today" aria-current="page"><svg><use href="#i-today"/></svg><span>Today</span></a>
     <a class="bv-app__nav-item" href="#agenda" data-view-link="agenda"><svg><use href="#i-cal"/></svg><span>Agenda</span></a>
+    <a class="bv-app__nav-item" href="#map" data-view-link="map"><svg><use href="#i-folder"/></svg><span>Map</span></a>
     <a class="bv-app__nav-item" href="#task" data-view-link="task"><svg><use href="#i-doc"/></svg><span>Task</span></a>
     <div class="bv-app__nav-more">
       <a class="bv-app__nav-item" href="#settings"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
@@ -51,7 +52,7 @@
       </div>
     </header>
 
-    <main class="bv-app__main bv-app__main--contained bv-stack">
+    <main class="bv-app__main bv-app__main--reading bv-stack">
 
       <section data-view="today" class="bv-stack bv-gap-1">
         <header class="bv-page-head bv-page-head--plain">
@@ -77,20 +78,43 @@
         <div id="agenda-list" class="bv-stack bv-gap-1"></div>
       </section>
 
+      <section data-view="map" class="bv-stack bv-gap-1" hidden>
+        <header class="bv-page-head bv-page-head--plain">
+          <div class="bv-page-head__text"><h2 class="bv-page-head__title" role="heading" aria-level="1">Map</h2><p class="bv-page-head__sub">5 topics, 6 notes</p></div>
+          <div class="bv-page-head__actions"><button class="bv-chip" type="button" id="add-topic">Add topic</button></div>
+        </header>
+        <ul class="bv-rows" id="topics" aria-label="Topics">
+          <li class="bv-row"><span class="bv-row__lead"><span class="bv-dot" data-color="#e76f51"></span></span><a class="bv-row__main" href="#map"><span class="bv-row__title">Home</span></a><span class="bv-row__end">4</span><button class="bv-row__more" type="button" aria-label="Topic menu: Home"><svg><use href="#i-dots"/></svg></button></li>
+          <li class="bv-row"><span class="bv-row__lead"><span class="bv-dot" data-color="#2a9d8f"></span></span><a class="bv-row__main" href="#map"><span class="bv-row__title">Health</span><span class="bv-row__meta"><span>1 note</span></span></a><span class="bv-row__end">7</span><button class="bv-row__more" type="button" aria-label="Topic menu: Health"><svg><use href="#i-dots"/></svg></button></li>
+          <li class="bv-row"><span class="bv-row__lead"><span class="bv-dot" data-color="#4361ee"></span></span><a class="bv-row__main" href="#map"><span class="bv-row__title">Work</span></a><span class="bv-row__end">2</span><button class="bv-row__more" type="button" aria-label="Topic menu: Work"><svg><use href="#i-dots"/></svg></button></li>
+          <li class="bv-row"><span class="bv-row__lead"><span class="bv-dot" data-color="#b5179e"></span></span><a class="bv-row__main" href="#map"><span class="bv-row__title">People</span><span class="bv-row__meta"><span>2 notes</span></span></a><span class="bv-row__end">1</span><button class="bv-row__more" type="button" aria-label="Topic menu: People"><svg><use href="#i-dots"/></svg></button></li>
+          <li class="bv-row"><a class="bv-row__main" href="#map"><span class="bv-row__title">Shopping (no colour, no lead)</span></a><button class="bv-row__more" type="button" aria-label="Topic menu: Shopping"><svg><use href="#i-dots"/></svg></button></li>
+        </ul>
+        <details class="bv-fold" open>
+          <summary class="bv-fold__head"><span class="bv-fold__title">Notes</span><span class="bv-fold__count">4</span></summary>
+          <ul class="bv-rows" id="notes" aria-label="Notes">
+            <li class="bv-row"><span class="bv-row__lead"><svg><use href="#i-doc"/></svg></span><a class="bv-row__main" href="#task"><span class="bv-row__title">Blood type</span><span class="bv-row__meta"><span class="bv-row__topic"><span class="bv-dot" data-color="#2a9d8f"></span>Health</span><span>edited 3 Dec</span></span></a><i class="bv-row__chev" aria-hidden="true"></i></li>
+            <li class="bv-row"><span class="bv-row__lead"><svg><use href="#i-doc"/></svg></span><a class="bv-row__main" href="#task"><span class="bv-row__title">Ceramic mug (gift idea for Rui, the blue one from the market near the river)</span><span class="bv-row__meta"><span class="bv-row__topic"><span class="bv-dot" data-color="#b5179e"></span>People</span></span></a><i class="bv-row__chev" aria-hidden="true"></i></li>
+            <li class="bv-row"><span class="bv-row__lead"><svg><use href="#i-doc"/></svg></span><a class="bv-row__main" href="#task"><span class="bv-row__title">Concert tickets</span><span class="bv-row__meta"><span class="bv-row__topic"><span class="bv-dot" data-color="#b5179e"></span>People</span></span></a><span class="bv-row__end">12 Jan</span><i class="bv-row__chev" aria-hidden="true"></i></li>
+            <li class="bv-row"><span class="bv-row__lead"><svg><use href="#i-doc"/></svg></span><a class="bv-row__main" href="#task"><span class="bv-row__title">Book the flights</span><span class="bv-row__meta"><span class="bv-row__topic"><span class="bv-dot" data-color="#e9c46a"></span>Trips</span></span></a><i class="bv-row__chev" aria-hidden="true"></i></li>
+          </ul>
+        </details>
+      </section>
+
       <section data-view="task" class="bv-stack" hidden>
         <header class="bv-page-head bv-page-head--plain">
           <a class="bv-btn bv-btn--ghost bv-btn--icon bv-page-head__back" href="#today" aria-label="Back"><svg width="20" height="20"><use href="#i-back"/></svg></a>
-          <div class="bv-page-head__text"><h2 class="bv-page-head__title" role="heading" aria-level="1">Take vitamins (morning)</h2><p class="bv-page-head__sub">#2 · created 3 Dec</p></div>
+          <div class="bv-page-head__text"><h2 class="bv-sr-only" role="heading" aria-level="1">Task</h2><textarea class="bv-input bv-input--bare bv-input--title" id="task-title" rows="1" aria-label="Title">Take vitamins (morning)</textarea><p class="bv-page-head__sub">#2 · created 3 Dec</p></div>
         </header>
         <div class="bv-props">
           <button class="bv-prop" type="button" data-tone="due"><svg class="bv-prop__icon"><use href="#i-cal"/></svg><span class="bv-prop__label">Due</span><span class="bv-prop__value">Today, 09:00</span><i class="bv-prop__chev"></i></button>
-          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-repeat"/></svg><span class="bv-prop__label">Repeat</span><span class="bv-prop__value">Every day</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-repeat"/></svg><span class="bv-prop__label">Repeat</span><span class="bv-prop__value">Every day</span><i class="bv-prop__chev"></i><span class="bv-prop__hint">It comes back by itself each day, whether or not you did it yesterday.</span></button>
           <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-folder"/></svg><span class="bv-prop__label">Topic</span><span class="bv-prop__value"><span class="bv-dot" data-color="#2a9d8f"></span> Health</span><i class="bv-prop__chev"></i></button>
           <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-tag"/></svg><span class="bv-prop__label">Labels</span><span class="bv-prop__value"><span class="bv-tag">morning</span><span class="bv-tag">habit</span></span><i class="bv-prop__chev"></i></button>
           <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-bell"/></svg><span class="bv-prop__label">Reminder</span><span class="bv-prop__value">15 min before</span><i class="bv-prop__chev"></i></button>
-          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-lock"/></svg><span class="bv-prop__label">Needs OK</span><span class="bv-prop__value bv-prop__value--empty">No</span><i class="bv-prop__chev"></i></button>
-          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-text"/></svg><span class="bv-prop__label">Notes</span><span class="bv-prop__value bv-prop__value--empty">Add a note</span><i class="bv-prop__chev"></i></button>
+          <button class="bv-prop" type="button"><svg class="bv-prop__icon"><use href="#i-lock"/></svg><span class="bv-prop__label">Needs OK</span><span class="bv-prop__value bv-prop__value--empty">No</span><i class="bv-prop__chev"></i><span class="bv-prop__hint">When on, the assistant cannot start or close this task until you say OK in the app. Use it for anything that spends money or talks to other people.</span></button>
         </div>
+        <textarea class="bv-input bv-input--bare" id="task-notes" rows="2" placeholder="Add a note" aria-label="Notes"></textarea>
         <div class="bv-stack bv-gap-1">
           <details class="bv-fold" open>
             <summary class="bv-fold__head"><span class="bv-fold__title">Steps</span><span class="bv-fold__count">1/3</span></summary>
@@ -104,6 +128,7 @@
           <details class="bv-fold"><summary class="bv-fold__head"><span class="bv-fold__title">Links</span><span class="bv-fold__count">1</span></summary><div class="bv-fold__body bv-muted">Blocked by #1 Water the plants</div></details>
           <details class="bv-fold"><summary class="bv-fold__head"><span class="bv-fold__title">History</span><span class="bv-fold__count">4</span></summary><div class="bv-fold__body bv-muted">Due time changed 08:00 to 09:00 (you, 14 Dec)</div></details>
         </div>
+        <div class="bv-actionbar bv-actionbar--block"><button class="bv-btn" type="button" id="cancel">Cancel</button><button class="bv-btn bv-btn--primary" type="button" id="save">Save</button></div>
       </section>
 
     </main>

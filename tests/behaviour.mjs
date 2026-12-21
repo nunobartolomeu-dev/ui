@@ -207,13 +207,62 @@ async function denseTaskParts() {
   check(await page.evaluate(() => window.__ev.includes("bv:select:segment:Home")), "chips: bv:select kind segment fired");
   check(await page.evaluate(() => { const c = document.getElementById("filters"); return c.scrollWidth > c.clientWidth && getComputedStyle(c).overflowX === "auto" && c.getBoundingClientRect().height < 60; }), "chips: one line, scrolls sideways on the phone");
   await page.goto(`${BASE}templates/tasks.html#task`);
-  check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop")].every((p) => p.getBoundingClientRect().height < 60 && p.querySelector(".bv-prop__label") && p.querySelector(".bv-prop__value"))), "property rows: one line each (label + value)");
+  check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop")].filter((p) => !p.querySelector(".bv-prop__hint")).every((p) => p.getBoundingClientRect().height < 60 && p.querySelector(".bv-prop__label") && p.querySelector(".bv-prop__value"))), "property rows: one line each (label + value)");
   await page.locator(".bv-props .bv-prop").first().focus(); await page.keyboard.press("Tab");
   check(await page.evaluate(() => document.activeElement.classList.contains("bv-prop")), "property rows: each row is a tab stop");
   const steps = page.locator("[data-view=task] details.bv-fold").first(); await steps.locator("summary").click();
   check(!(await steps.evaluate((d) => d.open)), "fold: the steps section collapses");
   await page.locator("[data-view=task] details.bv-fold").nth(1).locator("summary").click();
-  for (const hash of ["today", "agenda", "task"]) {
+  // ---- gaps (2026-12-21): tickless rows, borderless field, hint, sticky Save footer, reading width, late/weekday dates, 44px chips on touch ----
+  const view = async (v) => { await page.goto(`${BASE}templates/tasks.html#${v}`); await page.reload(); await page.waitForFunction((x) => !document.querySelector(`[data-view=${x}]`).hidden, v); };
+  await view("today");
+  const titleX = await page.evaluate(() => document.querySelector("#day .bv-row__title").getBoundingClientRect().left);
+  await view("map");
+  const lone = await page.evaluate(() => { const r = document.querySelector("#notes .bv-row"); const m = r.querySelector(".bv-row__title").getBoundingClientRect(); const b = r.getBoundingClientRect(); const list = document.querySelector("#notes").getBoundingClientRect(); return { x: m.left, h: b.height, edge: list.left, w: list.width, bw: getComputedStyle(r).borderTopWidth, hair: getComputedStyle(document.querySelectorAll("#notes > li")[1]).borderTopWidth }; });
+  check(Math.abs(lone.x - titleX) < 1, `tickless row: the text lines up with the task rows (${lone.x} vs ${titleX})`);
+  check(lone.edge === 0 && lone.w >= 370 && lone.h >= 43.5 && lone.bw === "0px" && lone.hair !== "0px", `tickless row: edge to edge on the phone, hairline between rows, ${lone.h}px tall`);
+  const rowsVisible = await page.evaluate(() => [...document.querySelectorAll("[data-view=map] .bv-row")].filter((r) => r.getBoundingClientRect().bottom <= innerHeight - 70).length);
+  check(rowsVisible >= 9, `tickless rows: ${rowsVisible} visible above the tab bar (want 9+)`);
+  check(await page.evaluate(() => !document.querySelector("#topics .bv-row__tick") && document.querySelector("#topics .bv-row__lead .bv-dot") && document.querySelector("#topics .bv-row__more") && document.querySelector("#notes .bv-row__chev") && document.querySelector("#notes .bv-row__lead > svg") !== null), "tickless row: lead dot/icon, ⋯ button and chevron render with no tick");
+  const noLead = await page.evaluate(() => { const r = document.querySelectorAll("#topics .bv-row")[4].querySelector(".bv-row__title").getBoundingClientRect().left; return r; });
+  check(noLead > 8 && noLead < 24, `tickless row: with no lead the text starts at the gutter (${noLead}px)`);
+  await page.locator("#topics .bv-row__more").first().click();
+  check((await page.locator(".bv-toast").last().textContent()).includes("Topic menu: Home"), "tickless row: the ⋯ button works (44px, labelled)");
+  const mb = await page.locator("#topics .bv-row__more").first().boundingBox();
+  check(mb.width >= 43.5 && mb.height >= 43.5, `tickless row: ⋯ touch area ${mb.width}x${mb.height}`);
+  await page.locator("#notes .bv-row__main").first().click();
+  await page.waitForFunction(() => !document.querySelector("[data-view=task]").hidden);
+  check(await page.evaluate(() => location.hash === "#task"), "tickless row: the row link opens the page");
+  // borderless title + notes, hint, sticky footer
+  const f = await page.evaluate(() => { const t = document.getElementById("task-title"); const cs = getComputedStyle(t); return { bw: cs.borderTopWidth, bg: cs.backgroundColor, fs: Number.parseFloat(cs.fontSize), ff: cs.fontFamily }; });
+  check(f.bw === "0px" && f.bg === "rgba(0, 0, 0, 0)" && f.fs >= 24, `borderless field: the title has no border or fill and is heading-sized (${f.fs}px)`);
+  await page.locator("#task-title").focus();
+  const fo = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById("task-title")); return { st: cs.outlineStyle, w: Number.parseFloat(cs.outlineWidth) }; });
+  check(fo.st !== "none" && fo.w >= 2, `borderless field: a focus ring shows on focus (${fo.st} ${fo.w}px)`);
+  await page.keyboard.press("Control+A"); await page.keyboard.type("A much longer title that has to wrap onto a second line on a narrow phone screen");
+  check(await page.evaluate(() => { const t = document.getElementById("task-title"); return t.value.startsWith("A much") && t.scrollHeight <= t.clientHeight + 1 && t.clientHeight > 40; }), "borderless field: typing works and the title grows to show all its text");
+  await page.locator("#task-notes").fill("Line one\nLine two\nLine three\nLine four");
+  check(await page.evaluate(() => { const t = document.getElementById("task-notes"); return t.scrollHeight <= t.clientHeight + 1 && t.clientHeight > 70; }), "borderless field: the notes box grows with its text");
+  const hint = await page.evaluate(() => { const p = document.querySelector(".bv-prop:has(.bv-prop__hint)"); const l = p.querySelector(".bv-prop__label").getBoundingClientRect(); const h = p.querySelector(".bv-prop__hint").getBoundingClientRect(); return { below: h.top >= l.bottom - 1, left: Math.abs(h.left - p.querySelector(".bv-prop__icon").getBoundingClientRect().left) < 30, lines: Math.round(h.height / Number.parseFloat(getComputedStyle(p.querySelector(".bv-prop__hint")).lineHeight)), color: getComputedStyle(p.querySelector(".bv-prop__hint")).color !== getComputedStyle(p.querySelector(".bv-prop__value")).color }; });
+  check(hint.below && hint.color, `hint: sits under the label in a muted colour (${hint.lines} lines)`);
+  check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop__hint")].every((h) => h.scrollWidth <= h.clientWidth + 1)), "hint: long text wraps, no overflow");
+  await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => document.activeElement.blur());
+  const bar = await page.evaluate(() => { const a = document.querySelector(".bv-actionbar").getBoundingClientRect(); const n = document.querySelector(".bv-app__nav").getBoundingClientRect(); const save = document.getElementById("save").getBoundingClientRect(); return { gap: n.top - a.bottom, w: a.width, sw: save.width, h: save.height }; });
+  check(Math.abs(bar.gap) <= 1 && bar.sw > 100 && bar.h >= 43.5, `sticky footer: Save sits right above the tab bar at the top of a long page (gap ${bar.gap}px, Save ${Math.round(bar.sw)}x${Math.round(bar.h)})`);
+  await page.locator("#save").click();
+  check((await page.locator(".bv-toast").last().textContent()).includes("Saved"), "sticky footer: Save works");
+  // reading width and touch chips
+  const wide = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" }); const wp = await wide.newPage();
+  await wp.goto(`${BASE}templates/tasks.html#map`);
+  const mw = await wp.evaluate(() => document.querySelector(".bv-app__main").getBoundingClientRect().width);
+  check(mw <= 44 * 16 + 1 && mw > 600, `reading width: main is capped at 44rem on desktop (${mw}px)`);
+  await wide.close();
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }); const tp = await touch.newPage();
+  await tp.goto(`${BASE}templates/tasks.html#agenda`);
+  const ch = await tp.evaluate(() => [...document.querySelectorAll("#filters .bv-chip")].map((c) => c.getBoundingClientRect().height));
+  check(ch.length > 0 && Math.min(...ch) >= 43.5, `chips: a real 44px box on touch screens (${Math.min(...ch)}px)`);
+  await touch.close();
+  for (const hash of ["today", "agenda", "map", "task"]) {
     await page.goto(`${BASE}templates/tasks.html#${hash}`);
     const ax = await new AxeBuilder({ page }).analyze();
     check(ax.violations.length === 0, `tasks template (${hash}): axe ${ax.violations.length} violations ${ax.violations.map((v) => `${v.id}:${v.nodes[0]?.target}`)}`);

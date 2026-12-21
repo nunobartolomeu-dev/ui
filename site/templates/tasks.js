@@ -26,12 +26,10 @@ const $ = (s) => document.querySelector(s);
 const dt = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const add = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
-const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MO = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-// demo names only (the kit's format() has no weekday styles yet): "long" = Monday 21 December, "short" = Mon 21 Dec, "wd" = Monday
-const fmt = (s, kind) => { const d = dt(s); const w = WD[d.getDay()]; const m = MO[d.getMonth()]; return kind === "wd" ? w : kind === "long" ? `${w} ${d.getDate()} ${m}` : `${w.slice(0, 3)} ${d.getDate()} ${m.slice(0, 3)}`; };
+const NOW = dt(TODAY);
+const fmt = (s, kind) => kind === "wd" ? new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(dt(s)) : window.bvFormat("date", dt(s), { locale: "en-GB", dateStyle: kind === "long" ? "weekdayLong" : "weekday" });
 const days = (s) => Math.round((dt(s) - dt(TODAY)) / 864e5);
-const rel = (s) => (days(s) === 0 ? "Today" : days(s) === 1 ? "Tomorrow" : days(s) < 0 ? window.bvFormat("relative", dt(s), { now: dt(TODAY), locale: "en" }) : fmt(s, "short"));
+const rel = (s) => (days(s) === 0 ? "Today" : days(s) === 1 ? "Tomorrow" : days(s) < 0 ? window.bvFormat("late", dt(s), { now: NOW, locale: "en" }) : fmt(s, "short"));
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const rowHtml = (t, view) => {
@@ -95,8 +93,14 @@ document.addEventListener("click", (e) => {
   const on = tick.getAttribute("aria-pressed") !== "true"; tick.setAttribute("aria-pressed", String(on)); row.dataset.state = on ? "done" : "due";
 });
 
+// tickless rows and the field: the ⋯ button, Add topic and Save talk back with toasts
+document.addEventListener("click", (e) => {
+  const more = e.target.closest(".bv-row__more"); if (more) window.bvToast(`${more.getAttribute("aria-label")} opened`, { timeout: 2500 });
+  if (e.target.closest("#add-topic")) window.bvToast("Add topic", { timeout: 2500 });
+  if (e.target.closest("#save")) window.bvToast("Saved", { type: "success", timeout: 2500 });
+});
 // views by hash
-const views = ["today", "agenda", "task"];
+const views = ["today", "agenda", "map", "task"];
 const show = () => {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
   scrollTo(0, 0);
