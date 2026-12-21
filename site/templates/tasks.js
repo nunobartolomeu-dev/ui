@@ -27,7 +27,7 @@ const dt = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const add = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
 const NOW = dt(TODAY);
-const fmt = (s, kind) => kind === "wd" ? new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(dt(s)) : window.bvFormat("date", dt(s), { locale: "en-GB", dateStyle: kind === "long" ? "weekdayLong" : "weekday" });
+const fmt = (s, kind) => kind === "wd" ? window.bvFormat("date", dt(s), { locale: "en-GB", dateStyle: "weekdayLong" }).split(" ")[0] : window.bvFormat("date", dt(s), { locale: "en-GB", dateStyle: kind === "long" ? "weekdayLong" : "weekday" });
 const days = (s) => Math.round((dt(s) - dt(TODAY)) / 864e5);
 const rel = (s) => (days(s) === 0 ? "Today" : days(s) === 1 ? "Tomorrow" : days(s) < 0 ? window.bvFormat("late", dt(s), { now: NOW, locale: "en" }) : fmt(s, "short"));
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
