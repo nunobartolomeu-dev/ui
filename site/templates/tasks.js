@@ -26,12 +26,16 @@ const $ = (s) => document.querySelector(s);
 const dt = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const add = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
-const fmt = (s, o) => new Intl.DateTimeFormat("en-GB", o).format(dt(s));
-const rel = (s) => { const n = Math.round((dt(s) - dt(TODAY)) / 864e5); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : n < 0 ? `${-n} days ago` : fmt(s, { weekday: "short", day: "numeric", month: "short" }); };
+const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MO = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// demo names only (the kit's format() has no weekday styles yet): "long" = Monday 21 December, "short" = Mon 21 Dec, "wd" = Monday
+const fmt = (s, kind) => { const d = dt(s); const w = WD[d.getDay()]; const m = MO[d.getMonth()]; return kind === "wd" ? w : kind === "long" ? `${w} ${d.getDate()} ${m}` : `${w.slice(0, 3)} ${d.getDate()} ${m.slice(0, 3)}`; };
+const days = (s) => Math.round((dt(s) - dt(TODAY)) / 864e5);
+const rel = (s) => (days(s) === 0 ? "Today" : days(s) === 1 ? "Tomorrow" : days(s) < 0 ? window.bvFormat("relative", dt(s), { now: dt(TODAY), locale: "en" }) : fmt(s, "short"));
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const rowHtml = (t, view) => {
-  const [id, title, due, time, topic, labels, repeat, ok, done] = t;
+  const [, title, due, time, topic, labels, repeat, ok, done] = t;
   const state = done ? "done" : due < TODAY ? "overdue" : "due";
   const when = state === "overdue" ? rel(due) : view === "agenda" ? "" : "";
   const meta = [
@@ -63,8 +67,8 @@ const renderDay = () => {
   $("#day").innerHTML = fold("Overdue", overdue, { danger: true }) + fold(day === TODAY ? "Today" : rel(day), open) + fold("Done", done, { open: false }) +
     (!overdue.length && !mine.length ? `<div class="bv-empty"><h3 class="bv-empty__title">Nothing planned</h3><p>Swipe sideways for another day.</p></div>` : "");
   const total = mine.length + overdue.length;
-  $("#day-title").textContent = day === TODAY ? "Today" : rel(day).includes("ago") ? fmt(day, { weekday: "long" }) : rel(day).split(" ")[0] === "Tomorrow" || rel(day) === "Yesterday" ? rel(day) : fmt(day, { weekday: "long" });
-  $("#day-sub").textContent = `${fmt(day, { weekday: "long", day: "numeric", month: "long" })}${total ? ` · ${done.length} of ${total} done` : ""}`;
+  $("#day-title").textContent = day === TODAY ? "Today" : Math.abs(days(day)) === 1 ? rel(day).replace(/^./, (c) => c.toUpperCase()) : fmt(day, "wd");
+  $("#day-sub").textContent = `${fmt(day, "long")}${total ? ` · ${done.length} of ${total} done` : ""}`;
   $("#to-today").hidden = day === TODAY;
 };
 const renderAgenda = () => {
@@ -74,7 +78,7 @@ const renderAgenda = () => {
   let html = "";
   for (let i = 0; i < 7; i++) {
     const d = add(TODAY, i); const list = open.filter((t) => t[2] === d && (f === "all" || t[4] === f));
-    html += fold(`${rel(d) === fmt(d, { weekday: "short", day: "numeric", month: "short" }) ? "" : `${rel(d)}, `}${fmt(d, { weekday: "short", day: "numeric", month: "short" })}`, list, { view: "agenda" });
+    html += fold(`${rel(d) === fmt(d, "short") ? "" : `${rel(d)}, `}${fmt(d, "short")}`, list, { view: "agenda" });
   }
   $("#agenda-list").innerHTML = html || `<div class="bv-empty"><h3 class="bv-empty__title">Nothing here</h3></div>`;
 };
