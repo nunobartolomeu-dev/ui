@@ -6,11 +6,11 @@
   <title>Chat, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="../v1/bv.js?v=0dcebdc0"></script>
-  <script src="../v1/bv-data.js?v=ae124727" defer blocking="render"></script>
+  <script src="../v1/bv.js"></script>
+  <script src="../v1/bv-data.js" defer blocking="render"></script>
 
   <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../v1/bv.css?v=29e82cf9">
+  <link rel="stylesheet" href="../v1/bv.css">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
@@ -121,7 +121,7 @@
       <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Chat</h1><p class="bv-page-head__sub">Message list with bubbles (<code>--mine</code> aligned right), day separators and composer.</p></div></header>
       <section class="bv-stack"><h2 class="bv-section-title">What</h2><p>Message list with bubbles (<code>--mine</code> aligned right), day separators and composer. Still sending: <code>aria-busy=&quot;true&quot;</code> on the <code>bv-msg</code> (dashed neutral bubble, spinner in <code>bv-msg__meta</code>). Someone is typing: a <code>bv-msg bv-msg--typing</code> row whose bubble holds only <code>&lt;span class=&quot;bv-sr-only&quot; role=&quot;status&quot;&gt;Rita is typing&lt;/span&gt;</code> (the kit draws the dots).</p></section>
       <section class="bv-stack"><h2 class="bv-section-title">When</h2><p>Conversations; the template page has the full screen.</p></section>
-      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card bv-cluster"><div class="bv-chat"><ul class="bv-chat__list"><li class="bv-msg"><span class="bv-msg__name">Rita</span><div class="bv-msg__bubble">Hello</div></li><li class="bv-msg bv-msg--mine"><div class="bv-msg__bubble">Hi</div></li></ul></div></div>
+      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card bv-stack" data-example><div class="bv-chat"><ul class="bv-chat__list"><li class="bv-msg"><span class="bv-msg__name">Rita</span><div class="bv-msg__bubble">Hello</div></li><li class="bv-msg bv-msg--mine"><div class="bv-msg__bubble">Hi</div></li></ul></div></div>
       <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-chat">&lt;div class=&quot;bv-chat&quot;&gt;&lt;ul class=&quot;bv-chat__list&quot;&gt;&lt;li class=&quot;bv-msg&quot;&gt;&lt;span class=&quot;bv-msg__name&quot;&gt;Rita&lt;/span&gt;&lt;div class=&quot;bv-msg__bubble&quot;&gt;Hello&lt;/div&gt;&lt;/li&gt;&lt;li class=&quot;bv-msg bv-msg--mine&quot;&gt;&lt;div class=&quot;bv-msg__bubble&quot;&gt;Hi&lt;/div&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-chat">Copy</button></div></div></details></section>
       <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-chat</code><code class="bv-tag">bv-msg</code></div></section>
       <section class="bv-stack"><h2 class="bv-section-title">Parts and modifiers</h2><div class="bv-cluster"><code class="bv-tag">bv-chat__composer</code><code class="bv-tag">bv-chat__day</code><code class="bv-tag">bv-chat__list</code><code class="bv-tag">bv-msg--mine</code><code class="bv-tag">bv-msg--typing</code><code class="bv-tag">bv-msg__body</code><code class="bv-tag">bv-msg__bubble</code><code class="bv-tag">bv-msg__meta</code><code class="bv-tag">bv-msg__name</code></div></section>

@@ -6,11 +6,11 @@
   <title>Dialog and sheet, Bona Vulpes UI</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script src="../v1/bv.js?v=0dcebdc0"></script>
-  <script src="../v1/bv-data.js?v=ae124727"></script>
+  <script src="../v1/bv.js"></script>
+  <script src="../v1/bv-data.js"></script>
   <script src="../dialog.js" defer blocking="render"></script>
   <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../v1/bv.css?v=29e82cf9">
+  <link rel="stylesheet" href="../v1/bv.css">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
@@ -121,7 +121,7 @@
       <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Dialog and sheet</h1><p class="bv-page-head__sub">Native <code>&lt;dialog&gt;</code>: <code>bv-dialog</code> is the centred modal (orange head, hard shadow), <code>bv-sheet</code> the bottom sheet on phones.</p></div></header>
       <section class="bv-stack"><h2 class="bv-section-title">What</h2><p>Native <code>&lt;dialog&gt;</code>: <code>bv-dialog</code> is the centred modal (orange head, hard shadow), <code>bv-sheet</code> the bottom sheet on phones. Asking before a risky action: <code>bvConfirm(message, { title, confirm, cancel, danger, reason, run })</code> builds a kit dialog and returns a Promise (<code>false</code>, <code>true</code>, or the typed reason); <code>run</code> (async) keeps it open with a busy confirm button and shows a thrown error inline. <code>data-bv-confirm=&quot;Delete?&quot;</code> does the same on a button or form with no JS of your own (<code>data-bv-confirm-label|cancel-label|confirm-title</code>, <code>data-bv-danger</code>, <code>data-bv-reason=&quot;Label&quot;</code>).</p></section>
       <section class="bv-stack"><h2 class="bv-section-title">When</h2><p>A decision or a short task that blocks the page. Open with <code>showModal()</code> or, without JS of your own, <code>&lt;button commandfor=&quot;id&quot; command=&quot;show-modal&quot;&gt;</code>.</p></section>
-      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card bv-cluster"><button class="bv-btn" type="button" commandfor="dlg-example" command="show-modal">Open</button>
+      <section class="bv-stack"><h2 class="bv-section-title">Example</h2><div class="bv-card bv-cluster" data-example><button class="bv-btn" type="button" commandfor="dlg-example" command="show-modal">Open</button>
 <dialog class="bv-dialog" id="dlg-example" aria-labelledby="dlg-example-t"><div class="bv-dialog__head"><h2 id="dlg-example-t">Delete recipe?</h2></div><div class="bv-dialog__body">This cannot be undone.</div><div class="bv-dialog__foot"><button class="bv-btn" commandfor="dlg-example" command="close">Cancel</button><button class="bv-btn bv-btn--danger" commandfor="dlg-example" command="close">Delete</button></div></dialog>
 <button class="bv-btn bv-btn--danger" type="button" data-bv-confirm="Delete this recipe?" data-bv-confirm-label="Delete" data-bv-danger>Delete</button></div>
       <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-dialog">&lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; commandfor=&quot;dlg-example&quot; command=&quot;show-modal&quot;&gt;Open&lt;/button&gt;

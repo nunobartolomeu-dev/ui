@@ -141,6 +141,7 @@ const demos = (src) => {
 const fragment = (name) => demos(readFileSync(`docs/pages/${name}.html`, "utf8"));
 const first = (s) => s.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? s;
 
+const WIDE = new Set(["card", "stat", "state", "chart", "chat", "shell", "dense"]); // examples that fill their container: a cluster would squeeze them to a sliver
 mkdirSync("site/components", { recursive: true });
 for (const e of entries) {
   const all = e.classes;
@@ -148,7 +149,7 @@ for (const e of entries) {
   const body = [
     section("What", `<p>${md(e.what)}</p>`),
     section("When", `<p>${md(e.when)}</p>`),
-    section("Example", `<div class="bv-card bv-cluster">${e.markup}</div>
+    section("Example", `<div class="bv-card ${WIDE.has(e.id) ? "bv-stack" : "bv-cluster"}" data-example>${e.markup}</div>
       <details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-${e.id}">${esc(e.markup)}</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-${e.id}">Copy</button></div></div></details>`),
     existsSync(extra) ? fragment(`components/${e.id}`) : "",
     section("Classes", tags(all, "")),

@@ -1,5 +1,27 @@
 // ui-specific phone interactions on the shell demo (More sheet, dialog sheet, tab bar). Called by the kit responsive gate.
+import { readdirSync } from "node:fs";
+
 export default async ({ page, scheme, name, w, h, BASE, OUT, fail }) => {
+  // the live example of every component page: a short word broken over two lines means a block squeezed to a sliver, which is no overflow and so passes the kit probe
+  for (const f of readdirSync("/w/site/components").filter((x) => x.endsWith(".html") && x !== "index.html")) {
+    await page.goto(`${BASE}components/${f}`, { waitUntil: "load" });
+    const broken = await page.evaluate(() => {
+      const out = []; const range = document.createRange();
+      for (const box of document.querySelectorAll("[data-example]")) {
+        const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          const n = walk.currentNode;
+          if (getComputedStyle(n.parentElement).clipPath !== "none") continue; // screen-reader text
+          for (const m of n.data.matchAll(/\p{L}{2,12}/gu)) {
+            range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) out.push(m[0]);
+          }
+        }
+      }
+      return out;
+    });
+    if (broken.length) fail(`example-${f}-${name}-${scheme}: words broken over lines, the example is squeezed: ${broken.slice(0, 5).join(", ")}`);
+  }
   if (name === "phone") {
       await page.goto(`${BASE}templates/shell.html`, { waitUntil: "load" });
       await page.click("[data-bv-more]"); await page.waitForTimeout(400);
