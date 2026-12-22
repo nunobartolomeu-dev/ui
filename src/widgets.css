@@ -49,8 +49,9 @@
   transition: background-color var(--bv-fast), color var(--bv-fast);
 }
 .bv-seg > button svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
-.bv-seg > button:hover { color: var(--bv-ink); background: var(--bv-hover-strong); }
+.bv-seg > button:hover:not(:disabled, [aria-disabled="true"]) { color: var(--bv-ink); background: var(--bv-hover-strong); }
 .bv-seg > button[aria-checked="true"] { background: var(--bv-seg-on); color: var(--bv-seg-on-fg); box-shadow: var(--bv-shadow-sm); }
+.bv-seg > button:is(:disabled, [aria-disabled="true"]) { color: var(--bv-muted); background: var(--bv-disabled-surface); outline: var(--bv-border-width-soft) dashed var(--bv-soft-line); outline-offset: calc(var(--bv-border-width-soft) * -1); box-shadow: none; cursor: not-allowed; }
 .bv-seg > button:focus-visible { outline-offset: calc(1 * var(--bv-u)); }
 .bv-seg--icons > button { padding-inline: .6em; }
 .bv-seg--icons .bv-seg__label { position: absolute; inline-size: calc(1 * var(--bv-u)); block-size: calc(1 * var(--bv-u)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

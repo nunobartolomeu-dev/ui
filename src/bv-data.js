@@ -205,7 +205,6 @@ ext("format", FMT, fmtEl, (r, t) => {
   if (r.type === "attributes" && (r.attributeName === "data-currency" || r.attributeName === "data-bv-format") && t.matches(FMT)) { fmtEl(t); return true; }
   return false;
 });
-ext("state", "[data-bv-state]", setState, (r, t) => { if (r.attributeName !== "data-bv-state") return false; setState(t); return true; });
 ext("stat", ".bv-stat[data-judgement]", statWire);
 ext("spark", ".bv-spark[data-values]", spark, (r, t) => { if (r.attributeName !== "data-values") return false; spark(t); return true; });
 ext("datatable", ".bv-datatable", dataTable);
@@ -275,7 +274,10 @@ export const bvChart = (/** @type {HTMLElement} */ el, /** @type {{ type?: strin
   const b = t.createTBody();
   labels.forEach((l, i) => { const r = b.insertRow(); r.append(mk("th", "", l)); if (totals.includes(i)) r.dataset.total = ""; for (const s of series) { const td = mk("td", "", s.values[i] == null ? "" : String(s.values[i])); if (s.targets?.[i] != null) td.dataset.target = String(s.targets[i]); r.append(td); } });
   el.append(t); chartWire(el);
+  if (el.dataset.bvState) setState(el);
   return el;
 };
 g.bvChart = bvChart;
 ext("chart", ".bv-chart[data-type]", chartWire);
+// last: the parts above build their controls first, so a chart or table that starts in data-bv-state="loading" gets all of them inert
+ext("state", "[data-bv-state]", setState, (r, t) => { if (r.attributeName !== "data-bv-state") return false; setState(t); return true; });

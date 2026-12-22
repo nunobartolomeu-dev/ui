@@ -62,8 +62,9 @@
 .bv-group > .bv-btn:first-child { border-start-start-radius: var(--bv-radius); border-end-start-radius: var(--bv-radius); margin-inline-start: 0; }
 .bv-group > .bv-btn:last-child { border-start-end-radius: var(--bv-radius); border-end-end-radius: var(--bv-radius); }
 .bv-group > .bv-btn:hover { transform: none; box-shadow: none; filter: none; z-index: 1; }
-.bv-group > .bv-btn:hover:not([aria-pressed="true"], [aria-checked="true"], .is-active) { --_bg: var(--bv-hover-strong); }
-.bv-group > .bv-btn:active { transform: none; --_bg: var(--bv-hover-strong); }
+.bv-group > .bv-btn:hover:not([aria-pressed="true"], [aria-checked="true"], .is-active, :disabled, [aria-disabled="true"]) { --_bg: var(--bv-hover-strong); }
+.bv-group > .bv-btn:active { transform: none; }
+.bv-group > .bv-btn:active:not(:disabled, [aria-disabled="true"]) { --_bg: var(--bv-hover-strong); }
 .bv-group > .bv-btn:is([aria-pressed="true"], [aria-checked="true"], .is-active) { transform: none; box-shadow: inset 0 calc(3 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 28%, transparent), inset 0 calc(-1 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 12%, transparent) }
 .bv-group > .bv-btn:focus-visible { z-index: 2; outline-offset: calc(-5 * var(--bv-u)); }
 
@@ -121,6 +122,11 @@
 }
 .bv-field { display: grid; gap: .35rem; align-content: start; }
 .bv-label, :where(label) { font-weight: 700; font-size: var(--bv-text-sm); }
+/* loading / checking: aria-busy="true" on the field turns a spinner beside its label (the control stays usable; disable it yourself when it must wait) */
+.bv-field[aria-busy="true"] > :is(label, .bv-label):first-child::after {
+  content: ""; display: inline-block; inline-size: .9em; block-size: .9em; margin-inline-start: .5em; vertical-align: -.1em;
+  border: calc(2 * var(--bv-u)) solid var(--bv-soft-line); border-block-start-color: var(--bv-accent); border-radius: 50%; animation: bv-spin .75s linear infinite;
+}
 .bv-hint { font-size: var(--bv-text-sm); color: var(--bv-muted); }
 .bv-field--error .bv-hint { color: var(--bv-danger-ink); font-weight: 600; }
 /* form row: field(s) + button(s) on one line, wrapping cleanly (buttons drop below, never squash the input) */
@@ -222,9 +228,10 @@
   background: transparent; border: var(--bv-border-soft); border-block-end: 0; border-radius: var(--bv-radius) var(--bv-radius) 0 0;
   transition: color var(--bv-fast), background-color var(--bv-fast), border-color var(--bv-fast);
 }
-.bv-tab:hover:not([aria-selected="true"]) { background: var(--bv-hover-strong); border-color: var(--bv-ink); }
+.bv-tab:hover:not([aria-selected="true"], :disabled, [aria-disabled="true"]) { background: var(--bv-hover-strong); border-color: var(--bv-ink); }
 .bv-tab:focus-visible { outline-offset: calc(-4 * var(--bv-u)); }
 .bv-tab[aria-selected="true"] { background: var(--bv-accent); color: var(--bv-on-accent); border: var(--bv-border); border-block-end: 0; }
+.bv-tab:is(:disabled, [aria-disabled="true"]) { background: var(--bv-disabled-surface); color: var(--bv-muted); border: var(--bv-border-width-soft) dashed var(--bv-soft-line); border-block-end: 0; cursor: not-allowed; }
 .bv-tabpanel { padding-block-start: var(--bv-space-3); }
 
 /* ---------- toolbar ---------- */

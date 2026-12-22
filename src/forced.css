@@ -26,7 +26,7 @@
   :where(input[type="range"])::-moz-range-track { background: Field; }
   .bv-progress, :where(progress) { forced-color-adjust: none; border-color: ButtonText; background: Field; }
   :where(progress)::-webkit-progress-value, :where(progress)::-moz-progress-bar, .bv-progress:not(progress)::before { background: Highlight; }
-  .bv-spinner { border-color: GrayText; border-block-start-color: Highlight; forced-color-adjust: none; }
+  .bv-spinner, .bv-field[aria-busy="true"] > :is(label, .bv-label):first-child::after, .bv-msg[aria-busy="true"] .bv-msg__meta::before { border-color: GrayText; border-block-start-color: Highlight; forced-color-adjust: none; }
   /* carousel dots: a filled dot is the page, the current one is Highlight (its colour is a background, which forced colours would erase) */
   .bv-carousel__dots > button::before { background: GrayText; forced-color-adjust: none; }
   .bv-carousel__dots > button[aria-current="true"]::before { background: Highlight; }
@@ -35,6 +35,7 @@
   .bv-skeleton { background: GrayText; forced-color-adjust: none; }
   /* disabled: GrayText text and edge, never the same as enabled */
   :is(.bv-btn, .bv-tab, .bv-input, input, select, textarea, button):is(:disabled, [aria-disabled="true"]) { color: GrayText; border-color: GrayText; }
+  .bv-menu > :is(button, a):is(:disabled, [aria-disabled="true"]):is(:disabled, [aria-disabled="true"]) { background: Canvas; color: GrayText; outline-color: GrayText; }
   .bv-btn:is(:disabled, [aria-disabled="true"]) { background: ButtonFace; }
   :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled, .bv-switch:disabled { border-color: GrayText; background: Field; }
   :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled:is(:checked, :indeterminate), .bv-switch:disabled:checked { background: GrayText; }

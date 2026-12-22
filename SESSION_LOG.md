@@ -2,6 +2,12 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-22 · Kit completeness: 0 gaps (#605, #567, #564, #566)
+- **What:** every gap of `completeness-check.mjs --gaps` is now a test, mostly in the new `tests/component-states.mjs` (gate mode `states`): disabled combobox / segment / tab / `bv-seg` option / menu item / chip / tick / property row, invalid combobox, loading for charts, data table, fields and chat, focus rings, disclosure open/closed, hover per component. All 24 component pages are in `responsive.conf`.
+- **Kit fixes the tests forced:** `aria-disabled` tabs, segments and menu items could be clicked and reached with the arrows; disabled tabs, menu items, chips had no look and still hovered; a chart in `data-bv-state="loading"` kept its marks and a live "View as table" (same for the data table's sort and filter); the carousel marked the last dot on load in WebKit. New: `aria-busy` on `bv-field` and `bv-msg`, `bv-msg--typing`.
+- **Decided:** long `bv-code` values keep wrapping (all of the code stays visible); the scroll variant left uncommitted in `ui-wt-fix-code-overflow` is not used. hotdrop overflowed because it vendored a kit older than #30.
+- **Open:** hotdrop has to vendor the new kit; there is no disabled look for a single combobox option (not asked for).
+
 ## 2026-12-21 · Dense task parts for the TODO app
 - **What:** new kit parts `bv-rows`/`bv-row` (dense task row, tick + one link + one meta line), `bv-fold` (group head with count, collapsible), `bv-daystrip` + `bvDayStrip`/`bvSwipeDays` (week strip, swipe/arrow days, `bv:step`), `bv-chips` (one-line filter row), `bv-props`/`bv-prop` (property rows), `bv-page-head--plain` and `bv-app__top--phone-hidden` (no bar on phones). Demo: `templates/tasks.html` (Today / Agenda / Task).
 - **Why:** owner wants the TODO app Todoist/TickTick-dense with swipe + week strip between days, no row gestures, no top bar on the phone.

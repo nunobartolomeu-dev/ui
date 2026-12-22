@@ -123,6 +123,8 @@ button.bv-list__item:hover, a.bv-list__item:hover { background: var(--bv-hover);
 .bv-menu > :is(button, a):is([aria-current], [aria-checked="true"], [aria-selected="true"]) { background: var(--bv-hover-strong); box-shadow: inset calc(4 * var(--bv-u)) 0 0 var(--bv-accent); }
 .bv-menu > :is(button, a):is([aria-current], [aria-checked="true"], [aria-selected="true"]):is(:hover, :focus-visible) { background: var(--bv-accent); box-shadow: none; }
 .bv-menu > :is(button, a):active { filter: brightness(.93); }
+/* disabled item: muted text, dashed edge, dead to hover (the repeated :is() outranks the hover and danger rules) */
+.bv-menu > :is(button, a):is(:disabled, [aria-disabled="true"]):is(:disabled, [aria-disabled="true"]) { background: transparent; color: var(--bv-muted); outline: calc(1 * var(--bv-u)) dashed var(--bv-soft-line); outline-offset: calc(-1 * var(--bv-u)); filter: none; cursor: not-allowed; }
 .bv-menu > hr { margin: .25rem 0; }
 
 /* ---------- table ---------- */

@@ -31,19 +31,19 @@ const entries = [
     what: "Label + control + hint + error as one `bv-field`. Inputs, checkboxes (`bv-check`), switches, radio/checkbox cards (`bv-choice`), number stepper and progress bars. `bv-error-summary` lists the invalid fields on submit.",
     when: "Any data entry. Validation runs on submit and on blur from native constraints (`required`, `type`, `pattern`).",
     markup: `<div class="bv-field"><label for="n">Name</label><input class="bv-input" id="n" required autocomplete="name"><span class="bv-hint">As on your card.</span></div>\n<label class="bv-check"><input type="checkbox"> I agree</label>\n<label><input class="bv-switch" type="checkbox" role="switch"> Notifications</label>`,
-    events: ["bv:invalid (form; detail.count, detail.fields)", "bv:change (switch, stepper; detail.kind, value)"], a11y: "Visible `<label for>`; errors set `aria-invalid` and `aria-describedby` to the `bv-error-text`; the error summary takes focus on a failed submit. Switches use `role=\"switch\"`.",
+    events: ["bv:invalid (form; detail.count, detail.fields)", "bv:change (switch, stepper; detail.kind, value)"], a11y: "Visible `<label for>`; errors set `aria-invalid` and `aria-describedby` to the `bv-error-text`; the error summary takes focus on a failed submit. Switches use `role=\"switch\"`. Loading or checking: `aria-busy=\"true\"` on the `bv-field` shows a spinner beside the label; say what is happening in a hint with `role=\"status\"`.",
     dos: ["Native validation attributes", "Hint text before the error appears"], donts: ["Placeholder as the label", "Red border without text"] },
   { id: "combo", name: "Combobox", classes: ["bv-combo"], see: "index.html",
     what: "Type-to-filter select with a listbox. `data-empty` sets the no-match text.",
     when: "More than ~7 options; fewer: native `<select>` or segmented control.",
     markup: `<div class="bv-combo" data-empty="No match"><input role="combobox" aria-expanded="false" aria-controls="cl" aria-autocomplete="list" autocomplete="off" aria-label="Category"><ul class="bv-combo__list" id="cl" role="listbox" hidden><li role="option" data-value="a">Soups</li><li role="option" data-value="b">Mains</li></ul></div>`,
     events: ["bv:select (detail.kind \"combo\", value, label)"], a11y: "ARIA combobox pattern: arrow keys move, Enter picks, Esc closes; the input keeps focus.",
-    dos: ["Give every option a `data-value`"], donts: ["Free text that must match an option without validation"] },
+    dos: ["Give every option a `data-value`", "Locked: `disabled` on the input. Wrong value: `aria-invalid` and a described message"], donts: ["Free text that must match an option without validation"] },
   { id: "seg", name: "Segmented control, group and tabs", classes: ["bv-seg", "bv-group", "bv-tabs", "bv-tab", "bv-tabpanel", "bv-switcher"], see: "index.html",
     what: "Pick one of a few: `bv-group` of buttons (`data-bv-single` = one pressed at a time, `aria-pressed`), `bv-seg` segmented control (`<div class=\"bv-seg\" role=\"radiogroup\">` of `<button role=\"radio\" aria-checked>`; the theme switcher `data-bv-theme-switch` builds one), `bv-tabs` with `bv-tabpanel` panels. `bv-switcher` flips a row to a column below a width.",
     when: "Switch a view or a setting among 2-5 options. Tabs when each option has its own panel.",
     markup: `<div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" type="button" aria-selected="true" aria-controls="p1">Overview</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="p2">Details</button></div>\n<div class="bv-tabpanel" id="p1" role="tabpanel">First</div><div class="bv-tabpanel" id="p2" role="tabpanel" hidden>Second</div>`,
-    events: ["bv:select (detail.kind \"tab\" | \"segment\", value, label)", "bv:change (detail.kind \"toggle\" for non-single groups)"], a11y: "Tabs: roving tabindex, arrows/Home/End, `aria-selected`. Groups: `aria-pressed`. Inactive items keep a 1px outline so they still look clickable.",
+    events: ["bv:select (detail.kind \"tab\" | \"segment\", value, label)", "bv:change (detail.kind \"toggle\" for non-single groups)"], a11y: "Tabs: roving tabindex, arrows/Home/End, `aria-selected`. Groups: `aria-pressed`. Inactive items keep a 1px outline so they still look clickable. `disabled` or `aria-disabled=\"true\"` on a segment or tab: dashed and muted, not clickable, skipped by the arrow keys.",
     dos: ["`--fill` to span the width on phones"], donts: ["Tabs that navigate to another page (use links)"] },
   { id: "dialog", name: "Dialog and sheet", classes: ["bv-dialog", "bv-sheet", "bv-scrim"], see: "index.html",
     what: "Native `<dialog>`: `bv-dialog` is the centred modal (orange head, hard shadow), `bv-sheet` the bottom sheet on phones. Asking before a risky action: `bvConfirm(message, { title, confirm, cancel, danger, reason, run })` builds a kit dialog and returns a Promise (`false`, `true`, or the typed reason); `run` (async) keeps it open with a busy confirm button and shows a thrown error inline. `data-bv-confirm=\"Delete?\"` does the same on a button or form with no JS of your own (`data-bv-confirm-label|cancel-label|confirm-title`, `data-bv-danger`, `data-bv-reason=\"Label\"`).",
@@ -55,7 +55,7 @@ const entries = [
     what: "`bv-menu`: popover action list anchored to its button (`popover role=\"menu\"`). `bv-popup`: the framed extension/widget panel: 320 px wide, `bv-popup--wide` 400 px (`--bv-popup-width-wide`); browsers cap a popup at 800 x 600 px, `--bv-popup-height` (600 px) is that height as a token. A full popup (head, banner, tabs, progress, empty, inline error, setting row) is the template `templates.html#popup`.",
     when: "Secondary actions behind a kebab or an account button.",
     markup: `<button class="bv-btn" type="button" popovertarget="m">Actions</button>\n<div class="bv-menu" id="m" popover role="menu"><button role="menuitem" data-value="edit">Edit</button><button role="menuitem" class="bv-menu__danger" data-value="del">Delete</button></div>`,
-    events: ["bv:open / bv:close (detail.kind \"menu\")", "bv:select (detail.value)"], a11y: "Arrow keys, Home/End, type-ahead, Esc; focus returns to the trigger.",
+    events: ["bv:open / bv:close (detail.kind \"menu\")", "bv:select (detail.value)"], a11y: "Arrow keys, Home/End, type-ahead, Esc; focus returns to the trigger. An item with `disabled` or `aria-disabled=\"true\"` is muted, does nothing and is skipped by the arrow keys.",
     dos: ["Destructive item last, `bv-menu__danger`"], donts: ["Menus for primary actions"] },
   { id: "disclosure", name: "Disclosure and carousel", classes: ["bv-disclosure", "bv-carousel", "bv-dots"], see: "index.html",
     what: "`bv-disclosure`: native `<details>` accordion. `bv-carousel`: scroll-snap row with `bv-dots` page indicator (`data-bv-carousel`).",
@@ -82,7 +82,7 @@ const entries = [
     events: ["bv:retry (error state; detail.reference)", "bv:action (empty/noaccess action button; detail.state, label)"], a11y: "Loading sets `aria-busy`; state text is in a live region; the retry button is focusable.",
     dos: ["Say why it is empty", "Show a reference on errors"], donts: ["A spinner as the only loading state on a list", "Blank screen on error"] },
   { id: "chart", name: "Charts", classes: ["bv-chart"], see: "charts.html",
-    what: "`figure.bv-chart` drawn from a table (`data-type` line, bar, area, donut...). The table stays in the DOM as the accessible equivalent. Palette tokens are `--bv-chart-1..n`.",
+    what: "`figure.bv-chart` drawn from a table (`data-type` line, bar, area, donut...). Loading: `data-bv-state=\"loading\"` on the figure, over a table with placeholder rows; remove it when the real rows are in. The table stays in the DOM as the accessible equivalent. Palette tokens are `--bv-chart-1..n`.",
     when: "Trends and comparisons of a few series. See the charts page for all types and options.",
     markup: `<figure class="bv-chart" data-type="bar"><figcaption>Cooks per month</figcaption><table><thead><tr><th scope="col">Month</th><th scope="col">Cooks</th></tr></thead><tbody><tr><td>Jan</td><td>12</td></tr><tr><td>Feb</td><td>18</td></tr></tbody></table></figure>`,
     events: ["bv:select (kind \"chart\", value, rows)"], a11y: "Data table is the source and remains available; marks have text labels; colour is never the only series cue (patterns/labels).",
@@ -100,7 +100,7 @@ const entries = [
     events: ["bv:select (swatches in a data-bv-single group; detail.kind \"segment\", value = the button's data-value or its text)"], a11y: "A swatch needs an `aria-label` (the colour's name). The dot is decorative: the name beside it carries the meaning. Never use the colour as the only signal.",
     dos: ["Give every swatch a name", "`data-color` instead of `style=`"], donts: ["Inline `style=\"--bv-swatch:...\"` (blocked by a strict CSP)"] },
   { id: "chat", name: "Chat", classes: ["bv-chat", "bv-msg"], see: "templates.html",
-    what: "Message list with bubbles (`--mine` aligned right), day separators and composer.",
+    what: "Message list with bubbles (`--mine` aligned right), day separators and composer. Still sending: `aria-busy=\"true\"` on the `bv-msg` (dashed neutral bubble, spinner in `bv-msg__meta`). Someone is typing: a `bv-msg bv-msg--typing` row whose bubble holds only `<span class=\"bv-sr-only\" role=\"status\">Rita is typing</span>` (the kit draws the dots).",
     when: "Conversations; the template page has the full screen.",
     markup: `<div class="bv-chat"><ul class="bv-chat__list"><li class="bv-msg"><span class="bv-msg__name">Rita</span><div class="bv-msg__bubble">Hello</div></li><li class="bv-msg bv-msg--mine"><div class="bv-msg__bubble">Hi</div></li></ul></div>`,
     events: [], a11y: "List is a live region for new messages; composer has a labelled textarea and send button.",
@@ -149,67 +149,76 @@ const entries = [
 
 // Completeness record (bar 4 of docs/plans/site-rebuild-and-5-year-bar.md), rendered on every component page by scripts/gen-site.mjs and
 // validated by scripts/completeness-check.mjs (check-quick). Every dimension is a pointer "file::needle" (the test file contains the needle:
-// the start of the check message that proves it), "n/a: reason" (the component has no such thing), or gap("reason") (nothing proves it yet).
+// the start of the check message that proves it), "n/a: reason" (the component has no such thing), or { gap: "reason" } (nothing proves it yet).
 // dark / motion / name / keyboard-order are page-level gates that run on every component page; the rest name the specific test.
 // scripts/gen-completeness.mjs proposes pointers by grepping the tests; correct them by hand.
 const G = "tests/gate.mjs::";
 const B = "tests/behaviour.mjs::";
 const S = "scripts/states.mjs::";
+const C = "tests/component-states.mjs::"; // rows of its tables: ["hover <id>", ...], ["focus <id>", ...]
 const R = "responsive.conf::";
-const gap = (why) => ({ gap: why });
 const DARK = `${G}axe ${"${name}"}:`;
 const MOTION = `${G}motion ${"${file}"}: reduced motion`;
 const AXE = DARK;
-const NOPHONE = gap("component page is not in responsive.conf (phone gate) and no 390 px behaviour test; visual shots exist but never fail");
-const NOHOVER = gap("hover is gated behind @media (hover: hover) by scripts/hover-gate.mjs, but no test asserts the hover style");
 const STATIC = "n/a: static, not interactive";
 const base = { dark: DARK, motion: MOTION, name: AXE };
 const COMPLETE = {
   button: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard toggle button: Space presses it`, phone: `${R}page components/button.html`,
-    states: { hover: NOHOVER, focus: `${G}forced focus ring on`, pressed: `${G}keyboard toggle button: Space presses it`, disabled: `${G}forced ${"${name}"}: states differ`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
-  card: { ...base, forced: `${G}forced border visible on`, keyboard: STATIC, phone: NOPHONE, states: {} },
-  badge: { ...base, forced: `${G}["badge", `, keyboard: STATIC, phone: NOPHONE, states: {} },
+    states: { hover: `${C}["hover button", `, focus: `${G}forced focus ring on`, pressed: `${G}keyboard toggle button: Space presses it`, disabled: `${G}forced ${"${name}"}: states differ`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
+  card: { ...base, forced: `${G}forced border visible on`, keyboard: STATIC, phone: `${R}page components/card.html`, states: { hover: `${C}["hover card", ` } },
+  badge: { ...base, forced: `${G}["badge", `, keyboard: STATIC, phone: `${R}page components/badge.html`, states: {} },
   alert: { ...base, forced: `${G}["alert", `, keyboard: `${G}keyboard alert dismiss: Enter on the close button`, phone: `${B}toast action: fits at 390 px`,
-    states: { pressed: STATIC, focus: gap("no test focuses the dismiss cross or toast action"), invalid: `${B}error: sentence, reference and role=alert` } },
+    states: { pressed: STATIC, focus: `${C}focus alert: toast action shows the focus ring`, invalid: `${B}error: sentence, reference and role=alert` } },
   form: { ...base, name: `${B}form: axe on the form with the summary open`, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard switch: Space turns it on`, phone: `${R}page forms.html`,
-    states: { hover: NOHOVER, focus: `${S}focus ring not blue`, pressed: `${G}keyboard switch: Space turns it on`, disabled: `${G}forced ${"${name}"}: states differ`, invalid: `${B}form: a touched field shows its error on blur and is aria-invalid`, loading: gap("no loading/busy state for fields (Save busy state is the button's)") } },
-  combo: { ...base, forced: `${G}["combo", `, keyboard: `${G}keyboard combobox: Enter picks it and closes`, phone: NOPHONE,
-    states: { hover: NOHOVER, focus: `${G}keyboard combobox: Esc closes, focus stays in the input`, disabled: gap("no disabled combobox example or test"), invalid: gap("no invalid combobox example or test") } },
-  seg: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard tabs: Home jumps to the first tab`, phone: NOPHONE,
-    states: { hover: `${S}02b-group-hover-week`, focus: `${G}forced focus ring on`, pressed: `${S}segmented click moves aria-pressed`, disabled: gap("no disabled segment/tab example or test") } },
+    states: { hover: `${C}["hover form", `, focus: `${S}focus ring not blue`, pressed: `${G}keyboard switch: Space turns it on`, disabled: `${G}forced ${"${name}"}: states differ`, invalid: `${B}form: a touched field shows its error on blur and is aria-invalid`, loading: `${C}field loading: aria-busy="true" shows a spinner beside the label` } },
+  combo: { ...base, forced: `${G}["combo", `, keyboard: `${G}keyboard combobox: Enter picks it and closes`, phone: `${R}page components/combo.html`,
+    states: { hover: `${C}["hover combo", `, focus: `${G}keyboard combobox: Esc closes, focus stays in the input`, disabled: `${C}disabled combobox: click and typing do nothing, the list stays closed`, invalid: `${C}invalid combobox: danger outline and a described message` } },
+  seg: { ...base, forced: `${G}forced ${"${name}"}: states differ`, keyboard: `${G}keyboard tabs: Home jumps to the first tab`, phone: `${R}page components/seg.html`,
+    states: { hover: `${S}02b-group-hover-week`, focus: `${G}forced focus ring on`, pressed: `${S}segmented click moves aria-pressed`, disabled: `${C}disabled segment and tab: a click selects nothing` } },
   dialog: { ...base, forced: `${G}["dialog", `, keyboard: `${G}keyboard ${"${name}"}: Tab stays inside the modal`, phone: `${R}page components/dialog.html`,
     states: { focus: `${G}keyboard ${"${name}"}: focus returns to the opener`, invalid: `${B}confirm: a failing run shows the error inline and stays open`, loading: `${B}confirm: run keeps the dialog open with a busy confirm button` } },
   menu: { ...base, name: `${B}popup template: axe`, forced: `${G}["menu", `, keyboard: `${G}keyboard menu: Esc closes`, phone: `${B}popup template at`,
-    states: { hover: NOHOVER, focus: `${G}keyboard menu: opens with the first item focused`, disabled: gap("no disabled menu item example or test") } },
-  disclosure: { ...base, forced: `${G}["disclosure", `, keyboard: `${G}keyboard disclosure: Space opens it`, phone: NOPHONE, states: { focus: gap("no test focuses a summary or carousel control"), pressed: gap("no test asserts open/closed") } },
+    states: { hover: `${C}["hover menu", `, focus: `${G}keyboard menu: opens with the first item focused`, disabled: `${C}disabled menu item: a click picks nothing` } },
+  disclosure: { ...base, forced: `${G}["disclosure", `, keyboard: `${G}keyboard disclosure: Space opens it`, phone: `${R}page components/disclosure.html`,
+    states: { hover: `${C}["hover disclosure", `, focus: `${C}["focus disclosure", `, pressed: `${C}open/closed disclosure: a click opens and closes it` } },
   list: { ...base, forced: `${G}["list", `, keyboard: `${G}keyboard sort header: Enter sorts`, phone: `${R}page components/list.html`,
-    states: { hover: NOHOVER, focus: gap("no test focuses a row action or sort header"), disabled: `${B}pager: first page shows 5 of 12, Previous disabled`, loading: gap("data table has no loading state test (four-states is on bv-state)") } },
-  stat: { ...base, forced: `${G}["stat", `, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}data-bv-state` } },
-  state: { ...base, forced: `${G}["state", `, keyboard: STATIC, phone: NOPHONE, states: { loading: `${B}removing data-bv-state restores the content`, invalid: `${B}error: sentence, reference and role=alert` } },
-  chart: { ...base, forced: `${G}["chart", `, keyboard: `${B}Enter on a focused mark selects it too`, phone: NOPHONE,
-    states: { focus: `${B}Enter on a focused mark selects it too`, pressed: `${B}View as table shows the table and hides the chart`, loading: gap("no loading state test for charts") } },
-  avatar: { ...base, forced: `${G}["avatar", `, keyboard: STATIC, phone: NOPHONE, states: {} },
-  swatch: { ...base, name: `${B}swatch demo: axe`, forced: `${G}["swatch", `, keyboard: `${B}swatch: arrow keys move`, phone: NOPHONE,
-    states: { hover: NOHOVER, pressed: `${B}swatch: single select moves aria-pressed`, disabled: `${B}swatch: locked is disabled and struck through` } },
-  chat: { ...base, forced: `${G}["chat", `, keyboard: `${G}keyboard chat: Tab reaches the message actions`, phone: NOPHONE, states: { focus: gap("no chat-specific state test"), loading: gap("no typing/sending state test") } },
-  settings: { ...base, forced: `${G}["settings", `, keyboard: `${G}keyboard language picker: Esc closes and returns focus to the button`, phone: NOPHONE,
-    states: { hover: NOHOVER, focus: `${G}keyboard language picker: Enter picks and returns focus to the button`, pressed: `${G}keyboard switch: Space turns it on` } },
+    states: { hover: `${C}["hover list", `, focus: `${C}["focus list", `, disabled: `${B}pager: first page shows 5 of 12, Previous disabled`, loading: `${C}data table loading: the cells are skeletons` } },
+  stat: { ...base, forced: `${G}["stat", `, keyboard: STATIC, phone: `${R}page components/stat.html`, states: { loading: `${B}data-bv-state` } },
+  state: { ...base, forced: `${G}["state", `, keyboard: STATIC, phone: `${R}page components/state.html`, states: { loading: `${B}removing data-bv-state restores the content`, invalid: `${B}error: sentence, reference and role=alert` } },
+  chart: { ...base, forced: `${G}["chart", `, keyboard: `${B}Enter on a focused mark selects it too`, phone: `${R}page components/chart.html`,
+    states: { focus: `${B}Enter on a focused mark selects it too`, pressed: `${B}View as table shows the table and hides the chart`, hover: `${C}["hover chart", `, loading: `${C}chart loading: the plot is a skeleton of its real size` } },
+  avatar: { ...base, forced: `${G}["avatar", `, keyboard: STATIC, phone: `${R}page components/avatar.html`, states: {} },
+  swatch: { ...base, name: `${B}swatch demo: axe`, forced: `${G}["swatch", `, keyboard: `${B}swatch: arrow keys move`, phone: `${R}page components/swatch.html`,
+    states: { hover: `${C}["hover swatch", `, pressed: `${B}swatch: single select moves aria-pressed`, disabled: `${B}swatch: locked is disabled and struck through` } },
+  chat: { ...base, forced: `${G}["chat", `, keyboard: `${G}keyboard chat: Tab reaches the message actions`, phone: `${R}page components/chat.html`, states: { focus: `${C}["focus chat", `, loading: `${C}chat typing: three dots in a bubble` } },
+  settings: { ...base, forced: `${G}["settings", `, keyboard: `${G}keyboard language picker: Esc closes and returns focus to the button`, phone: `${R}page components/settings.html`,
+    states: { hover: `${C}["hover settings", `, focus: `${G}keyboard language picker: Enter picks and returns focus to the button`, pressed: `${G}keyboard switch: Space turns it on` } },
   shell: { ...base, forced: `${G}["shell", `, keyboard: `${G}keyboard shell more: Esc closes and returns focus`, phone: `${B}nav groups, phone: the bar is exactly the data-bv-tab items`,
-    states: { hover: NOHOVER, focus: `${G}keyboard shell more: Esc closes and returns focus`, pressed: `${G}keyboard shell more: Enter opens` } },
+    states: { hover: `${C}["hover shell", `, focus: `${G}keyboard shell more: Esc closes and returns focus`, pressed: `${G}keyboard shell more: Enter opens` } },
   dense: { ...base, forced: `${G}["dense", `, keyboard: `${B}property rows: each row is a tab stop`, phone: `${B}dense rows: `,
-    states: { hover: NOHOVER, focus: `${B}day strip: arrows in the strip move the day and the focus`, pressed: `${B}dense row: ticking a row updates the done count`, disabled: gap("no disabled row or chip example or test") } },
-  daystrip: { ...base, name: `${B}tasks template (today): axe`, forced: `${G}["daystrip", `, keyboard: `${B}swipe days: ArrowRight steps a day`, phone: `${B}day strip: today selected on load`,
-    states: { hover: NOHOVER, focus: `${B}day strip: arrows in the strip move the day and the focus`, pressed: `${B}day strip: pressing a day opens it`, disabled: "n/a: a day is always selectable" } },
-  layout: { ...base, forced: "n/a: layout only, draws nothing", keyboard: STATIC, phone: NOPHONE, states: {} },
+    states: { hover: `${C}["hover dense", `, focus: `${B}day strip: arrows in the strip move the day and the focus`, pressed: `${B}dense row: ticking a row updates the done count`, disabled: `${C}disabled chip: arrow keys skip it` } },
+  daystrip: { ...base, name: `${B}tasks template (${"${hash}"}): axe`, forced: `${G}["daystrip", `, keyboard: `${B}swipe days: ArrowRight steps a day`, phone: `${B}day strip: today selected on load`,
+    states: { hover: `${C}["hover daystrip", `, focus: `${B}day strip: arrows in the strip move the day and the focus`, pressed: `${B}day strip: pressing a day opens it`, disabled: "n/a: a day is always selectable" } },
+  layout: { ...base, forced: "n/a: layout only, draws nothing", keyboard: STATIC, phone: `${R}page components/layout.html`, states: {} },
   text: { ...base, forced: `${G}["text", `, keyboard: STATIC, phone: `${B}bv-code with a`, states: {} },
-  utilities: { ...base, forced: "n/a: visibility only, draws nothing", keyboard: STATIC, phone: gap("hide-phone/hide-desktop switching is asserted nowhere"), states: {} },
+  utilities: { ...base, forced: "n/a: visibility only, draws nothing", keyboard: STATIC, phone: `${B}utilities: hide-phone, hide-tablet and hide-desktop switch at`, states: {} },
 };
 // Live examples of the states a static page can show (hover and focus: the examples themselves are live, hover or Tab to them). Keys match `states`.
 const HF = `<button class="bv-btn" type="button">Hover or Tab to me</button>`;
+const wide = (html) => ({ wide: html }); // the example needs the card's full width (a list, a chart, a field), not a cluster
 const DEMOS = {
   button: { hover: HF, focus: HF, pressed: `<button class="bv-btn" type="button" aria-pressed="true">Pressed</button>`, disabled: `<button class="bv-btn" type="button" disabled>Disabled</button>`, loading: `<button class="bv-btn bv-btn--primary" type="button" aria-busy="true">Saving</button>` },
-  form: { hover: `<input class="bv-input" aria-label="Hover me" value="Hover me">`, focus: `<input class="bv-input" aria-label="Tab to me" value="Tab to me">`, pressed: `<input class="bv-switch" type="checkbox" role="switch" aria-label="On" checked>`, disabled: `<input class="bv-input" aria-label="Disabled" value="Disabled" disabled>`, invalid: `<input class="bv-input" aria-label="Invalid" value="not an email" aria-invalid="true">` },
-  seg: { hover: HF, focus: HF, pressed: `<div class="bv-group" role="group" aria-label="View"><button class="bv-btn" type="button" aria-pressed="true">Week</button><button class="bv-btn" type="button" aria-pressed="false">Day</button></div>`, disabled: `<button class="bv-btn" type="button" disabled>Disabled segment</button>` },
+  form: { hover: `<input class="bv-input" aria-label="Hover me" value="Hover me">`, focus: `<input class="bv-input" aria-label="Tab to me" value="Tab to me">`, pressed: `<input class="bv-switch" type="checkbox" role="switch" aria-label="On" checked>`, disabled: `<input class="bv-input" aria-label="Disabled" value="Disabled" disabled>`, invalid: `<input class="bv-input" aria-label="Invalid" value="not an email" aria-invalid="true">`,
+    loading: wide(`<div class="bv-field" aria-busy="true"><label for="field-loading">Username</label><input id="field-loading" value="rita" aria-describedby="field-loading-hint" autocomplete="off"><span class="bv-hint" id="field-loading-hint" role="status">Checking if it is free</span></div>`) },
+  combo: { disabled: wide(`<div class="bv-field"><label for="combo-off">Category</label><div class="bv-combo" id="combo-disabled"><input id="combo-off" role="combobox" aria-expanded="false" aria-controls="combo-off-list" aria-autocomplete="list" autocomplete="off" value="Soups" disabled><ul class="bv-combo__list" id="combo-off-list" role="listbox" aria-label="Categories" hidden><li role="option" data-value="soups" aria-selected="true">Soups</li><li role="option" data-value="mains">Mains</li></ul></div></div>`),
+    invalid: wide(`<div class="bv-field"><label for="combo-bad">Category</label><div class="bv-combo" id="combo-invalid" data-empty="No category with that name"><input id="combo-bad" role="combobox" aria-expanded="false" aria-controls="combo-bad-list" aria-autocomplete="list" autocomplete="off" value="Sopus" aria-invalid="true" aria-describedby="combo-bad-msg"><ul class="bv-combo__list" id="combo-bad-list" role="listbox" aria-label="Categories" hidden><li role="option" data-value="soups">Soups</li><li role="option" data-value="mains">Mains</li></ul></div><p class="bv-error-text" id="combo-bad-msg">Pick a category from the list.</p></div>`) },
+  seg: { hover: HF, focus: HF, pressed: `<div class="bv-group" role="group" aria-label="View"><button class="bv-btn" type="button" aria-pressed="true">Week</button><button class="bv-btn" type="button" aria-pressed="false">Day</button></div>`,
+    disabled: wide(`<div><div class="bv-group" role="group" aria-label="Period" data-bv-single><button class="bv-btn" type="button" aria-pressed="true">Day</button><button class="bv-btn" type="button" aria-pressed="false">Week</button><button class="bv-btn" type="button" aria-pressed="false" disabled>Year</button></div></div><div><div class="bv-tabs" role="tablist" aria-label="Recipe"><button class="bv-tab" role="tab" type="button" aria-selected="true" aria-controls="seg-off-1">Steps</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="seg-off-2">Notes</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="seg-off-3" disabled>Cost</button></div><div class="bv-tabpanel" id="seg-off-1" role="tabpanel">Chop, fry, stir.</div><div class="bv-tabpanel" id="seg-off-2" role="tabpanel" hidden>Better the next day.</div><div class="bv-tabpanel" id="seg-off-3" role="tabpanel" hidden>Not known.</div></div><div><div class="bv-seg" role="radiogroup" aria-label="Size"><button type="button" role="radio" aria-checked="true">Small</button><button type="button" role="radio" aria-checked="false">Large</button><button type="button" role="radio" aria-checked="false" disabled>Huge</button></div></div>`) },
+  menu: { disabled: `<div class="bv-menu" role="menu" aria-label="Recipe actions"><button role="menuitem" type="button">Edit</button><button role="menuitem" type="button" disabled>Share</button><button role="menuitem" type="button" class="bv-menu__danger" aria-disabled="true">Delete</button></div>` },
+  list: { loading: wide(`<div class="bv-datatable" data-sortable data-bv-state="loading"><div class="bv-table-wrap"><table class="bv-table"><thead><tr><th>Name</th><th class="bv-num">Qty</th></tr></thead><tbody><tr><td>Flour</td><td>2</td></tr><tr><td>Eggs</td><td>6</td></tr><tr><td>Butter</td><td>1</td></tr></tbody></table></div></div>`) },
+  chart: { loading: wide(`<figure class="bv-chart" data-type="bar" data-bv-state="loading"><figcaption>Cooks per month</figcaption><table><thead><tr><th scope="col">Month</th><th scope="col">Cooks</th></tr></thead><tbody><tr><td>Jan</td><td>12</td></tr><tr><td>Feb</td><td>18</td></tr></tbody></table></figure>`) },
+  chat: { loading: wide(`<ol class="bv-chat__list" aria-label="Messages, sending and typing"><li class="bv-msg bv-msg--mine"><div class="bv-msg__body"><p class="bv-msg__bubble">Soup tonight?</p><span class="bv-msg__meta">09:45</span></div></li><li class="bv-msg bv-msg--mine" aria-busy="true"><div class="bv-msg__body"><p class="bv-msg__bubble">I have leeks.</p><span class="bv-msg__meta">Sending</span></div></li><li class="bv-msg bv-msg--typing"><span class="bv-avatar bv-avatar--sm" aria-hidden="true">RO</span><div class="bv-msg__body"><div class="bv-msg__bubble"><span class="bv-sr-only" role="status">Rita is typing</span></div></div></li></ol>`) },
+  dense: { disabled: wide(`<div class="bv-chips" role="group" aria-label="Topic" data-bv-single><button class="bv-chip" type="button" aria-pressed="true">All</button><button class="bv-chip" type="button" aria-pressed="false">Home</button><button class="bv-chip" type="button" aria-pressed="false" disabled>Work</button></div><ul class="bv-rows"><li class="bv-row"><button class="bv-row__tick" type="button" aria-pressed="false" aria-label="Mark done: Pay the rent" disabled></button><a class="bv-row__main" href="#rent"><span class="bv-row__title">Pay the rent</span><span class="bv-row__meta"><span>Waiting for the invoice</span></span></a></li></ul><div class="bv-props"><button class="bv-prop" type="button" disabled><span class="bv-prop__label">Repeat</span><span class="bv-prop__value">Every month</span></button></div>`) },
   swatch: { pressed: `<button class="bv-swatch" type="button" data-color="#e63946" aria-pressed="true" aria-label="Red, selected"></button>`, disabled: `<button class="bv-swatch" type="button" data-color="#2a9d8f" aria-label="Teal, locked" disabled></button>` },
   state: { loading: `<div class="bv-skeleton"></div> <span class="bv-spinner" role="status" aria-label="Loading"></span>` },
 };

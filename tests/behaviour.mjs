@@ -2,6 +2,7 @@
 // SvelteKit + React examples (#443), per-component states (tests/component-states.mjs; alone: scripts/gate-browser.sh states). Separate from tests/gate.mjs so the two can change independently.
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit } from "playwright";
+import { componentStates } from "./component-states.mjs";
 
 const BASE = process.env.BASE;
 const MODE = process.env.MODE || "behaviour";
@@ -969,6 +970,7 @@ for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();

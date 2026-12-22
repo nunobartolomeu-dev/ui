@@ -53,6 +53,7 @@ const g = /** @type {any} */ (window);
 /** Fire a bubbling bv:* CustomEvent from a component element (see the README event table). */
 const emit = (/** @type {Element} */ el, /** @type {string} */ name, /** @type {object} */ detail) => el.dispatchEvent(new CustomEvent(`bv:${name}`, { bubbles: true, detail }));
 const text = (/** @type {Element} */ el) => el.textContent.trim();
+const isOff = (/** @type {Element} */ el) => el.matches(':disabled, [aria-disabled="true"]'); // disabled, natively or by ARIA: no click, skipped by the arrow keys
 const KEY = "bv-theme";
 const root = document.documentElement;
 const order = ["system", "light", "dark"];
@@ -275,7 +276,7 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("click", (e) => {
   const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button");
-  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled && b.getAttribute("aria-disabled") !== "true") {
+  if (b && !isOff(b)) {
     const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
     if (grp.hasAttribute("data-bv-single")) {
       for (const x of grp.children) x.setAttribute("aria-pressed", String(x === b));
@@ -309,7 +310,7 @@ document.addEventListener("click", async (e) => {
 
 // ---- tabs: [role=tablist] > [role=tab][aria-controls]: aria-selected moves, the panels show/hide ----
 document.addEventListener("click", (e) => {
-  const tab = up(e, '[role="tablist"] > [role="tab"]'); if (!tab || tab.getAttribute("aria-selected") === "true" || tab.matches(":disabled")) return;
+  const tab = up(e, '[role="tablist"] > [role="tab"]'); if (!tab || tab.getAttribute("aria-selected") === "true" || isOff(tab)) return;
   const list = tab.parentElement;
   for (const x of list.children) {
     const on = x === tab; x.setAttribute("aria-selected", String(on));
@@ -323,16 +324,16 @@ document.addEventListener("click", (e) => {
 const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button';
 const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
 const rove = (/** @type {HTMLElement} */ list) => {
-  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !isOff(b));
   for (const b of items) b.tabIndex = b === on ? 0 : -1;
 };
-document.addEventListener("click", (e) => { const b = up(e, ROVE); if (b) rove(b.parentElement); });
+document.addEventListener("click", (e) => { const b = up(e, ROVE); if (b && !isOff(b)) rove(b.parentElement); });
 document.addEventListener("keydown", (e) => {
   const b = up(e, ROVE); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
   const list = b.parentElement; const vertical = list.getAttribute("aria-orientation") === "vertical"; const rtl = getComputedStyle(list).direction === "rtl";
   const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: vertical ? 1 : 0, ArrowUp: vertical ? -1 : 0 }[e.key];
   if (!step && e.key !== "Home" && e.key !== "End") return;
-  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]).filter((x) => !x.disabled); const i = items.indexOf(/** @type {HTMLButtonElement} */ (b));
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]).filter((x) => !isOff(x)); const i = items.indexOf(/** @type {HTMLButtonElement} */ (b));
   const n = items[e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + step + items.length) % items.length];
   e.preventDefault(); n.focus(); n.click();
 });
@@ -394,7 +395,8 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => {
   const item = up(e, ".bv-menu[popover] > :is(button, a)");
-  if (item && !(/** @type {HTMLButtonElement} */ (item)).disabled && !item.hasAttribute("data-bv-keep")) {
+  if (item && isOff(item)) { e.preventDefault(); return; } // an aria-disabled link must not navigate either
+  if (item && !item.hasAttribute("data-bv-keep")) {
     emit(item.parentElement, "select", { kind: "menu", value: item.dataset.value ?? text(item), label: text(item) });
     item.parentElement.hidePopover();
   }
@@ -616,7 +618,7 @@ const carousel = (c) => {
   let lock = false;
   const sync = () => {
     if (lock) return;
-    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    const end = track.scrollLeft > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; // > 0: before the first layout every size is 0, which is not "the end"
     const x = track.scrollLeft + slides[0].offsetLeft;
     mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
   };

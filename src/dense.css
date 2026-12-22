@@ -17,8 +17,10 @@
   transition: background-color var(--bv-fast), border-color var(--bv-fast), scale var(--bv-fast);
 }
 .bv-row__tick { align-self: flex-start; } /* with a two-line title the tick stays on the first line */
-.bv-row__tick:hover::before { background: color-mix(in oklab, var(--_ring) 25%, transparent); }
-.bv-row__tick:active::before { scale: .88; }
+.bv-row__tick:hover:not(:disabled, [aria-disabled="true"])::before { background: color-mix(in oklab, var(--_ring) 25%, transparent); }
+.bv-row__tick:active:not(:disabled, [aria-disabled="true"])::before { scale: .88; }
+.bv-row__tick:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; --_ring: var(--bv-disabled); }
+.bv-row__tick:is(:disabled, [aria-disabled="true"])::before { border-style: dashed; }
 .bv-row__tick:focus-visible { outline-offset: calc(-6 * var(--bv-u)); }
 .bv-row__tick[aria-pressed="true"]::before, .bv-row[data-state="done"] .bv-row__tick::before { background: var(--bv-success); border-color: var(--bv-edge); }
 .bv-row__tick[aria-pressed="true"]::after, .bv-row[data-state="done"] .bv-row__tick::after {
@@ -114,8 +116,9 @@ details.bv-fold > summary.bv-fold__head:focus-visible { outline-offset: calc(2 *
   .bv-chip::after { display: none; }
   .bv-chips { padding-block: 0; }
 }
-.bv-chip:hover { background: var(--bv-hover-strong); }
+.bv-chip:hover:not(:disabled, [aria-disabled="true"]) { background: var(--bv-hover-strong); }
 .bv-chip[aria-pressed="true"], .bv-chip[aria-current] { background: var(--bv-accent); color: var(--bv-on-accent); box-shadow: var(--bv-shadow-sm); }
+.bv-chip:is(:disabled, [aria-disabled="true"]) { background: var(--bv-disabled-surface); color: var(--bv-muted); border: var(--bv-border-width-soft) dashed var(--bv-soft-line); box-shadow: none; cursor: not-allowed; }
 .bv-chip:focus-visible { outline-offset: calc(2 * var(--bv-u)); }
 .bv-chip__n { font-variant-numeric: tabular-nums; font-weight: 600; opacity: .75; }
 .bv-chip > svg { inline-size: 1em; block-size: 1em; flex: none; }
@@ -139,7 +142,10 @@ details.bv-fold > summary.bv-fold__head:focus-visible { outline-offset: calc(2 *
   background: transparent; border: 0; border-radius: 0; transition: background-color var(--bv-fast);
 }
 :is(button, a, label).bv-prop { cursor: pointer; }
-:is(button, a, label).bv-prop:hover { background: var(--bv-hover); }
+:is(button, a, label).bv-prop:hover:not(:disabled, [aria-disabled="true"]) { background: var(--bv-hover); }
+.bv-prop:is(:disabled, [aria-disabled="true"]) { color: var(--bv-muted); cursor: not-allowed; }
+.bv-prop:is(:disabled, [aria-disabled="true"]) > .bv-prop__value { color: var(--bv-muted); font-weight: 400; }
+.bv-prop:is(:disabled, [aria-disabled="true"]) > .bv-prop__chev { visibility: hidden; }
 .bv-prop:focus-visible, .bv-prop:has(:focus-visible) { outline: calc(3 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(-3 * var(--bv-u)); }
 .bv-prop__icon { flex: none; inline-size: 1.25rem; block-size: 1.25rem; color: var(--bv-muted); }
 .bv-prop__label { flex: none; min-inline-size: 5.5rem; color: var(--bv-muted); font-size: var(--bv-text-sm); font-weight: 600; }

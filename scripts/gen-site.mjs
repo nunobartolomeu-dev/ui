@@ -32,14 +32,14 @@ const cell = (v) => {
   const [f, ...n] = v.split("::");
   const name = n.join("::").replace(/\$\{[^}]*\}/g, "").replace(/\s+([:,])/g, "$1").replace(/\s+/g, " ").replace(/^:\s*|[:\s]+$/g, "").trim();
   const file = f === "responsive.conf" ? "responsive gate" : f.replace(/^.*\//, "").replace(/\.(mjs|conf)$/, "");
-  return `<span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/${esc(f)}">${esc(file)}</a> · ${esc(PRETTY[v] ?? name)}</small>`;
+  return `<span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/${esc(f)}">${esc(file)}</a> · ${esc(PRETTY[v] ?? (/^\["hover /.test(name) ? "each part changes under the mouse" : /^\["focus /.test(name) ? "each part shows the focus ring" : name))}</small>`;
 };
 const PRETTY = { "tests/gate.mjs::axe ${name}:": "accessibility scan, light and dark", "tests/gate.mjs::motion ${file}: reduced motion": "reduced motion leaves nothing moving", "tests/gate.mjs::forced ${name}: states differ": "forced colours: states stay distinguishable" };
 const completeness = (c) => {
   const row = (label, v) => `<tr><th scope="row">${label}</th><td>${cell(v)}</td></tr>`;
   const rows = DIM_LABELS.map(([k, l]) => row(l, c[k])).join("");
   const st = Object.entries(c.states);
-  const strip = st.length ? `<div class="bv-grid">${st.map(([k, v]) => `<div class="bv-card bv-stack"><h3 class="bv-section-title">${k[0].toUpperCase()}${k.slice(1)}</h3>${c.demos[k] ? `<div class="bv-cluster">${c.demos[k]}</div>` : `<p class="bv-muted">No static example: see the live example above.</p>`}<p>${cell(v)}</p></div>`).join("")}</div>` : `<p class="bv-muted">No states of its own.</p>`;
+  const strip = st.length ? `<div class="bv-grid">${st.map(([k, v]) => `<div class="bv-card bv-stack"><h3 class="bv-section-title">${k[0].toUpperCase()}${k.slice(1)}</h3>${c.demos[k] ? `<div class="${c.demos[k].wide ? "bv-stack" : "bv-cluster"}">${c.demos[k].wide ?? c.demos[k]}</div>` : `<p class="bv-muted">No static example: see the live example above.</p>`}<p>${cell(v)}</p></div>`).join("")}</div>` : `<p class="bv-muted">No states of its own.</p>`;
   return `${section("Completeness", `<div class="bv-table-wrap"><table class="bv-table"><caption class="bv-sr-only">What is proven for this component</caption><thead><tr><th scope="col">Check</th><th scope="col">Proof</th></tr></thead><tbody>${rows}</tbody></table></div>`)}
 ${section("States", strip)}`;
 };
