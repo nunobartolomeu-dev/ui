@@ -1,5 +1,5 @@
 // Behaviour gate (scripts/gate-browser.sh behaviour|examples): bv.js wiring (#440), the bv:* event API (#441), strict CSP (#442),
-// SvelteKit + React examples (#443). Separate from tests/gate.mjs so the two can change independently.
+// SvelteKit + React examples (#443), per-component states (tests/component-states.mjs; alone: scripts/gate-browser.sh states). Separate from tests/gate.mjs so the two can change independently.
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit } from "playwright";
 
@@ -59,15 +59,24 @@ async function copyButton() {
   await ctx.close();
 }
 
-// ---- bv-code is the join-code box: a 120-character value wraps inside it, never overflows the phone ----
+// ---- bv-code is the join-code box: long values (hotdrop's install commands, 120 characters without a space) wrap inside it at 390 / 768 / 1440 px (#605) ----
 async function joinCodeBox() {
-  const { ctx, page } = await newPage("templates.html", { width: 390, height: 844 });
-  const before = await page.evaluate(() => document.documentElement.scrollWidth);
-  await page.evaluate(() => { document.getElementById("room-code").textContent = `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex`; });
-  const m = await page.evaluate(() => { const c = document.querySelector("#lobby .bv-code"); const r = c.getBoundingClientRect(); const p = c.parentElement.getBoundingClientRect(); return { len: document.getElementById("room-code").textContent.length, right: r.right, pright: p.right, sw: document.documentElement.scrollWidth, iw: innerWidth, btn: c.querySelector(".bv-btn").getBoundingClientRect().width }; });
-  check(m.len >= 120 && m.sw <= Math.max(before, m.iw) && m.right <= m.pright + 1, `bv-code with a ${m.len}-character value at 390px: wraps inside its container, no sideways scroll (page ${m.sw}, box right ${Math.round(m.right)} <= ${Math.round(m.pright)})`);
-  check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${Math.round(m.btn)}px)`);
-  await ctx.close();
+  const LONG = { "irm": "irm https://hotdrop.bonavulpes.com/install.ps1 | iex", "curl": "curl -fsSL https://hotdrop.bonavulpes.com/install.sh | sh", "120 characters": `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex` };
+  for (const width of [390, 768, 1440]) {
+    const { ctx, page } = await newPage("templates.html", { width, height: 844 });
+    for (const [name, value] of Object.entries(LONG)) for (const where of ["", "bv-nowrap"]) {
+      const m = await page.evaluate(([v, cls]) => {
+        const c = document.querySelector("#lobby .bv-code"); const t = document.getElementById("room-code"); const box = c.parentElement;
+        box.classList.toggle("bv-nowrap", !!cls); t.textContent = v;
+        const r = c.getBoundingClientRect(); const out = { sw: document.documentElement.scrollWidth, iw: innerWidth, right: r.right, pright: box.getBoundingClientRect().right, tright: t.getBoundingClientRect().right, cut: t.scrollWidth - t.clientWidth, btn: c.querySelector(".bv-btn").getBoundingClientRect().width };
+        box.classList.remove("bv-nowrap"); return out;
+      }, [value, where]);
+      const at = `${name}${where ? " in a nowrap parent" : ""} at ${width}px`;
+      check(m.sw <= m.iw && m.right <= m.pright + 1 && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(m.pright)}, cut ${m.cut}px)`);
+      check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${at}: ${Math.round(m.btn)}px)`);
+    }
+    await ctx.close();
+  }
 }
 
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
