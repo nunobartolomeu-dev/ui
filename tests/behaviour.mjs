@@ -73,7 +73,7 @@ async function joinCodeBox() {
         box.classList.remove("bv-nowrap"); return out;
       }, [value, where]);
       const at = `${name}${where ? " in a nowrap parent" : ""} at ${width}px`;
-      check(m.sw <= m.iw && m.right <= m.pright + 1 && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(m.pright)}, cut ${m.cut}px)`);
+      check(m.sw <= m.iw && m.right <= Math.min(m.pright, m.iw) + 1 /* a clipping ancestor hides the overflow from the page width */ && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(Math.min(m.pright, m.iw))}, cut ${m.cut}px)`);
       check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${at}: ${Math.round(m.btn)}px)`);
     }
     await ctx.close();
