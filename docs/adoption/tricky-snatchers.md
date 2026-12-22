@@ -1,130 +1,47 @@
-# tricky-snatchers: kit adoption report (2026-12-12, kit 1.0.0-alpha)
+# tricky-snatchers: kit adoption report (2026-12-22, kit 1.0.0-alpha.2 + main `17db88b`)
 
-Summary: Tricky Snatchers (Rust/Axum + Cloudflare Workers party game, 3 plain-HTML screens) took only the old kit CSS (a 75 KB `bv.css`, no `bv.js`) and then rebuilt most parts itself: 168 lines of own CSS, 72 own classes, its own toast, tab bar, chips, seats, podium, avatar and phase banner, all in HTML strings inside three inline `<script>` blocks. It is a deliberately themed night-only game (noir palette, art), which the kit allows through tokens, so the target is "kit behaviour and parts where the kit has them, tokens for the look, own CSS only for the game board".
-Effort: **L** (30 small tasks in 4 PR chunks, one to two days of Sonnet time). Small code (about 700 lines of HTML/JS/CSS) but all UI is string templates re-rendered on every WebSocket broadcast, three inline scripts must be moved out for a CSP, and every change needs a multi-device game test (host + 2 phones + bots).
+Summary: Barely on the kit (4 parts): tokens plus 168 lines of own CSS for chips, seats, slots, toast and confirm. No code change since the first report.
+
+Effort: **M to L: three screens, best burned and rebuilt.**
 
 ## Today
 
-Scanner (`scripts/kit-adoption.py ~/personal/tricky-snatchers`, kit 1.0.0-alpha, run 2026-12-12):
+Scanned: `bbb2ae2` (2026-11-27). `kit-audit.py` overrides: **3**.
 
 | 1 kit copy | 2 screens | 3 parts used | 4 own CSS | 5 theme | 6 conventions | 7 behaviour | 8 states | 9 shell | 10 a11y | 11 gaps |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 3 | 4 | 71 | 10 | 35 | 2 | 2 | 0 | 0 | 7 |
+| 1 | 3 | 4 | 90 | 5 | 34 | 3 | 2 | 0 | 2 | 10 |
 
-- Kit copy: `static/bv/bv.css` (75 KB; the current kit's is 155 KB) + `fonts/`, no stamp, no `bv.version`. `scripts/bv-sync.sh:7` deletes `bv.js`, `bv-tokens.css` and `bv-scoped.css` after vendoring, so the app has no kit behaviour at all. Pages load `/static/bv/bv.css` then `/static/style.css` (`host.html:10-11`, `index.html:10-11`, `phone.html:10-11`).
-- Parts used (4 of 113): `bv-banner` (3, with invented `--muted` / `--dark`), `bv-btn` (+ `--primary`, `--lg`, and `--secondary`, `--ghost`, `--sm` in JS strings), `bv-card`, `bv-input`; also `bv-badge--orange` in JS strings (`host.html:70,91`, `phone.html:131`).
-- Screens: `static/index.html` (create room), `static/host.html` (shared screen: lobby, game, results), `static/phone.html` (join, lobby, play / notebook / accuse / log tabs, results). Helpers in `static/common.js`. Server `src/` is not UI.
-- Own CSS: `static/style.css`, 167 lines. Scanner: 31 hand-built kit parts (badge/chip/tag 10, avatar 7, leaderboard 4, toast 4, list row 3, card 2, empty 1), 10 literal colours, 13 `px` radii, 13 `px` shadows, 1 `!important` (`style.css:164`), 3 "overrides" (`.bv-banner--muted`, `.bv-banner--dark`, `.bv-banner .timer.urgent`, `style.css:51,52,55`; scanner line numbers are off by one in this file, I cite the real ones). Theme: 13 tokens set on `:root` (`style.css:3-11`); scanner flags 5 colour tokens as single values instead of `light-dark()` pairs (it lists each twice, so "10" is really 5; by the kit rule it is still correct, see Weaknesses 11).
-- Conventions: `app-conventions.py` prints 414 problems (most from the unstamped vendored `bv.css`); the app's own: 22 `inline` (13 `style=` in HTML, 9 `style`/`on*` inside JS strings), 10 `colours`, 3 `overrides`.
-- Behaviour: no `bv.js`, no `bv-data.js`, no events; own toast (`common.js:62-75`).
-- Checks: `scripts/check.sh` (shellcheck, gitleaks, osv, eslint incl. inline scripts, knip, rustfmt, clippy native + wasm, machete, cargo test, axe-core at 390x844 on index/host/phone). No kit audit or conventions check. `scripts/e2e.mjs` plays a full game against a server; `scripts/shots.sh` takes screenshots.
+Kit copy in `static/bv/`: CSS only, unstamped; `bv.js` is not loaded. No kit checks, no CSP, three inline scripts.
 
-Screens looked at: `~/.cache/review/adoption/tricky-snatchers/` (13 PNGs from the app's own `scripts/shots.mjs` against the public deploy https://tricky.bonavulpes.com, which needs no login: host 1440x900, phones 390x844 at 2x, a fresh room with 2 phones + 2 bots; plus 3 more of a bogus room and the home page in light scheme). I did not run the Rust server (it would write into `target/`); the live site is a deployed build (2.1.0), not my checkout (assumption: same code). Dark only: all three pages set `<html data-theme="dark">` and ignore the OS light scheme (checked: light-scheme home is dark). What I saw:
-- Home, host lobby, host game, phone join/play/notebook/accuse look coherent: strong noir theme, art, good touch targets, readable timer. Nothing wide at 390 (scrollWidth 390). No page errors on the pages I loaded.
-- Phone accuse (`phone-6-accuse.png`): the avatar names "Miss White Bot" and "Detective Brown Bot" touch each other in the picker row; the disabled "Accuse!" button's hint text "(+3 if right, -1 if wrong)" is low contrast on the disabled yellow.
-- Phone play: the item chips wrap one per line and the 4 big move buttons all look the same; locked-in choice is shown by the label colour and a lock emoji only.
-- Bogus room (`/join/ZZZZ`, `/host/ZZZZ`): the page is empty apart from the red "Reconnecting..." pill, forever (`bogus-join-light-phone.png`). No "room not found", no way out.
-- Host game: the rooms are empty dark boxes on the live site (the room art `static/art/rooms/` does not exist in the repo; documented CSS fallback). Not a kit issue.
+## Findings (checked in the code), worst first
 
-## Weaknesses and bad usage
+| # | Where | What | Kit part to use |
+|---|---|---|---|
+| 1 | `static/common.js:62-76` | Own toast with no live region: screen readers hear nothing. | `bvToast` |
+| 2 | `static/phone.html:79` | Accusation uses the native `confirm()`. | `bvConfirm` (in the kit since 2026-12-12) |
+| 3 | `static/style.css:117-139` | Own `.tag` and `.chip` families. | `bv-badge`, `bv-chip` |
+| 4 | `static/style.css:51`, `52`, `55` | Own banner variants by restyling the kit. | kit banner variants; neutral banner is a gap |
+| 5 | `static/style.css:5-6` | Theme colours are single values (dark only) rather than `light-dark()` pairs. | pairs, or state that the game is dark only |
+| 6 | `static/host.html:39`, `static/index.html:14-18` | `style=` attributes and markup with styles built in `common.js`. | kit layout classes |
 
-1. **No kit behaviour: `bv.js` is deleted on vendoring and the CSS copy is about half the current kit.** `scripts/bv-sync.sh:7` (`rm "$dest/bv.js" ...`); `static/bv/bv.css` is 75 KB vs 155 KB, unstamped. So toasts, banners, tabs, dialogs, focus handling, theme switching and tooltips from the kit are unavailable and the app re-implements them. Upkeep: every kit fix (focus, forced colors, RTL, reduced motion) skips this app.
-2. **Hand-built copies of kit parts (72 own classes).** `.tag` (`style.css:117-120`) and `.chip` (`:135-140`) for statuses (kit: `bv-tag` / `bv-badge--blue|success|red`); `.avatar` (`:36-40,166`) (kit: `bv-avatar`); `.seats` / `.seat` / `.seat.empty` / `.qr` / `.code` (`:85-94`) (kit: `bv-lobby`, `bv-seats`, `bv-seat`, `bv-seat--empty`, `bv-code`); `.podium` / `.score` (`:82-83,97-100,167`) (kit: `bv-podium`, `bv-rank`); `.toast` / `#toasts` (`:155-159`, `common.js:62-75`) (kit: `bvToast`); `.tabbar` (`:146-152`, `phone.html:140-142`) (kit: `bv-app__nav` bottom bar); `table.results` (`:95-96`) (kit: `bv-table`); `.list` (`:22-23`) (kit: `bv-list`); `.card-pad`, `img.card`; `#conn-status` and `#version` (`:160-161`). Consistency and upkeep; also the source of 13 literal radii (`style.css:44,59,68,82,86,90,113,117,122,131,135,142`) and 13 `px` shadows instead of `--bv-radius*` / `--bv-shadow-offset`.
-3. **All app logic and markup is inline: no CSP possible.** Three inline `<script>` blocks hold the whole UI (`host.html:16-105`, `phone.html:28-234`, `index.html:21-28`); 13 `style=` attributes in HTML (`index.html:14,16,18`, `host.html:39,67,87,99`, `phone.html:17,102,107,130,132,224`) and inline `style`/`onload`/`onerror` inside generated strings (`common.js:101,105,116,119,126,132,137,145`). A strict `script-src 'self'; style-src 'self'` CSP would break every screen. There is no CSP and no `static/_headers`. (The scanner reports the `style=` and `on*` hits but not the inline scripts.)
-4. **Blank screen and forever "Reconnecting..." on a wrong room; no loading state.** `common.js:13-28`: any close retries forever with backoff and shows only the red pill (`setStatus`, `:30-39`). A mistyped code or an expired room (a room disappears a minute or two after everyone leaves, README) gives an empty page, no "room not found", no button to go home. Before the first state arrives `#app` (`host.html:14`) and `#main` (`phone.html:25`) are empty. `index.html:22-27`: the Create room `fetch` has no error handling (offline: the button does nothing). None of the four states exist.
-5. **Toasts are invisible to assistive technology.** `common.js:62-75` creates `#toasts` with no `role` or `aria-live`; scanner section 10 is clean but the DOM has no live region anywhere (I checked the home page). Game events ("Not enough players", accusation results, `msg.type === 'toast'` from the server) never reach a screen reader. The kit's `bvToast` has the role.
-6. **Selected and pressed state exists only as a class.** Character picker (`phone.html:115` `class="... selected"`), who-to-accuse (`:224`), move buttons (`:166`), tab bar (`:140-142`, `.active`), `.chips`/slots (`:157`): no `aria-pressed`, `aria-checked`, `aria-current` or tab roles, so a screen reader and a keyboard user cannot tell what is chosen; emoji are part of accessible names (e.g. "pointing right Accuse"). The axe scan (static, `scripts/a11y.mjs`) cannot see this.
-7. **Native `confirm()` for the main action.** `phone.html:79`: accusing someone is the heart of the game and goes through the OS dialog. Not themed, no emoji/art, cannot be styled, blocked in some in-app browsers (assumption). Needs the kit confirm (gap G4).
-8. **Layout bugs seen in screenshots.** Avatar names collide in the accuse picker (`.who-pick`, `style.css:142-145`, grid `minmax(92px, 1fr)`, no wrapping/ellipsis); low-contrast hint on the disabled Accuse button (`phone.html:232`, `.small` colour on disabled); item chips and move buttons are visually identical when locked in.
-9. **Invented banner variants and overrides.** `.bv-banner--muted` / `.bv-banner--dark` (`style.css:51-52`) and `.bv-banner .timer.urgent` (`:55`) restyle a kit class; the phase banner is a permanent status indicator, not a dismissible notice (`windowBanner`, `common.js:95-102`), and uses `style="color:inherit;opacity:.8"` (`:101`). Kit `bv-banner` only knows `--success/--warning/--danger/--page/--float` (gap G5).
-10. **`!important` to disable animation.** `style.css:164` `@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; ... } }`; needed because `*` has zero specificity against `.enter`, `.timer.urgent`, `.seat.pop`. The kit disables its own motion through `--bv-fast/--bv-med`; the app should do the same for its three keyframes (`:103-106`) with plain overrides on those classes.
-11. **Theme tokens are single values (kit rule: `light-dark()` pairs) and literal colours remain.** `style.css:5-7` (`--bv-bg`, `--bv-panel`, `--bv-line`, `--bv-ink`, `--bv-muted`) and 10 literals: `:15` (the page background gradient `#2a2250`), `:23,96,130` (`#2f2950` row lines), `:52` (`#c9c2ff`), `:64,66` (`#0000`/`#000a`/`#000` map shading), `:86` (`#fff` QR), `:92` (`#4a4175`), `:166` (`#fff3`/`#fff`). Because the app is night-only (`data-theme="dark"`), nothing looks wrong today; it matters for theming and for the scanner's "0 literal colours" bar. The QR's `#fff` must stay light (QR codes need a light background): that one should become an app token.
-12. **Version badge, connection pill and toast stack are hand-fixed overlays that can collide.** `#version` fixed bottom-left (`style.css:161`), `#toasts` fixed `bottom:84px` assumes the tab bar height (`:155`), `#conn-status` fixed top-right (`:160`). On a phone with the join form open and a toast, they overlap the content (assumption from CSS; not reproduced).
-13. **Whole-DOM string rendering with manual escaping.** `render()` (`common.js:48-60`) assigns `innerHTML` (with an eslint-disable) and every value goes through `esc()` by hand (`:41-43`); an unescaped field would be an XSS. Works and is lint-guarded; it is not a kit issue but it is why items 3 and 6 are hard to fix piecemeal. kit `bv.js` re-wires added markup with a MutationObserver, so rendering by string stays possible.
-14. **Results table and feeds lack structure.** `resultsHTML` (`common.js:140-156`): `table.results` without `<caption>`/`scope`, header cells with symbols ("Wrong x-1"), accusations as `ul.list.feed` with colour only (`good`/`bad`) to say correct or wrong (`:153,160`): colour-only meaning.
+## What the kit lacks for this app
 
-## Kit gaps
+- Countdown timer (also CastleRun, sumoduel).
+- Picture choice cards / character picker (also sumoduel).
+- Neutral or large static banner.
 
-Each is a candidate request (`docs/KIT-REQUESTS.md`). Shared ones are marked.
+## Chunks, in order
 
-- **G1. Countdown timer part.** Need: a ticking "19s" with a danger state in the last seconds, tabular numbers, optional `aria-live` once per 10 s. Kit today: nothing (`bv-progress` is a bar). The app ticks `.timer` elements with `setInterval` (`common.js:77-87`) and pulses at 5 s. Done when a `bv-timer` (or `data-bv-countdown="<ms>"` on `<time>`) exists with an `urgent` state and `bv:expire` event in the demo. (Likely also useful to sumoduel; unverified.)
-- **G2. Media choice cards / avatar picker.** Need: pick one of N characters shown as portrait images, and pick a player by avatar + name; selected state, disabled ("taken") state, keyboard radio semantics. Kit today: `bv-choice` has `__text/__title/__hint` only, no image slot. Done when `bv-choice` (or a `bv-pick` part) takes an image/avatar, shows selected/disabled, and works as a radiogroup.
-- **G3. Avatar and seat identity colour.** Need: a ring/stripe in the player's own colour on avatar, seat and score row. Kit today: `bv-avatar` and `bv-seat` have no public colour token (the app sets `--pc` on its own classes). Done when a public token (for example `--bv-avatar-ring` or `--bv-seat-color`) exists and is documented for `bv-avatar`, `bv-seat`, `bv-rank > li`.
-- **G4. Confirm dialog helper (shared: todo `app.js:197`, todo-v2 revoke).** Need: `bvConfirm(message, { confirm, danger })` returning a Promise. Kit today: static `<dialog>` + `commandfor` only. Done when it exists in `bv.js` / `bv.d.ts` with a demo.
-- **G5. Static "phase" banner variants.** Need: a neutral/info banner (the "steal window closed" state) and a way to say "not dismissible" with a larger size. Kit today: `bv-banner--success|warning|danger|page|float`. The app invented `--muted` and `--dark` (dark = lights out, game-specific: should stay an app theme token, not a kit variant). Done when `bv-banner--neutral` and `--lg` (no close button) exist, or the kit says use `bv-alert`.
-- **G6. Bottom tab bar for in-page views (question).** Need: 4 tabs that switch views on one page (Play, Notebook, Accuse, Log) with a badge dot. Kit today: `bv-tabs` (top, panels) and `bv-app__nav` (link navigation, 4 items fit the phone bar). Using `bv-app__nav` with hash links is likely fine; confirm before building. Done when the kit owner answers and, if a gap, a `bv-app__nav` button/tab mode with `aria-current` exists.
-- **G7. Version/env slot (shared with todo-v2 K2, todo G2).** The app fixes a `v2.1.0` badge itself (`common.js:5-10`). Done when the kit slot works on pages without `bv-app`.
-- **G8. Copy button (shared with todo-v2 K1, hotdrop G1).** Room code and join link (`host.html:66-67`) have no copy; the lobby template's button is inert. Done when `data-bv-copy` works.
-- **Not a gap (decision for the user):** the mansion map (`.map`, `.room`, `.door`, `style.css:57-71`, `common.js:112-129`) is a game board, not a kit part. It stays app CSS, rewritten on tokens (radius, shadow, line), with its CSS grid. If the user wants a kit "board grid" it is a new component request; I would not.
+1. **Vendor with `bv.js`, stamp, gate.** Done when: `bv.version` exists and a `style=` fails the check.
+2. **Toast, confirm, chips, banners from the kit.** Done when: `common.js` has no `toast()` of its own, overrides 0, `scripts/e2e.mjs` passes.
+3. **Burn and rebuild host, phone and join screens.** Done when: phone and desktop shots; a full match plays in the e2e test.
 
-## Changes needed
+## Not confirmed, and scanner noise
 
-Grouped by screen. Each is one small task, one concern, with a "done when". The game must stay playable after every item (run `scripts/cf.sh e2e` or `scripts/e2e.mjs` and `scripts/shots.sh`, and look).
+- No screenshots were taken and nothing was run for this refresh: it is the scanner plus code reading.
+- Mansion map, cards and doors are game art, kept in the app.
+- `host.html` "no h1" is noise: the heading is written by the script.
+- Adoption task exists: #155.
 
-### A. Foundation (all pages)
-
-1. **Vendor the kit the documented way and stop deleting `bv.js`.** Change `scripts/bv-sync.sh` to call `ui/scripts/vendor.sh static/bv` and keep `bv.css`, `bv.js` (and `bv-data.js` only if used), `fonts/`, `bv.version`; delete `bv-scoped.css`, `bv-tokens.css`, `flags/` afterwards if unused. Done when `kit-audit.py` says `current`, running it twice changes nothing, and `host.html`, `phone.html`, `index.html` each load `/static/bv/bv.js`.
-2. **Wire the conventions test into `scripts/check.sh`** (`python3 -I static/bv/app-conventions.py static`), after the first items so it can be green at the end; until then run it by hand. Done when `check.sh` fails after adding a `style=` to any page.
-3. **Move inline scripts out**: `host.html:16-105` to `static/host.js`, `phone.html:28-234` to `static/phone.js`, `index.html:21-28` to `static/home.js` (no logic change; `eslint` keeps linting them; the knip config in `knip.json` and the eslint html plugin config in `eslint.config.js` need the new files). Done when each page has no inline `<script>` and a game still runs end to end.
-4. **Replace `style=` and `on*` with classes and listeners.** HTML `style=` (13 places, list in Weaknesses 3), JS-string `style=` (`common.js:101,116,119,126,132,145`) and `onload`/`onerror` (`common.js:105,137,145`). Grid track sizes and the per-room image (`common.js:116-119`) need CSS custom properties set from JS (`el.style.setProperty`, allowed under `style-src 'self'`), the `onerror` fallback becomes one delegated `error` listener (capture) on `document`. Done when `app-conventions.py` prints 0 `inline` problems and the map, avatars, item icons and logo fallbacks look the same in screenshots.
-5. **Add a CSP**: `static/_headers` (served by Workers assets; I have not verified that `_headers` works for this app's `[assets]` config, `wrangler.toml:11`, otherwise set the header in `src/cf.rs:55` and `src/main.rs`) with `default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'`. The QR is inline SVG (`qr_svg`) inside the page: fine under `img-src`/DOM. Done when all three pages load with no CSP console message on the live-like local server (`scripts/cf.sh dev`) and the e2e game completes.
-6. **Theme tokens as `light-dark()` pairs and remove literals.** `style.css:5-7` become `light-dark(night, night)` (same value twice, as the kit allows) or the app stays dark via `data-theme="dark"` and drops nothing; literals at `:15,23,52,64,66,86,92,96,130,166` become `var(--bv-*)` or app tokens declared on `:root` (`--ts-line-soft`, `--ts-qr-bg`, `--ts-shade`). Done when `app-conventions.py` prints 0 `colours` and `theme` problems and screenshots are unchanged.
-7. **Radii, shadows, `!important`**: replace the 13 radius `px` with `--bv-radius*` tokens, shadows with `--bv-shadow-offset`; delete the `!important` motion rule (`:164`) and put `animation: none` inside `@media (prefers-reduced-motion: reduce)` on `.enter`, `.timer.urgent`, `.seat.pop`. Done when the app CSS has no `px` radius, no `!important`, and with reduced motion (Playwright `reducedMotion: 'reduce'`) nothing animates.
-8. **Kit version slot and connection state** (after G7): replace `#version` (`common.js:5-10`) with the kit slot; replace `#conn-status` (`common.js:30-39`, `style.css:160`) with `bvBanner("Reconnecting...", { type: "warning" })` (or `bv-banner--page`) and remove it on open. Done when stopping the server shows the kit banner, restarting hides it, and the version shows on all three pages.
-
-### B. Create room (`index.html`)
-
-9. **Real page structure and error state.** Use the kit shell parts: `bv-container`, `bv-page-head` or a centred `bv-stack`; the three steps as `bv-list` (ordered), not an inline-styled `<ol>`. Wrap `fetch('/api/rooms')` with a failure path: `data-bv-state="error"` on the card (`bv:retry` retries) or an error toast. Done when with the API stubbed to 500 the page shows the error state and "Try again" creates a room, and no `style=` remains in the file (`index.html:14,16,18`).
-
-### C. Phone: join (`phone.html:16-24`, `drawJoin`)
-
-10. **Join form with kit fields.** `label>input` becomes `bv-field` (`label`, `input.bv-input`, `required`, `maxlength=16`, `data-bv-validate` on a `<form>`); replace `toast('Enter your name')` and `toast('Pick a character')` (`phone.html:57-58`) with the kit messages and error summary. Done when an empty name shows the kit message and Join does not send; e2e join still works.
-11. **Character picker as a radiogroup** (needs G2; interim: `role="radiogroup"` on `#chars`, `role="radio"` + `aria-checked` on each button, `aria-disabled` when taken, arrow keys). Done when a keyboard user can choose a character and a screen reader announces "Mr. Black, selected" or "taken".
-12. **Bad room and loading states** (`common.js:13-28`, `phone.html:94-97`): until the first state message show `data-bv-state="loading"` on `#main`; if the socket fails 3 times before any state, show `error`/`empty` "Room not found. Check the code or ask the host for a new QR" with an action "Go to start" (`bv:action`). Done when `/join/ZZZZ` shows that state within about 5 seconds (test against the local server, not the live one), the red pill is gone, and a valid room still loads.
-13. **"Game in progress" and lobby waiting** (`phone.html:97,102-105`) as kit `bv-empty` / `bv-card` with an `h1`, not `h2` inside a card. Done when each phone screen has exactly one `h1` (title) and screenshots look the same or better.
-
-### D. Phone: game (`phone.html:124-233`)
-
-14. **Tab bar on the kit nav** (needs the G6 answer; interim: keep `.tabbar` but add `role="tablist"`/`role="tab"`, `aria-selected`, and `aria-label`). Done when the active tab is `aria-selected`/`aria-current`, emoji are `aria-hidden`, and keyboard arrows move between tabs.
-15. **Chips and tags to kit tags**: `.chip` (`phone.html:151`) and `.tag` (`:188-197`) become `bv-tag` / `bv-badge--blue|success|red` (seen, stolen, caught, missing, my target) with the status also as text; delete `.chip`/`.tag` CSS (`style.css:117-120,135-140`). Done when states stay distinguishable without colour (they are words) and the CSS has no `.chip`/`.tag`.
-16. **Move buttons and slot buttons with `aria-pressed`**: moves (`:164-169`), steal slots (`:155-159`), who-to-accuse (`:224-225`) get `aria-pressed` for the selected one (kit `bv-btn[aria-pressed=true]` styling replaces `.selected` at `style.css:116,129,145`). Done when no `.selected` class remains and the selected button has the kit pressed style in a screenshot.
-17. **Accuse form with kit fields**: the two `select`s in `bv-field`s with labels (not placeholders as first option, `:226-231`), disabled Accuse button with a readable hint (`bv-hint` under it, not inside the button). Done when names in the who-picker no longer collide at 320 and 390 px (screenshot) and the hint passes contrast.
-18. **Accuse confirmation with a kit dialog** (needs G4; interim keep `confirm()` with `// kit: G4`). Done when accusing opens the kit confirm with the avatar, accused, item and room, Cancel sends nothing, Confirm sends `accuse`.
-19. **Toasts through `bvToast`** for server `toast` messages (`phone.html:40`, `host.html:34`) with `type` mapped from `good|bad|info` to `success|danger|info`; delete `toast()`/`#toasts`/`.toast` (`common.js:62-75`, `style.css:155-159`). Done when a rejected action shows a kit toast, it is announced (the kit toast container has a live role), and it does not cover the tab bar.
-20. **Notebook rows and the log**: `.note`/`.note-room` (`style.css:130-132`) to `bv-list` rows (button rows with `bv-list__main`), log to `bv-list` with `bv-list__sub`; `.hint` to `bv-hint`. Done when the notebook still opens the accusation pre-filled on tap and the CSS lost those classes.
-21. **Timer** (needs G1; interim: keep but add `role="timer"` and no live announcements). Done when the timer is a kit part or has `role="timer"` and keeps urgent styling.
-
-### E. Host: lobby and game (`host.html`)
-
-22. **Lobby on kit parts**: `bv-lobby` with `bv-code` (room code, `s.code`) + copy (G8), `bv-lobby__qr` for the QR, `bv-seats`/`bv-seat`/`bv-seat--empty` for players, `bv-lobby__start` for Add bot / Start (`host.html:60-78`); keep the art and the player colour with G3 (until then a `--pc` on the seat, set by `setProperty`). Done when the lobby looks like the kit lobby template with the game's art and colours, Add bot, Remove bot and Start still work (e2e), and `.seat/.seats/.qr/.code/.lobby-grid` are gone from CSS.
-23. **Scoreboard and results on `bv-rank` / `bv-podium`**: scoreboard rows (`host.html:86-88`) become `bv-rank` (the host's own player is not special); results podium (`common.js:143-146`) becomes `bv-podium` with `bv-podium__step`, avatar and score; the table (`:147-151`) becomes `bv-table` with caption and `scope`. Done when winners show 1st/2nd/3rd in the kit order, the results page has a `<caption>` and screenshots (host 1440, phone 390) are looked at.
-24. **Feeds as `bv-list` with a text cue** ("Correct" / "Wrong" word, not only colour, `common.js:153,160`). Done when each accusation says whether it was right in words.
-25. **Phase banner**: use `bv-banner--success|warning` plus the G5 variants (`--neutral`, `--lg`, no close button); drop `.phase`, `.phase-lg`, the `style=` and the 3 override rules (`style.css:47-55`). The "Lights out" look becomes an app theme token set on the banner container (not a kit class edit). Done when `kit-audit.py` reports 0 overrides and the host screen shows all three phases in screenshots.
-26. **Map CSS on tokens**: keep `.map/.room/.door` as app CSS but make them use `--bv-radius*`, `--bv-shadow-offset`, `--bv-line`, `--bv-panel`; no literal colours; `--room-img`/`grid-column` set through custom properties (item 4). Done when the map looks the same and the file has no literal colour or `px` radius.
-27. **Host disconnected and loading states** (as item 12 for `host.html`): "Room not found" and "Connection lost" states; the Create-room page (`index.html`) is the way out. Done when `/host/ZZZZ` shows the error state, not an empty page.
-
-### F. Tests and gates
-
-28. **Update the shot and e2e scripts for new ids/classes** and add a kit-conventions step to `scripts/check.sh` (item 2). Done when `scripts/check.sh` is green and `scripts/cf.sh e2e` completes a full game.
-29. **Accessibility gate extended** (`scripts/a11y.mjs`): also scan the lobby, game and results screens (play, notebook, accuse) with the 2 phones + bots (today only the empty phone/join and host lobby are scanned). Done when axe runs on every tab and the host game screen with no serious/critical findings.
-30. **Look at every screen** at phone 390 and host 1440 (dark only; the game is night-only, so no light check) after each chunk: join, lobby, play (locked/unlocked), notebook, accuse (with long names), log, results; and click every control (tabs, moves, steal, accuse, add/remove bot, start). Done when screenshots are viewed and the e2e passes (merge gate, per the house rule).
-
-### Order and chunks (one PR each)
-
-| Chunk | Items | Notes |
-|---|---|---|
-| 1 Foundation | 1-7, 9 | Vendor with `bv.js`, scripts out of the HTML, no inline, CSP, tokens. Game must still play; run e2e + shots. |
-| 2 Phone | 10-13, 15-17, 19-20 | Join, picker, states, tags, pressed state, accuse form, toasts. |
-| 3 Host | 22-27 | Lobby, rank/podium, banner, map tokens, states. |
-| 4 Kit-dependent and gates | 8, 11 (full), 14, 18, 21, 28-30 | After G1-G8 ship; a11y gate and final looks. |
-
-## Risks
-
-- **Re-rendering by string and kit state.** The app replaces the DOM on every broadcast (`render()` only skips identical HTML). Parts whose state `bv.js` owns (dialogs, `aria-pressed` toggles, tabs, menus) get re-created and lose it; use the kit's `data-bv-*` markup and keep selection state in the app (`acc`, `tab`, `pickedChar`), as it does today. Check focus is not lost on every state tick (the 250 ms timer and broadcasts).
-- **A visual overhaul risk, but the look is the user's.** The noir theme, art and the yellow accent are a deliberate choice (2.0.0 "visual overhaul with the kit, art slots", `docs/ART-PROMPTS.md`); adoption must keep it by tokens. The user decides: item 22 (lobby layout), 23 (podium look) and whether `data-theme="dark"` stays forced. Show before/after shots.
-- **Game e2e and multi-device play are the gate.** Every item touches a state screen; `scripts/cf.sh e2e` plays a full game. A refactor that passes lint can still break a real game (timers, WebSocket reconnect). Chunk 1 and 2 especially.
-- **CSP (item 5)** needs the headers delivered by Workers assets or the Worker; the native `cargo run` server (`src/main.rs`) needs the same header for LAN play (README). Test both.
-- **Kit gaps G1-G6 block the nicest parts** (timer, media picker, colour ring, confirm, banner variants, tab bar). The interim steps keep the game working; no hand-built parts are added.
-- **Phone art and fonts:** the kit's Fredoka is already self-hosted; art files are the user's material (`static/art/`), never touched.
-- **Scanner notes (for the scanner owner, not app tasks):** see the final report. In short: the "10" theme findings are 5 tokens listed twice; line numbers in `static/style.css` are off by one; the hand-built list misses `.tabbar`, `.seat(s)`, `.chip(s)`, `.score`, `.qr`, `#conn-status`, `#version` (they are part-shaped but not in the pattern table); inline `<script>` blocks, `confirm()` and `aria-pressed`-less toggles are not detected.
-- **Not checked:** the Rust code and the native `cargo run` server (not started, to avoid writing into `target/`); the Cloudflare deploy path and Durable Objects behaviour; my screenshots are the live build 2.1.0, not necessarily this checkout; real phones (iOS Safari, `isMobile` Playwright emulation only, Firefox for the bogus-room shots, Chromium for the app's own `shots.mjs`); audio (none); keyboard and screen-reader behaviour (items 5, 6 are from reading the markup and one DOM check); the results screen (`OVER=1` run needs a 4-minute game, not run); `e2e.mjs` and `a11y.mjs` not run; light theme (the app is dark-only by design).
+Earlier, longer report (screens looked at, per-screen task list, written against 1.0.0-alpha): `git show 4c03979:docs/adoption/tricky-snatchers.md`.

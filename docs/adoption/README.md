@@ -4,9 +4,7 @@ One report per app that uses the kit: how it uses it today, what is wrong, and e
 kit 1.x. Reports stay here (not in the apps); each app only gets tasks. Facts come from `scripts/kit-adoption.py
 <repo>` (measured), judgement from a deep dive (screens looked at, phone + desktop, light + dark).
 
-Order: todo-v2 (pre-report, first adopter) → extensions (RedirectBlocker, ColorPicker, MineSweeper, SoundBooster,
-SvgMaker, rato) → apps (hotdrop, Moni, todo, tricky-snatchers, sumoduel, CastleRun_v2, cookbook, bonavulpes-site)
-→ Compose (bicharada).
+Order of work: the overview table below. Kit gaps across all apps: [GAPS.md](GAPS.md).
 
 ## Template (`docs/adoption/<repo>.md`)
 ```
@@ -40,3 +38,37 @@ it is rebuilt from the closest kit template, so the old mistakes can't be copied
 strings, routes, tests (git keeps the rest). Before burning, write the screen's behaviour list (every control, state,
 edge case) and click-test it; the rebuild must pass it. One screen per task; small apps may burn whole. Nearly clean
 screens are patched instead. The default (user, 2026-12-12: "breaking everything and rebuilding properly will be the way"); the todo-v2 pilot measures the time it takes.
+
+## Overview (2026-12-22)
+
+Score = scanner findings in sections 4 to 11 added up (lower is better). It counts hits, not problems: art, games and React style objects inflate it, so use the size column to plan. Overrides = `kit-audit.py`.
+
+| Order | App | Score | Overrides | Size | Note |
+|---|---|---|---|---|---|
+| 1 | [todo-v2](todo-v2.md) | 25 | 0 | small | top project; #723 exists |
+| 2 | [bv-accounts](bv-accounts.md) | 5 | 0 | small | before the sign-in screens |
+| 3 | [SoundBooster](SoundBooster.md) | 2 | 0 | small | extensions as one batch |
+| 4 | [ColorPicker](ColorPicker.md) | 5 | 0 | small | has a wrong-output bug |
+| 5 | [RedirectBlocker](RedirectBlocker.md) | 5 | 0 | small | after #342 |
+| 6 | [MineSweeper](MineSweeper.md) | 62 | 0 | medium | keyboard play |
+| 7 | [rato](rato.md) | 31 | 0 | small |  |
+| 8 | [hotdrop](hotdrop.md) | 4 | 0 | small |  |
+| 9 | [ui demo site](ui-site.md) | 17 | 0 | small |  |
+| 10 | [SvgMaker](SvgMaker.md) | 56 | 9 | medium | #153 |
+| 11 | [CastleRun_v2](CastleRun_v2.md) | 163 | 4 | medium | #152 |
+| 12 | [tricky-snatchers](tricky-snatchers.md) | 146 | 3 | medium | #155; burn and rebuild |
+| 13 | [cookbook](cookbook.md) | 770 | 0 | large | in daily use: states first |
+| 14 | [sumoduel](sumoduel.md) | 323 | 0 | large | after the split (#598) |
+| 15 | [bonavulpes-site](bonavulpes-site.md) | 842 | 6 | small | #147; art stays |
+| 16 | [bicharada](bicharada.md) | 43 | 0 | medium | #148; needs #36 |
+| 17 | [Moni](Moni.md) | 645 | 4 | large | #157; parked |
+| 18 | [fightgrid](fightgrid.md) | 274 | 0 | large | user decides (#11, #12) |
+| 19 | [F1Lights](F1Lights.md) | 48 | 0 | none | stays off the kit |
+
+No report, and why:
+
+- `todo`: retired, replaced by todo-v2 ([note](todo.md)).
+- `kit-smoke`: throwaway app generated to test the kit template; one empty page. `boardgameframework`: no screens yet. `kit`, `ui`: the kit itself.
+- `BitPing`, `CastleRun`, `durak`, `FoxLogo`, `FPSManager`, `image_compare`, `Mines`, `ShootWithFriends`: old imports, parked or archived (`~/personal/PROJECTS.md`); `test`: old local experiment.
+- `david`, `engineFPS`, `extension`, `fightgrid-ds`, `sergio`, `temp-sumoduel-design`, `two-horse-girls`, `backups`, `docs`: not git repos (drafts and material, not apps on the kit).
+- `credito`: never opened, by rule. `*-wt-*`: worktrees of the apps above.

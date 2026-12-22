@@ -1,60 +1,42 @@
-# SoundBooster: kit adoption report (2026-12-11, kit 1.0.0-alpha)
+# SoundBooster: kit adoption report (2026-12-22, kit 1.0.0-alpha.2 + main `17db88b`)
 
-Summary: The cleanest of the extensions: a 34-line popup, no own CSS, 0 overrides, 0 conventions problems in the app's own files, 9 kit parts used. What is left is the stale unstamped kit copy, a tooltip that is clipped at the top of the popup, a hand-set `--val` that relies on the kit's internal fill, and no feedback at all when boosting fails on a page the extension cannot touch.
-Effort: **S** (6 small tasks, one PR; about 1.5 hours).
+Summary: Nearly clean: kit popup, 9 kit parts, no own CSS. Left: a failure the user never sees, a hand-set slider fill, the unstamped copy.
+
+Effort: **S (one PR).**
 
 ## Today
 
-Scanner (`kit-adoption.py`, run 2026-12-11):
+Scanned: `6f8b4fe` (2026-12-06, unchanged since the first report). `kit-audit.py` overrides: **0**.
 
 | 1 kit copy | 2 screens | 3 parts used | 4 own CSS | 5 theme | 6 conventions | 7 behaviour | 8 states | 9 shell | 10 a11y | 11 gaps |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| 2 | 1 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 
-`kit-audit`: 0 / 0 / 0 / 0 / 0 hand-built; copy "OUT OF DATE, no version stamp". `app-conventions.py` in place: 746 problems, all from the unstamped vendored files; the app's own files give 0. Greps: `style=` 0 in HTML; JS uses `slider.style.setProperty('--val', ...)` (`popup.js:156`, CSSOM, allowed under strict CSP); `on*=` 0; own dialogs/tabs/theme toggles 0; px fonts 0; literal colours 0.
+Kit copy in `vendor/bv/`: no `bv.version`, no version header, differs from the current kit. No check script runs `app-conventions.py` or `kit-audit.py` (`scripts/check.sh` is `qa.sh`, plus the app's own tests where it has any).
 
-Loading: `vendor/bv/bv.css` + `bv.js` in `<head>` (`popup.html:7-8`); fonts copied; `bv-sync.sh:7` deletes flags, tokens, scoped. `scripts/check.sh` = `qa.sh` only. The repo has `scripts/shots.sh` with stubbed `chrome.*` and a click test.
+## Findings (checked in the code), worst first
 
-Kit parts used: `bv-popup`, `bv-popup__head`, `bv-cluster`, `bv-badge` (`--orange`, `--red`), `bv-num`, `bv-btn` (`--icon`, `--sm`), `bv-field`, `bv-split`, `bv-hint`, `bv-group--fill`, `data-bv-tip`, native `input[type=range]`.
+| # | Where | What | Kit part to use |
+|---|---|---|---|
+| 1 | `popup.js:125-130`, `183`, `193-205` | `applyVolumeToPage` awaits `runInActiveTab` with no try/catch and no caller catches it, while `updateUI` has already moved slider and badge. On a page the extension cannot script, the popup looks as if it worked. | `bv-error-text` or `data-bv-state="error"`, controls disabled |
+| 2 | `popup.html:15` | Header button tooltip has no `data-bv-tip-pos`, so it opens above the popup edge (seen clipped in the 2026-12-11 shots). | `data-bv-tip-pos="bottom"` |
+| 3 | `popup.js:156` | Sets the kit's internal `--val` by hand: `bv.js` fills a range on `input` and on init only. | kit gap |
+| 4 | `scripts/bv-sync.sh:8` | Deletes vendored files after copying. | `vendor.sh --only` |
 
-Screens looked at (320 px, fullPage, light and dark; playing, muted, hover tooltip, failed injection on a restricted page): `~/.cache/review/adoption/SoundBooster/`. Good in both themes; the orange slider fill, badge colour (orange playing, red muted) and pressed mute button all read clearly. Two things seen: the "Mute" tooltip is cut off by the top edge of the popup (black fragment in `popup-light-playing-tip.png`), and on a restricted page (stub throws "Cannot access a chrome:// URL") the popup shows 500% with an orange badge as if it worked.
+## What the kit lacks for this app
 
-## Weaknesses and bad usage
+- Refill of a range after a programmatic `value =`.
+- `bv-popup__head` tooltips should default to below.
+- Icon swap driven by `aria-pressed` (two SVGs toggled by hand, `popup.js:160-165`).
 
-1. **Failure is invisible.** `applyVolumeToPage` (`popup.js:125-151`) awaits `runInActiveTab`, which throws on `chrome://` pages, the Web Store, PDFs and blank tabs; the error is an unhandled promise rejection (seen in the run), while `updateUI` has already moved the slider and badge (`popup.js:174-184`). The user sees 500% and hears no change. This is the kit's "error state" rule in a popup: say it cannot run on this page.
-2. **Tooltip clipped at the popup top.** The mute button is in the header (`popup.html:15`) with `data-bv-tip` and no `data-bv-tip-pos`; the kit default is above, which leaves the popup. MineSweeper already uses `data-bv-tip-pos="bottom"` (`MineSweeper/popup.html:58`).
-3. **Slider fill set by hand.** `popup.js:156` sets `--val` because bv.js only fills the range on user input. This depends on the kit's internal custom property name; if the kit renames it the fill breaks silently. A programmatic update should be one documented call (K1).
-4. **Mute state drawn by swapping two inline SVGs and toggling `hidden`** (`popup.html:16-17`, `popup.js:164-165`), plus a separate `aria-pressed` and `data-bv-tip` update (`popup.js:160-162`). Works; the kit has `data-bv-toggle`/`aria-pressed` behaviour but nothing for swapping an icon by pressed state, so three attributes are kept in sync by hand.
-5. **Badge repeats the slider.** `popup.html:14` shows "350%" and the slider's own value is not shown. Acceptable, but the label "Volume" is not tied to the badge (`aria-live` none), so a screen reader hears nothing when a preset is pressed.
-6. **Kit copy unstamped and partly deleted** (`scripts/bv-sync.sh:7`); the conventions test cannot be enabled while files listed in `bv.version` are removed (tested on a copy of ColorPicker; same script shape).
-7. **Kit checks not wired** (`scripts/check.sh`: `qa.sh` only).
-8. **Docs/version drift.** README says v1.1; manifest is 1.4.0. README says `icon.png` but files are in `icons/`.
-9. **Manifest permissions broad:** `<all_urls>` plus `webNavigation` and `storage` where `storage` is never used in `popup.js`. Not a kit item; worth a one-line check by the owner.
+## Chunks, in order
 
-## Kit gaps
+1. **Re-vendor, stamp, gate.** Done when: `bv-sync.sh` calls `vendor.sh --only <the files it ships>` with no `rm` afterwards, `vendor/bv/bv.version` exists, `check.sh` runs `app-conventions.py`, and adding one `style=` fails the check.
+2. **Error state and tooltip.** Done when: with `executeScript` stubbed to throw, the popup says it cannot run on this page, the badge does not move, no unhandled rejection; the tooltip is whole in light and dark.
 
-- **K1. Range slider fill API.** Kit today: `--val` is set on `input`; programmatic `slider.value = n` does not refill. Done when `input.dispatchEvent(new Event('input'))` (or a documented `bvRangeFill(el)`) refills, with a demo on the slider component page.
-- **K2. Popup tooltip placement.** `bv-popup` should default tooltips inside the popup (bottom for anything in `bv-popup__head`). Done when a header icon button in the popup demo shows its tip fully inside 320 px.
-- **K3. Icon swap by `aria-pressed`** (two icons, one shown per state, CSS only), a pattern also useful for SvgMaker's eye/lock toggles. Done when the button component page has a `data-bv-icon-on/off` or two-slot example.
-- **K4/K5.** Partial vendoring (`vendor.sh --only`) and a conventions ignore list: see RedirectBlocker report.
+## Not confirmed, and scanner noise
 
-## Changes needed
+- No screenshots were taken and nothing was run for this refresh: it is the scanner plus code reading.
+- Real tab audio was not tried.
 
-### A. Foundation
-
-1. **Re-vendor** with `vendor.sh`, remove the `rm` line in `scripts/bv-sync.sh`. Done when `vendor/bv/bv.version` exists and `kit-audit.py` says "current".
-2. **Wire `app-conventions.py` into `scripts/check.sh`.** Done when an added `style=` fails the check.
-3. **Fix README/manifest drift** (version, `icons/`). Done when README matches `manifest.json`.
-
-### B. Popup
-
-4. **Tooltip placement:** add `data-bv-tip-pos="bottom"` to the mute button (`popup.html:15`) and set it in `popup.js:162` is not needed (it keeps the attribute). Done when the hover shot shows the tooltip fully inside the popup in light and dark.
-5. **Error state when injection fails.** Wrap `applyVolumeToPage` in try/catch; on failure disable the slider, presets and mute and show `bv-error-text` ("Sound Booster cannot run on this page") or `data-bv-state="error"` on the controls block, and do not move the badge. Done when the stubbed throwing `executeScript` shot shows the message, controls inert, no unhandled rejection in the page errors, and normal pages still work (existing click test passes).
-6. **Announce the value:** put `aria-live="polite"` on the badge or `role="status"`. Done when a preset press changes the live region text (checked in the click test).
-
-Optional later: replace `--val` with the kit call after K1, and the icon swap after K3.
-
-## Risks
-
-- Item 5 changes behaviour on pages that today "half work" (for example sites where only some frames accept the script): the all-frames loop (`popup.js:131-150`) already swallows per-frame errors, so only the main-frame failure should flip the error state.
-- Not checked: real audio boosting, real tab injection, per-tab state persistence, popup height in a real browser, screen-reader use. Screenshots used a stubbed `chrome.*`.
+Earlier, longer report (screens looked at, per-screen task list, written against 1.0.0-alpha): `git show 4c03979:docs/adoption/SoundBooster.md`.

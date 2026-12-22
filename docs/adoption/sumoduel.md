@@ -1,138 +1,46 @@
-# sumoduel: kit adoption report (2026-12-12, kit 1.0.0-alpha)
+# sumoduel: kit adoption report (2026-12-22, kit 1.0.0-alpha.2 + main `17db88b`)
 
-Summary: Sumo Duel (Node/Express + Socket.IO reaction game, one 932-line `index.html` with 15 `.screen` sections and a 3,655-line `game.js`, Capacitor shell) is the most kit-adopted game so far: the 2026-12-04/05 plan (`docs/kit-plan.md`, PRs #12-#18) moved page heads, dialogs, tabs, tables, settings rows, forms, disclosures and footer onto `bv-*`. What is left is not a rewrite: the vendored kit copy is old and unstamped (and `bv.js` is half-neutralised for a light-only game), there is no CSP and no kit checks in CI, the theme is single values, toggle/tab state is set by hand with `setAttribute`, and the user's kit idea task #326 (ink button, centred cluster, vertical tab rail, colour swatch, wrapping tags, table current row, stat note, `dl`) is still 8 app rules in `app.css`. The game art (arena, wrestlers, HUD, pads, hanko, drum) correctly stays app CSS.
-Effort: **M** (about 26 small tasks in 3 PR chunks, one to two days of Sonnet time). Most items are mechanical (re-vendor, tokens, `style=` to classes); the risk is the game itself (timing-critical bout screen, bilingual `bi()` redraws, 62 `innerHTML` templates), so every chunk needs the existing dress e2e + a11y gate and a real bout played.
+Summary: Uses many kit parts (43) on top of a light-only game theme and 850 lines of own CSS; `game.js` is 3655 lines, which makes any screen rebuild risky.
+
+Effort: **L to XL: split `game.js` first (#598), then screen by screen.**
 
 ## Today
 
-Scanner (`scripts/kit-adoption.py ~/personal/sumoduel`, kit 1.0.0-alpha, run 2026-12-12):
+Scanned: `a73d0db` (2026-12-19, five commits since the first report). `kit-audit.py` overrides: **0**.
 
 | 1 kit copy | 2 screens | 3 parts used | 4 own CSS | 5 theme | 6 conventions | 7 behaviour | 8 states | 9 shell | 10 a11y | 11 gaps |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 4 | 43 | 122 | 16 | 77 | 5 | 91 | 0 | 6 | 15 |
+| 2 | 4 | 43 | 133 | 15 | 64 | 5 | 75 | 0 | 9 | 22 |
 
-How to read it (my judgement, the scanner has false positives here):
-- **1 kit copy (real):** `public/kit/` has `bv.css` and `bv.js` that differ from the current kit, no version stamp, no `bv.version`; `scripts/bv-sync.sh:7-8` deletes `bv-tokens.css` and `bv-scoped.css` after vendoring (fine) but never writes the stamp check or `app-conventions.py`.
-- **2 screens "4" (undercount):** really 15 `.screen` sections in `public/index.html` (menu, online, campaign, stats, glossary, account, ranked, board, shop, tourney, heya, dress, game, plus dialogs `settings, help, challenge, train, playDlg, welcome, daily`), `privacy.html`, `bare.html` (calibration page, own inline `<script>`/`<style>`), `shell/www/offline.html` (Capacitor offline page).
-- **3 parts used 43 of 113:** page-head (16), table (16), badge, stack, grid, cluster, setting rows, dialog, disclosure, tabs, group, card, list, footer, error-text, switch, menu (lang picker). Unused that matter: `bv-banner`/`bv-alert` (menu bars are buttons), `bv-empty` (every empty state is plain text), `bv-seat(s)`/`bv-lobby` (online room), `bv-avatar`, `bv-rank`/`bv-podium` (banzuke is a table by the user's call D6), `bv-sheet`, `bv-skeleton`/`data-bv-state`, `bv-toolbar`.
-- **4 own CSS "122/24":** the 24 "hand-built card" hits are `.card.l/.r` (the campaign face-off cards, game content), `.badge text` is the hanko SVG, `.chart` the histogram SVG: false positives. Real ones are in Weaknesses (global element rules, `.btn-ink`, `.sw`, `.mid`). 45 literal colours are mostly art (the gyoji fan, signal red/green, wood) and are allowed in a game, but not outside a token block.
-- **5 theme (real, 10 = 5 tokens listed twice):** `public/theme.css:6-10` sets `--bv-bg/panel/ink/muted/line` as single values; 4 component-tier switch tokens (`:19-22`) and 2 base-tier fonts (`:24-25`) are overridden.
-- **6 conventions 77:** 38 `inline` (hits in `devtools/`, `scripts/`, `test.js` are not app UI; the app's own are `public/game.js` geometry `transform`/`setProperty` and 10 `style=` in `index.html`), 38 `colours`, 1 `alt` (`test.js:5`, not UI). Running `app-conventions.py public` also prints 738 "overrides", all from scanning the vendored `public/kit/bv.css` itself.
-- **7 behaviour:** `bv.js` is loaded (`index.html:12`, `privacy.html:7`; not on `bare.html`); one listener, the deprecated `bv-lang-change` (use `bv:select` with `kind: "lang"`); own tabs set `aria-selected` by hand (`game.js:2919,3039,3236`).
-- **8 states 91 (mostly noise):** 87 are `.toFixed` in `devtools/frames.js` and the game's own reaction-time maths (not a UI formatting problem); the real finding is 0 uses of `data-bv-state` and `bvFormat`.
-- **10 a11y 6:** `bare.html:41` `#view`/`#snd` are filled by script (false positive: have text once run), `index.html:192,194,519` `btnUpdate/btnDaily/btnAlerts` are text buttons filled by `game.js` (false positive).
-- **11 gaps:** the `#version` "hand-drawn sign-in" hit is a false positive; real ones: no CSP, kit checks not wired (`scripts/check.sh` runs eslint, knip, the dress e2e and axe at 390x844, but not `app-conventions.py` or `kit-audit.py`), 10 `<svg>/<stop>/<path style=...>` in the sprite defs (`index.html:19,26,566-568,827-829`) and 1 on HTML (`index.html:124`).
-- Blind spots I covered by hand: `confirm()` (`game.js:3090`), relative time (`game.js:2187,2396-2399`), `.selected`/`aria-pressed` toggles set in JS, global element selectors in `app.css`, `bare.html` inline script.
+Kit copy in `public/kit/`: unstamped, differs from the kit. No kit checks, no CSP.
 
-Kit parts and loading: `public/kit/bv.css` + `bv.js` + fonts, loaded before `theme.css` (tokens) and `app.css` (909 lines, 692 rules). The page is a single-page app: `show(id)` (`game.js:368`) toggles a `.hidden` class on `.screen` sections and `history.pushState`s the path.
+## Findings (checked in the code), worst first
 
-Screens looked at (`~/.cache/review/adoption/sumoduel/`, about 100 PNGs): Playwright in Docker against the app run from a read-only mount (`server.js` with no database for the guest screens, then with a throwaway Postgres container and a registered test account for ranked, banzuke, shop, stable, daily). Phone 390x844 and desktop 1440x900, light and dark OS scheme: menu, welcome, settings, online dialog, training dialog, daily dialog, campaign, stats, glossary, account, ranked, banzuke, shop (5 tabs), stable, dressing room (+ tab 6), and a played local bout (intro, waiting, signal, after-push, over). Findings from looking:
-- **Dark OS scheme looks identical to light** (the game pins `color-scheme: light`, `theme.css:4`; user decision D4 "dark mode: later"). Not a bug, but it means no dark screen could be judged.
-- **Menu phone:** "友達と対戦 · Online" wraps to two lines inside its ink button while its neighbour is one line; the footer puts the version, the "Privacy" link and the brand on three separate lines, right-aligned link (`index.html:211-215`).
-- **Dressing room phone:** 18 category tabs in one horizontally scrolling row (the cut-off third tab is the only hint that more exist), then a 6-column swatch grid; on desktop the tabs wrap to one line of 6 and look fine (`dress-tab6-desktop-light.png`).
-- **Online / Training dialogs (desktop):** description is centred, the Create/Join buttons are left-aligned, the "No fakes" checkbox is centred under them: three alignments in one dialog.
-- **Daily dialog:** the 7 streak chips wrap and the last chip ("7日 · Day 7 · 80") is half hidden behind the Claim button (`auth-acct-menu-desktop-light.png`); every mission shows a dark "Claim" button even at 0/5.
-- **Empty states:** Banzuke shows the table header and a red text line (`auth-board-desktop-light.png`); My stats shows plain centred text on the phone; no kit empty state anywhere.
-- **Ranked queue:** spinner plus rules text is good; the rules paragraph is a long centred block.
-- **Stable (phone):** well structured (meters are `<progress>`), but the page is 3,500 px long and every card is centred text; the achievements and furnishings grids work.
-- **Right-edge strip:** in full-page shots at 390 and 1440 a 10-12 px dark/red strip (the `#doors` layer) shows at the right edge of the page; in the viewport-only menu shot it does not. I did not isolate whether it is a real overflow (assumption: a fixed layer measured by full-page capture only).
-- **Bout:** the arena and tap pads fill a 390 px screen well; the page head (back, "取組", ? and ⚙) is the kit's. After a stumble the pad labels "転倒 STUMBLED" sit above the pads as plain text.
-- No page errors; 503s in the console on the guest run are the accounts API with no database (expected, `accounts.js:16`).
+| # | Where | What | Kit part to use |
+|---|---|---|---|
+| 1 | `public/game.js:3090` | Retiring a career uses the native `confirm()`. | `bvConfirm` with `danger` |
+| 2 | `public/theme.css:3-22` | Light theme forced by copying the kit's derived token formulas and the switch tokens. | try `color-scheme: light` alone and drop the copies |
+| 3 | `public/theme.css:24-25` | Base font tokens overridden. | allowed theming: list it in the app's CLAUDE.md |
+| 4 | `public/app.css:19-42` | Global `h1`, `small`, `button` rules restyle kit parts. | scope them to game classes |
+| 5 | `public/app.css:466-483` | Own `.card` class beside the kit (the rikishi cards are art; the name collides with kit wording). | rename, or `bv-card` where it is plain UI |
+| 6 | `public/index.html:114`, `474-475`, `public/game.js:3039`, `3236` | Tabs switched by hand, no `aria-controls` panels. | kit tabs behaviour |
 
-## Weaknesses and bad usage
+## What the kit lacks for this app
 
-1. **Vendored kit is old, unstamped and half-disabled.** `public/kit/bv.css`/`bv.js` differ from the kit (no `bv.version`); `scripts/bv-sync.sh:7-8` removes two files by hand and `docs/kit-plan.md` says the game was on 0.4.0. Every kit fix since (focus, forced colors, tabs, dialogs, tokens) is missing and `app-conventions.py` cannot be run against it. Fix: vendor the documented way (`ui/scripts/vendor.sh`), keep `bv.version`.
-2. **No CSP and checks not wired.** No `Content-Security-Policy` anywhere (`server.js` sets none, none in `cf/worker.js`); the page itself is nearly clean (scripts are external, `index.html:12,928-930`), so a strict `script-src 'self'; style-src 'self'` is close, but needs `bare.html`'s inline `<script>`/`<style>` (`bare.html:11,45`), 10 SVG `style=` attributes (`index.html:19,26,566-568,827-829`) and `index.html:124` fixed first. `scripts/check.sh` does not run `app-conventions.py` or `kit-audit.py`.
-3. **Global element rules restyle kit parts.** `app.css:35` `.hint, .sub, small { color: var(--bv-ink); }` overrides the kit's muted text for every `<small>` (and `bv-page-head__sub` is a `p`, so the subtitle colour is a per-class patch); `app.css:39,43` `button { font: inherit; cursor: pointer }` and `button:focus-visible { outline: 3px solid var(--bv-focus) }` re-declare what `.bv-btn` already owns, so the kit's focus ring is replaced on every button, including `.bv-tab` and `.bv-list__item` buttons. None of this is a `.bv-*` selector, so `kit-audit.py` reports "0 overrides" while kit parts are restyled.
-4. **State is set by hand, not through the kit.** `aria-selected` on tabs (`game.js:2919,3039,3236`), `aria-pressed` on swatches, tiles and stance buttons (`game.js:2919,2932,3016,3048,3055`), `.hidden` class on 47 `classList` calls plus `display: none !important` (`app.css:19`) instead of the `hidden` attribute, and the tab panels are shown by toggling `.hidden` on `[data-tab]` siblings (`game.js:3236-3238`). The dressing-room tabs have no `aria-controls`; the bug fixed in 3.9.1 ("dressing room dead after picking a stance") came from exactly this hand-wiring. The kit tabs own selection and keyboard arrows if used with their markup; the game fights them.
-5. **Theme is single values and re-derives kit tokens.** `theme.css:6-10` (`--bv-bg/panel/ink/muted/line` as one value, not `light-dark()` pairs), `:12-22` re-implements the kit's derived tokens (`--bv-link`, `--bv-focus`, `*-soft`, `*-ink`, switch track/knob) as literals of the light branch, and `:24-25` overrides base-tier fonts. The kit rule is semantic tokens only with `light-dark()` pairs. The kit-plan notes this was a kit gap (derived tokens flip on a dark phone); the kit has since added token tiers, so this should now be a pure token change.
-6. **`confirm()` for destroying a career.** `game.js:3090` `if (!confirm('引退して序ノ口から新しく始めますか?...'))`: unthemed, bilingual text in an OS dialog, blocked in some in-app/Capacitor WebViews (assumption), and it is the only irreversible action in the game. Needs the kit confirm (gap G1).
-7. **Copy buttons are hand-written and silent on failure.** Room link (`game.js:3110`, sets the button text to "Copied!", swallows errors), training data (`game.js:1922`, toast). Same pattern as tricky-snatchers G8/hotdrop G1 (copy field).
-8. **Ink button, centred cluster, swatch, wrapping tags, current row, stat note, `dl`: 8 app rules for kit gaps** (the contents of #326): `.btn-ink` `app.css:38-42` (also used on 14+ buttons in `index.html`: `btnCreate`, `btnLocal`, `btnOnline`, `btnDraw1/10`, ...), `.mid` `:706` (used on every centred cluster: `index.html:151,484-485`, `game.js:2894`), `.sw` `:699-704` (colour swatch for mawashi/hair), `#glossList dl` `:662-663` (`dl` rows), tabs rail, wrapping streak chips, "your row" in the banzuke, neutral stat note. All are legitimate kit requests; none may stay as a permanent app override.
-9. **Version is a hand-filled footer link outside any shell.** `index.html:211-214` `<a id="version" class="bv-footer__version">` filled from `/version` (`game.js:3634-3636`), a second `<small id="ver">` on `bare.html:44`, a third copy in the training data (`game.js:1921`). Same gap as todo-v2 K2 / tricky G7 (version slot outside the shell).
-10. **Countdown and relative time are hand-built.** Tournament "starts in m:ss" (`game.js:2392` `clock`, `:2396-2400`), season "ends in 19d 23h" (`game.js:2187`), `toLocaleTimeString` (`:2398`), `toLocaleDateString` (`:2193`); no `bvFormat` relative time, no kit timer. Same gap as tricky G1 (countdown timer).
-11. **Empty and error states are plain text.** 0 `data-bv-state`; "No bouts yet" (stats), "No ranked bouts yet" (banzuke table with header), friends and entrants lists, the `.msg` lines (`index.html:210,457`, `role="alert"`, always in the DOM) are free text. Errors from `fetch` (`game.js:42`) show a toast or a `.msg` with no retry.
-12. **Phone layout bugs seen in shots.** Online button label wraps (menu), daily streak chip hidden behind Claim (`daily` dialog, `#daily` markup `index.html:164-174`), 18-tab row that scrolls with no affordance (dressing room), footer lines (see Today). No horizontal overflow at 390 in the shots I could measure except the unexplained right-edge strip.
-13. **Font sizes and radii in px outside tokens.** `app.css:97-98,494,650,718,734` (6 `font-size` px: signal text, hanko, chart), 25 radius px (`:73,85-86,465,470-471,478,525,571,574`...), 14 shadow px; art-adjacent, but `#scene`, `.pad`, `.card.l/.r`, `#signal` are screens the kit tokens could drive (`--bv-radius*`, `--bv-shadow-offset`).
-14. **A11y smells in the markup.** 10 `style=` on SVG sprites and `<p style="text-align:center">` (`index.html:124`); toggles without names are fine, but a `?` and `⚙` icon pair is repeated on 14 screens as `<button ... aria-label>` strings (`index.html:174-177,...`) with the same text hard-coded each time instead of one partial; `lang="ja"` is set only on some Japanese text (D5 asked for `lang="ja" translate="no"` on all). Not verified against axe output (`scripts/a11y.mjs` scans the dressing room only).
-15. **Gold drum announces real-money plans.** `index.html:486` ("金貨は本物のお金で買う予定です") and `docs/kit-plan.md` shop notes: monetisation is planned. House rule: before any monetisation or Play listing change, warn the user and follow `~/personal/BONA-VULPES.md` ("Before ever monetising"). Not a kit issue; recorded so the adoption does not touch it.
+- Countdown timer.
+- Picture choice cards (dressing room).
+- Wrapping or vertical tab rail; current table row (#326 is the user's pick list).
 
-## Kit gaps
+## Chunks, in order
 
-Each is a candidate request (`docs/KIT-REQUESTS.md`), one task each. Names reuse the earlier reports so they can be tallied. #326 = the user's idea task "Kit ideas from Sumo Duel".
+1. **Re-vendor, stamp, gate.** Done when: `bv.version` exists, `npm test` passes, `check.sh` runs `app-conventions.py` with a ratchet (`kit-adoption.py --ratchet`) so the count cannot rise.
+2. **Confirm, tabs, theme.** Done when: no native dialog, tabs work by keyboard, light theme unchanged on a dark-mode phone.
+3. **Screen by screen, after #598.** Done when: each rebuilt screen has 0 overrides and before/after shots.
 
-- **G1. Confirm dialog helper (shared: tricky G4, todo, todo-v2).** Need: `bvConfirm(message, { confirm, danger })` returning a Promise. Here: `game.js:3090` (Retire). Done when it exists with a demo and the retire flow uses it.
-- **G2. Copy field / copy button (shared: tricky G8, todo-v2 K1, hotdrop G1).** Need: read-only mono value with a copy button that confirms and reports failure. Here: room link `game.js:3110`, training data `:1922`. Done when `data-bv-copy` works and `bv-input-group` documents the pairing.
-- **G3. Version/env slot outside the app shell (shared: tricky G7, todo-v2 K2, todo G2).** Here: `index.html:211-214`, `bare.html:44`. Done when `data-bv-slot="version"` works inside `bv-footer` and on pages with no `bv-app`.
-- **G4. Ink (dark) button (#326).** Need: a high-emphasis dark button for "start" actions (Create, Join, Local, Online, Draw, Claim). Kit today: `--primary` (orange) and plain; the game's `.btn-ink` (`app.css:38-42`) is the app overriding `--_bg/--_fg`. The kit's design rule is one style: ask the user whether this is a button variant at all or whether these should be `--primary` (decision for the user, see Risks).
-- **G5. Vertical tab rail / many tabs (#326).** Need: 18 dressing-room categories without a scrolling one-line tab row: a wrapping or vertical `bv-tabs` variant with the same keyboard behaviour, in the panel's left on desktop and a select/segmented switch on phones. Kit today: `bv-tabs` (single row) and `bv-group--scroll`. Done when 18 tabs are usable at 390 and 1440 in the demo.
-- **G6. Colour swatch (#326, shared: ColorPicker K2, Moni categories).** Need: a round/square colour chip whose colour is set through `--bv-swatch` or `data-color` (no `style=` under CSP), with owned/locked/selected states. Here: `.sw` `app.css:699-704`, 30+ swatches in the dressing room.
-- **G7. Wrapping tags and chip row (#326).** Need: a row of `bv-tag`/`bv-badge` that wraps cleanly with a gap and no clipping (daily streak chips, rarity labels). Kit today: `bv-cluster` plus badges works but the daily dialog shows it clipped by the next block; check whether it is a kit bug or the dialog's CSS before filing.
-- **G8. Table current row and stat note (#326).** Need: a highlighted "you" row (`aria-current="true"` styled) in `bv-table`, and a muted note line under a `bv-stat` number. Here: banzuke, stats tiles. Done when both exist in the table and stat demos.
-- **G9. Centred cluster and `dl` (#326).** Need: `bv-cluster--center` (or `bv-center` for rows) and a documented `dl` (term/definition) style (glossary, rules table). The kit has `bv-center`; confirm it covers the `.mid` use before filing (assumption: it is block centring, not flex justify).
-- **G10. Countdown timer (shared: tricky G1; CastleRun_v2 has it too).** Need: ticking `<time>` with urgent state and a `bv:expire` event, plus relative-time formatting ("in 3 h", "ends in 19d 23h") via `bvFormat`. Here: `game.js:2187,2392-2400`.
-- **G11. Media choice cards / avatar picker (shared: tricky G2).** Need: `bv-choice` with an image slot, selected and locked states, radio semantics. Here: the wardrobe tiles and venue tiles (`game.js:3016,3055`) are `bv-card--interactive` buttons with hand-set `aria-pressed`; the sheets `.item`/`.tile` with a lock and a rarity badge.
-- **G12. Light-only / named-theme support (already filed as kit work in `kit-plan.md` D1).** Verify the 1.0 token tiers make it a pure token change; if a derived token still flips on a dark phone, that is a kit bug (file one, with the token name).
-- **Not gaps (stay in the app):** arena and venues, wrestlers, gyoji, HUD, tap pads, hanko stamps, the lucky drum, the fitting-room preview, bracket, hoshi stars, charts (`kit-plan.md` Scope). The `.ja/.en` bilingual pair system (`bi()`, `html[data-lang]`) is game content and stays.
+## Not confirmed, and scanner noise
 
-## Changes needed
+- No screenshots were taken and nothing was run for this refresh: it is the scanner plus code reading.
+- That `color-scheme: light` alone would now be enough is untested.
+- `accounts.js:560` `removeFriend` is server code; the 72 `.toFixed` hits are game maths.
 
-Grouped by screen/area. Each is one small task with a "done when". The game must stay playable after every item: run `scripts/check.sh` (eslint, knip, dress e2e, axe at 390) and play one local bout and look at the screens.
-
-### A. Foundation (all pages)
-
-1. **Re-vendor the kit the documented way.** `scripts/bv-sync.sh` becomes `ui/scripts/vendor.sh public/kit` (keeps `bv.css`, `bv.js`, `bv.version`, `app-conventions.py`, fonts); drop `bv-tokens.css`/`bv-scoped.css` only if the vendor script writes them. Done when `kit-audit.py` says current and `app-conventions.py public` runs against the copy.
-2. **Wire the kit checks.** Add `python3 -I public/kit/app-conventions.py public` and `kit-audit.py .` to `scripts/check.sh` (excluding `devtools/`, `scripts/`, `test*.js` through the kit ignore option once it exists, or by passing `public` only). Done when `check.sh` fails after adding a `style=` or a literal colour to `index.html`.
-3. **Remove the global element rules.** Delete `.hint, .sub, small` (`app.css:35`), `button {font; cursor}` and `button:focus-visible` (`:39,43`); give the few places that relied on them a class from the kit (`bv-muted`, `bv-hint`). Done when the focus ring on a tab, list button and card button is the kit's (screenshot with Tab focus) and no subtitle changes colour.
-4. **Theme as semantic tokens with `light-dark()` pairs.** `theme.css:6-10` to pairs (same value twice is fine, the game stays light), delete the re-derived tokens at `:12-22` if the 1.0 kit derives them correctly with `color-scheme: light` (else file G12 with the token names), keep `--red/--indigo/--go/--wood` as app tokens. Done when `app-conventions.py` prints 0 `theme` problems and a dark-OS phone screenshot of menu, shop and bout is unchanged.
-5. **Literal colours into tokens.** The 38 `colours` hits in `app.css` (list in the scanner output: `:12,14,15,233,468,480,493,496,497`...): signal and flash colours become `--signal-go/--signal-fake/...` declared once in `theme.css`; art colours inside SVG strings in `game.js` stay (allowed: game art). Done when `app.css` has no hex or `rgb()` outside `theme.css` and the bout screens look the same.
-6. **Radius, shadow and `!important`.** Replace the px radii/shadows of non-art UI (`#cards`, `.card`, `.pad`, `#signal`, `.energies`) with `--bv-radius*`/`--bv-shadow-offset`; keep `body.lite *` `!important` (`:770`, deliberate: perf mode must beat any animation) and replace `.hidden { display: none !important }` after item 7. Done when only the lite rule keeps `!important` and `.hidden` is gone.
-7. **`hidden` attribute instead of `.hidden` class.** `game.js` (47 `classList` calls, `show()` at `:361`), `index.html` `class="screen hidden"` to the `hidden` attribute. Done when `grep "classList.*hidden"` is empty and every screen switch, dialog and message still works (click each of the 15 screens).
-8. **Make the page CSP-clean.** `bare.html` script and style out to `bare.js`/`bare.css`; the 10 SVG `style=` (`index.html:19,26,566-568,827-829`) to attributes (`stop-color`, `fill`) or classes; `index.html:124` to a class; geometry `style.transform` in `game.js` (`:1217-1221,1502,1546,1592,3318`) stays (CSSOM, allowed under `style-src 'self'`) but `game.js:3215` and similar use `setProperty`. Done when `app-conventions.py` reports 0 `inline` problems for `public/`.
-9. **Add a CSP** in `server.js` and `cf/worker.js` (`default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' wss: https://accounts.google.com ...`): the Google sign-in script and Capacitor shell need a check (I did not verify which hosts the Google button loads from). Done when the game, Google sign-in (if a test client id exists) and the Android shell load with no CSP console message.
-
-### B. Menu (`index.html:175-216`)
-10. **Menu buttons wrap cleanly.** Make the grid labels one line or give the two-line label a consistent rule (`bv-btn` min height, `text-wrap: balance`) so "Online" no longer wraps alone. Done when menu at 390 and 360 shows all 10 buttons at equal height.
-11. **Update/Tournament/Daily bars as kit banners** (`#menuBars`, `index.html:191-195`): `bv-banner` with an action button, dismissible for daily. Done when each bar is a kit banner and `bv:dismiss` hides the daily one for the session.
-12. **Footer on one rule.** Brand, version and privacy link in the kit footer layout (`bv-footer` has the slots; version slot = G3). Done when the footer is two lines at 390 and the version still links to the changelog.
-13. **Account line** (`#acct`, `index.html:190`) with `bv-avatar` + name, and the `btnAcct` as a `bv-btn--sm`. Done when signed in/out both show the kit avatar.
-
-### C. Dialogs (`index.html:88-170`)
-14. **Online and Training dialogs: one alignment.** Body text, option buttons and the "No fakes / With fakes" switch in one `bv-stack`; the checkbox becomes `bv-switch` (as in settings). Done when the two dialogs have one left-aligned column at 390 and 1440.
-15. **Daily dialog.** Streak chips as a wrapping `bv-cluster` with `bv-tag` (G7), Claim buttons disabled until claimable with `aria-disabled` text, missions as `bv-list` rows with `<progress>`. Done when no chip is clipped at 390 and 360 and Claim on a 0/5 mission is visibly disabled.
-16. **Retire confirmation with the kit confirm** (G1; interim a `bv-dialog` with `commandfor`, no native `confirm()`). `game.js:3090`. Done when Cancel keeps the career and Confirm resets it and no native dialog opens (Playwright `dialog` event never fires).
-17. **Copy field** (G2; interim `bv-input-group` + `bvToast` on success and failure). `game.js:3110,1922`. Done when copying the room link shows a toast and a failure (clipboard blocked) shows an error toast.
-
-### D. Shop, dressing room, stable
-18. **Dressing-room categories on the kit tabs** (G5): `aria-controls` on each tab, panels as `role="tabpanel"` with the `hidden` attribute, selection via `bv:select` instead of `setAttribute('aria-selected')` (`game.js:3039`). Done when keyboard arrows move between categories, the 3.9.1 stance bug cannot recur (dress e2e covers it), and 18 tabs are usable at 390.
-19. **Shop tabs** (`#shopTabs`, `index.html:474-476`, `app.css:834` centring hack, `game.js:3236-3238`): same tab/panel markup as item 18, delete the `left:50%; translate` rule. Done when `#shopTabs` has no custom CSS and 5 tabs work by keyboard.
-20. **Swatches and tiles** (G6, G11): interim, keep the buttons but set `aria-pressed` through one helper and move `--c` from `style.setProperty` to the kit swatch token once G6 exists; owned/locked states as `aria-disabled` + text, not only opacity (`.unowned`, `app.css:704`). Done when no `.sw` or `.unowned` rule remains in `app.css`.
-21. **Stable and shop empty/lists**: furniture and kitchen cards as `bv-card` + `bv-list`, "Draw" / "Eat" buttons as `bv-btn`; the ink variant decision (G4, Risks). Done when the stable page has no `.btn-ink` and the screenshot is approved.
-
-### E. Lists and states
-22. **Empty states with `bv-empty` / `data-bv-state`**: My stats, Banzuke (no header when empty), friends, entrants, history, glossary search ("nothing found"). Done when each shows the kit empty state in screenshots.
-23. **Error and loading states for the network screens**: banzuke, stats, friends, tournament, shop purchases: `data-bv-state="loading|error"` with `bv:retry`. Done when with the API stubbed to 500 each screen shows an error with "Try again" and a retry reloads.
-24. **Banzuke current row and stats notes** (G8): "you" row with `aria-current`; stat tiles with a note line. Done when both are visible in screenshots and the CSS has no `.cur` rule.
-25. **Countdowns** (G10): tournament and season timers on the kit timer/relative-time when it ships; until then keep `clock()` but make it `<time datetime>` and announce once a minute (not every second). Done when screen readers do not announce each tick and the text matches before/after.
-
-### F. Gates
-26. **A11y gate extended** (`scripts/a11y.mjs`): scan menu, settings, online, shop, stable, banzuke, daily and the bout screen (390 and 1440), with the test account. Done when axe passes on those with no serious/critical findings.
-27. **Look and click** after each chunk: all 15 screens at 390 and 1440, click every control (tabs, swatches, draw, claim, copy, retire, back, ? and ⚙), then play a bout. Done when screenshots are viewed and the e2e passes (merge gate).
-
-### Chunks (one PR each)
-| Chunk | Items | Notes |
-|---|---|---|
-| 1 Foundation | 1-9 | Re-vendor, remove global rules, tokens, `hidden`, CSP. Highest value, lowest visual change. |
-| 2 Menu and dialogs | 10-17 | Includes the confirm and copy interim versions. |
-| 3 Shop, dress, lists | 18-25 | Needs G4-G8 answers; interim versions keep the game working. |
-| 4 Gates | 26-27 | After chunk 3. |
-
-## Risks
-
-- **The bout screen is timing-critical.** Reaction time is measured on input events; nothing may add listeners, layout work or re-renders to `#game`. Items 3, 5, 6, 7 touch shared CSS/JS: play a bout and watch the `#fps` lag numbers before and after.
-- **The ink button is a decision for the user (#326).** The kit has exactly one style; either the game's dark buttons become kit `--primary`/plain (a visible change to the menu) or the kit gets a new variant the user must approve. Show before/after shots.
-- **Bilingual `bi()` redraws.** Many strings are rebuilt through `innerHTML` templates (62 places, each with an audited eslint-disable); moving to kit markup must keep the `esc()` boundary and the `html[data-lang]` switch. Language toggle (JP off) must be clicked on each touched screen.
-- **Light-only game.** The user decided dark mode later (D4). Item 4 must not change that; real dark mode is its own job.
-- **Real-money plans (Weakness 15).** Not touched here; warn the user before any listing or monetisation step.
-- **Scanner notes (for the scanner owner):** false positives: `.card/.badge/.chart` game classes counted as hand-built kit parts; `devtools/`, `scripts/`, `test.js` counted as app UI (inline, formatting, `alt`); text buttons filled by script flagged as icon buttons; `a#version.bv-footer__version` flagged as a hand-drawn sign-in button; scanning the vendored `public/kit` gives 738 conventions "overrides". Blind spots: global element selectors that restyle kit parts, `confirm()`, relative time (`game.js:2187,2396`), `.hidden` class toggling, `aria-pressed`/`aria-selected` set by `setAttribute`, inline `<script>`/`<style>` in `bare.html`, tabs without `aria-controls`.
-- **Not checked:** Capacitor shell and the Android WebView (no emulator run); Google sign-in (no client id; the button hosts for the CSP are unverified); real two-player online bouts, tournament and ranked matches (only the queue screen and empty states, one test account on a throwaway database); sound (muted, not evaluated); dark mode (pinned light); iOS Safari; the full-page right-edge strip noted above; light-vs-dark comparison of `privacy.html`/`bare.html` was captured but not studied in depth.
+Earlier, longer report (screens looked at, per-screen task list, written against 1.0.0-alpha): `git show 4c03979:docs/adoption/sumoduel.md`.
