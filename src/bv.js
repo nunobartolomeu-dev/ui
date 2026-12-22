@@ -1000,12 +1000,16 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("version", '[data-bv-slot="version"]', versionSlot);
   each("identity", "[data-bv-identity]", identityLoad);
   if (n) { apply(get()); navSet(navGet()); }
+  if (scope === document && document.readyState !== "loading") watch();
   return n;
 }
 g.bvWire = wire;
 
-const kickoff = () => {
-  wire();
+let watching = false;
+/** Follow later changes. Starts with the first whole-page wiring, not at DOMContentLoaded: a page script that runs in between (it fills a box and drops its data-bv-state) must be seen, or the box stays inert. */
+const watch = () => {
+  if (watching) return;
+  watching = true;
   new MutationObserver((records) => {
     for (const r of records) {
       const t = /** @type {HTMLElement} */ (r.target);
@@ -1018,4 +1022,4 @@ const kickoff = () => {
     }
   }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "data-color", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
 };
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wire(), { once: true }); else wire();
