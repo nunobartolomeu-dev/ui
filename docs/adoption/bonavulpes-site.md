@@ -1,121 +1,44 @@
-# bonavulpes-site (bonavulpes.com): kit adoption report (2026-12-12, kit 1.0.0-alpha)
+# bonavulpes-site (bonavulpes.com): kit adoption report (2026-12-22, kit 1.0.0-alpha.2 + main `17db88b`)
 
-Summary: what is live at bonavulpes.com is a Preact "fox OS" (desktop for laptops, phone launcher for phones) that uses the kit well for its chrome (windows, menus, taskbar buttons, toasts, news cards) but from a **stale, trimmed copy** (`bv-scoped.css`, 137 of the kit's 314 classes, no `bv.js`, no version stamp), plus an old hand-built brand page (`index.html`, `privacy.html`, `assets/site.css`) in a different look that the kit rules and the repo's own "equal, not similar" rule both forbid. Most of the 530 own-CSS and 330 convention hits the scanner reports are parody content (secrets, fake websites, a calculator, a map) that is legitimately not kit, and some are build output.
-Effort: **M** (about 24 small tasks in 3 PR chunks, one long day), because the OS is mostly right and the content CSS is out of scope. Real work: re-vendor, move `privacy.html` onto the kit, delete the dead landing page, swap the own toasts, tab strip and list rows for kit parts, and four kit gaps. One decision for the user: what to do with the pages other apps link to (`/privacy.html`).
+Summary: Mostly a parody operating system: nearly all 1120 lines of CSS are content art. The kit work is narrow: stamp the copy, a few overrides, the OS chrome.
+
+Effort: **S to M for the chrome; a full "remove every hand-built hit" would be L and would damage the site's look.**
 
 ## Today
 
-Scanner (`python3 -I scripts/kit-adoption.py ~/personal/bonavulpes-site`, kit 1.0.0-alpha, 2026-12-12):
+Scanned: `origin/main` `52cd269` (2026-12-22). `kit-audit.py` overrides: **6**.
 
 | 1 kit copy | 2 screens | 3 parts used | 4 own CSS | 5 theme | 6 conventions | 7 behaviour | 8 states | 9 shell | 10 a11y | 11 gaps |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 6 | 16 | 530 | 0 | 330 | 12 | 31 | 9 | 5 | 13 |
+| 1 | 4 | 16 | 537 | 0 | 233 | 12 | 32 | 9 | 6 | 13 |
 
-**The scanner reads build output and content as app code, so the table overstates.** Blind spots found here:
-- It scans `dist-app/` (gitignored build output: `.gitignore`) and `dist/`; "6 screens" is really 4 (`index.html`, `privacy.html`, `app/index.html`, `app/public/404.html`), and `app/index.html` is just the Vite mount point. `.kit-adoption.json` with `{"ignore": ["dist/", "dist-app/", "art/", "app/src/secrets/"]}` is the fix (task 1).
-- JSX `style={{ ... }}` (10 hits in `Window.tsx:99`, `ContextMenu.tsx:41`, `DesktopIcons.tsx:105,114`, `IconButton.tsx:29`, `Phone.tsx:76,91,310,333`, `Browser.tsx:270`) is reported as "style= attribute: blocks strict CSP". It does not: Preact sets styles through the CSSOM (`el.style.x = ...`), which `style-src 'self'` allows; the app ships exactly that CSP (`_headers:6`) and the live check passes. They are a legitimate way to position windows and icons by pixel, not a violation. I checked the CSP (`_headers`, `app/public/_headers`) and the static server `scripts/serve.mjs` applies it for the a11y run.
-- 121 "hand-built kit part (by name)" are class names that merely contain `row`, `list`, `card` (`.media-row` is a horizontal image scroller, `.maps-list` a map legend); a handful are real (see weaknesses 5 and 6).
-- 224 literal colours + 77 px radii: by file group (my tally from the CSS): secrets and fake websites **155 colours, 28 radii** (parody content: BSOD, Foxpedia, classified terminal, calculator, minesweeper: out of scope on purpose, `README.md` "parody websites keep their looks"), maps 42, phone launcher 54, apps (`views.css`, `browser.css`) 24, OS chrome (`os.css`, `windows.css`, `base.css`) 21. Only the last three groups, about 100 colours, are the app's own look.
-- "check wiring: not run by any check script": true. `scripts/check.sh` runs shellcheck, gitleaks, eslint, ruff, knip, tsc, vitest, vite build, a bundle budget, osv-scanner and axe; no `kit-audit.py`, no `app-conventions.py`.
+Kit copy in `app/src/styles/bv/`: `bv-scoped.css` only, unstamped, imported at `app/src/main.tsx:4`. No kit checks. CSP present and strict.
 
-How the kit is loaded: `app/src/main.tsx:4` imports `styles/bv/bv-scoped.css` (60 KB; the kit's `bv-scoped.css` is 137 KB, 314 `.bv-*` classes versus 137 here: no auth, avatar, carousel, chart, banner, empty, field... parts at all) after `styles/layers.css` (declares the layer order and re-adds the kit's button reset for the few kit parts rendered as `<button>`). `scripts/bv-sync.sh` runs `ui/scripts/vendor.sh` then deletes `bv.css`, `bv.js` and `bv-tokens.css`, so **`bv.js` is never loaded**: the OS has no theme toggle, tooltips, toasts, dialogs, validation or events from the kit; it re-implements what it needs (own toasts `core/os/Toasts.tsx`, own window manager, own tabs). `bv-scoped.css` has no version header (`bv.version` missing), so nobody can tell if it was edited; it matches kit 0.6 ("Rato 0.7.0 on UI kit 0.6" is the last commit). Fonts: Fredoka woff2 in `app/src/styles/bv/fonts/` (correct, display font).
+## Findings (checked in the code), worst first
 
-Kit parts used (16): `bv-btn` (+ `--sm/--primary/--ghost/--icon`, 33 uses), `bv-window` and its bar, controls and `__btn` (the real kit window, used as the OS window frame), `bv-menu` (context menu), `bv-alert`, `bv-badge`, `bv-card` (+ `--orange/--blue/--yellow`), `bv-surface`, `bv-stack`, `bv-label`, `bv-input`, `bv-tag`, `bv-num`, `bv-shadow`, plus `bv-header` once. Parts the app invents with a kit-like name (scanner: "not defined by the kit"): `bv-os`, `bv-phone-order`, `bv-scoped`.
+| # | Where | What | Kit part to use |
+|---|---|---|---|
+| 1 | `app/src/styles/bv`, `scripts/check.sh` | No version stamp and nothing runs the kit checks. | `vendor.sh --only bv-scoped.css,fonts`; `.kit-adoption.json` to ignore the parody apps |
+| 2 | `app/src/core/os/Toasts.tsx:3-10` | Own toast list around kit classes; each toast is a button, so it has no separate action. | `bvToast` with `action` needs `bv.js`: decide |
+| 3 | `app/src/phone/phone.css:54`, `secrets/ai-fox/ai-fox.css:9`, `secrets/classified/classified.css:4` | Restyles `.bv-label` and `.bv-input`. | themed tokens on the wrapper |
+| 4 | `app/src/apps/browser/Browser.tsx:88`, `268` | Own closable, draggable tabs (`role=tab`, no panel). | kit gap, likely stays in the app |
+| 5 | `app/src/styles/base.css:30-31` | Global `button` and `a` rules. | scope them |
 
-Theme (`styles/base.css:7-22`): the OS keeps its own short aliases (`--orange: var(--bv-accent)`, `--panel`, `--ink`, `--line`...) of kit tokens and flips only `color-scheme` via `:root[data-theme='night']`. That is the right idea (tokens, not overrides) but uses its own attribute value (`night`/`day`) instead of the kit's `data-theme="light|dark"` and ignores `prefers-color-scheme` after load (the "mode" is time of day, deliberately).
+## What the kit lacks for this app
 
-Screens looked at (`~/.cache/review/adoption/bonavulpes-site/`, the built site assembled like `scripts/site-dist.sh` does, served by a small server with the real CSP header; Chromium in Docker, audio muted): desktop 1440 and phone 390, light and dark, for the OS home, the news window ("Bona Vulpes Daily"), the Receitas app window, IceFox (browser), Maps, Calculator, the right-click menu, the notifications toast, the phone launcher and the phone news page, `privacy.html` and the old `index.html` (served from my copy under `/old/`). What I saw:
-- **Desktop OS: coherent and good.** Kit windows with the orange bar and hard-shadow controls, taskbar buttons, toast, news cards in kit colours. Both schemes work (window chrome flips; the wallpaper is always the night sky because the sky follows the clock, not the scheme: expected, the "light" shot only changes windows). No page errors, no CSP violations.
-- **Phone launcher**: clean: glass clock widget, 5 app icons, 4 folders, page dots, no vertical scroll. Phone news page: "‹ Home" as a big outlined `bv-btn` (works, but the kit's `bv-page-head` back button is the standard), headline "Bona Vulpes Daily" wraps onto 2 lines next to the date; cards fine.
-- **IceFox** is the most custom screen: its own tab strip, address bar, bookmarks bar and menu (`apps/browser/browser.css`, 137 lines). Looks like part of the OS, but every control is hand-built (`div role="tab"` with `tabIndex=0`, `Browser.tsx:267`, flagged by the scanner).
-- **`privacy.html` is a different site**: serif Fraunces + Inter, its own dark navy hero bar (`.bar.solid`), pill buttons and orange links (`assets/site.css`), light and dark by its own variables. On phone it is readable (390 px, one column), but the language `<select>` is a native pill and the footer shows "v0.0.0" in my copy (the `VERSION` file is copied by `site-dist.sh`, so live is probably right: not verified). Other apps link to this page as their website privacy policy.
-- **`index.html` (old brand page) is not deployed** (`site-dist.sh` copies only `privacy.html`, `VERSION` and `assets/`), but it is still in the repo, still linted, and still shown in the README as "The Bona Vulpes brand page". I rendered it anyway: a full landing page with its own hero, cards per app (each with its own accent), Fraunces/Inter, own buttons. It is the strongest "lookalike CSS" in the repo.
+- Closable, draggable tabs (ask first).
+- A way to mark whole folders as content art for `kit-audit.py` (it has no ignore list; `app-conventions.py` does).
 
-Not seen: IceFox site pages beyond the new tab, the secrets (jokes), the boot sequence, the Moni/Rato pages, the install guide, sign-ins (none), PT/ES/RU renderings (strings are `key,en,pt,es,ru`; `pt` cells are partly empty = English), real touch use.
+## Chunks, in order
 
-## Weaknesses and bad usage
+1. **Stamp and gate, ignoring art folders.** Done when: `bv.version` exists and a `style=` in the OS chrome fails the check.
+2. **Overrides to tokens.** Done when: `kit-audit.py` overrides 0 or each one listed with its reason.
 
-Worst first.
+## Not confirmed, and scanner noise
 
-1. **Stale, trimmed, unstamped kit copy with `bv.js` thrown away.** `scripts/bv-sync.sh:7` removes `bv.css`, `bv.js`, `bv-tokens.css` after vendoring; `app/src/styles/bv/bv-scoped.css` is 60 KB against the kit's 137 KB and has no `/* Bona Vulpes UI <version> */` header (kit-audit: "differs from kit, old or edited"). Any kit fix since 0.6 (hover gate, focus, dark tokens, new parts) is missing, and the app cannot use `bvToast`, `data-bv-state`, `commandfor`, `bv:*` events. Consistency and upkeep.
-2. **A second brand site in the repo with its own CSS system, live on one URL.** `privacy.html` (30 lines) + `assets/site.css` (157 lines, 23 literal colours, serif + Inter + `border-radius:999px` buttons) + `assets/site.js` + `assets/fonts.css` (Fraunces/Inter, not Fredoka) is what `bonavulpes.com/privacy.html` serves. The repo's `CLAUDE.md` says "applying the UI kit means equal, not similar: use the kit's real `bv-*` classes and delete lookalike site CSS" (user, 2026-11-24); this is exactly that, and it is the page other apps' store listings link to.
-3. **Dead landing page kept as live code.** `index.html` (141 lines) + the `.hero/.app/.how/.about/.contact` half of `site.css` serve nothing; `scripts/check.sh` still lints and axe-tests it (the first axe run serves the repo root with `python3 -m http.server 8765`, `check.sh` lines 45-48; I did not read `a11y.mjs`, so which pages it opens is an assumption), the README still describes it as the site (`README.md:1-8`). Dead weight and a trap for the next reader.
-4. **Own toast system instead of the kit's.** `core/os/Toasts.tsx` renders `bv-toast bv-alert` buttons in an own `.toasts` stack (`styles/os.css:61-72`) with its own timers in `core/os/os.ts:35-46`. It is built on the kit's alert part and looks right, but the kit's `bvToast` (stack, timeout, live region, `bv:dismiss`) is not used because `bv.js` is not loaded. Needs gap K1 (toast with key/update-in-place) before it can go.
-5. **Hand-built tab strip in IceFox.** `Browser.tsx:267` builds `div role="tab"` with its own drag, close and keyboard handlers; `.bw-tab` and 13 more rules in `browser.css`. The kit has `bv-tabs`/`bv-tab`, but not a closable, draggable browser tab (gap K2). Also two `div`s with click handlers (`Browser.tsx:255,311`).
-6. **Hand-built list rows on the phone.** `.ph-list`/`.ph-row`/`.ph-row-text` (`phone/phone.css:56-63`, used in `Phone.tsx:146,164`) are a list with a date chip, a two-line clamp and a note variant: a `bv-list` row in everything but name (gap K3: list row with leading chip and clamp, or just `bv-list__item`).
-7. **News cards re-implement `bv-card` colour variants.** `.nw`, `.nw--hero`, `.hue-0..4` in `apps/views.css:4,25-33` paint cards with `#8fc7ff`, `#f2a6c8` and shadows in px instead of `bv-card--blue/--orange/--yellow` (the app already uses those on `AppView.tsx:72-73`, `install/guide.tsx:38`). Real violation, small: 11 colours and 3 radii.
-8. **`:root` aliases of kit tokens instead of the tokens** (`styles/base.css:7-22`: `--orange`, `--panel`, `--ink`, `--line`...) plus the `data-theme='night'/'day'` attribute and the time-of-day mode. Works, but it is a parallel vocabulary: new code can use `var(--orange)` or `var(--bv-accent)` and nobody knows which is right, and the theme attribute is not the kit's (`bv.js` would not understand it if it were loaded).
-9. **Kit checks are not wired.** `scripts/check.sh` has no kit audit or conventions test (the scanner sees nothing in `.github/workflows/deploy.yml` either); CSP is strict and tested (good), a11y is axe on the OS and the old page (good), but a hand-built button or a raw colour in OS chrome would pass.
-10. **`AppView`, `NewsView`, install guide have their own header rows** (`apps/AppView.tsx:45`, `NewsView.tsx:37`, `install/guide.tsx:21`: `<header class="app-head">`, `.news-mast`) instead of `bv-page-head`; the phone "‹ Home" is a plain `bv-btn`. Four hits in the scanner's shell section, all genuine but low impact.
-11. **Number and date formatting by hand** (29 hits): `NewsView.tsx:32` `toLocaleDateString`, `browser/pages.tsx:49` `toLocaleTimeString`, Maps `.toFixed` x8, `SkyClock`. `bvFormat` would give locale-correct output but needs `bv-data.js` (the app does not load any kit JS); worth it only for the news date and the history list.
-12. **Fonts and colours in jokes.** 11 `font-family` outside tokens (`secrets/simple.css:23,28,32`, `ai-fox.css:1`, `classified.css:1`, `mogging.css:1`) and `assets/fonts.css` @font-face for Fraunces/Inter. Parody content: fine for the secrets; `assets/fonts.css` goes with the old site (weakness 2/3).
-13. **Documentation drift.** `README.md` first lines describe a static brand page; `scripts/bv-sync.sh` and README say "refresh with" but there is no CI check that the copy is current (the kit's `kit-audit.py` is exactly that tool).
+- No screenshots were taken and nothing was run for this refresh: it is the scanner plus code reading.
+- 224 literal colours and 121 "hand-built" hits are mostly the fake sites, secrets and games.
+- `Browser.tsx:255`, `311` click handlers on containers are delegation, not buttons.
+- Adoption task exists: #147.
 
-## Kit gaps
-
-- **K1. Toast with a key (update in place) and a custom action.** The OS toasts update a toast with the same `key` instead of stacking (`os.ts:38-41`) and some carry an action. Kit today: `bvToast(message, {title, type, timeout})` only (same gap as "toast with action" in cookbook). Done when `bvToast` takes `key` and `action` and the demo shows both.
-- **K2. Closable, draggable tab** (`bv-tab--closable` with a `bv-tab__close` button, `role="tab"` rules and a `bv:close`/`bv:reorder` event). IceFox is the only user today, so it may stay app code: ask the user before building (kit rule: no kit parts nobody asked for).
-- **K3. List row with a leading chip and a line clamp** (`bv-list__item` with `bv-list__lead`, `data-lines="2"`), for news and notification rows (the phone launcher and cookbook's feed need it). Done when the list demo shows a dated row clamped to two lines at 390 px.
-- **K4. Scoped kit build documented as a product**: `bv-scoped.css` exists (no bare-element rules, for embedding in sites that have other content) and this app is its only user. The README says so; add the version stamp and `bv.version` in the vendored scoped copy and a note that `bv.js` is optional for it. Done when `vendor.sh --only bv-scoped.css,fonts` writes `bv.version` listing it and `kit-audit.py` reports it "current".
-- **K5 (question, not a request): a "launcher/desktop" shell** (`bv-os`, `bv-phone-order` are names the app invents). Probably app content; do not build.
-
-## Changes needed
-
-Grouped by area; each is one small task for a Sonnet worker. "Parody content" CSS (`app/src/secrets/**`, `apps/maps`, the browser's fake sites) stays out of every task.
-
-### A. Foundation
-
-1. **Make the scanner honest for this repo**: add `.kit-adoption.json` `{"ignore": ["dist/", "dist-app/", "art/", "app/src/secrets/", "app/src/apps/maps/"], "own_class_prefixes": ["ph-", "bw-", "bp-", "win-", "tray-", "nw", "task"]}`. Done when `kit-adoption.py` shows 4 screens and own-CSS and convention numbers fall to the real OS chrome (expect below 150 hits).
-2. **Re-vendor the kit the documented way.** Change `scripts/bv-sync.sh` to `ui/scripts/vendor.sh --only bv-scoped.css,fonts app/src/styles/bv` (no `rm` afterwards, no deletion of `bv.js` unless the owner says so in task 3). Done when `app/src/styles/bv/bv.version` lists `bv-scoped.css`, `kit-audit.py` says "current", the first line of the CSS has the stamp, `scripts/check.sh` is green (bundle budget still under 120 kB gzip) and the screens (OS, news, Receitas window, IceFox, phone) look the same or better (before/after shots).
-3. **Decide and wire `bv.js`.** Recommended: load it (`<script src="/bv/bv.js">`, vendored with `--only bv.js`) so `bvToast`, tooltips and `data-bv-*` work; it is theme-aware, so replace `data-theme='night'` with the kit's `data-theme="dark|light"` through `bvThemeSwitch` or keep `night` as an alias documented in `base.css`. Done when a click on the clock/theme path still flips the OS and no `bv.js` error shows in the console; if the user prefers no kit JS in the OS, record the decision in `docs/decisions/` and skip tasks 12 to 13.
-4. **Add the kit checks to `scripts/check.sh`**: `python3 -I app/src/styles/bv/app-conventions.py app/src --exclude secrets` (or per the config file) and `kit-audit.py`. Start with a baseline (`kit-adoption.py . --ratchet tests/adoption-baseline.json --update`), then tighten. Done when adding a literal colour to `os.css` or a hand-built button fails `scripts/check.sh`.
-
-### B. privacy.html and the old landing page
-
-5. **Delete the dead landing page**: `index.html`, the landing half of `assets/site.css` (`.hero`, `.app`, `.how`, `.about`, `.contact`, `.reveal`), the matching strings, `assets/site.js` parts for them, and its a11y run in `scripts/check.sh` (check `scripts/a11y.mjs` first for what it opens); update README line 1-8. Done when `site-dist.sh` output is unchanged, `scripts/check.sh` is green and the README describes the fox OS as the site.
-6. **Rebuild `privacy.html` on the kit** (it stays at `/privacy.html`: other apps link to it): a static page with `bv-header` (logo link back to `./`, language picker `bv-lang`, theme toggle), `bv-container` + `bv-prose` for the text, `bv-btn` for "Back", `bv-footer` with the version. Needs the full `bv.css` + `bv.js` (not scoped: it has no parody content), served from `/bv/`. Fonts become the kit's (Fredoka display, system body). Done when the page matches `ui.bonavulpes.com`'s privacy template at 390 and 1440, light and dark, has 1 `h1`, passes axe, keeps the 4 languages (PT, ES, RU strings from `strings.csv`) and `app-conventions.py` reports 0 on it.
-7. **Delete `assets/site.css`, `assets/fonts.css` (Fraunces/Inter), their woff2 files** once 6 is merged. Done when nothing references them and `site-dist.sh` still copies what privacy needs. Keep `assets/fox.svg`, `og.png`.
-8. **Make the privacy page's language switch use the kit's picker** (`bvLangPicker` from `bv.js`, `bv:select` with `kind: "lang"`) instead of the native `<select data-lang>`. Done when switching to PT updates the text and persists (existing `site.js` logic reused or moved to the page).
-
-### C. OS chrome (desktop and phone)
-
-9. **News cards on kit variants**: replace `.nw`/`.hue-*` colours (`apps/views.css:4,25-33`) with `bv-card` + `--orange/--blue/--yellow/--green` variants; the hero card keeps its image and an overlay class (app content) but no literal colours (`color: #1d1a16`, `#3a2a1a`, `#fff` become tokens or `--bv-on-status`). Done when `views.css` has no literal colour except in the hero overlay (documented) and the news window looks the same in light and dark (shots).
-10. **Phone list rows**: `.ph-list/.ph-row` become `bv-list` + `bv-list__item/main/sub` (K3 for the date chip; until then keep the chip as `bv-badge`). Done when `phone.css:56-63` is gone and the phone "news" and "in development" lists look the same at 390.
-11. **Page head for app and news views**: `AppView`, `NewsView`, install guide headers use `bv-page-head` (title + sub + actions) and the phone back button uses `bv-page-head__back` (icon button with label "Home"). Done when the phone news header is one line at 390 and the back button has the standard shape.
-12. **Toasts on the kit** (after tasks 2 and 3 and kit K1): `os.ts` toasts call `bvToast`; delete `Toasts.tsx` and `.toast*` CSS (`os.css:61-72`). Done when "Hello, night owl!", a notification and a keyed update toast look and behave as today (click dismisses, same key updates in place) and `os.ts` has no timer map.
-13. **Context menu and taskbar on kit events**: `ContextMenu.tsx` keeps `bv-menu` but dismisses via `bv:dismiss`/Escape handled by the kit if `bv.js` is loaded; otherwise leave. Done when right click, Escape and outside click close the menu (click every item).
-14. **Contrast and focus**: run the existing axe job (`scripts/a11y.mjs`) on the desktop with an open window, a menu and a toast (today it only loads `/?mode=night|day&boot=0`). Done when the three states are part of `APP_PATHS` and pass.
-
-### D. IceFox and the rest
-
-15. **IceFox tab strip**: add `aria-controls`/`tabpanel`, `aria-label` on the close buttons and make the two clickable `div`s (`Browser.tsx:255,311`) buttons; keep the custom look (K2 is a question for the user). Done when the scanner's "clickable div without role" and "own tabs" hits are gone and keyboard Tab, Enter, Delete close and open tabs.
-16. **Toggle-by-class buttons** (`secrets/rate.ts:32`, `calculator/index.ts:81`, `minesweeper/index.ts:96`) get `aria-pressed`. Done when the 3 scanner a11y hits are gone and the calculator, rate and minesweeper work.
-17. **Formatting**: news date and IceFox history time through `Intl` with the active language (`NewsView.tsx:32`, `browser/pages.tsx:49` already do; only wire the language from `core/i18n`) or `bvFormat` if task 3 loads `bv-data.js`. Done when PT shows "12 de dezembro" in the news date.
-
-### E. Tokens and theme
-
-18. **Use the kit tokens directly in new CSS**: keep the aliases in `base.css` but mark them deprecated in a comment, and convert `os.css`, `windows.css`, `base.css`, `views.css` (about 21 colours, 9 radii, px font sizes) to `var(--bv-*)` and `calc(N * var(--bv-u))`. Do not touch parody CSS. Done when `app-conventions.py` over those four files is 0.
-19. **Phone launcher colours** (`phone.css`, 47 literal colours): the glass and sky parts are decorative (keep, documented as app content in `.kit-adoption.json` via `own_class_prefixes`), the text colours, row hover and icon backgrounds become tokens. Done when `phone.css` has no literal colour outside the sky/glass rules (list them in a comment).
-20. **Fonts**: `--serif: Georgia` in `base.css` is only for quotes in the boot and Foxpedia; fine, add a comment. Remove `assets/fonts.css` consumers after 7. Done when the OS loads only Fredoka plus system fonts (network tab shows no Fraunces/Inter).
-
-### F. Docs and kit gaps
-
-21. **README and CLAUDE.md** point at the kit report and say how to refresh (`scripts/bv-sync.sh`), with the privacy page described. Done when the README's first section matches reality.
-22. **File K1, K3, K4** as kit requests (screenshots from the shot folder), K2 as a question to the user.
-23. **After merge**: add the site to the shared before/after artifact (CLAUDE.md "after moving any app onto the kit": `img/before-bonavulpes`, `img/after-bonavulpes`) with the privacy page and the news window.
-
-Chunk plan:
-
-| Chunk | Items | Notes |
-|---|---|---|
-| 1 Foundation | 1 to 4, 14, 21 | Re-vendor and wire the checks first; shots before/after of the OS |
-| 2 Privacy and cleanup | 5 to 8, 20 | One PR: the page other apps link to changes; user looks at the new privacy page (light, dark, phone) before merge |
-| 3 OS chrome | 9 to 13, 15 to 19, 22, 23 | After K1/K3 for 10 and 12; click every control (windows, menu, taskbar, launcher, IceFox tabs) per the house rule |
-
-## Risks
-
-- **User decision (look):** the privacy page changes from a serif, navy-header page to the kit look. Ask before merging; show the shots next to the kit's privacy template.
-- **Kit JS in the OS (task 3)**: `bv.js` adds a global listener set and a theme toggle; the OS has its own pointer handling and time-of-day mode. Load it only if the user wants it; most of this report works with CSS-only re-vendoring.
-- **Bundle budget** (`scripts/check.sh`: 120 kB gzip for the app JS): the kit CSS is not counted there, but a 137 KB `bv-scoped.css` against today's 60 KB grows the CSS payload (about +20 KB gzip, assumption, not measured). Use `vendor.sh --only` and the kit's pruning, then measure.
-- **Parody content must not receive kit styles**: `bv-scoped.css` has no bare-element rules for that reason; a newer copy must keep it that way (check `kit-audit.py` and the Foxpedia, BSOD and calculator windows after re-vendoring).
-- **Not checked:** the live site and the DEV deploy (I served the committed `dist-app/`, built 2026-12-05; the working tree may be newer), IceFox's fake websites, the 25 secrets, the boot sequence, drag and resize of windows, the extension install guide, real touch on a phone, PT/ES/RU renderings, Firefox/Safari. I did not run `scripts/check.sh`. Dark-mode shots of the desktop were partly stacked windows because my script opened several apps; the first and the news shots are clean. `privacy.html` dark/light and the old landing were rendered from a copy (no `VERSION` file, so the footer shows "v0.0.0" in my shots).
+Earlier, longer report (screens looked at, per-screen task list, written against 1.0.0-alpha): `git show 4c03979:docs/adoption/bonavulpes-site.md`.
