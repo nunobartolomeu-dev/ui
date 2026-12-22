@@ -1,7 +1,7 @@
 // Single source of the component reference (site/components/*.html is generated from it by scripts/gen-site.mjs).
 // One entry per component: `classes` lists every base `.bv-*` class it owns (the check fails when a class in src/*.css is in no entry).
 // Parts (`__x`), modifiers (`--x`) and tokens (`--bv-<name>-*` used inside the component's rules) are read from src/*.css by the generator.
-// Fields: id, name, classes, what, when, markup (live example + copyable snippet), events (bv:* it fires), a11y, dos, donts, see (demo page).
+// Fields: id, name, title (page heading, when it differs from the nav name), classes, what, when, markup (live example + copyable snippet), events (bv:* it fires), a11y, dos, donts, see (demo page).
 const entries = [
   { id: "button", name: "Button", classes: ["bv-btn", "bv-close"], see: "index.html",
     what: "Every clickable action. Variants set the weight: default, primary (one per screen), secondary, ghost/quiet, danger, icon-only. `bv-close` is the small dismiss cross.",
@@ -39,7 +39,7 @@ const entries = [
     markup: `<div class="bv-combo" data-empty="No match"><input role="combobox" aria-expanded="false" aria-controls="cl" aria-autocomplete="list" autocomplete="off" aria-label="Category"><ul class="bv-combo__list" id="cl" role="listbox" hidden><li role="option" data-value="a">Soups</li><li role="option" data-value="b">Mains</li></ul></div>`,
     events: ["bv:select (detail.kind \"combo\", value, label)"], a11y: "ARIA combobox pattern: arrow keys move, Enter picks, Esc closes; the input keeps focus.",
     dos: ["Give every option a `data-value`"], donts: ["Free text that must match an option without validation"] },
-  { id: "seg", name: "Segmented control, group and tabs", classes: ["bv-seg", "bv-group", "bv-tabs", "bv-tab", "bv-tabpanel", "bv-switcher"], see: "index.html",
+  { id: "seg", name: "Segmented control, group and tabs", title: "Segmented control and tabs", classes: ["bv-seg", "bv-group", "bv-tabs", "bv-tab", "bv-tabpanel", "bv-switcher"], see: "index.html",
     what: "Pick one of a few: `bv-group` of buttons (`data-bv-single` = one pressed at a time, `aria-pressed`), `bv-seg` segmented control (`<div class=\"bv-seg\" role=\"radiogroup\">` of `<button role=\"radio\" aria-checked>`; the theme switcher `data-bv-theme-switch` builds one), `bv-tabs` with `bv-tabpanel` panels. `bv-switcher` flips a row to a column below a width.",
     when: "Switch a view or a setting among 2-5 options. Tabs when each option has its own panel.",
     markup: `<div class="bv-tabs" role="tablist"><button class="bv-tab" role="tab" type="button" aria-selected="true" aria-controls="p1">Overview</button><button class="bv-tab" role="tab" type="button" aria-selected="false" aria-controls="p2">Details</button></div>\n<div class="bv-tabpanel" id="p1" role="tabpanel">First</div><div class="bv-tabpanel" id="p2" role="tabpanel" hidden>Second</div>`,

@@ -475,26 +475,44 @@ async function perfMode() {
     const size = zlib.gzipSync(fs.readFileSync(`/w/site/${file}`), { level: 9 }).length;
     check(size <= limit, `perf ${file}: ${size} bytes gzip (limit ${limit}, recorded ${recorded})`);
   }
-  // CLS: sum of layout-shift entries (no recent input) from load until the page has settled and been scrolled top to bottom.
+  // CLS: sum of layout-shift entries (no recent input). Two passes over every page, phone and desktop (layout does not depend on the scheme, #481):
+  //  - normal: from load until the page has settled and been scrolled top to bottom;
+  //  - late: the two things that only sometimes lose the race with the first paint always lose it here (#570): the display font arrives after it (text is laid out
+  //    in the fallback font first), and DOMContentLoaded is held back after the page's own scripts ran (anything the kit wires only then moves a painted page).
+  //    So a page either passes on every run or fails on every run, whatever the machine is doing.
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
-  for (const scheme of ["light"]) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) { // layout does not depend on the scheme (#481)
-    const ctx = await browser.newContext({ colorScheme: scheme, viewport: vp, deviceScaleFactor: 1 });
+  const RECORD = () => {
+    window.__cls = 0; window.__src = [];
+    const box = (r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+    const name = (n) => (n ? `${n.nodeName.toLowerCase()}.${n.className?.baseVal ?? n.className ?? ""}` : "removed");
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.slice(0, 3).map((x) => `${name(x.node)} ${box(x.previousRect)} -> ${box(x.currentRect)}`).join(", ")}`); } }).observe({ type: "layout-shift", buffered: true });
+  };
+  const measure = async (pass, size, vp, file) => {
+    const ctx = await browser.newContext({ colorScheme: "light", viewport: vp, deviceScaleFactor: 1 });
     await fixVersion(ctx);
+    const after = (ms, act) => async (r) => { await new Promise((done) => setTimeout(done, ms)); await act(r).catch(() => {}); }; // the page may be gone by then
+    if (pass === "late") {
+      await ctx.route("**/*.woff2", after(900, (r) => r.continue()));
+      await ctx.route("**/late-dcl.js", after(700, (r) => r.fulfill({ contentType: "text/javascript", body: "" })));
+      await ctx.route((u) => u.pathname.endsWith(`/${file}`), async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace("</head>", '<script defer src="/late-dcl.js"></script></head>') }); });
+    }
     const page = await ctx.newPage();
-    await page.addInitScript(() => {
-      window.__cls = 0; window.__src = [];
-      new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.map((x) => `${x.node?.nodeName}.${x.node?.className || ""}`).slice(0, 2).join(",")}`); } } ).observe({ type: "layout-shift", buffered: true });
-    });
+    await page.addInitScript(RECORD);
     await page.goto(BASE + file, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
-    await page.waitForTimeout(500);
+    if (pass === "normal") {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
+      await page.waitForTimeout(500);
+    }
     const { cls, src } = await page.evaluate(() => ({ cls: window.__cls, src: window.__src }));
-    check(cls <= budget.cls.limit, `perf CLS ${scheme} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
+    check(cls <= budget.cls.limit, `perf CLS ${pass} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
     await ctx.close();
-  }
+  };
+  const loads = Object.entries(SIZES).flatMap(([size, vp]) => PAGES.map((file) => [size, vp, file]));
+  await pool(loads, (l) => measure("normal", ...l));
+  await pool(loads, (l) => measure("late", ...l));
 }
 
 if (want("theme")) await themeGate({ open, check, SCHEMES }); // site/theme.html: the printed :root block reproduces the live preview
