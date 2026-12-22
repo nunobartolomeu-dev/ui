@@ -80,6 +80,19 @@ async function joinCodeBox() {
   }
 }
 
+// ---- visibility utilities (#564): bv-hide-* follow the phone / tablet / desktop breakpoints ----
+async function utilities() {
+  for (const [width, want] of [[390, "tablet,desktop"], [767, "tablet,desktop"], [768, "phone,desktop"], [1023, "phone,desktop"], [1024, "phone,tablet"], [1440, "phone,tablet"]]) {
+    const { ctx, page } = await newPage("components/utilities.html", { width, height: 844 });
+    const seen = await page.evaluate(() => {
+      document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="bv-hide-phone" id="u-phone">a</p><p class="bv-hide-tablet" id="u-tablet">b</p><p class="bv-hide-desktop" id="u-desktop">c</p>');
+      return ["phone", "tablet", "desktop"].filter((n) => document.getElementById(`u-${n}`).getClientRects().length).join();
+    });
+    check(seen === want, `utilities: hide-phone, hide-tablet and hide-desktop switch at ${width}px (shown: hide-${seen.replace(",", ", hide-")})`);
+    await ctx.close();
+  }
+}
+
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
 // ---- confirm (G5): bvConfirm promise, busy + inline error, reason, focus back, data-bv-confirm on button and form ----
 async function confirmPart() {
@@ -969,7 +982,7 @@ async function shotsFormsIdentity() {
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
