@@ -217,7 +217,47 @@ async function focusAndOpen() {
   await ctx.close();
 }
 
+// ---- hover: every interactive part reacts to the mouse. [component, page, hovered part, probe (default: the same part), setup] ----
+const HOVER = [
+  ["hover button", "components/button.html", "main .bv-btn:not(.bv-btn--primary, .bv-btn--danger, [aria-pressed=true], :disabled)"], ["hover button", "components/button.html", "main .bv-btn--primary:not([aria-busy])"], ["hover button", "components/button.html", "main .bv-btn--danger"],
+  ["hover button", "forms.html", ".bv-btn--quiet"], ["hover button", "forms.html", ".bv-btn--quiet-danger"], ["hover button", "components/list.html", "#dense-demo .bv-btn--ghost"], ["hover button", "components/alert.html", "#banners .bv-close"],
+  ["hover card", "components/card.html", "a.bv-card--interactive"],
+  ["hover form", "forms.html", "#f1"], ["hover form", "forms.html", "#f3"], ["hover form", "forms.html", "#f5"], ["hover form", "forms.html", "input[type=checkbox]:not(.bv-switch, :checked, :disabled)"], ["hover form", "forms.html", "input[type=radio]:not(:checked)"],
+  ["hover form", "forms.html", ".bv-switch:not(:checked)"], ["hover form", "forms.html", ".bv-choice:not(:has(:checked))"], ["hover form", "components/combo.html", ".bv-stepper > .bv-btn"],
+  ["hover combo", "components/combo.html", "#cat"], ["hover combo", "components/combo.html", "#cat-list > [data-value=rent]", undefined, (page) => page.click("#cat")],
+  ["hover seg", "components/seg.html", ".bv-group > .bv-btn:not([aria-pressed=true])"], ["hover seg", "components/seg.html", ".bv-tab:not([aria-selected=true])"], ["hover seg", "components/settings.html", ".bv-seg > button:not([aria-checked=true])"],
+  ["hover menu", "components/menu.html", "#menu-demo > button:nth-of-type(2)", undefined, (page) => page.click("[popovertarget=menu-demo]")], ["hover menu", "components/menu.html", "#menu-demo > .bv-menu__danger", undefined, (page) => page.click("[popovertarget=menu-demo]")],
+  ["hover disclosure", "components/disclosure.html", ".bv-disclosure > summary"], ["hover disclosure", "components/disclosure.html", ".bv-carousel__dots > button:not([aria-current=true])"],
+  ["hover list", "components/list.html", "a.bv-list__item:not([aria-current])"], ["hover list", "components/list.html", "a.bv-list__main"], ["hover list", "components/list.html", ".bv-table tbody tr"], ["hover list", "data.html", "#paged .bv-th-sort"],
+  ["hover chart", "charts.html", "figure[data-select] .bv-chart__pt", "figure[data-select] .bv-chart__pt .bv-chart__hit"],
+  ["hover swatch", "components/swatch.html", ".bv-swatch[aria-pressed=false]:not(:disabled)"],
+  ["hover settings", "components/settings.html", ".bv-lang__btn"], ["hover settings", "components/settings.html", ".bv-lang__list > [role=option][aria-selected=false]", undefined, (page) => page.click(".bv-lang__btn")], ["hover settings", "templates.html", "a.bv-setting, button.bv-setting"],
+  ["hover shell", "components/shell.html", ".bv-app__nav-item:not([aria-current])"], ["hover shell", "components/shell.html", ".bv-app__collapse"],
+  ["hover dense", "templates/tasks.html", "#day .bv-row__tick[aria-pressed=false]"], ["hover dense", "templates/tasks.html", "#day .bv-row__main"], ["hover dense", "templates/tasks.html", "#filters .bv-chip[aria-pressed=false]", undefined, (page) => page.click("[data-view-link=agenda]")], ["hover dense", "components/dense.html", "button.bv-prop"],
+  ["hover dense", "components/dense.html", "summary.bv-fold__head"],
+  ["hover daystrip", "components/daystrip.html", ".bv-daystrip__day[aria-pressed=false]"],
+];
+async function hover() {
+  let page;
+  let ctx;
+  let here = "";
+  for (const [comp, url, sel, probe, setup] of HOVER) {
+    if (url !== here || setup) { await ctx?.close(); ({ ctx, page } = await newPage(url, { width: 1280, height: 900 })); here = setup ? "" : url; }
+    // the first visible match, marked so that every look() reads the same element
+    const found = await page.locator(sel).filter({ visible: !setup }).first().count();
+    if (!found) { check(false, `${comp}: ${sel} is on ${url}`); continue; }
+    try {
+      await setup?.(page);
+      await page.evaluate(() => { for (const x of document.querySelectorAll("[data-hv]")) x.removeAttribute("data-hv"); });
+      await page.locator(sel).filter({ visible: true }).first().evaluate((e) => e.setAttribute("data-hv", ""));
+      const d = await hoverDiff(page, "[data-hv]", probe ?? "[data-hv]");
+      check(d.length > 0, `${comp}: ${sel} changes under the mouse (${show(d)})`);
+    } catch (e) { check(false, `${comp}: ${sel}: ${e.message.split("\n")[0]}`); }
+  }
+  await ctx?.close();
+}
+
 export async function componentStates(deps) {
   ({ newPage, check } = deps);
-  for (const part of [disabled, loading, focusAndOpen]) { try { await part(); } catch (e) { check(false, `${part.name}: stopped early (${e.message.split("\n")[0]})`); } }
+  for (const part of [disabled, loading, focusAndOpen, hover]) { try { await part(); } catch (e) { check(false, `${part.name}: stopped early (${e.message.split("\n")[0]})`); } }
 }
