@@ -33,7 +33,7 @@ if [ -n "$tpl" ]; then
     echo "no template '$tpl' (have:$have)"; exit 1
   fi
 fi
-want() { [ -z "$only" ] || case ",$only," in *",$1,"*) return 0 ;; esac; return 1; }
+want() { [ -n "$only" ] || return 0; case ",$only," in *",$1,"*) return 0 ;; esac; return 1; }
 case "$commit" in
   *-dirty) [ "${BV_ALLOW_DIRTY:-}" = 1 ] || { echo "vendor: the kit has uncommitted changes ($commit); commit them first, or BV_ALLOW_DIRTY=1 to try them out"; exit 1; } ;;
 esac

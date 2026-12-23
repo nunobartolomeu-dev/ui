@@ -10,6 +10,7 @@ T=${T:-$HOME/.cache/scaffold-test}
 rm -rf "$T"; mkdir -p "$T"
 "$KIT/scripts/new.sh" scaf static --local --defaults --dir "$T" >/dev/null
 for n in dashboard table board form detail states; do BV_ALLOW_DIRTY=1 scripts/vendor.sh --template "$n" "$T/scaf/site/$n" >/dev/null; done
+for f in bv.css bv.js fonts; do [ -e "$T/scaf/site/dashboard/$f" ] || { echo "vendor.sh did not copy $f"; exit 1; }; done
 echo "== kit-audit on the scaffolded project"
 python3 -I scripts/kit-audit.py "$T/scaf" | tee "$T/audit.txt"
 ! grep -Eq '^\| (overrides|important|inline|handbuilt) +\| +[1-9]' "$T/audit.txt" || { echo "kit-audit found problems"; exit 1; }
