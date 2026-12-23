@@ -819,8 +819,9 @@ const b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span"
   const lab = await page.evaluate(() => [...document.querySelectorAll(".bv-app__nav-item")].filter((e) => e.getBoundingClientRect().width > 0).length);
   check(lab === r.all.length, `nav groups, rail: the sheet shows every item incl. icon-less (${lab}/${r.all.length})`);
   await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 390, height: 800 }); await sleep(150);
-  r = await info();
+  await page.setViewportSize({ width: 390, height: 800 });
+  // the items move into the bar when the media query fires: a fixed 150 ms was too short for WebKit on a busy computer (#707)
+  for (let i = 0; i < 40; i++) { r = await info(); if (r.bar.length === r.tabs) break; await sleep(100); }
   check(r.bar.length === r.tabs && r.bar.length === 4 && r.bar.join() === "Home,Theme,Parts,Templates", `nav groups, phone: the bar is exactly the data-bv-tab items (${r.bar.join()})`);
   check(r.order.join() === `${r.bar.join()},More`, `nav groups, phone: Tab order = bar items then More (${r.order.join()})`);
   await page.locator("[data-bv-more]").click();

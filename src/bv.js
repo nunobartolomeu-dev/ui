@@ -19,6 +19,7 @@
    message and stays pinned to the bottom when messages are added while you are there.
    Colour: [data-color="#e63946"] paints a .bv-swatch (--bv-swatch) or the identity colour of a .bv-dot / .bv-avatar (--bv-identity) through the CSSOM.
    Day strip: <div class="bv-daystrip" data-bv-daystrip data-value="2026-12-21" [data-today] [data-locale] [data-week-start="1"] [data-marked="2026-12-22,..."]> builds a Mon-Sun row paged by week;
+   Floating button: <div class="bv-fab"> around that button (round, icon only) and its menu; with one menu item it runs the item, without a menu.
    bvDayStrip(el, opts) returns { value, set(date, emit?), mark(dates), today() }, also on el.bvDayStrip; a day press fires bv:select (kind "day", value "YYYY-MM-DD").
    Swipe days: [data-bv-swipe="#strip"] (or bvSwipeDays(el)): swiping the area sideways (touch/pen, vertical scroll untouched) or Left/Right keys fire bv:step (detail.step -1|1, cancelable), slide the content out and in
    (not with prefers-reduced-motion), and, when it names a strip, move that strip by a day (its bv:select fires). Chips: .bv-chips[data-bv-single] one-at-a-time filter row (bv:select kind "segment").
@@ -416,6 +417,14 @@ document.addEventListener("click", (e) => {
     item.parentElement.hidePopover();
   }
 });
+
+// ---- floating button: with one action in its menu there is nothing to choose, so the button takes that action's name and runs it ----
+const fab = (/** @type {HTMLElement} */ el) => {
+  const b = el.querySelector(".bv-btn"); const [item, more] = /** @type {NodeListOf<HTMLElement>} */ (el.querySelectorAll(".bv-menu > :is(button, a)"));
+  if (!b || !item || more) return;
+  b.removeAttribute("popovertarget"); b.removeAttribute("aria-haspopup"); b.setAttribute("aria-label", text(item));
+  b.addEventListener("click", () => item.click());
+};
 
 // ---- stepper ----
 // a group named by its field's own label, so the focus it keeps at a limit is announced; the page's own role or name wins
@@ -1031,6 +1040,7 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   });
   each("range", 'input[type="range"]', (r) => fill(/** @type {HTMLInputElement} */ (r)));
   each("stepper", ".bv-stepper", stepSync);
+  each("fab", ".bv-fab", fab);
   each("carousel", ".bv-carousel[data-bv-carousel]", carousel);
   each("chat", ".bv-chat__list", chat);
   each("rove", '[role="tablist"], .bv-group[data-bv-single], .bv-swatches[data-bv-single], .bv-chips[data-bv-single]', rove);

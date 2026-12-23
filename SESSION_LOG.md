@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-23 · Floating button `bv-fab` (#707, kit part)
+- **What:** a round icon button and its `bv-menu` in the bottom corner, from TODO's quick-add bubble. Placement, room under the page and hiding are CSS only; bv.js adds one thing: with a single menu item the button takes its name and runs it.
+- **Decided:** "on-screen keyboard open" = a text field has the focus on a phone width or a touch screen, the same test that hides the bottom bar (no visualViewport). The number of items is read once, when the markup is wired.
+- **Open:** a toast covers the button on phones while it shows. After closing the Android keyboard with Back the field keeps the focus, so the button (like the bottom bar) stays hidden until you tap elsewhere. The hover miss on `.bv-lang__list` came back once in 3 `states` runs. TODO still has its own bubble (separate task); Compose twin noted in #930.
+
 ## 2026-12-23 · Kit completeness closed: stepper named, last gates (#564, #566, #567, #605)
 - **What:** the stepper is a `role="group"` named by its field's own label. `states` (Chromium), responsive, `perf` (bv.js 18729 of 19300 gzip) and completeness (24 ok, 0 gaps) passed.
 - **Open:** full check.sh not run on this commit. One unexplained Chromium hover miss on `.bv-lang__list` (once in 3 runs). `.bv-close`, `.bv-window__btn` and range inputs are skipped by the 44px probe.

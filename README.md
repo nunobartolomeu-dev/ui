@@ -45,6 +45,7 @@ From `docs/APP-SURVEY.md`. Demo: `index.html#app`, `#feedback` (sheet) and `temp
 - **Page header:** `bv-page-head` > `__back` (a ghost icon `bv-btn`), `__text` (`__title`, `__sub`), `__actions`.
 - **Avatar:** `bv-avatar` (`--sm`, `--lg`; initials or `<img>`), `bv-avatar-stack`.
 - **Menu:** `<button popovertarget="m" aria-haspopup="menu">` + `<div class="bv-menu" id="m" popover role="menu">`; bv.js places it, arrow keys, closes on pick. `bv-menu__danger` item.
+- **Floating button:** `<div class="bv-fab">` around a round icon button and its `bv-menu`: bottom corner, above the phone bottom bar, room kept under the page, hidden while you type on a phone. One menu item = no menu, the button runs it (`bv:select` fires either way). Tokens `--bv-fab-inset`, `--bv-fab-room`.
 - **Empty state:** `bv-empty` > `__icon`, `__title`, `p`, action. **Error line:** `bv-error-text` (hidden when empty).
 - **Templates:** auth `bv-auth` > `bv-card bv-auth__card` (`__brand`, `__title`, `__sub`, `__links`) + `bv-divider` ("or"); settings `bv-settings` > `__title` + `__group` > `bv-setting` (`__text`, `__label`, `__hint`, control; `--danger`; can be `a`/`button`); chat `bv-chat` > `__list` (`__day`, `bv-msg`/`bv-msg--mine` > `__name`, `__bubble`, `__meta`) + `__composer`.
 

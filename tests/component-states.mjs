@@ -180,6 +180,7 @@ async function focusAndOpen() {
     ["focus alert", "components/alert.html", "#banners .bv-close", "dismiss cross"],
     ["focus disclosure", "components/disclosure.html", ".bv-disclosure > summary", "summary"], ["focus disclosure", "components/disclosure.html", ".bv-carousel__dots > button:nth-child(2)", "carousel dot"],
     ["focus list", "data.html", "#paged .bv-th-sort", "sort header"], ["focus list", "components/list.html", "#dense-demo .bv-list__actions .bv-btn", "row action"], ["focus list", "components/list.html", "a.bv-list__item", "row link"],
+    ["focus fab", "components/fab.html", ".bv-fab > .bv-btn", "button"],
     ["focus chat", "templates.html", ".bv-chat__composer textarea", "composer"], ["focus chat", "templates.html", "[popovertarget=msg-menu]", "message actions"],
   ];
   for (const [comp, url, sel, what] of FOCUS) {
@@ -223,6 +224,7 @@ const HOVER = [
   ["hover combo", "components/combo.html", "#cat"], ["hover combo", "components/combo.html", "#cat-list > [data-value=rent]", undefined, (page) => page.click("#cat")],
   ["hover seg", "components/seg.html", ".bv-group > .bv-btn:not([aria-pressed=true])"], ["hover seg", "components/seg.html", ".bv-tab:not([aria-selected=true])"], ["hover seg", "components/settings.html", ".bv-seg > button:not([aria-checked=true])"],
   ["hover menu", "components/menu.html", "#menu-demo > button:nth-of-type(2)", undefined, (page) => page.click("[popovertarget=menu-demo]")], ["hover menu", "components/menu.html", "#menu-demo > .bv-menu__danger", undefined, (page) => page.click("[popovertarget=menu-demo]")],
+  ["hover fab", "components/fab.html", ".bv-fab > .bv-btn"],
   ["hover disclosure", "components/disclosure.html", ".bv-disclosure > summary"], ["hover disclosure", "components/disclosure.html", ".bv-carousel__dots > button:not([aria-current=true])"],
   ["hover list", "components/list.html", "a.bv-list__item:not([aria-current])"], ["hover list", "components/list.html", "a.bv-list__main"], ["hover list", "components/list.html", ".bv-table tbody tr"], ["hover list", "data.html", "#paged .bv-th-sort"],
   ["hover chart", "charts.html", "figure[data-select] .bv-chart__pt", "figure[data-select] .bv-chart__pt .bv-chart__hit"],
@@ -432,7 +434,51 @@ async function focusStays() {
   await ctx.close();
 }
 
+// ---- floating button: menu, one action, room under the last row, above the bottom bar, out of the way of the on-screen keyboard ----
+async function floatingButton() {
+  const btn = "#fab-demo > .bv-btn"; const menu = "#fab-menu";
+  let { ctx, page } = await newPage("components/fab.html", { width: 1280, height: 900 });
+  const at = () => page.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.getAttribute("aria-label"));
+  const opened = async () => { await page.focus(btn); await page.keyboard.press("Enter"); await page.waitForFunction(() => document.activeElement.textContent.trim() === "New task"); };
+  await opened();
+  const box = await page.evaluate(() => { const r = document.querySelector("#fab-menu").getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= document.querySelector("#fab-demo").getBoundingClientRect().top; });
+  check(box, "floating button: the menu opens above the button, inside the screen");
+  await page.keyboard.press("ArrowDown"); check(await at() === "New note", "floating button: ArrowDown moves to the next action");
+  await page.keyboard.press("Escape"); await page.locator(menu).waitFor({ state: "hidden" });
+  check(await at() === "Add", "floating button: Esc closes the menu and the focus returns");
+  await opened(); await clearEvents(page);
+  await page.click(`${menu} [data-value=note]`); await page.locator(menu).waitFor({ state: "hidden" });
+  const got = await events(page, "bv:select"); check(got.join() === "bv:select:menu:note", `floating button: choosing fires bv:select once (${got.join()})`);
+  await page.click(btn); await page.locator(menu).waitFor(); await page.mouse.click(700, 5);
+  await page.locator(menu).waitFor({ state: "hidden" }); check(true, "floating button: a click outside closes it");
+  await add(page, `<div class="bv-fab" id="one"><button class="bv-btn bv-btn--icon" type="button" popovertarget="om" aria-haspopup="menu" aria-label="Add"></button><div class="bv-menu" id="om" popover role="menu"><button role="menuitem" type="button" data-value="task">New task</button></div></div>`);
+  await page.evaluate(() => document.getElementById("fab-demo").remove()); await clearEvents(page);
+  await page.focus("#one > .bv-btn"); await page.keyboard.press("Enter");
+  const one = await page.evaluate(() => { const b = document.querySelector("#one > .bv-btn"); return [b.getAttribute("aria-label"), b.hasAttribute("aria-haspopup"), document.querySelector("#om").matches(":popover-open"), document.activeElement === b].join(); });
+  const ran = (await page.evaluate(() => window.__ev)).join();
+  check(one === "New task,false,false,true" && ran === "bv:select:menu:task", `floating button with one action: it has its name and runs it, no menu (${one}; ${ran})`);
+  await ctx.close();
+
+  for (const [how, width, strip] of [["phone with the bottom bar", 360, ""], ["phone without a bottom bar", 360, ".bv-app__nav"], ["desktop", 1280, ""], ["page without the app shell, phone", 360, ".bv-app"]]) {
+    ({ ctx, page } = await newPage("components/fab.html", { width, height: 780 }));
+    const g = await page.evaluate((gone) => {
+      const f = document.getElementById("fab-demo"); document.body.append(f); if (gone) document.querySelector(gone).remove();
+      const list = document.createElement("div"); list.className = "bv-list"; list.innerHTML = '<div class="bv-list__item">Row</div>'.repeat(40);
+      (document.querySelector("main") ?? document.body).append(list); scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      const r = (/** @type {Element} */ e) => e.getBoundingClientRect(); const nav = document.querySelector(".bv-app__nav"); const b = r(f);
+      return { row: r(list.lastElementChild).bottom, top: b.top, bottom: b.bottom, right: innerWidth - b.right, floor: nav && innerWidth < 768 ? r(nav).top : innerHeight };
+    }, strip);
+    check(g.row <= g.top, `floating button, ${how}: the last row ends above it (${Math.round(g.row)} <= ${Math.round(g.top)})`);
+    check(g.floor - g.bottom >= 8 && g.floor - g.bottom <= 40 && g.right >= 8, `floating button, ${how}: clear of the edge and of the bar (${Math.round(g.floor - g.bottom)} px)`);
+    if (width === 360 && !strip) {
+      await page.focus("#fab-field"); check(!(await page.locator("#fab-demo").isVisible()), "floating button, phone: hidden while a text field has the focus");
+      await page.evaluate(() => document.activeElement.blur()); check(await page.locator("#fab-demo").isVisible(), "floating button, phone: back when the field loses the focus");
+    }
+    await ctx.close();
+  }
+}
+
 export async function componentStates(deps) {
   ({ newPage, check } = deps);
-  for (const part of [disabled, loading, focusAndOpen, () => hover("light"), () => hover("dark"), () => selectedHover("light"), () => selectedHover("dark"), focusStays]) { try { await part(); } catch (e) { check(false, `${part.name || "hover"}: stopped early (${e.message.split("\n")[0]})`); } }
+  for (const part of [disabled, loading, floatingButton, focusAndOpen, () => hover("light"), () => hover("dark"), () => selectedHover("light"), () => selectedHover("dark"), focusStays]) { try { await part(); } catch (e) { check(false, `${part.name || "hover"}: stopped early (${e.message.split("\n")[0]})`); } }
 }
