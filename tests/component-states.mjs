@@ -262,7 +262,146 @@ async function hover(scheme) {
   await ctx?.close();
 }
 
+// ---- #566: a part that is already pressed, selected, checked or current still answers the mouse, stays readable, and does not when disabled ----
+const SELECTED = `<div class="bv-tabs" role="tablist" aria-label="T"><button class="bv-tab" role="tab" type="button" aria-selected="true" data-s="tab">A</button><button class="bv-tab" role="tab" type="button" aria-selected="true" disabled data-off="tab">B</button></div>
+  <button class="bv-chip" type="button" aria-pressed="true" data-s="chip">A</button><a class="bv-chip" href="#x" aria-current="page" data-s="current chip">A</a><button class="bv-chip" type="button" aria-pressed="true" disabled data-off="chip">A</button>
+  <div class="bv-group" role="group" aria-label="G"><button class="bv-btn" type="button" aria-pressed="true" data-s="group button">A</button><button class="bv-btn" type="button" aria-pressed="true" data-s="group button, own colours" data-own>A</button><button class="bv-btn" type="button" aria-pressed="true" disabled data-off="group button">B</button></div>
+  <button class="bv-btn" type="button" aria-pressed="true" data-s="button">A</button><button class="bv-btn bv-btn--ghost" type="button" aria-pressed="true" data-s="ghost button">A</button><button class="bv-btn bv-btn--quiet" type="button" aria-pressed="true" data-s="quiet button">A</button><button class="bv-btn" type="button" aria-pressed="true" disabled data-off="button">A</button>
+  <div class="bv-seg" role="radiogroup" aria-label="S"><button type="button" role="radio" aria-checked="true" data-s="seg">A</button><button type="button" role="radio" aria-checked="true" disabled data-off="seg">B</button></div>
+  <div class="bv-header__nav"><a href="#x" aria-current="page" data-s="header link">A</a></div>
+  <div class="bv-list"><a class="bv-list__item" href="#x" aria-current="page" data-s="list row">A</a></div>
+  <ul class="bv-combo__list" role="listbox" aria-label="C"><li role="option" aria-selected="true" data-s="combo option">A</li><li role="option" aria-selected="false" data-active data-s="active combo option">A</li></ul>
+  <button class="bv-daystrip__day" type="button" aria-pressed="true" data-s="day">1</button>
+  <button class="bv-swatch" type="button" data-color="#e63946" aria-label="Red" aria-pressed="true" data-s="swatch"></button>
+  <input type="checkbox" checked aria-label="c" data-s="checkbox"><input type="checkbox" aria-label="c" data-mixed data-s="mixed checkbox"><input type="radio" checked aria-label="r" data-s="radio"><input class="bv-switch" type="checkbox" role="switch" checked aria-label="s" data-s="switch">
+  <input type="checkbox" checked disabled aria-label="c" data-off="checkbox"><input class="bv-switch" type="checkbox" role="switch" checked disabled aria-label="s" data-off="switch">
+  <div class="bv-carousel__dots"><button type="button" aria-label="1" aria-current="true" data-s="carousel dot"></button></div>
+  <div class="bv-row"><button class="bv-row__tick" type="button" aria-label="Done" aria-pressed="true" data-s="tick"></button><button class="bv-row__tick" type="button" aria-label="Done" aria-pressed="true" disabled data-off="tick"></button></div>`;
+/** Contrast of an element's mark (its text, a ::after mark) on its fill, both as painted; null when it has no solid fill of its own. */
+const contrast = (page, sel) => page.evaluate((s) => {
+  const el = document.querySelector(s); const tick = el.matches(".bv-row__tick"); const box = el.matches("input:not(.bv-switch)");
+  const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d", { willReadFrequently: true });
+  const px = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; };
+  const lum = (p) => { const [r, g, b] = p.map((v) => { const n = v / 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const bg = px(getComputedStyle(el, tick ? "::before" : null).backgroundColor); if (bg[3] < 255) return null;
+  const fg = px(tick ? getComputedStyle(el, "::after").borderRightColor : box ? getComputedStyle(el, "::after").backgroundColor : getComputedStyle(el).color);
+  const [a, b] = [lum(bg), lum(fg)]; return { ratio: Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100, need: tick || box ? 3 : 4.5 };
+}, sel);
+async function selectedHover(scheme) {
+  const one = async (page, name, sel) => {
+    const d = await hoverDiff(page, sel);
+    check(d.length > 0, `selected hover: ${name} changes under the mouse, ${scheme} (${show(d)})`);
+    await page.evaluate((s) => { for (const x of document.querySelectorAll("[data-hv]")) x.removeAttribute("data-hv"); document.querySelector(s).setAttribute("data-hv", ""); }, sel);
+    const at = await place(page); await hoverOn(page, sel); const [over, c] = [await place(page), await contrast(page, sel)]; await away(page);
+    check(at === over, `selected hover: ${name} stays in place, ${scheme} (${at} -> ${over})`);
+    if (c && !/switch|swatch/.test(name)) check(c.ratio >= c.need, `selected hover: ${name} stays readable, ${scheme} (${c.ratio}, needs ${c.need})`);
+    return c;
+  };
+  let { ctx, page } = await newPage("components/button.html", { width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: scheme });
+  await add(page, SELECTED);
+  await page.evaluate(() => { document.querySelector("[data-mixed]").indeterminate = true; const o = document.querySelector("[data-own]"); o.style.setProperty("--bv-btn-bg", "#000"); o.style.setProperty("--bv-btn-fg", "#fff"); });
+  const names = await page.evaluate(() => [...document.querySelectorAll("#fixture [data-s]")].map((e) => e.dataset.s));
+  const off = await page.evaluate(() => [...document.querySelectorAll("#fixture [data-off]")].map((e) => e.dataset.off));
+  check(names.length === 21 && off.length === 7, `selected hover: the list of parts is complete (${names.length} parts, ${off.length} disabled)`);
+  let read = 0;
+  for (const n of names) if (await one(page, n, `[data-s="${n}"]`)) read++;
+  check(read >= 14, `selected hover: contrast was read on the filled parts, ${scheme} (${read})`);
+  for (const n of off) { const d = await hoverDiff(page, `[data-off="${n}"]`); check(d.length === 0, `selected hover: disabled ${n} does not change, ${scheme} (${show(d)})`); }
+  await ctx.close();
+  for (const [what, width] of [["sidebar", 1280], ["phone tab bar", 390]]) {
+    ({ ctx, page } = await newPage("components/shell.html", { width, height: 900 }));
+    await page.emulateMedia({ colorScheme: scheme });
+    const has = await page.evaluate(() => { const e = [...document.querySelectorAll(".bv-app__nav-item[aria-current]")].find((x) => x.checkVisibility({ visibilityProperty: true })); e?.setAttribute("data-nav", ""); return !!e; });
+    check(has, `selected hover: ${what} has a visible current item`);
+    if (has) await one(page, `current item, ${what}`, "[data-nav]");
+    await ctx.close();
+  }
+}
+
+// ---- #567: a part the kit disables or replaces while it has the focus hands it on, never to <body> ----
+async function focusStays() {
+  /** Where the focus is: a short name for the message. */
+  const at = (page) => page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? "body" : a.id || a.getAttribute("aria-label") || a.textContent.trim().slice(0, 30) || a.className; });
+  const is = async (page, want, what) => { const f = await at(page); check(f === want, `focus stays: ${what} (${f}, want ${want})`); };
+  let { ctx, page } = await newPage("components/combo.html");
+  await add(page, `<div class="bv-stepper" id="st"><button class="bv-btn" type="button" data-bv-step="-1" id="less">-</button><input class="bv-input" type="number" id="num" value="1" min="0" max="2" aria-label="N"><button class="bv-btn" type="button" data-bv-step="1" id="more">+</button></div>`);
+  await page.focus("#more"); await page.keyboard.press("Enter");
+  await is(page, "less", "stepper at its maximum: the minus button");
+  await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
+  await is(page, "more", "stepper at its minimum: the plus button");
+  for (let i = 0; i < 4; i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  check(await page.inputValue("#num") === "2", `focus stays: Enter held on the stepper stops at the maximum (${await page.inputValue("#num")})`);
+  const set = (k, v) => page.evaluate(([key, val]) => { const i = document.getElementById("num"); i[key] = val; i.dispatchEvent(new Event("input", { bubbles: true })); }, [k, v]);
+  await page.focus("#less"); await set("min", "2");
+  await is(page, "num", "stepper with one possible value: its field");
+  await set("min", "0"); await page.focus("#less"); await set("disabled", true);
+  await is(page, "st", "stepper switched off: the stepper itself");
+  await ctx.close();
+
+  ({ ctx, page } = await newPage("data.html"));
+  const [prev, next] = [page.locator("#paged .bv-pager button").first(), page.locator("#paged .bv-pager button").last()];
+  await next.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  check(await next.isDisabled(), "focus stays: Enter held on Next stops at the last page");
+  await is(page, "Previous", "pager on its last page: Previous");
+  for (let i = 0; i < 12 && !(await prev.isDisabled()); i++) await page.keyboard.press("Enter");
+  await is(page, "Next", "pager on its first page: Next");
+
+  await add(page, `<div id="box" data-bv-state=""><button type="button" class="bv-btn" id="edit" data-bv-edit>Edit</button><button type="button" class="bv-btn" id="view">View</button></div>`);
+  const state = async (s, focus) => { if (focus) await page.focus(focus); await page.evaluate((v) => { document.getElementById("box").dataset.bvState = v; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))); }, s); };
+  await state("readonly", "#edit"); await is(page, "view", "read-only: the next part that still works");
+  await state(""); await state("loading", "#view"); await is(page, "box", "loading: the box");
+  await state("error"); await state("loading", "#box [data-bv-state-action]"); await is(page, "box", "Try again replaced by loading: the box");
+  await state(""); await state("error", "#view"); await is(page, "Try again", "error: its Try again button");
+
+  await add(page, `<figure id="ch"></figure>`);
+  const draw = (n) => page.evaluate((v) => { window.bvChart(document.getElementById("ch"), { type: "bar", caption: "C", select: true, labels: ["Jan", "Feb"], series: [{ name: "A", values: [1, v] }] }); }, n);
+  await draw(2); await page.focus("#ch .bv-chart__pt[data-i='1']"); await draw(3);
+  const pt = await page.evaluate(() => [document.activeElement.closest("#ch") !== null, document.activeElement.getAttribute("data-i")].join());
+  check(pt === "true,1", `focus stays: a chart drawn again keeps the focused point (${pt})`);
+  await ctx.close();
+
+  ({ ctx, page } = await newPage("components/alert.html"));
+  const ask = (reason) => page.evaluate((r) => { window.bvConfirm("Sure?", { confirm: "Go", reason: r, run: () => new Promise((_, no) => { window.__fail = () => no(new Error("no")); }) }); }, reason);
+  const fail = async () => { await page.evaluate(() => { window.__fail(); return new Promise((r) => requestAnimationFrame(() => r(null))); }); };
+  const close = async () => { await page.keyboard.press("Escape"); await page.waitForSelector("dialog.bv-confirm", { state: "detached" }); };
+  await ask(false); await page.keyboard.press("Enter");
+  check(await page.evaluate(() => document.activeElement.matches("dialog.bv-confirm")), `focus stays: busy confirm: the dialog (${await at(page)})`);
+  await fail(); await is(page, "Go", "confirm that failed: the confirm button again"); await close();
+  await ask(true); await page.keyboard.type("why"); await page.focus("dialog.bv-confirm .bv-btn--primary"); await page.keyboard.press("Enter");
+  check(await page.evaluate(() => document.activeElement.matches("dialog.bv-confirm input")), `focus stays: busy confirm with a reason: the reason field (${await at(page)})`);
+  await page.keyboard.type("x");
+  check(await page.locator("dialog.bv-confirm .bv-btn--primary").isDisabled(), "focus stays: typing in a busy confirm does not enable its button");
+  await fail(); await close();
+  const toast = () => page.evaluate(() => { window.bvToast("Deleted", { key: "k", action: { label: "Undo", onClick() {} } }); });
+  await toast(); await page.focus(".bv-toast .bv-toast__action"); await toast(); await is(page, "Undo", "toast replaced by its key: the same action");
+  await page.focus(".bv-toast .bv-close"); await toast(); await is(page, "Dismiss", "toast replaced by its key: the same cross");
+  await ctx.close();
+
+  ({ ctx, page } = await newPage("components/daystrip.html"));
+  const day = await page.evaluate(() => { const s = [...document.querySelectorAll("*")].find((e) => e.bvDayStrip); s.querySelector("[aria-pressed=true]").focus(); s.bvDayStrip.set("2031-05-05"); return document.activeElement.dataset.date; });
+  check(day === "2031-05-05", `focus stays: day strip drawn again: the selected day (${day})`);
+  await add(page, `<div id="lang"></div><div id="theme"></div><form id="fm" data-bv-validate><div class="bv-field"><label for="a1">Name</label><input class="bv-input" id="a1" required></div><div class="bv-field"><label for="a2">Mail</label><input class="bv-input" id="a2" required></div><button class="bv-btn" type="submit" id="go">Save</button></form>`);
+  const again = await page.evaluate(() => {
+    const out = []; const o = { label: "Language", options: [{ value: "pt", label: "PT" }, { value: "gb", label: "EN" }] };
+    const l = document.getElementById("lang"); window.bvLangPicker(l, o); l.querySelector("button").focus(); window.bvLangPicker(l, o); out.push(document.activeElement === l.querySelector("button"));
+    const t = document.getElementById("theme"); window.bvThemeSwitch(t); t.querySelector("[aria-checked=true]").focus(); window.bvThemeSwitch(t); out.push(document.activeElement === t.querySelector("[aria-checked=true]"));
+    return out.join();
+  });
+  check(again === "true,true", `focus stays: language picker and theme switch built again (${again})`);
+  await page.click("#go");
+  check(await page.locator("#fm .bv-error-summary a").count() === 2, "focus stays: the form shows its two errors");
+  await page.focus("#fm .bv-error-summary li:nth-child(2) a");
+  await page.evaluate(() => { const i = document.getElementById("a1"); i.value = "x"; for (const t of ["input", "focusout", "change"]) i.dispatchEvent(new Event(t, { bubbles: true })); });
+  const link = await page.evaluate(() => [document.querySelectorAll("#fm .bv-error-summary a").length, document.activeElement.getAttribute("href")].join());
+  check(link === "1,#a2", `focus stays: error list drawn again: the same link (${link})`);
+  await ctx.close();
+}
+
 export async function componentStates(deps) {
   ({ newPage, check } = deps);
-  for (const part of [disabled, loading, focusAndOpen, () => hover("light"), () => hover("dark")]) { try { await part(); } catch (e) { check(false, `${part.name || "hover"}: stopped early (${e.message.split("\n")[0]})`); } }
+  for (const part of [disabled, loading, focusAndOpen, () => hover("light"), () => hover("dark"), () => selectedHover("light"), () => selectedHover("dark"), focusStays]) { try { await part(); } catch (e) { check(false, `${part.name || "hover"}: stopped early (${e.message.split("\n")[0]})`); } }
 }

@@ -1,0 +1,36 @@
+/* Hover on parts that are already pressed, selected, checked or current: the same fill, moved by the kit's own hover step
+   (--bv-accent-hover: away from the text on it, so contrast only grows). Only the fill changes, never the layout; disabled parts are left out.
+   Parts that already react keep their own rule (menu, language list, swatch, choice, plain pressed button). High contrast keeps its Highlight fill. */
+@media not (forced-colors: active) {
+  .bv-tab[aria-selected="true"]:hover:not(:disabled, [aria-disabled="true"]),
+  .bv-chip:is([aria-pressed="true"], [aria-current]):hover:not(:disabled, [aria-disabled="true"]),
+  .bv-daystrip__day[aria-pressed="true"]:hover,
+  .bv-header__nav a[aria-current]:hover,
+  .bv-app__nav-item[aria-current]:hover,
+  .bv-combo__list > [role="option"][data-active]:hover,
+  .bv-carousel__dots > button[aria-current="true"]:hover::before,
+  :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):checked:hover:not(:disabled),
+  :where(input[type="checkbox"]):not(.bv-switch):indeterminate:hover:not(:disabled) { background: var(--bv-accent-hover); }
+
+  /* own colours: the steps of --bv-accent-hover and of an off switch, on the part's own token */
+  .bv-seg > button[aria-checked="true"]:hover:not(:disabled, [aria-disabled="true"]) { color: var(--bv-seg-on-fg); background: color-mix(in oklch, var(--bv-seg-on) 85%, oklch(from var(--bv-seg-on-fg) clamp(0, calc(1.5 - 2 * l), 1) none none)); }
+  :is(.bv-row__tick[aria-pressed="true"], .bv-row[data-state="done"] .bv-row__tick):hover:not(:disabled, [aria-disabled="true"])::before { background: color-mix(in oklch, var(--bv-success) 85%, oklch(from var(--bv-on-status) clamp(0, calc(1.5 - 2 * l), 1) none none)); }
+  .bv-switch:checked:hover:not(:disabled) { background: color-mix(in oklab, var(--bv-switch-on) 85%, var(--bv-ink)); }
+
+  /* neutral selected rows stay neutral: a little more ink on the selected fill */
+  :is(a, button).bv-list__item:is([aria-current], [aria-selected="true"]):hover,
+  .bv-combo__list > [role="option"][aria-selected="true"]:not([data-active]):hover { background: color-mix(in oklab, var(--bv-ink) 8%, var(--bv-hover-strong)); }
+
+  /* pressed buttons in a group, ghost and quiet ones: the fill (a plain pressed button already brightens) */
+  :is(.bv-group > .bv-btn, .bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger):is([aria-pressed="true"], [aria-checked="true"], .is-active):hover:not(:disabled, [aria-disabled="true"]) { --_bg: var(--bv-accent-hover); }
+  /* a grouped button with its own colours (--bv-btn-bg/-fg): the swapped pair gets the inset line an unpressed one gets; without own colours the line is transparent */
+  .bv-group > .bv-btn.bv-btn:is([aria-pressed="true"], [aria-checked="true"], .is-active):hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: inset 0 0 0 var(--bv-u) var(--_own-fg, transparent), inset 0 calc(3 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 28%, transparent), inset 0 calc(-1 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 12%, transparent);
+  }
+
+  /* phone tab bar: the current item is an orange bar on the panel, so it gets the neutral hover; inside the More sheet it is solid again */
+  @media (max-width: 767px) {
+    .bv-app__nav-item[aria-current]:hover { background: var(--bv-hover); }
+    .bv-app__nav-more .bv-app__nav-item[aria-current]:hover { background: var(--bv-accent-hover); }
+  }
+}

@@ -5,7 +5,7 @@ import { draw } from "./charts.js";
 /** @typedef {import("./bv.js").BvSelectDetail} BvSelectDetail */
 const g = /** @type {any} */ (window);
 const kit = g.bvKit;
-const { emit, text, icon, up, mk, ext } = kit;
+const { emit, text, icon, up, mk, ext, keepFocus } = kit;
 // ---- data: formatting by attribute, four states, stat spark + verdict, data tables ----
 export const bvFormat = format;
 g.bvFormat = format;
@@ -32,6 +32,13 @@ const STATE_ICON = {
 };
 const STATE_TEXT = { loading: ["Loading"], empty: ["Nothing here yet"], error: ["Something went wrong", "We could not load this. Try again in a moment."], noaccess: ["You do not have access"], signedout: ["You are signed out", "Sign in to see this."], readonly: ["You can view this, but not edit it."] };
 const setState = (/** @type {HTMLElement} */ el) => {
+  const hand = keepFocus(el); const had = document.activeElement;
+  paintState(el);
+  // the new panel's button, else (some parts went read-only) the next part that still works, else the box
+  const rest = had?.isConnected ? [...el.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex='0']")].filter((x) => had.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
+  hand([el.querySelector(":scope > .bv-state [data-bv-state-action]"), ...rest]);
+};
+const paintState = (/** @type {HTMLElement} */ el) => {
   el.querySelector(":scope > .bv-state")?.remove();
   const s = el.dataset.bvState;
   const loading = s === "loading";
@@ -165,7 +172,7 @@ const dataTable = (/** @type {HTMLElement} */ root) => {
     if (size) {
       const from = vis.length ? (page - 1) * size + 1 : 0; const n = (/** @type {number} */ v) => format("number", v, { locale: d.locale });
       info.textContent = `${n(from)}–${n(Math.min(vis.length, page * size))} ${d.ofLabel || "of"} ${n(vis.length)}`;
-      prev.disabled = page <= 1; next.disabled = page >= pages;
+      const hand = keepFocus(pager); prev.disabled = page <= 1; next.disabled = page >= pages; hand([next, prev]);
     }
     sync();
     return vis.length;
@@ -231,10 +238,16 @@ const chartData = (/** @type {HTMLElement} */ fig, /** @type {Set<string>} */ se
     series: heads.map((h, j) => ({ name: text(h), c: h.dataset.c || d.c, values: rows.map((r) => { const k = asNum(cellKey(r.cells[j + 1])); return Number.isNaN(k) ? null : k; }), targets: rows.map((r) => num(r.cells[j + 1].dataset.target)) })),
   };
 };
+/** Before a chart is drawn again: the focused point (or its button) hands the focus to the same one in the new drawing. */
+const keepPoint = (/** @type {HTMLElement} */ fig) => {
+  const hand = keepFocus(fig); const at = /** @type {SVGElement | null} */ (document.activeElement);
+  const sel = at?.matches(".bv-chart__pt") ? `.bv-chart__pt[data-i="${at.dataset.i}"]${at.dataset.c ? `[data-c="${at.dataset.c}"]` : ""}` : ".bv-chart__head button";
+  return () => hand([fig.querySelector(sel), fig.querySelector(".bv-chart__pt[tabindex]")]);
+};
 const chartRender = (/** @type {HTMLElement} */ fig) => {
   const st = charts.get(fig); const leg = /** @type {HTMLElement} */ (fig.querySelector(".bv-chart__legend"));
   const D = chartData(fig, st.sel); st.w = st.plot.clientWidth;
-  const items = draw(fig, D); st.labels = D.labels;
+  const hand = keepPoint(fig); const items = draw(fig, D); st.labels = D.labels; hand();
   leg.replaceChildren(...items.map((i) => { const li = mk("li", "bv-chart__key"); const sw = mk("span", "bv-chart__swatch"); sw.dataset.c = i.c; sw.setAttribute("aria-hidden", "true"); li.append(sw, i.name + (i.value ? ` ${i.value}` : "")); return li; }));
   leg.hidden = !items.length;
 };
@@ -266,14 +279,14 @@ const chartWire = (/** @type {HTMLElement} */ fig) => {
  * Options as the data-* attributes above, camelCase: { type, caption, labels, series, totals: [indexes], stacked, percent, select, highlight, refs: [{ label, value }], format, currency, ... }. */
 export const bvChart = (/** @type {HTMLElement} */ el, /** @type {{ type?: string, caption?: string, labels: string[], series: { name: string, values: (number | null)[], color?: string, targets?: (number | null)[] }[], totals?: number[], refs?: { label: string, value: number }[], [option: string]: any }} */ spec) => {
   const { type = "bar", caption, labels, series, totals = [], refs, ...opts } = spec;
-  charts.delete(el); el.className = "bv-chart"; el.replaceChildren(); el.dataset.type = type;
+  const hand = keepPoint(el); charts.delete(el); el.className = "bv-chart"; el.replaceChildren(); el.dataset.type = type;
   for (const [k, v] of Object.entries(opts)) if (v !== false && v != null) el.dataset[k] = v === true ? "" : String(v);
   if (refs) el.dataset.refs = refs.map((r) => `${r.label}=${r.value}`).join(", ");
   if (caption) el.append(mk("figcaption", "", caption));
   const t = document.createElement("table"); const hr = t.createTHead().insertRow(); hr.append(mk("th", "", " "), ...series.map((s) => { const th = mk("th", "", s.name); if (s.color) th.dataset.c = s.color; return th; }));
   const b = t.createTBody();
   labels.forEach((l, i) => { const r = b.insertRow(); r.append(mk("th", "", l)); if (totals.includes(i)) r.dataset.total = ""; for (const s of series) { const td = mk("td", "", s.values[i] == null ? "" : String(s.values[i])); if (s.targets?.[i] != null) td.dataset.target = String(s.targets[i]); r.append(td); } });
-  el.append(t); chartWire(el);
+  el.append(t); chartWire(el); hand();
   if (el.dataset.bvState) setState(el);
   return el;
 };
