@@ -184,7 +184,7 @@
 
 /* ---------- floating button: <div class="bv-fab"> = a round icon button + its bv-menu (one item = no menu, bv.js runs it) ---------- */
 .bv-fab { position: fixed; z-index: 20; inset-block-end: calc(var(--bv-fab-inset) + env(safe-area-inset-bottom)); inset-inline-end: max(var(--bv-fab-inset), env(safe-area-inset-right)); }
-.bv-fab > .bv-btn { border-radius: var(--bv-radius-pill); box-shadow: var(--bv-shadow); }
+.bv-fab > .bv-btn { border-radius: var(--bv-radius-pill); }
 /* the page keeps room under its content, so the button never covers the last row */
 body:has(.bv-fab) .bv-app__main { padding-block-end: var(--bv-fab-room); }
 body:has(.bv-fab):not(:has(.bv-app__main)) { padding-block-end: calc(var(--bv-fab-room) + env(safe-area-inset-bottom)); }

@@ -647,6 +647,7 @@ if (want("forced")) {
     // dialog and sheet
     ["dialog", "components/dialog.html", ".bv-dialog[open]", "box;text", click("#dlg-btn")],
     // menu: popover and the focused item
+    ["fab", "components/fab.html", ".bv-fab > .bv-btn", "box"],
     ["menu", "components/menu.html", ".bv-menu:popover-open", "box;text", async () => { await page.click("[popovertarget=menu-demo]"); }],
     ["menu", "components/menu.html", ".bv-menu:popover-open [role=menuitem]:focus", "differs:.bv-menu:popover-open [role=menuitem]:not(:focus)", async () => { await page.focus("[popovertarget=menu-demo]"); await page.keyboard.press("Enter"); await page.waitForSelector(".bv-menu:popover-open [role=menuitem]:focus", { timeout: 2000 }); }],
     // disabled segment, tab, menu item, chip: not the enabled look
