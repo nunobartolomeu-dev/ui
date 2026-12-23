@@ -120,7 +120,7 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 | `--bv-scale` | `1` | SIZE KNOB: --bv-scale (unitless, 1 = as designed) rescales every size. |
 | `--bv-u` | `calc(1px * var(--bv-scale))` | one scaled pixel; write px as calc(N * var(--bv-u)) |
 | `--bv-font-body` | `ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | type stacks: self-host the files, swap the two families to re-font the kit |
-| `--bv-font-display` | `"Fredoka", var(--bv-font-body)` | headings, titles, big numbers; self-hosted in fonts/ |
+| `--bv-font-display` | `"Fredoka", "Fredoka Fallback", "Fredoka Fallback Roboto", var(--bv-font-body)` | headings, titles, big numbers; self-hosted in fonts/, the fallbacks are local fonts at its widths |
 | `--bv-mono` | `ui-monospace, "SF Mono", Menlo, Consolas, monospace` | type stacks: self-host the files, swap the two families to re-font the kit |
 
 **Semantic tier: the theme contract (colours as light-dark(day, night)), shape, space, type sizes, motion**
