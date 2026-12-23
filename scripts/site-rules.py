@@ -96,25 +96,26 @@ def problems(site):
     return out + own_rules(site)
 
 
-# name -> (file to change, text put in: appended to css/js, put before </body> in html)
+# name -> (file to change, text put in: appended to css/js, put before </body> in html; what the rule it is there for prints:
+# another rule that happens to complain about the same text does not count)
 PLANTS = {
-    "style attribute": ("index.html", '<p style="margin:0">x</p>'),
-    "unquoted style attribute": ("index.html", "<p class=x style=margin:0>x</p>"),
-    "event handler": ("components/button.html", '<button onclick="x()">x</button>'),
-    "style built in JS": ("data.js", 'x.innerHTML = `<b style="color:red">`;'),
-    "<style> block": ("templates/table.html", "<style>.x{margin:0}</style>"),
-    "inline script": ("charts.html", "<script>1</script>"),
-    "extra stylesheet link": ("forms.html", '<link rel="stylesheet" href="extra.css">'),
-    "extra stylesheet file": ("extra.css", ".x{margin:0}"),
-    "hex colour": ("doc.css", ".x { color: #123456; }"),
-    "named colour": ("doc.css", ".x { background: white; }"),
-    "colour in a custom property": ("doc.css", ".x { --y: rgb(1 2 3); }"),
-    "kit class restyled": ("doc.css", ".bv-card { margin: 0; }"),
-    "kit class inside a selector list": ("doc.css", ".bv-card,\n.x { margin: 0; }"),
-    "!important": ("doc.css", ".x { margin: 0 !important; }"),
-    "hand-built part": ("doc.css", ".my-toast { margin: 0; }"),
-    "literal SVG fill": ("states.html", '<svg><path fill="#fff"/></svg>'),
-    "image without alt": ("index.html", '<img src="x.png">'),
+    "style attribute": ("index.html", '<p style="margin:0">x</p>', "inline: style= attribute:"),
+    "unquoted style attribute": ("index.html", "<p class=x style=margin:0>x</p>", "inline: style= without quotes:"),
+    "event handler": ("components/button.html", '<button onclick="x()">x</button>', "inline: inline event handler:"),
+    "style built in JS": ("data.js", 'x.innerHTML = `<b style="color:red">`;', "inline: style/on* built in JS:"),
+    "<style> block": ("templates/table.html", "<style>.x{margin:0}</style>", "one-stylesheet: <style> block:"),
+    "inline script": ("charts.html", "<script>1</script>", "inline: inline <script>:"),
+    "extra stylesheet link": ("forms.html", '<link rel="stylesheet" href="extra.css">', "one-stylesheet: only v1/bv.css and doc.css may be linked"),
+    "extra stylesheet file": ("extra.css", ".x{margin:0}", "one-stylesheet: doc.css is the only stylesheet"),
+    "hex colour": ("doc.css", ".x { color: #123456; }", "colours: `color: #123456`: use a var(--bv-*) token"),
+    "named colour": ("doc.css", ".x { background: white; }", "colours: `background: white`: use a var(--bv-*) token"),
+    "colour in a custom property": ("doc.css", ".x { --y: rgb(1 2 3); }", "colours: `--y: rgb(1 2 3)`: use a var(--bv-*) token"),
+    "kit class restyled": ("doc.css", ".bv-card { margin: 0; }", "overrides: `.bv-card` restyles a kit class; use a token"),
+    "kit class inside a selector list": ("doc.css", ".bv-card,\n.x { margin: 0; }", "overrides: `.bv-card, .x` restyles a kit class; use a token"),
+    "!important": ("doc.css", ".x { margin: 0 !important; }", "kit-audit important: "),
+    "hand-built part": ("doc.css", ".my-toast { margin: 0; }", "kit-audit handbuilt: toast/banner: `.my-toast`"),
+    "literal SVG fill": ("states.html", '<svg><path fill="#fff"/></svg>', 'colours: fill="#fff":'),
+    "image without alt": ("index.html", '<img src="x.png">', "alt: <img> without alt"),
 }
 
 
@@ -126,15 +127,16 @@ def self_test(site):
         clean = problems(copy)
         print(f"{'FAIL' if clean else 'ok  '} untouched site passes")
         bad += bool(clean)
-        for name, (rel, text) in PLANTS.items():
+        for name, (rel, text, rule) in PLANTS.items():
             f = copy / rel
             old = f.read_text() if f.exists() else None
             if f.suffix == ".html":
                 f.write_text(old.replace("</body>", f"{text}\n</body>"))
             else:
                 f.write_text(f"{old or ''}\n{text}\n")
-            hit = [x for x in problems(copy) if x not in clean]
-            print(f"{'ok  ' if hit else 'FAIL'} planted {name}: {hit[0] if hit else 'not caught'}")
+            new = [x for x in problems(copy) if x not in clean]
+            hit = [x for x in new if rule in x and rel in x]
+            print(f"{'ok  ' if hit else 'FAIL'} planted {name}: {hit[0] if hit else f'its own rule ({rule.strip()}) did not catch it; others: {new}'}")
             bad += not hit
             if old is None:
                 f.unlink()
@@ -148,7 +150,7 @@ def main():
     site = Path(args[0] if args else HERE.parent / "site").resolve()
     if "--self-test" in sys.argv:
         bad = self_test(site)
-        print(f"site-rules self-test: {bad} failed" if bad else "site-rules self-test: every planted violation is caught")
+        print(f"site-rules self-test: {bad} failed" if bad else "site-rules self-test: every planted violation is caught by its own rule")
         sys.exit(1 if bad else 0)
     found = problems(site)
     print("\n".join(found + [f"site rules: {len(found)} problem(s)"]) if found else "site rules: ok (0 findings)")
