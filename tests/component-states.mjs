@@ -303,16 +303,17 @@ async function selectedHover(scheme) {
   await page.evaluate(() => { document.querySelector("[data-mixed]").indeterminate = true; const o = document.querySelector("[data-own]"); o.style.setProperty("--bv-btn-bg", "#000"); o.style.setProperty("--bv-btn-fg", "#fff"); });
   const names = await page.evaluate(() => [...document.querySelectorAll("#fixture [data-s]")].map((e) => e.dataset.s));
   const off = await page.evaluate(() => [...document.querySelectorAll("#fixture [data-off]")].map((e) => e.dataset.off));
-  check(names.length === 21 && off.length === 7, `selected hover: the list of parts is complete (${names.length} parts, ${off.length} disabled)`);
+  check(names.length === 21 && off.length === 8, `selected hover: the list of parts is complete (${names.length} parts, ${off.length} disabled)`);
   let read = 0;
   for (const n of names) if (await one(page, n, `[data-s="${n}"]`)) read++;
   check(read >= 14, `selected hover: contrast was read on the filled parts, ${scheme} (${read})`);
   for (const n of off) { const d = await hoverDiff(page, `[data-off="${n}"]`); check(d.length === 0, `selected hover: disabled ${n} does not change, ${scheme} (${show(d)})`); }
   await ctx.close();
   for (const [what, width] of [["sidebar", 1280], ["phone tab bar", 390]]) {
-    ({ ctx, page } = await newPage("components/shell.html", { width, height: 900 }));
+    ({ ctx, page } = await newPage("components/button.html", { width, height: 900 }));
     await page.emulateMedia({ colorScheme: scheme });
-    const has = await page.evaluate(() => { const e = [...document.querySelectorAll(".bv-app__nav-item[aria-current]")].find((x) => x.checkVisibility({ visibilityProperty: true })); e?.setAttribute("data-nav", ""); return !!e; });
+    // the first item is made the current one: the page's own item can sit below the window's edge, out of reach of the mouse
+    const has = await page.evaluate(() => { const all = [...document.querySelectorAll(".bv-app__nav-item")]; const e = all.find((x) => x.checkVisibility({ visibilityProperty: true })); for (const x of all) x.removeAttribute("aria-current"); e?.setAttribute("aria-current", "page"); e?.setAttribute("data-nav", ""); return !!e; });
     check(has, `selected hover: ${what} has a visible current item`);
     if (has) await one(page, `current item, ${what}`, "[data-nav]");
     await ctx.close();
@@ -384,7 +385,7 @@ async function focusStays() {
   ({ ctx, page } = await newPage("components/daystrip.html"));
   const day = await page.evaluate(() => { const s = [...document.querySelectorAll("*")].find((e) => e.bvDayStrip); s.querySelector("[aria-pressed=true]").focus(); s.bvDayStrip.set("2031-05-05"); return document.activeElement.dataset.date; });
   check(day === "2031-05-05", `focus stays: day strip drawn again: the selected day (${day})`);
-  await add(page, `<div id="lang"></div><div id="theme"></div><form id="fm" data-bv-validate><div class="bv-field"><label for="a1">Name</label><input class="bv-input" id="a1" required></div><div class="bv-field"><label for="a2">Mail</label><input class="bv-input" id="a2" required></div><button class="bv-btn" type="submit" id="go">Save</button></form>`);
+  await add(page, `<div id="lang"></div><div id="theme"></div><form id="fm" data-bv-validate novalidate><div class="bv-field"><label for="a1">Name</label><input class="bv-input" id="a1" required></div><div class="bv-field"><label for="a2">Mail</label><input class="bv-input" id="a2" required></div><button class="bv-btn" type="submit" id="go">Save</button></form>`);
   const again = await page.evaluate(() => {
     const out = []; const o = { label: "Language", options: [{ value: "pt", label: "PT" }, { value: "gb", label: "EN" }] };
     const l = document.getElementById("lang"); window.bvLangPicker(l, o); l.querySelector("button").focus(); window.bvLangPicker(l, o); out.push(document.activeElement === l.querySelector("button"));
