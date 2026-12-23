@@ -2,10 +2,24 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-23 · Kit completeness closed: stepper named, last gates (#564, #566, #567, #605)
+- **What:** the stepper is a `role="group"` named by its field's own label. `states` (Chromium), responsive, `perf` (bv.js 18729 of 19300 gzip) and completeness (24 ok, 0 gaps) passed.
+- **Open:** full check.sh not run on this commit. One unexplained Chromium hover miss on `.bv-lang__list` (once in 3 runs). `.bv-close`, `.bv-window__btn` and range inputs are skipped by the 44px probe.
+
 ## 2026-12-23 · A button's own colours, group in a field, commit in bv.version (#907, #717, #884)
 - **What:** `--bv-btn-bg`/`--bv-btn-fg` with a contrast warning in kit-audit; a button group in a field ends at its last button; `bv.version` names the kit commit. Also fixed `vendor.sh` without `--only` copying nothing.
 - **Why:** apps (Sumo Duel first) set the kit's private names; two builds of one version could not be told apart.
 - **Open:** Sumo Duel moves its black button in its own PR after this merges (re-vendor, `.btn-ink` sets the public pair). Full check.sh not yet run.
+
+## 2026-12-22 · Kit completeness: 0 gaps (#605, #567, #564, #566)
+- **What:** every gap of `completeness-check.mjs --gaps` is now a test, mostly in the new `tests/component-states.mjs` (gate mode `states`): disabled combobox / segment / tab / `bv-seg` option / menu item / chip / tick / property row, invalid combobox, loading for charts, data table, fields and chat, focus rings, disclosure open/closed, hover per component. All 24 component pages are in `responsive.conf`.
+- **Kit fixes the tests forced:** `aria-disabled` tabs, segments and menu items could be clicked and reached with the arrows; disabled tabs, menu items, chips had no look and still hovered; a chart in `data-bv-state="loading"` kept its marks and a live "View as table" (same for the data table's sort and filter); the carousel marked the last dot on load in WebKit. New: `aria-busy` on `bv-field` and `bv-msg`.
+- **Also fixed:** the live example on the card, stat, state and chat pages was squeezed to a sliver at every size (cards inside a `bv-cluster`); they use `bv-stack` now, and the responsive gate fails when a short word in an example breaks over two lines
+- **Decided:** long `bv-code` values keep wrapping (all of the code stays visible); the scroll variant left uncommitted in `ui-wt-fix-code-overflow` is not used. hotdrop overflowed because it vendored a kit older than #30.
+- **Merged with main 2026-12-23** (#54, #55): both sides kept. Added: a 300-character value and its exact copy, link rows at 44px and the open menu in the responsive gate, hover in light and dark with a no-layout-move check, and a check that every component with a hover state in `docs/components.mjs` is hovered. Left out: the "someone is typing" chat bubble (`bv-msg--typing`, in b4bdf35): a new look no task asks for.
+- **Finished later on 2026-12-23:** the gap check (`completeness-check.mjs`, now also in the full check) fails when `responsive.conf` misses a component page or lists none, and the responsive gate fails on a page that answers 404 or has no live example (both passed unseen before). `bv-code__text` keeps indentation and double spaces (`pre-wrap`): a line break inside the element now shows too.
+- **Not run yet:** the `pre-wrap` change and its test (site/ not rebuilt either), the reworked responsive gate, Firefox and WebKit, the full check.sh.
+- **Open:** pressed or selected parts keep one look under the mouse (#566 asks for a hover there too: a design choice); what gets focus when a part turns disabled while focused (#567) is not defined or tested; hotdrop has to vendor the new kit; there is no disabled look for a single combobox option (not asked for).
 
 ## 2026-12-21 · Dense task parts for the TODO app
 - **What:** new kit parts `bv-rows`/`bv-row` (dense task row, tick + one link + one meta line), `bv-fold` (group head with count, collapsible), `bv-daystrip` + `bvDayStrip`/`bvSwipeDays` (week strip, swipe/arrow days, `bv:step`), `bv-chips` (one-line filter row), `bv-props`/`bv-prop` (property rows), `bv-page-head--plain` and `bv-app__top--phone-hidden` (no bar on phones). Demo: `templates/tasks.html` (Today / Agenda / Task).

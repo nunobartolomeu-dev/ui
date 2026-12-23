@@ -53,6 +53,24 @@ const g = /** @type {any} */ (window);
 /** Fire a bubbling bv:* CustomEvent from a component element (see the README event table). */
 const emit = (/** @type {Element} */ el, /** @type {string} */ name, /** @type {object} */ detail) => el.dispatchEvent(new CustomEvent(`bv:${name}`, { bubbles: true, detail }));
 const text = (/** @type {Element} */ el) => el.textContent.trim();
+const isOff = (/** @type {Element} */ el) => el.matches(':disabled, [aria-disabled="true"]'); // disabled, natively or by ARIA: no click, skipped by the arrow keys
+// Focus never falls to <body> when the kit itself disables, makes inert or replaces the part that has it. Call before the change; call the result after it with
+// the parts that may take over, best first. When none can, the group or container `to` gets the focus.
+/** @type {Element | null} */
+let handed = null;
+const canFocus = (/** @type {Element | null | undefined} */ el) => !!el?.isConnected && !el.closest("[inert]") && !isOff(el) && el.getClientRects().length > 0;
+const keepFocus = (/** @type {HTMLElement} */ box) => {
+  const had = document.activeElement; const inside = !!had && had !== box && box.contains(had);
+  return (/** @type {(Element | null | undefined)[]} */ parts, /** @type {HTMLElement} */ to = box) => {
+    const now = document.activeElement;
+    if (!inside || canFocus(had) || (now && now !== had && now !== document.body)) return; // still usable, or somebody moved it already
+    const next = /** @type {HTMLElement} */ (parts.find(canFocus) || to);
+    if (next === to && !to.hasAttribute("tabindex")) to.tabIndex = -1;
+    next.focus({ preventScroll: true }); handed = next;
+  };
+};
+// a key still held down from the old part must not press the new one (Enter held on "Edit" would press the button after it)
+document.addEventListener("keydown", (e) => { if (!e.repeat) handed = null; else if (handed && e.target === handed) e.preventDefault(); }, true);
 const KEY = "bv-theme";
 const root = document.documentElement;
 const order = ["system", "light", "dark"];
@@ -96,7 +114,7 @@ const THEME_ICONS = {
 /** Build the segmented System/Light/Dark control inside `el`. */
 export const bvThemeSwitch = (/** @type {HTMLElement} */ el, /** @type {{ label?: string, labels?: { system?: string, light?: string, dark?: string }, iconsOnly?: boolean }} */ { label = "Theme", labels = {}, iconsOnly = false } = {}) => {
   const names = { system: labels.system || "System", light: labels.light || "Light", dark: labels.dark || "Dark" }; // data-label-* may be unset (undefined)
-  el.replaceChildren();
+  const hand = keepFocus(el); el.replaceChildren();
   el.classList.add("bv-seg"); el.classList.toggle("bv-seg--icons", iconsOnly);
   el.setAttribute("role", "radiogroup"); el.setAttribute("aria-label", label); el.setAttribute("data-bv-theme-switch", "");
   for (const t of order) {
@@ -106,7 +124,7 @@ export const bvThemeSwitch = (/** @type {HTMLElement} */ el, /** @type {{ label?
     if (iconsOnly) { b.title = names[t]; b.setAttribute("aria-label", names[t]); }
     el.append(b);
   }
-  apply(get());
+  apply(get()); hand([el.querySelector('[aria-checked="true"]')]);
 };
 g.bvThemeSwitch = bvThemeSwitch;
 const pickTheme = (/** @type {HTMLElement} */ b) => {
@@ -177,7 +195,7 @@ const langPick = (/** @type {HTMLElement} */ el, /** @type {HTMLElement} */ o) =
 };
 /** Build the flag + name language dropdown inside `el`; fires bv-lang-change / bv:select on pick. */
 export const bvLangPicker = (/** @type {HTMLElement} */ el, /** @type {{ label?: string, value?: string, options?: BvLangOption[] }} */ { label = "Language", value, options = [] } = {}) => {
-  el.replaceChildren(); el.classList.add("bv-lang"); el.setAttribute("data-bv-lang", ""); el.dataset.label = label;
+  const hand = keepFocus(el); el.replaceChildren(); el.classList.add("bv-lang"); el.setAttribute("data-bv-lang", ""); el.dataset.label = label;
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "bv-lang__btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
   const list = document.createElement("ul"); list.className = "bv-lang__list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", label); list.popover = "manual";
   for (const o of options) {
@@ -186,7 +204,7 @@ export const bvLangPicker = (/** @type {HTMLElement} */ el, /** @type {{ label?:
     const n = document.createElement("span"); n.className = "bv-lang__label"; n.textContent = o.label;
     li.append(flagEl(o.flag || o.value), n); list.append(li);
   }
-  el.append(btn, list); langSync(el);
+  el.append(btn, list); langSync(el); hand([btn]);
 };
 g.bvLangPicker = bvLangPicker;
 document.addEventListener("click", (e) => {
@@ -273,7 +291,7 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("click", (e) => {
   const b = up(e, ".bv-group[data-bv-toggle] > button, .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button");
-  if (b && !(/** @type {HTMLButtonElement} */ (b)).disabled && b.getAttribute("aria-disabled") !== "true") {
+  if (b && !isOff(b)) {
     const grp = b.parentElement; const was = b.getAttribute("aria-pressed") === "true"; const name = b.dataset.value ?? text(b);
     if (grp.hasAttribute("data-bv-single")) {
       for (const x of grp.children) x.setAttribute("aria-pressed", String(x === b));
@@ -307,7 +325,7 @@ document.addEventListener("click", async (e) => {
 
 // ---- tabs: [role=tablist] > [role=tab][aria-controls]: aria-selected moves, the panels show/hide ----
 document.addEventListener("click", (e) => {
-  const tab = up(e, '[role="tablist"] > [role="tab"]'); if (!tab || tab.getAttribute("aria-selected") === "true" || tab.matches(":disabled")) return;
+  const tab = up(e, '[role="tablist"] > [role="tab"]'); if (!tab || tab.getAttribute("aria-selected") === "true" || isOff(tab)) return;
   const list = tab.parentElement;
   for (const x of list.children) {
     const on = x === tab; x.setAttribute("aria-selected", String(on));
@@ -321,16 +339,16 @@ document.addEventListener("click", (e) => {
 const ROVE = '[role="tablist"] > [role="tab"], .bv-group[data-bv-single] > button, .bv-swatches[data-bv-single] > button, .bv-chips[data-bv-single] > button';
 const isOn = (/** @type {Element} */ b) => b.getAttribute("aria-selected") === "true" || b.getAttribute("aria-pressed") === "true";
 const rove = (/** @type {HTMLElement} */ list) => {
-  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !b.disabled);
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]); const on = items.find(isOn) ?? items.find((b) => !isOff(b));
   for (const b of items) b.tabIndex = b === on ? 0 : -1;
 };
-document.addEventListener("click", (e) => { const b = up(e, ROVE); if (b) rove(b.parentElement); });
+document.addEventListener("click", (e) => { const b = up(e, ROVE); if (b && !isOff(b)) rove(b.parentElement); });
 document.addEventListener("keydown", (e) => {
   const b = up(e, ROVE); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
   const list = b.parentElement; const vertical = list.getAttribute("aria-orientation") === "vertical"; const rtl = getComputedStyle(list).direction === "rtl";
   const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: vertical ? 1 : 0, ArrowUp: vertical ? -1 : 0 }[e.key];
   if (!step && e.key !== "Home" && e.key !== "End") return;
-  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]).filter((x) => !x.disabled); const i = items.indexOf(/** @type {HTMLButtonElement} */ (b));
+  const items = /** @type {HTMLButtonElement[]} */ ([...list.children]).filter((x) => !isOff(x)); const i = items.indexOf(/** @type {HTMLButtonElement} */ (b));
   const n = items[e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + step + items.length) % items.length];
   e.preventDefault(); n.focus(); n.click();
 });
@@ -392,19 +410,33 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => {
   const item = up(e, ".bv-menu[popover] > :is(button, a)");
-  if (item && !(/** @type {HTMLButtonElement} */ (item)).disabled && !item.hasAttribute("data-bv-keep")) {
+  if (item && isOff(item)) { e.preventDefault(); return; } // an aria-disabled link must not navigate either
+  if (item && !item.hasAttribute("data-bv-keep")) {
     emit(item.parentElement, "select", { kind: "menu", value: item.dataset.value ?? text(item), label: text(item) });
     item.parentElement.hidePopover();
   }
 });
 
 // ---- stepper ----
+// a group named by its field's own label, so the focus it keeps at a limit is announced; the page's own role or name wins
+const stepName = (wrap, i) => {
+  if (!wrap.hasAttribute("role")) wrap.setAttribute("role", "group");
+  if (wrap.matches("[aria-label], [aria-labelledby]")) return;
+  const label = i.labels?.[0];
+  const ids = i.getAttribute("aria-labelledby") || label?.id;
+  const text = i.getAttribute("aria-label") || label?.textContent.trim();
+  if (ids) wrap.setAttribute("aria-labelledby", ids);
+  else if (text) wrap.setAttribute("aria-label", text);
+};
 const stepSync = (wrap) => {
   const i = wrap.querySelector("input"); if (!i) return;
+  stepName(wrap, i);
+  const hand = keepFocus(wrap);
   for (const b of wrap.querySelectorAll("[data-bv-step]")) {
     const up = Number(b.dataset.bvStep) > 0; const v = Number(i.value);
     b.disabled = i.disabled || (up ? i.max !== "" && v >= Number(i.max) : i.min !== "" && v <= Number(i.min));
   }
+  hand([]); // the stepper itself: the opposite button would undo the step on a second Enter, the field would open the phone keyboard or submit a form
 };
 document.addEventListener("click", (e) => {
   const b = up(e, ".bv-stepper [data-bv-step]"); if (!b) return;
@@ -490,7 +522,7 @@ export function bvDayStrip(el, opts = {}) {
   let marked = new Set(opts.marked || (d.marked ? d.marked.split(",").map((x) => x.trim()) : []));
   const wd = new Intl.DateTimeFormat(locale, { weekday: "narrow" }); const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
   if (!el.getAttribute("role")) el.setAttribute("role", "group");
-  const track = mk("div", "bv-daystrip__track"); el.replaceChildren(track);
+  const track = mk("div", "bv-daystrip__track"); const hand0 = keepFocus(el); el.replaceChildren(track);
   let first = ""; const SPAN = 26; // weeks each side of the selected day; a date outside re-centres the strip
   const weekOf = (/** @type {string} */ s) => addDays(s, -((parseDay(s).getDay() - weekStart + 7) % 7));
   const page = (/** @type {string} */ s) => Math.round((parseDay(weekOf(s)).getTime() - parseDay(first).getTime()) / 6048e5);
@@ -518,7 +550,7 @@ export function bvDayStrip(el, opts = {}) {
       }
       weeks.push(week);
     }
-    track.replaceChildren(...weeks); refresh(); align(false);
+    const hand = keepFocus(el); track.replaceChildren(...weeks); refresh(); align(false); hand([track.querySelector('[aria-pressed="true"]')]);
   };
   const api = {
     get value() { return value; },
@@ -538,7 +570,7 @@ export function bvDayStrip(el, opts = {}) {
     e.preventDefault(); api.set(addDays(value, step), true); days().find((x) => x.dataset.date === value)?.focus();
   });
   addEventListener("resize", () => align(false));
-  render();
+  render(); hand0([track.querySelector('[aria-pressed="true"]')]);
   /** @type {any} */ (el).bvDayStrip = api;
   return api;
 }
@@ -625,7 +657,7 @@ const carousel = (c) => {
       if (Math.abs(track.scrollLeft - pick.left) < 4) pick.there = true; else if (pick.there) pick = null;
       if (pick) return;
     }
-    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    const end = track.scrollLeft > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; // > 0: before the first layout every size is 0, which is not "the end"
     const x = track.scrollLeft + slides[0].offsetLeft;
     mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
   };
@@ -677,7 +709,7 @@ export const bvToast = (/** @type {string} */ message, /** @type {{ title?: stri
   } else t.append(ico, body, x);
   const old = key ? [...box.querySelectorAll(".bv-toast[data-key]")].find((o) => /** @type {HTMLElement} */ (o).dataset.key === key && !(/** @type {HTMLElement} */ (o).dataset.leaving)) : null;
   if (key) t.dataset.key = key;
-  if (old) { clearTimeout(toastTimers.get(old)); old.replaceWith(t); } else box.append(t);
+  if (old) { const hand = keepFocus(/** @type {HTMLElement} */ (old)); const cross = !!document.activeElement?.matches(".bv-close"); clearTimeout(toastTimers.get(old)); old.replaceWith(t); hand([cross ? null : t.querySelector(".bv-toast__action"), x], t); } else box.append(t);
   if (timeout) toastTimers.set(t, setTimeout(() => dismissToast(t, "timeout"), timeout));
   return t;
 };
@@ -730,15 +762,15 @@ export const bvConfirm = (/** @type {string} */ message, /** @type {{ title?: st
   const yes = mk("button", `bv-btn ${danger ? "bv-btn--danger" : "bv-btn--primary"}`, confirm); yes.type = "button";
   foot.append(no, yes); d.append(head, body, foot); document.body.append(d);
   let busy = false;
-  const sync = () => { yes.disabled = !!input && !input.value.trim(); };
+  const sync = () => { yes.disabled = busy || (!!input && !input.value.trim()); }; // the reason stays editable while busy
   input?.addEventListener("input", sync); sync();
   no.addEventListener("click", () => d.close("cancel"));
   d.addEventListener("cancel", (e) => { if (busy) e.preventDefault(); });
   yes.addEventListener("click", async () => {
     const val = input ? input.value.trim() : "";
     if (!run) { d.close("ok"); return; }
-    busy = true; d.setAttribute("closedby", "none"); err.hidden = true; yes.setAttribute("aria-busy", "true"); yes.disabled = no.disabled = true;
-    try { await run(val); busy = false; d.close("ok"); } catch (x) { busy = false; d.removeAttribute("closedby"); yes.removeAttribute("aria-busy"); no.disabled = false; sync(); err.textContent = x instanceof Error ? x.message : String(x); err.hidden = false; }
+    busy = true; d.setAttribute("closedby", "none"); err.hidden = true; const hand = keepFocus(d); yes.setAttribute("aria-busy", "true"); yes.disabled = no.disabled = true; hand([input]);
+    try { await run(val); busy = false; d.close("ok"); } catch (x) { busy = false; d.removeAttribute("closedby"); yes.removeAttribute("aria-busy"); no.disabled = false; sync(); err.textContent = x instanceof Error ? x.message : String(x); err.hidden = false; if (document.activeElement === d) yes.focus(); }
   });
   d.addEventListener("close", () => {
     const ok = d.returnValue === "ok"; d.remove();
@@ -822,6 +854,7 @@ const summary = (/** @type {HTMLFormElement} */ f) => {
 };
 const refreshSummary = (/** @type {HTMLFormElement} */ f) => {
   const s = /** @type {HTMLElement | null} */ (f.querySelector(":scope > .bv-error-summary")); if (!s || s.hidden) return;
+  const hand = keepFocus(s); const at = document.activeElement?.getAttribute("href");
   const errs = fieldsOf(f).filter(errOf);
   // update in place: a rebuilt link or button under the pointer would swallow the click that caused the blur
   const ul = s.querySelector("ul");
@@ -834,6 +867,7 @@ const refreshSummary = (/** @type {HTMLFormElement} */ f) => {
   let b = /** @type {HTMLButtonElement | null} */ (s.querySelector("button[data-bv-continue]"));
   if ("bvContinue" in f.dataset && errs.length) { if (!b) { b = mk("button", "bv-btn"); b.type = "button"; b.dataset.bvContinue = ""; s.append(b); } if (text(b) !== label) b.textContent = label; } else b?.remove();
   s.hidden = !errs.length;
+  const links = [...ul.querySelectorAll("a")]; hand([links.find((a) => a.getAttribute("href") === at), ...links], s.hidden ? f : s);
 };
 const validated = (/** @type {any} */ c) => c.form?.hasAttribute?.("data-bv-validate");
 document.addEventListener("input", (e) => { const c = /** @type {any} */ (e.target); if (!validated(c)) return; touched.add(c); if (errOf(c)) { checkField(c); refreshSummary(c.form); } });
@@ -973,7 +1007,7 @@ const muts = [];
 const ext = (/** @type {string} */ kind, /** @type {string} */ sel, /** @type {(el: HTMLElement) => void} */ fn, /** @type {(r: MutationRecord, t: HTMLElement) => boolean} */ mut) => { exts.push({ kind, sel, fn }); if (mut) muts.push(mut); if (document.readyState !== "loading") wire(); };
 /** @returns {any} */
 const mk = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {string} */ txt = "") => { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; };
-g.bvKit = { emit, text, icon, up, mk, ext };
+g.bvKit = { emit, text, icon, up, mk, ext, keepFocus };
 /**
  * Wire every not-yet-wired bv element inside `scope` (default: the whole document) and return how many were new.
  * Runs on load and, through a MutationObserver, for markup added later (SPAs, SvelteKit, React); calling it again is a no-op.

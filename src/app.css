@@ -131,6 +131,12 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 }
 .bv-msg--mine .bv-msg__bubble { background: var(--bv-accent); color: var(--bv-on-accent); border-color: var(--bv-edge); border-radius: var(--bv-radius-lg); border-end-end-radius: var(--bv-radius-sm); }
 .bv-msg__meta { display: flex; align-items: center; gap: .25rem; padding-inline: .3rem; color: var(--bv-muted); font-size: .75rem; }
+/* still sending: aria-busy="true" on the message = dashed neutral bubble + a spinner before the meta text */
+.bv-msg[aria-busy="true"] .bv-msg__bubble { background: var(--bv-disabled-surface); color: var(--bv-ink); border: var(--bv-border-width-soft) dashed var(--bv-muted); }
+.bv-msg[aria-busy="true"] .bv-msg__meta::before { content: ""; flex: none; inline-size: .9em; block-size: .9em; border: calc(2 * var(--bv-u)) solid var(--bv-soft-line); border-block-start-color: var(--bv-accent); border-radius: 50%; animation: bv-spin .75s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .bv-msg[aria-busy="true"] .bv-msg__meta::before { animation-duration: 3s; }
+}
 .bv-chat__composer {
   display: flex; align-items: flex-end; gap: var(--bv-space-2); padding: var(--bv-space-2) var(--bv-space-3) calc(var(--bv-space-2) + env(safe-area-inset-bottom));
   background: var(--bv-panel); border-block-start: var(--bv-border-soft);

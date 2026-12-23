@@ -1,7 +1,8 @@
 // Behaviour gate (scripts/gate-browser.sh behaviour|examples): bv.js wiring (#440), the bv:* event API (#441), strict CSP (#442),
-// SvelteKit + React examples (#443). Separate from tests/gate.mjs so the two can change independently.
+// SvelteKit + React examples (#443), per-component states (tests/component-states.mjs; alone: scripts/gate-browser.sh states). Separate from tests/gate.mjs so the two can change independently.
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit } from "playwright";
+import { componentStates } from "./component-states.mjs";
 
 const BASE = process.env.BASE;
 const MODE = process.env.MODE || "behaviour";
@@ -59,15 +60,56 @@ async function copyButton() {
   await ctx.close();
 }
 
-// ---- bv-code is the join-code box: a 120-character value wraps inside it, never overflows the phone ----
+// ---- bv-code is the join-code box: long values (hotdrop's install commands, 120 characters without a space) wrap inside it at 390 / 768 / 1440 px (#605) ----
 async function joinCodeBox() {
-  const { ctx, page } = await newPage("templates.html", { width: 390, height: 844 });
-  const before = await page.evaluate(() => document.documentElement.scrollWidth);
-  await page.evaluate(() => { document.getElementById("room-code").textContent = `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex`; });
-  const m = await page.evaluate(() => { const c = document.querySelector("#lobby .bv-code"); const r = c.getBoundingClientRect(); const p = c.parentElement.getBoundingClientRect(); return { len: document.getElementById("room-code").textContent.length, right: r.right, pright: p.right, sw: document.documentElement.scrollWidth, iw: innerWidth, btn: c.querySelector(".bv-btn").getBoundingClientRect().width }; });
-  check(m.len >= 120 && m.sw <= Math.max(before, m.iw) && m.right <= m.pright + 1, `bv-code with a ${m.len}-character value at 390px: wraps inside its container, no sideways scroll (page ${m.sw}, box right ${Math.round(m.right)} <= ${Math.round(m.pright)})`);
-  check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${Math.round(m.btn)}px)`);
-  await ctx.close();
+  const LONG = { "irm": "irm https://hotdrop.bonavulpes.com/install.ps1 | iex", "curl": "curl -fsSL https://hotdrop.bonavulpes.com/install.sh | sh", "120 characters": `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex`, "300 characters without a space": "A1b2C3d4e5".repeat(30) };
+  for (const width of [390, 768, 1440]) {
+    const { ctx, page } = await newPage("templates.html", { width, height: 844 });
+    for (const [name, value] of Object.entries(LONG)) for (const where of ["", "bv-nowrap"]) {
+      const m = await page.evaluate(([v, cls]) => {
+        const c = document.querySelector("#lobby .bv-code"); const t = document.getElementById("room-code"); const box = c.parentElement;
+        box.classList.toggle("bv-nowrap", !!cls); t.textContent = v;
+        const r = c.getBoundingClientRect(); const out = { sw: document.documentElement.scrollWidth, iw: innerWidth, right: r.right, pright: box.getBoundingClientRect().right, tright: t.getBoundingClientRect().right, cut: t.scrollWidth - t.clientWidth, btn: c.querySelector(".bv-btn").getBoundingClientRect().width };
+        box.classList.remove("bv-nowrap"); return out;
+      }, [value, where]);
+      const at = `${name}${where ? " in a nowrap parent" : ""} at ${width}px`;
+      check(m.sw <= m.iw && m.right <= Math.min(m.pright, m.iw) + 1 /* a clipping ancestor hides the overflow from the page width */ && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(Math.min(m.pright, m.iw))}, cut ${m.cut}px)`);
+      check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${at}: ${Math.round(m.btn)}px)`);
+    }
+    // indentation and double spaces show as typed, and right-to-left text stays in the box too
+    const sp = await page.evaluate(() => {
+      const t = document.getElementById("room-code"); const c = t.closest(".bv-code"); t.textContent = "    a  b"; const range = document.createRange();
+      const w = (from, to) => { range.setStart(t.firstChild, from); range.setEnd(t.firstChild, to); return range.getBoundingClientRect().width; };
+      const [indent, one, two] = [w(0, 4), w(0, 1), w(5, 7)];
+      c.parentElement.dir = "rtl"; t.textContent = `  ${"שלום".repeat(75)}`; const [r, tr] = [c.getBoundingClientRect(), t.getBoundingClientRect()];
+      const rtl = { sw: document.documentElement.scrollWidth, iw: innerWidth, inside: r.left >= -1 && r.right <= innerWidth + 1 && tr.left >= r.left && tr.right <= r.right && t.scrollWidth - t.clientWidth <= 1 };
+      c.parentElement.removeAttribute("dir"); return { indent, one, two, rtl };
+    });
+    // WebKit rounds a range to whole pixels, so up to 3px off; a collapsed space is a whole character (13px or more) off
+    check(sp.one > 6 && Math.abs(sp.indent - 2 * sp.two) <= 3 && Math.abs(sp.two - 2 * sp.one) <= 3, `bv-code: indentation and double spaces are kept at ${width}px (${JSON.stringify([sp.indent, sp.one, sp.two])})`);
+    check(sp.rtl.inside && sp.rtl.sw <= sp.rtl.iw, `bv-code: 300 right-to-left characters wrap inside the box at ${width}px (${JSON.stringify(sp.rtl)})`);
+    if (width === 390) { // the copy is the exact text, however it wraps
+      const long = Object.values(LONG).at(-1);
+      const got = await page.evaluate(async (v) => { let clip = null; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { clip = t; } } }); document.getElementById("room-code").textContent = v; document.querySelector("#lobby .bv-code .bv-btn").click(); await new Promise((r) => { setTimeout(r, 100); }); return clip; }, long);
+      check(got === long, `bv-code: copying a wrapped 300-character value gives the exact text (${got?.length} characters)`);
+    }
+    await ctx.close();
+  }
+}
+
+// ---- visibility utilities (#564): bv-hide-* follow the phone / tablet / desktop breakpoints ----
+async function utilities() {
+  for (const [width, want] of [[390, "tablet,desktop"], [767, "tablet,desktop"], [768, "phone,desktop"], [1023, "phone,desktop"], [1024, "phone,tablet"], [1440, "phone,tablet"]]) {
+    const { ctx, page } = await newPage("components/utilities.html", { width, height: 844 });
+    await page.addStyleTag({ content: "html { overflow: hidden; }" }); // WebKit here takes its 12px scrollbar off the width that media queries see
+    check(await page.evaluate((w) => matchMedia(`(width: ${w}px)`).matches, width), `utilities: the page is really ${width}px wide for its media queries`);
+    const seen = await page.evaluate(() => {
+      document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="bv-hide-phone" id="u-phone">a</p><p class="bv-hide-tablet" id="u-tablet">b</p><p class="bv-hide-desktop" id="u-desktop">c</p>');
+      return ["phone", "tablet", "desktop"].filter((n) => document.getElementById(`u-${n}`).getClientRects().length).join();
+    });
+    check(seen === want, `utilities: hide-phone, hide-tablet and hide-desktop switch at ${width}px (shown: hide-${seen.replace(",", ", hide-")})`);
+    await ctx.close();
+  }
 }
 
 // ---- #440 wiring: classic script (index.html) and ES module (csp page): late markup is wired, once ----
@@ -1012,7 +1054,8 @@ for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "slow") await slowMachine();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
