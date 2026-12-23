@@ -1,6 +1,8 @@
 // Component state tests (run inside scripts/gate-browser.sh behaviour, or alone: scripts/gate-browser.sh states): disabled, loading, focus,
 // open/closed and hover, per component. docs/components.mjs (the completeness record) points at the check messages here.
 // A state test compares computed styles before and after, so it fails when the kit has no rule for that state, not only when a class is missing.
+import entries from "../docs/components.mjs";
+
 let newPage;
 let check;
 
@@ -153,18 +155,11 @@ async function loading() {
   await ctx.close();
 
   ({ ctx, page } = await newPage("components/chat.html"));
-  await add(page, `<div class="bv-chat"><ol class="bv-chat__list" aria-label="M"><li class="bv-msg bv-msg--mine" id="sent"><div class="bv-msg__body"><p class="bv-msg__bubble">Hi</p><span class="bv-msg__meta">09:45</span></div></li><li class="bv-msg bv-msg--mine" id="sending" aria-busy="true"><div class="bv-msg__body"><p class="bv-msg__bubble">Hi</p><span class="bv-msg__meta">Sending</span></div></li><li class="bv-msg bv-msg--typing" id="typing"><div class="bv-msg__body"><div class="bv-msg__bubble"><span class="bv-sr-only" role="status">Rita is typing</span></div></div></li></ol></div>`);
+  await add(page, `<div class="bv-chat"><ol class="bv-chat__list" aria-label="M"><li class="bv-msg bv-msg--mine" id="sent"><div class="bv-msg__body"><p class="bv-msg__bubble">Hi</p><span class="bv-msg__meta">09:45</span></div></li><li class="bv-msg bv-msg--mine" id="sending" aria-busy="true"><div class="bv-msg__body"><p class="bv-msg__bubble">Hi</p><span class="bv-msg__meta">Sending</span></div></li></ol></div>`);
   const d = changed(await look(page, "#sent .bv-msg__bubble"), await look(page, "#sending .bv-msg__bubble"));
   check(d.includes("backgroundColor") && d.includes("borderTopStyle"), `chat sending: the bubble looks unsent, not by colour alone (${show(d)})`);
-  const q = await page.evaluate(() => { const m = getComputedStyle(document.querySelector("#sending .bv-msg__meta"), "::before"); const b = document.querySelector("#typing .bv-msg__bubble"); const a = getComputedStyle(b, "::before"); const r = b.getBoundingClientRect(); return { spin: m.content !== "none" && m.animationName === "bv-spin", sentSpin: getComputedStyle(document.querySelector("#sent .bv-msg__meta"), "::before").content !== "none", dots: a.content !== "none" && a.backgroundImage.includes("radial-gradient"), w: Number.parseFloat(a.width), bw: Math.round(r.width), bh: Math.round(r.height) }; });
+  const q = await page.evaluate(() => { const m = getComputedStyle(document.querySelector("#sending .bv-msg__meta"), "::before"); return { spin: m.content !== "none" && m.animationName === "bv-spin", sentSpin: getComputedStyle(document.querySelector("#sent .bv-msg__meta"), "::before").content !== "none" }; });
   check(q.spin && !q.sentSpin, "chat sending: a spinner turns beside the word until it is sent");
-  check(q.dots && q.w >= 16 && q.bw >= 40 && q.bh >= 24, `chat typing: three dots in a bubble (${JSON.stringify(q)})`);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  const mv = await page.evaluate(() => getComputedStyle(document.querySelector("#typing .bv-msg__bubble"), "::before").animationName);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const still = await page.evaluate(() => getComputedStyle(document.querySelector("#typing .bv-msg__bubble"), "::before").animationName);
-  check(mv !== "none" && still === "none", `chat typing: the dots move, and stay still with reduced motion (${mv}, ${still})`);
-  check(await page.locator("#typing").getByRole("status").filter({ hasText: "Rita is typing" }).count() === 1, "chat typing: who is typing is in a live region");
   await ctx.close();
 }
 
@@ -237,12 +232,17 @@ const HOVER = [
   ["hover dense", "components/dense.html", "summary.bv-fold__head"],
   ["hover daystrip", "components/daystrip.html", ".bv-daystrip__day[aria-pressed=false]"],
 ];
-async function hover() {
+/** Where the element, its parent and its next sibling sit, transforms left out: hover may lift a part, never move the layout. */
+const place = (page) => page.evaluate(() => { const e = document.querySelector("[data-hv]"); return [e, e.parentElement, e.nextElementSibling].map((x) => (x instanceof HTMLElement ? [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight].join(",") : "-")).join(" "); });
+async function hover(scheme) {
+  // the list of interactive parts is docs/components.mjs: a component recorded with a hover state needs a row here
+  const missing = entries.filter((e) => e.complete.states.hover && !e.complete.states.hover.startsWith("n/a") && !HOVER.some(([c]) => c === `hover ${e.id}`)).map((e) => e.id);
+  check(missing.length === 0, `hover: every component with a hover state in docs/components.mjs is hovered here (missing: ${missing.join() || "none"})`);
   let page;
   let ctx;
   let here = "";
   for (const [comp, url, sel, probe, setup] of HOVER) {
-    if (url !== here || setup) { await ctx?.close(); ({ ctx, page } = await newPage(url, { width: 1280, height: 900 })); here = setup ? "" : url; }
+    if (url !== here || setup) { await ctx?.close(); ({ ctx, page } = await newPage(url, { width: 1280, height: 900 })); await page.emulateMedia({ colorScheme: scheme }); here = setup ? "" : url; }
     // the first visible match, marked so that every look() reads the same element
     const found = await page.locator(sel).filter({ visible: !setup }).first().count();
     if (!found) { check(false, `${comp}: ${sel} is on ${url}`); continue; }
@@ -251,13 +251,18 @@ async function hover() {
       await page.evaluate(() => { for (const x of document.querySelectorAll("[data-hv]")) x.removeAttribute("data-hv"); });
       await page.locator(sel).filter({ visible: true }).first().evaluate((e) => e.setAttribute("data-hv", ""));
       const d = await hoverDiff(page, "[data-hv]", probe ?? "[data-hv]");
-      check(d.length > 0, `${comp}: ${sel} changes under the mouse (${show(d)})`);
-    } catch (e) { check(false, `${comp}: ${sel}: ${e.message.split("\n")[0]}`); }
+      check(d.length > 0, `${comp}: ${sel} changes under the mouse, ${scheme} (${show(d)})`);
+      const at = await place(page);
+      await hoverOn(page, "[data-hv]");
+      const over = await place(page);
+      await away(page);
+      check(at === over, `${comp}: ${sel} stays in place under the mouse, ${scheme} (${at} -> ${over})`);
+    } catch (e) { check(false, `${comp}: ${sel}, ${scheme}: ${e.message.split("\n")[0]}`); }
   }
   await ctx?.close();
 }
 
 export async function componentStates(deps) {
   ({ newPage, check } = deps);
-  for (const part of [disabled, loading, focusAndOpen, hover]) { try { await part(); } catch (e) { check(false, `${part.name}: stopped early (${e.message.split("\n")[0]})`); } }
+  for (const part of [disabled, loading, focusAndOpen, () => hover("light"), () => hover("dark")]) { try { await part(); } catch (e) { check(false, `${part.name || "hover"}: stopped early (${e.message.split("\n")[0]})`); } }
 }

@@ -62,7 +62,7 @@ async function copyButton() {
 
 // ---- bv-code is the join-code box: long values (hotdrop's install commands, 120 characters without a space) wrap inside it at 390 / 768 / 1440 px (#605) ----
 async function joinCodeBox() {
-  const LONG = { "irm": "irm https://hotdrop.bonavulpes.com/install.ps1 | iex", "curl": "curl -fsSL https://hotdrop.bonavulpes.com/install.sh | sh", "120 characters": `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex` };
+  const LONG = { "irm": "irm https://hotdrop.bonavulpes.com/install.ps1 | iex", "curl": "curl -fsSL https://hotdrop.bonavulpes.com/install.sh | sh", "120 characters": `irm https://example.com/install.ps1?token=${"A1b2C3d4".repeat(10)} | iex`, "300 characters without a space": "A1b2C3d4e5".repeat(30) };
   for (const width of [390, 768, 1440]) {
     const { ctx, page } = await newPage("templates.html", { width, height: 844 });
     for (const [name, value] of Object.entries(LONG)) for (const where of ["", "bv-nowrap"]) {
@@ -75,6 +75,11 @@ async function joinCodeBox() {
       const at = `${name}${where ? " in a nowrap parent" : ""} at ${width}px`;
       check(m.sw <= m.iw && m.right <= Math.min(m.pright, m.iw) + 1 /* a clipping ancestor hides the overflow from the page width */ && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(Math.min(m.pright, m.iw))}, cut ${m.cut}px)`);
       check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${at}: ${Math.round(m.btn)}px)`);
+    }
+    if (width === 390) { // the copy is the exact text, however it wraps
+      const long = Object.values(LONG).at(-1);
+      const got = await page.evaluate(async (v) => { let clip = null; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { clip = t; } } }); document.getElementById("room-code").textContent = v; document.querySelector("#lobby .bv-code .bv-btn").click(); await new Promise((r) => { setTimeout(r, 100); }); return clip; }, long);
+      check(got === long, `bv-code: copying a wrapped 300-character value gives the exact text (${got?.length} characters)`);
     }
     await ctx.close();
   }

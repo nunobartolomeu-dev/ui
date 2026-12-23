@@ -20,8 +20,19 @@ export default async ({ page, scheme, name, w, h, BASE, OUT, fail }) => {
       }
       return out;
     });
+    // README promises 44px controls and list/menu rows on phone widths (--bv-control*): the live example keeps to it
+    if (name === "phone") {
+      const small = await page.evaluate(() => [...document.querySelectorAll("[data-example] :is(.bv-btn, .bv-tab, .bv-seg > button, .bv-menu > button, .bv-menu > a, a.bv-list__item, select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=hidden]))")]
+        .filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, Math.round(e.getBoundingClientRect().height)]).filter(([, px]) => px < 44).map((x) => x.join(" ")));
+      if (small.length) fail(`tap-${f}-${scheme}: under 44px: ${[...new Set(small)].slice(0, 6).join(", ")}`);
+    }
     if (broken.length) fail(`example-${f}-${name}-${scheme}: words broken over lines, the example is squeezed: ${broken.slice(0, 5).join(", ")}`);
   }
+  // an open menu stays on the screen and adds no sideways scroll (dialog and More sheet: below)
+  await page.goto(`${BASE}components/menu.html`, { waitUntil: "load" });
+  await page.click("[popovertarget=menu-demo]");
+  const open = await page.evaluate(() => { const r = document.getElementById("menu-demo").getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, view: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }; });
+  if (!open.width || open.left < 0 || open.right > open.view + 1 || open.scroll > open.view + 1) fail(`menu-open-${name}-${scheme}: off the screen ${JSON.stringify(open)}`);
   if (name === "phone") {
       await page.goto(`${BASE}templates/shell.html`, { waitUntil: "load" });
       await page.click("[data-bv-more]"); await page.waitForTimeout(400);

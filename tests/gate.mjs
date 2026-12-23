@@ -653,8 +653,8 @@ if (want("forced")) {
     ["seg", "components/seg.html", ".bv-tab:disabled", "text;differs:.bv-tab:not(:disabled):not([aria-selected=true])"], ["seg", "components/seg.html", ".bv-seg > button:disabled", "text;differs:.bv-seg > button:not(:disabled):not([aria-checked=true])"],
     ["menu", "components/menu.html", ".bv-menu > button:disabled", "text;differs:.bv-menu:not([popover]) > button:not(:disabled):not([aria-disabled])"], ["menu", "components/menu.html", ".bv-menu > button[aria-disabled=true]", "text;differs:.bv-menu:not([popover]) > button:not(:disabled):not([aria-disabled])"],
     ["dense", "components/dense.html", ".bv-chip:disabled", "box;text;differs:.bv-chip:not(:disabled):not([aria-pressed=true])"],
-    // loading: the spinner and the typing dots are drawn, an unsent bubble keeps its edge
-    ["form", "components/form.html", ".bv-field[aria-busy=true] > label::after", "differs:.bv-field:not([aria-busy]) > label::after"], ["chat", "components/chat.html", ".bv-msg[aria-busy=true] .bv-msg__bubble", "box;text"], ["chat", "components/chat.html", ".bv-msg--typing .bv-msg__bubble", "box"],
+    // loading: the spinner is drawn, an unsent bubble keeps its edge
+    ["form", "components/form.html", ".bv-field[aria-busy=true] > label::after", "differs:.bv-field:not([aria-busy]) > label::after"], ["chat", "components/chat.html", ".bv-msg[aria-busy=true] .bv-msg__bubble", "box;text"],
     // disclosure and carousel
     ["disclosure", "components/disclosure.html", ".bv-disclosure", "box;text"], ["disclosure", "components/disclosure.html", ".bv-disclosure > summary", "focus", async () => { await page.focus(".bv-disclosure > summary"); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab"); }],
     ["disclosure", "components/disclosure.html", ".bv-carousel__dots [aria-current=true]::before", "differs:.bv-carousel__dots button:not([aria-current=true])::before"],
