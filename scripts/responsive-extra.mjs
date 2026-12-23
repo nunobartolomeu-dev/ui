@@ -1,10 +1,21 @@
 // ui-specific phone interactions on the shell demo (More sheet, dialog sheet, tab bar). Called by the kit responsive gate.
 import { readdirSync } from "node:fs";
+import entries from "../docs/components.mjs";
+
+// a missing page answers 404, which has no overflow and would pass: every page of the list must be there, and the list must hold every component page
+const listed = async ({ page, BASE, fail }) => {
+  const pages = (process.env.PAGES || "").split(/\s+/).filter(Boolean);
+  if (!pages.length) fail("pages: none checked");
+  for (const p of pages) { const r = await page.request.get(BASE + p); if (!r.ok()) fail(`pages: ${p} answers ${r.status()}`); }
+  for (const e of entries) if (!pages.includes(`components/${e.id}.html`)) fail(`pages: components/${e.id}.html is not in responsive.conf`);
+};
 
 export default async ({ page, scheme, name, w, h, BASE, OUT, fail }) => {
   // the live example of every component page: a short word broken over two lines means a block squeezed to a sliver, which is no overflow and so passes the kit probe
+  if (name === "phone" && scheme === "light") await listed({ page, BASE, fail });
   for (const f of readdirSync("/w/site/components").filter((x) => x.endsWith(".html") && x !== "index.html")) {
     await page.goto(`${BASE}components/${f}`, { waitUntil: "load" });
+    if (!(await page.locator("[data-example]").count())) fail(`example-${f}-${name}-${scheme}: no live example to measure`);
     const broken = await page.evaluate(() => {
       const out = []; const range = document.createRange();
       for (const box of document.querySelectorAll("[data-example]")) {

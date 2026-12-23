@@ -76,6 +76,17 @@ async function joinCodeBox() {
       check(m.sw <= m.iw && m.right <= Math.min(m.pright, m.iw) + 1 /* a clipping ancestor hides the overflow from the page width */ && m.tright <= m.right && m.cut <= 1, `bv-code with a long value (${at}): wraps inside its box, all of it visible (page ${m.sw}/${m.iw}, box ${Math.round(m.right)} <= ${Math.round(Math.min(m.pright, m.iw))}, cut ${m.cut}px)`);
       check(m.btn >= 30, `bv-code: the copy button keeps its size next to a long value (${at}: ${Math.round(m.btn)}px)`);
     }
+    // indentation and double spaces show as typed, and right-to-left text stays in the box too
+    const sp = await page.evaluate(() => {
+      const t = document.getElementById("room-code"); const c = t.closest(".bv-code"); t.textContent = "    a  b"; const range = document.createRange();
+      const w = (from, to) => { range.setStart(t.firstChild, from); range.setEnd(t.firstChild, to); return range.getBoundingClientRect().width; };
+      const [indent, one, two] = [w(0, 4), w(0, 1), w(5, 7)];
+      c.parentElement.dir = "rtl"; t.textContent = `  ${"שלום".repeat(75)}`; const [r, tr] = [c.getBoundingClientRect(), t.getBoundingClientRect()];
+      const rtl = { sw: document.documentElement.scrollWidth, iw: innerWidth, inside: r.left >= -1 && r.right <= innerWidth + 1 && tr.left >= r.left && tr.right <= r.right && t.scrollWidth - t.clientWidth <= 1 };
+      c.parentElement.removeAttribute("dir"); return { indent, one, two, rtl };
+    });
+    check(sp.one > 0 && Math.abs(sp.indent - 4 * sp.one) < 1 && Math.abs(sp.two - 2 * sp.one) < 1, `bv-code: indentation and double spaces are kept at ${width}px (${JSON.stringify([sp.indent, sp.one, sp.two])})`);
+    check(sp.rtl.inside && sp.rtl.sw <= sp.rtl.iw, `bv-code: 300 right-to-left characters wrap inside the box at ${width}px (${JSON.stringify(sp.rtl)})`);
     if (width === 390) { // the copy is the exact text, however it wraps
       const long = Object.values(LONG).at(-1);
       const got = await page.evaluate(async (v) => { let clip = null; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { clip = t; } } }); document.getElementById("room-code").textContent = v; document.querySelector("#lobby .bv-code .bv-btn").click(); await new Promise((r) => { setTimeout(r, 100); }); return clip; }, long);

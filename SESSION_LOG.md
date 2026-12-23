@@ -13,7 +13,8 @@ Newest first. Written automatically at the end of each Claude Code session (see 
 - **Also fixed:** the live example on the card, stat, state and chat pages was squeezed to a sliver at every size (cards inside a `bv-cluster`); they use `bv-stack` now, and the responsive gate fails when a short word in an example breaks over two lines
 - **Decided:** long `bv-code` values keep wrapping (all of the code stays visible); the scroll variant left uncommitted in `ui-wt-fix-code-overflow` is not used. hotdrop overflowed because it vendored a kit older than #30.
 - **Merged with main 2026-12-23** (#54, #55): both sides kept. Added: a 300-character value and its exact copy, link rows at 44px and the open menu in the responsive gate, hover in light and dark with a no-layout-move check, and a check that every component with a hover state in `docs/components.mjs` is hovered. Left out: the "someone is typing" chat bubble (`bv-msg--typing`, in b4bdf35): a new look no task asks for.
-- **Not run here:** Firefox and WebKit, the full check.sh.
+- **Finished later on 2026-12-23:** the gap check (`completeness-check.mjs`, now also in the full check) fails when `responsive.conf` misses a component page or lists none, and the responsive gate fails on a page that answers 404 or has no live example (both passed unseen before). `bv-code__text` keeps indentation and double spaces (`pre-wrap`): a line break inside the element now shows too.
+- **Not run yet:** the `pre-wrap` change and its test (site/ not rebuilt either), the reworked responsive gate, Firefox and WebKit, the full check.sh.
 - **Open:** pressed or selected parts keep one look under the mouse (#566 asks for a hover there too: a design choice); what gets focus when a part turns disabled while focused (#567) is not defined or tested; hotdrop has to vendor the new kit; there is no disabled look for a single combobox option (not asked for).
 
 ## 2026-12-21 · Dense task parts for the TODO app

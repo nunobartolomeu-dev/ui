@@ -40,6 +40,8 @@ step audit-self-test "python3 -I scripts/kit-audit.py --self-test (versions + ow
 step build "scripts/build.sh" scripts/build.sh
 # frozen public API: nothing in api/baseline.json may disappear; additions need --accept
 step api-freeze "scripts/node.sh node scripts/api-check.mjs" scripts/node.sh node scripts/api-check.mjs
+# every proof in docs/components.mjs exists, and responsive.conf holds every component page
+step completeness "scripts/node.sh node scripts/completeness-check.mjs" scripts/node.sh node scripts/completeness-check.mjs
 # adoption ratchet: the demo site (site/) may not get worse than tests/adoption-baseline.json (fix findings, then scripts: python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json --update)
 step adoption-ratchet "python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json" python3 -I scripts/kit-adoption.py site --ratchet tests/adoption-baseline.json
 step site-conventions "scripts/site-conventions.sh" scripts/site-conventions.sh
