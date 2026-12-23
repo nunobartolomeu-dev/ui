@@ -20,9 +20,9 @@ export default async ({ page, scheme, name, w, h, BASE, OUT, fail }) => {
       }
       return out;
     });
-    // README promises 44px controls and list/menu rows on phone widths (--bv-control*): the live example keeps to it
+    // 44px list and menu rows that are links: the kit probe measures buttons, fields and tabs only
     if (name === "phone") {
-      const small = await page.evaluate(() => [...document.querySelectorAll("[data-example] :is(.bv-btn, .bv-tab, .bv-seg > button, .bv-menu > button, .bv-menu > a, a.bv-list__item, select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=hidden]))")]
+      const small = await page.evaluate(() => [...document.querySelectorAll("[data-example] :is(.bv-menu > a, a.bv-list__item)")]
         .filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, Math.round(e.getBoundingClientRect().height)]).filter(([, px]) => px < 44).map((x) => x.join(" ")));
       if (small.length) fail(`tap-${f}-${scheme}: under 44px: ${[...new Set(small)].slice(0, 6).join(", ")}`);
     }
