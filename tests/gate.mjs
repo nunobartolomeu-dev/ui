@@ -491,13 +491,20 @@ async function perfMode() {
     const ctx = await browser.newContext({ colorScheme: "light", viewport: vp, deviceScaleFactor: 1 });
     await fixVersion(ctx);
     const after = (ms, act) => async (r) => { await new Promise((done) => setTimeout(done, ms)); await act(r).catch(() => {}); }; // the page may be gone by then
+    const hits = { font: 0, dcl: 0 }; let seen; const painted = new Promise((ok) => { seen = ok; });
     if (pass === "late") {
-      await ctx.route("**/*.woff2", after(900, (r) => r.continue()));
-      await ctx.route("**/late-dcl.js", after(700, (r) => r.fulfill({ contentType: "text/javascript", body: "" })));
+      // held for a while and until the first paint was seen, so a busy machine cannot turn the order round (10 s at most: then the order check below fails)
+      const held = (what, ms, act) => { const late = after(ms, act); return async (r) => { hits[what]++; await Promise.race([painted, new Promise((done) => setTimeout(done, 10000))]); await late(r); }; };
+      await ctx.route("**/*.woff2", held("font", 900, (r) => r.continue()));
+      await ctx.route("**/late-dcl.js", held("dcl", 700, (r) => r.fulfill({ contentType: "text/javascript", body: "" })));
       await ctx.route((u) => u.pathname.endsWith(`/${file}`), async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace("</head>", '<script defer src="/late-dcl.js"></script></head>') }); });
     }
     const page = await ctx.newPage();
     await page.addInitScript(RECORD);
+    if (pass === "late") {
+      await page.exposeBinding("__painted", ({ frame }) => { if (frame === page.mainFrame()) seen(); });
+      await page.addInitScript(() => new PerformanceObserver((list) => { if (list.getEntriesByName("first-contentful-paint").length) window.__painted(); }).observe({ type: "paint", buffered: true }));
+    }
     await page.goto(BASE + file, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     if (plant) await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => { const late = document.createElement("div"); late.append(Object.assign(document.createElement("canvas"), { height: 100 })); document.body.prepend(late); ok(); }, 100))));
@@ -506,6 +513,19 @@ async function perfMode() {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
       await page.waitForTimeout(500);
+    }
+    if (pass === "late") { // the pass proves something only if both things really were late
+      const t = await page.evaluate(() => ({ paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null, dcl: performance.getEntriesByType("navigation")[0].domContentLoadedEventStart,
+        fonts: performance.getEntriesByType("resource").filter((e) => /\.woff2(\?|$)/.test(e.name)).map((e) => e.responseEnd) }));
+      const wrong = [];
+      if (!hits.font) wrong.push("no font request was delayed");
+      if (!hits.dcl) wrong.push("late-dcl.js was never asked for, so DOMContentLoaded was not delayed");
+      if (t.paint === null) wrong.push("no first paint was recorded");
+      else {
+        if (!t.fonts.length || Math.min(...t.fonts) <= t.paint) wrong.push(`the font did not arrive after the first paint (paint ${Math.round(t.paint)} ms, font ${t.fonts.map(Math.round).join(", ") || "never"})`);
+        if (t.dcl <= t.paint) wrong.push(`DOMContentLoaded came before the first paint (${Math.round(t.dcl)} ms, paint ${Math.round(t.paint)} ms)`);
+      }
+      if (wrong.length) check(false, `perf late ${size} ${file}: the late pass did not test what it should: ${wrong.join("; ")}`);
     }
     const { cls, src } = await page.evaluate(() => ({ cls: window.__cls, src: window.__src }));
     if (plant) check(cls > budget.cls.limit, `perf self-test ${size} ${file}: a 100 px box added late on purpose is over the limit (${cls.toFixed(4)}, limit ${budget.cls.limit})`);
