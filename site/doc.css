@@ -7,6 +7,10 @@
 .ic-img--b { background: radial-gradient(circle at 70% 35%, color-mix(in srgb, var(--bv-accent) 70%, var(--bv-muted)) 0 12%, transparent 13%), linear-gradient(160deg, color-mix(in srgb, var(--bv-info) 70%, var(--bv-muted)) 0 55%, color-mix(in srgb, var(--bv-success) 70%, var(--bv-muted)) 55%); filter: blur(.6px); }
 .ic-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--bv-space-2); }
 .ic-bar { display: flex; flex-wrap: wrap; gap: var(--bv-space-2); align-items: center; justify-content: space-between; }
+.doc-own--ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }
+.doc-own--blue { --bv-btn-bg: var(--bv-chart-1-mark); --bv-btn-fg: var(--bv-panel); }
+.doc-own--berry { --bv-btn-bg: var(--bv-chart-2-mark); --bv-btn-fg: var(--bv-panel); }
+.doc-own--half { --bv-btn-bg: var(--bv-chart-1-mark); }
 .doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--bv-space-2); }
 .doc-swatch { border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; background: var(--bv-panel); font-size: var(--bv-text-sm); }
 .doc-swatch i { display: block; block-size: 3.2rem; border-block-end: var(--bv-border-soft); background: var(--c); }

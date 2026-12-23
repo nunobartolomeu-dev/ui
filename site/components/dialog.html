@@ -10,7 +10,7 @@
   <script src="../v1/bv-data.js?v=5f56b9e1"></script>
   <script src="../dialog.js" defer blocking="render"></script>
   <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../v1/bv.css?v=2410666b">
+  <link rel="stylesheet" href="../v1/bv.css?v=4233ef1a">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
@@ -142,7 +142,7 @@
       <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Cancel</button><button class="bv-btn bv-btn--danger" value="ok">Delete</button></form>
     </dialog>
   </div>
-<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d9">&lt;div class=&quot;bv-cluster&quot;&gt;
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d11">&lt;div class=&quot;bv-cluster&quot;&gt;
   &lt;button class=&quot;bv-btn bv-btn--primary&quot; id=&quot;dlg-btn&quot; commandfor=&quot;dlg&quot; command=&quot;show-modal&quot;&gt;Open dialog&lt;/button&gt;
   &lt;button class=&quot;bv-btn&quot; data-bv-tip=&quot;CSS-only, no JS&quot; tabindex=&quot;0&quot;&gt;Hover me&lt;/button&gt;
   &lt;button class=&quot;bv-btn bv-btn--ghost&quot; data-bv-tip=&quot;Shown below&quot; data-bv-tip-pos=&quot;bottom&quot;&gt;Tooltip below&lt;/button&gt;
@@ -151,7 +151,7 @@
   &lt;div class=&quot;bv-dialog__head&quot;&gt;Delete this den? &lt;button class=&quot;bv-window__btn&quot; aria-label=&quot;Close&quot; commandfor=&quot;dlg&quot; command=&quot;close&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-x&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
   &lt;div class=&quot;bv-dialog__body&quot;&gt;&lt;p&gt;Everything inside goes away. The foxes will be sad.&lt;/p&gt;&lt;/div&gt;
   &lt;form method=&quot;dialog&quot; class=&quot;bv-dialog__foot&quot;&gt;&lt;button class=&quot;bv-btn&quot;&gt;Cancel&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--danger&quot; value=&quot;ok&quot;&gt;Delete&lt;/button&gt;&lt;/form&gt;
-&lt;/dialog&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d9">Copy</button></div></div></details>
+&lt;/dialog&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d11">Copy</button></div></div></details>
 </section>
 
 <section class="bv-stack" id="confirm">
@@ -166,13 +166,13 @@
       <span class="bv-muted" id="confirm-out" role="status">No answer yet.</span>
     </div>
   </div>
-<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d10">&lt;div class=&quot;bv-cluster&quot;&gt;
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d12">&lt;div class=&quot;bv-cluster&quot;&gt;
   &lt;button class=&quot;bv-btn bv-btn--danger&quot; type=&quot;button&quot; id=&quot;confirm-js&quot;&gt;Delete (JS)&lt;/button&gt;
   &lt;button class=&quot;bv-btn bv-btn--danger&quot; type=&quot;button&quot; id=&quot;confirm-reason&quot;&gt;Delete with reason&lt;/button&gt;
   &lt;button class=&quot;bv-btn bv-btn--danger&quot; type=&quot;button&quot; id=&quot;confirm-run&quot;&gt;Delete (slow, fails once)&lt;/button&gt;
   &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; id=&quot;confirm-attr&quot; data-bv-confirm=&quot;Reset all settings?&quot; data-bv-confirm-label=&quot;Reset&quot;&gt;Reset (attribute)&lt;/button&gt;
   &lt;span class=&quot;bv-muted&quot; id=&quot;confirm-out&quot; role=&quot;status&quot;&gt;No answer yet.&lt;/span&gt;
-&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d10">Copy</button></div></div></details>
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d12">Copy</button></div></div></details>
 </section>
 
 <section class="bv-stack">
@@ -193,7 +193,7 @@
       <form method="dialog" class="bv-dialog__foot"><button class="bv-btn">Reset</button><button class="bv-btn bv-btn--primary" value="ok">Show 24 recipes</button></form>
     </dialog>
   </div>
-<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d11">&lt;div class=&quot;bv-cluster&quot;&gt;
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d13">&lt;div class=&quot;bv-cluster&quot;&gt;
   &lt;button class=&quot;bv-btn bv-btn--primary&quot; commandfor=&quot;sheet&quot; command=&quot;show-modal&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-filter&quot;/&gt;&lt;/svg&gt; Filters&lt;/button&gt;
 &lt;/div&gt;
 &lt;dialog class=&quot;bv-sheet&quot; id=&quot;sheet&quot; aria-labelledby=&quot;sheet-title&quot;&gt;
@@ -205,7 +205,7 @@
     &lt;label class=&quot;bv-check&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; Vegetarian&lt;/label&gt;
   &lt;/div&gt;
   &lt;form method=&quot;dialog&quot; class=&quot;bv-dialog__foot&quot;&gt;&lt;button class=&quot;bv-btn&quot;&gt;Reset&lt;/button&gt;&lt;button class=&quot;bv-btn bv-btn--primary&quot; value=&quot;ok&quot;&gt;Show 24 recipes&lt;/button&gt;&lt;/form&gt;
-&lt;/dialog&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d11">Copy</button></div></div></details>
+&lt;/dialog&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d13">Copy</button></div></div></details>
 </section>
 
       <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-dialog</code><code class="bv-tag">bv-sheet</code><code class="bv-tag">bv-scrim</code></div></section>

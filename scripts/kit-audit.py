@@ -7,8 +7,10 @@ Reports (file:line evidence, counts):
   inline      style="..." on elements that carry a bv- class
   colours     literal colours in app styles (should be kit tokens / the app's theme block)
   handbuilt   app classes that duplicate a kit part (sheet, modal, avatar, empty, err, tabs, menu, toast...)
+  own colours --bv-btn-bg / --bv-btn-fg pairs under 4.5 to 1 in light or dark, half pairs, and ones it cannot read (warning)
+  private     app styles that set one of the kit's private --_ names (they break with any kit change)
   theme       app theme blocks (:root, :root[data-app-theme]) that set bg/panel/ink/muted/line as one plain value, not a light-dark() pair (warning)
-  vendored    copies of bv.css / bv.js in the repo and whether they match the current kit build
+  vendored    copies of bv.css / bv.js in the repo, the kit commit they came from and whether they match the current kit build
   compose     (Kotlin) private composables that duplicate Bv* twins, literal Color(0x...) outside a theme file
 Exit code 0 always; this is a report, not a gate.
 """
@@ -17,6 +19,10 @@ import hashlib
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import own_colours  # noqa: E402  (beside this script; -I drops it from sys.path)
 
 KIT = Path(__file__).resolve().parent.parent / "site" / "v1"
 SKIP = re.compile(r"(/bv(-scoped|-tokens)?\.(css|js)$|/installed/|/\.output/|/android/|/ios/|/prototype/|/_app/|node_modules|/build/|/dist/|\.svelte-kit|/\.git/|/\.claude/|/coverage/|/\.tools/|/target/|/\.gradle/|/public/bv/|/static/bv/|/vendor/|playwright-report|/out/)")
@@ -109,7 +115,7 @@ def line_of(css: str, idx: int, off: int) -> int:
 
 
 def audit(root: Path):
-    r = {k: [] for k in ("overrides", "important", "inline", "colours", "handbuilt", "vendored", "compose", "theme")}
+    r = {k: [] for k in ("overrides", "important", "inline", "colours", "handbuilt", "vendored", "compose", "theme", "own", "private")}
     kit_css = hashlib.sha256((KIT / "bv.css").read_bytes()).hexdigest() if (KIT / "bv.css").exists() else ""
     for p in root.rglob("bv.css"):
         if str(p).startswith(str(KIT)) or re.search(r"node_modules|/\.claude/|/\.output/|/installed/|/android/|/_app/", str(p)):
@@ -117,15 +123,29 @@ def audit(root: Path):
         same = hashlib.sha256(p.read_bytes()).hexdigest() == kit_css
         ver = (re.search(r"Bona Vulpes UI (\d+\.\d+\.\d+)", p.read_text(errors="ignore")[:200]) or [None, None])[1]
         rec = p.parent / "bv.version"
+        commit = ""
         if rec.exists():
-            ver = ver or rec.read_text().split()[1]
+            stamp = rec.read_text()
+            ver = ver or stamp.split()[1]
+            commit = (re.search(r"^commit (\S+)$", stamp, re.M) or ["", ""])[1]
         if same:
             state = f"current ({KIT_VERSION})"
         elif ver:
             state = f"OUT OF DATE: {ver}, kit is {KIT_VERSION} ({behind(ver)})"
         else:
             state = "OUT OF DATE vs ui/site/v1/bv.css (no version stamp: pre-0.8 copy)"
-        r["vendored"].append(f"{p.relative_to(root)}: {state}")
+        r["vendored"].append(f"{p.relative_to(root)}: {state}" + (f", commit {commit}" if commit else ""))
+    kit_private = set(re.findall(r"(?<![\w-])(--_[\w-]+)", (KIT / "bv.css").read_text())) if (KIT / "bv.css").exists() else set()
+    tokens = own_colours.root_tokens((Path(__file__).resolve().parent.parent / "src" / "tokens.css").read_text())
+    sheets = [(p, css, off) for p in files(root) if p.suffix != ".kt" for css, off in styles_of(p, p.read_text(errors="ignore"))]
+    for _, css, _off in sheets:
+        tokens.update(own_colours.root_tokens(css))
+    for p, css, off in sheets:
+        rel = p.relative_to(root)
+        r["own"] += [f"{rel}:{line_of(css, i, off)} {msg}" for i, msg in own_colours.check(css, tokens)]
+        for m in re.finditer(r"(?<![\w-])(--_[\w-]+)\s*:", css):
+            if m[1] in kit_private:
+                r["private"].append(f"{rel}:{line_of(css, m.start(), off)} `{m[1]}` is private to the kit; use a public token")
     for p in files(root):
         rel = p.relative_to(root)
         try:
@@ -175,11 +195,11 @@ def main():
         hb.setdefault(x.split(":")[0], []).append(x.split(": ", 1)[1])
     print(f"## Kit audit: {root.name}\n")
     print("| Check | Count |\n|---|---|")
-    for k in ("overrides", "important", "inline", "colours", "handbuilt", "compose"):
+    for k in ("overrides", "important", "inline", "colours", "own", "private", "handbuilt", "compose"):
         print(f"| {k} | {len(r[k])} |")
     print(f"| vendored copies | {len(r['vendored'])} |\n")
     for k, title in (("vendored", "Vendored kit"), ("overrides", "Kit classes restyled by the app"), ("important", "!important"),
-                     ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("theme", "Theme blocks without a light/dark pair"), ("compose", "Compose")):
+                     ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("own", "Own button colours"), ("private", "Private kit names set by the app"), ("theme", "Theme blocks without a light/dark pair"), ("compose", "Compose")):
         if r[k]:
             print(f"### {title}\n" + "\n".join(f"- {x}" for x in r[k][:40]) + (f"\n- ... and {len(r[k]) - 40} more" if len(r[k]) > 40 else "") + "\n")
     if hb:
@@ -191,5 +211,5 @@ def main():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         import doctest
-        sys.exit(1 if doctest.testmod().failed else 0)
+        sys.exit(1 if doctest.testmod().failed + doctest.testmod(own_colours).failed else 0)
     main()

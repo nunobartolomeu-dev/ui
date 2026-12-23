@@ -12,7 +12,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh [--template <name>] [--mock] <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
-Every built kit file starts with `/* Bona Vulpes UI <version> <file> */`; `vendor.sh` also writes `bv.version` (version + sha256 per file) and `app-conventions.py` next to the copy; `kit-audit.py` reports how far behind a vendored copy is.
+Every built kit file starts with `/* Bona Vulpes UI <version> <file> */`; `vendor.sh` also writes `bv.version` (version, then `commit <short id>` of the kit, then sha256 per file; `unknown` outside git; uncommitted kit changes are refused, or stamped `-dirty` with `BV_ALLOW_DIRTY=1`) and `app-conventions.py` next to the copy; `kit-audit.py` reports how far behind a vendored copy is.
 
 **Conventions test (one line in an app's `scripts/check.sh`):** `python3 -I <vendor-dir>/app-conventions.py .` prints one `file:line: rule: message` per problem and exits 1 when: a vendored kit file was edited (hash vs `bv.version`), markup or app JS has `style=` / `on*=`, app CSS has a literal colour outside a `--custom-property` or restyles a `.bv-*` class, or an `<img>` has no `alt`. A deliberate exception: `bv-conventions-ok` in a comment on that line.
 - `bv.js` also does toggle groups (`data-bv-toggle` / `data-bv-single`), dismissible banners/alerts (`.bv-close`) and `bvToast(msg, {title, type, timeout})`.
@@ -243,9 +243,11 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 
 | Token | Default | Note |
 |---|---|---|
-| `--bv-control-sm` | `2rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
-| `--bv-control` | `2.5rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
-| `--bv-control-lg` | `3.125rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-btn-bg` | `initial` | a button's own colours. |
+| `--bv-btn-fg` | `initial` | a button's own colours. |
+| `--bv-control-sm` | `2rem` | a button's own colours. |
+| `--bv-control` | `2.5rem` | a button's own colours. |
+| `--bv-control-lg` | `3.125rem` | a button's own colours. |
 | `--bv-card-pad` | `var(--bv-space-4)` | .bv-card / .bv-stat inner padding (smaller on phones) |
 | `--bv-list-lead` | `2.5rem` | .bv-list--dense: leading icon / chip / thumbnail box |
 | `--bv-identity` | `var(--bv-accent)` | one player / seat / member colour: .bv-dot, .bv-avatar[data-color], inherited; set by data-color (bv.js, CSSOM) or on any element |
@@ -265,6 +267,8 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 | `--bv-switch-knob-on` | `color-mix(in oklab, white 90%, var(--bv-raised))` | switch |
 
 <!-- tokens:end -->
+
+**One button's own colours:** set both `--bv-btn-bg` and `--bv-btn-fg` on a `.bv-btn` or on a parent, e.g. `.btn-ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }`. Shape, outline, shadow and behaviour stay the kit's; hover lifts as always (in a group or stepper the fill also mixes in a little of the text colour), toggled on swaps the two, disabled is the usual grey. One alone does nothing; `--ghost`, `--quiet` and forced colours ignore them; on `--primary`, `--success`, `--danger` and `--secondary` the pair wins. `kit-audit.py` warns under 4.5 to 1 in light or dark. Never set the private `--_bg` / `--_fg` (the audit lists them).
 
 **Swapping fonts = two tokens** (self-host the files, copy `@font-face` + the two lines; `scripts/vendor.sh` ships Fredoka as the example):
 ```css

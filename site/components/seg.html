@@ -10,7 +10,7 @@
   <script src="../v1/bv-data.js?v=5f56b9e1" defer blocking="render"></script>
 
   <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../v1/bv.css?v=2410666b">
+  <link rel="stylesheet" href="../v1/bv.css?v=4233ef1a">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
@@ -141,7 +141,7 @@
       </div>
     </div>
   </div>
-<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d8">&lt;div class=&quot;bv-cluster&quot;&gt;
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d9">&lt;div class=&quot;bv-cluster&quot;&gt;
   &lt;div class=&quot;bv-group&quot; role=&quot;group&quot; aria-label=&quot;View&quot; data-bv-single&gt;
     &lt;button class=&quot;bv-btn&quot; aria-pressed=&quot;true&quot;&gt;Day&lt;/button&gt;
     &lt;button class=&quot;bv-btn&quot; aria-pressed=&quot;false&quot;&gt;Week&lt;/button&gt;
@@ -151,7 +151,43 @@
     &lt;button class=&quot;bv-btn bv-btn--icon&quot; aria-label=&quot;Bold&quot; aria-pressed=&quot;false&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-bold&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
     &lt;button class=&quot;bv-btn bv-btn--icon&quot; aria-label=&quot;Italic&quot; aria-pressed=&quot;false&quot;&gt;&lt;svg&gt;&lt;use href=&quot;#i-ital&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
   &lt;/div&gt;
-&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d8">Copy</button></div></div></details>
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d9">Copy</button></div></div></details>
+</section>
+<section class="bv-stack">
+  <h2 class="bv-section-title">Group in a form field</h2>
+  <p>In a <code>bv-field</code> a group is as wide as its buttons. Add <code>bv-group--fill</code> to span the field.</p>
+  <div data-live class="bv-card">
+    <div class="bv-field" id="field-group">
+      <span class="bv-label" id="unit-label">Unit</span>
+      <div class="bv-group" role="group" aria-labelledby="unit-label" data-bv-single>
+        <button class="bv-btn" type="button" aria-pressed="true">g</button>
+        <button class="bv-btn" type="button" aria-pressed="false">kg</button>
+        <button class="bv-btn" type="button" aria-pressed="false">ml</button>
+      </div>
+    </div>
+    <div class="bv-field" id="field-group-fill">
+      <span class="bv-label" id="when-label">When</span>
+      <div class="bv-group bv-group--fill" role="group" aria-labelledby="when-label" data-bv-single>
+        <button class="bv-btn" type="button" aria-pressed="true">Today</button>
+        <button class="bv-btn" type="button" aria-pressed="false">Later</button>
+      </div>
+    </div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d10">&lt;div class=&quot;bv-field&quot; id=&quot;field-group&quot;&gt;
+  &lt;span class=&quot;bv-label&quot; id=&quot;unit-label&quot;&gt;Unit&lt;/span&gt;
+  &lt;div class=&quot;bv-group&quot; role=&quot;group&quot; aria-labelledby=&quot;unit-label&quot; data-bv-single&gt;
+    &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;g&lt;/button&gt;
+    &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;kg&lt;/button&gt;
+    &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;ml&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;bv-field&quot; id=&quot;field-group-fill&quot;&gt;
+  &lt;span class=&quot;bv-label&quot; id=&quot;when-label&quot;&gt;When&lt;/span&gt;
+  &lt;div class=&quot;bv-group bv-group--fill&quot; role=&quot;group&quot; aria-labelledby=&quot;when-label&quot; data-bv-single&gt;
+    &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;Today&lt;/button&gt;
+    &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;Later&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d10">Copy</button></div></div></details>
 </section>
 
       <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-seg</code><code class="bv-tag">bv-group</code><code class="bv-tag">bv-tabs</code><code class="bv-tag">bv-tab</code><code class="bv-tag">bv-tabpanel</code><code class="bv-tag">bv-switcher</code></div></section>

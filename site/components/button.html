@@ -10,7 +10,7 @@
   <script src="../v1/bv-data.js?v=5f56b9e1" defer blocking="render"></script>
 
   <link rel="preload" href="../v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../v1/bv.css?v=2410666b">
+  <link rel="stylesheet" href="../v1/bv.css?v=4233ef1a">
   <link rel="stylesheet" href="../doc.css">
 </head>
 <body>
@@ -171,10 +171,53 @@
   &lt;button class=&quot;bv-btn bv-btn--primary&quot; aria-busy=&quot;true&quot;&gt;Loading&lt;/button&gt;
 &lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d1">Copy</button></div></div></details>
 </section>
+<section class="bv-stack" id="own-colours">
+  <h2 class="bv-section-title">Own colours</h2>
+  <p>Set <code>--bv-btn-bg</code> and <code>--bv-btn-fg</code> on a button or a parent, both of them: with one alone the button stays normal. Shape, outline, shadow and behaviour stay the kit's. Toggled on swaps the two; disabled looks like every disabled button; ghost and quiet buttons and Windows high contrast ignore them. Keep 4.5 to 1 between them in light and dark: <code>kit-audit.py</code> warns below that.</p>
+  <p>Here each row's parent has a class, for example <code>.doc-own--ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }</code>.</p>
+  <div data-live class="bv-card">
+    <div class="bv-cluster doc-own--ink">
+      <button class="bv-btn" type="button">Ink</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+    <div class="bv-cluster doc-own--blue">
+      <button class="bv-btn" type="button">Blue</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+    <div class="bv-cluster doc-own--berry">
+      <button class="bv-btn" type="button">Berry</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+  </div>
+<details class="bv-disclosure"><summary>Code</summary><div class="bv-disclosure__body bv-stack"><pre><code id="code-d2">&lt;div class=&quot;bv-cluster doc-own--ink&quot;&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Ink&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;Toggled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; disabled&gt;Disabled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-busy=&quot;true&quot;&gt;Saving&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class=&quot;bv-cluster doc-own--blue&quot;&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Blue&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;Toggled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; disabled&gt;Disabled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-busy=&quot;true&quot;&gt;Saving&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class=&quot;bv-cluster doc-own--berry&quot;&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot;&gt;Berry&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;Toggled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; disabled&gt;Disabled&lt;/button&gt;
+  &lt;button class=&quot;bv-btn&quot; type=&quot;button&quot; aria-busy=&quot;true&quot;&gt;Saving&lt;/button&gt;
+&lt;/div&gt;</code></pre><div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#code-d2">Copy</button></div></div></details>
+</section>
 
       <section class="bv-stack"><h2 class="bv-section-title">Classes</h2><div class="bv-cluster"><code class="bv-tag">bv-btn</code><code class="bv-tag">bv-close</code></div></section>
       <section class="bv-stack"><h2 class="bv-section-title">Parts and modifiers</h2><div class="bv-cluster"><code class="bv-tag">bv-btn--block</code><code class="bv-tag">bv-btn--danger</code><code class="bv-tag">bv-btn--ghost</code><code class="bv-tag">bv-btn--icon</code><code class="bv-tag">bv-btn--lg</code><code class="bv-tag">bv-btn--primary</code><code class="bv-tag">bv-btn--quiet</code><code class="bv-tag">bv-btn--quiet-danger</code><code class="bv-tag">bv-btn--secondary</code><code class="bv-tag">bv-btn--sm</code><code class="bv-tag">bv-btn--success</code></div></section>
-      <section class="bv-stack"><h2 class="bv-section-title">Tokens</h2><p class="bv-muted">No component tokens: it is themed through the shared tokens (colours, radius, border, shadow; see Theming).</p></section>
+      <section class="bv-stack"><h2 class="bv-section-title">Tokens</h2><div class="bv-cluster"><code class="bv-tag">--bv-btn-bg</code><code class="bv-tag">--bv-btn-fg</code></div></section>
       <section class="bv-stack"><h2 class="bv-section-title">Events</h2><ul class="bv-list"><li class="bv-list__item">bv:copy (button with data-bv-copy; detail.value)</li></ul></section>
       <section class="bv-stack"><h2 class="bv-section-title">Accessibility</h2><p>Native <code>&lt;button&gt;</code>: Enter/Space, focus ring, <code>aria-pressed</code> for toggles. Icon-only buttons need <code>aria-label</code>; the kit tooltip (<code>data-bv-tip</code>) is a hint, not the name. Copy button: <code>data-bv-copy=&quot;#id&quot;</code> copies that element's text (or an input's value), <code>data-bv-copy=&quot;text&quot;</code> copies the literal text, then a &quot;Copied&quot; toast shows (an error toast if the clipboard is refused).</p></section>
       <section class="bv-stack"><h2 class="bv-section-title">Completeness</h2><div class="bv-table-wrap"><table class="bv-table"><caption class="bv-sr-only">What is proven for this component</caption><thead><tr><th scope="col">Check</th><th scope="col">Proof</th></tr></thead><tbody><tr><th scope="row">Dark</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · accessibility scan, light and dark</small></td></tr><tr><th scope="row">Forced colours</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · forced colours: states stay distinguishable</small></td></tr><tr><th scope="row">Reduced motion</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · reduced motion leaves nothing moving</small></td></tr><tr><th scope="row">Keyboard</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · keyboard toggle button: Space presses it</small></td></tr><tr><th scope="row">Screen-reader name</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/tests/gate.mjs">gate</a> · accessibility scan, light and dark</small></td></tr><tr><th scope="row">Phone</th><td><span class="bv-badge bv-badge--success">Proven</span> <small><a href="https://github.com/nunobartolomeu-dev/ui/blob/main/responsive.conf">responsive gate</a> · page components/button.html</small></td></tr></tbody></table></div></section>

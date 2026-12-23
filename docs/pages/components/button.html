@@ -21,3 +21,28 @@
     </div>
   </div>
 </section>
+<section class="bv-stack" id="own-colours">
+  <h2 class="bv-section-title">Own colours</h2>
+  <p>Set <code>--bv-btn-bg</code> and <code>--bv-btn-fg</code> on a button or a parent, both of them: with one alone the button stays normal. Shape, outline, shadow and behaviour stay the kit's. Toggled on swaps the two; disabled looks like every disabled button; ghost and quiet buttons and Windows high contrast ignore them. Keep 4.5 to 1 between them in light and dark: <code>kit-audit.py</code> warns below that.</p>
+  <p>Here each row's parent has a class, for example <code>.doc-own--ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }</code>.</p>
+  <div data-demo>
+    <div class="bv-cluster doc-own--ink">
+      <button class="bv-btn" type="button">Ink</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+    <div class="bv-cluster doc-own--blue">
+      <button class="bv-btn" type="button">Blue</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+    <div class="bv-cluster doc-own--berry">
+      <button class="bv-btn" type="button">Berry</button>
+      <button class="bv-btn" type="button" aria-pressed="true">Toggled</button>
+      <button class="bv-btn" type="button" disabled>Disabled</button>
+      <button class="bv-btn" type="button" aria-busy="true">Saving</button>
+    </div>
+  </div>
+</section>
