@@ -487,7 +487,7 @@ async function perfMode() {
     const name = (n) => (n ? `${n.nodeName.toLowerCase()}.${n.className?.baseVal ?? n.className ?? ""}` : "removed");
     new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.slice(0, 3).map((x) => `${name(x.node)} ${box(x.previousRect)} -> ${box(x.currentRect)}`).join(", ")}`); } }).observe({ type: "layout-shift", buffered: true });
   };
-  const measure = async (pass, size, vp, file) => {
+  const measure = async (pass, size, vp, file, plant = false) => {
     const ctx = await browser.newContext({ colorScheme: "light", viewport: vp, deviceScaleFactor: 1 });
     await fixVersion(ctx);
     const after = (ms, act) => async (r) => { await new Promise((done) => setTimeout(done, ms)); await act(r).catch(() => {}); }; // the page may be gone by then
@@ -500,6 +500,7 @@ async function perfMode() {
     await page.addInitScript(RECORD);
     await page.goto(BASE + file, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
+    if (plant) await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => { const late = document.createElement("div"); late.append(Object.assign(document.createElement("canvas"), { height: 100 })); document.body.prepend(late); ok(); }, 100))));
     await page.waitForTimeout(500);
     if (pass === "normal") {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -507,12 +508,14 @@ async function perfMode() {
       await page.waitForTimeout(500);
     }
     const { cls, src } = await page.evaluate(() => ({ cls: window.__cls, src: window.__src }));
-    check(cls <= budget.cls.limit, `perf CLS ${pass} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
+    if (plant) check(cls > budget.cls.limit, `perf self-test ${size} ${file}: a 100 px box added late on purpose is over the limit (${cls.toFixed(4)}, limit ${budget.cls.limit})`);
+    else check(cls <= budget.cls.limit, `perf CLS ${pass} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
     await ctx.close();
   };
   const loads = Object.entries(SIZES).flatMap(([size, vp]) => PAGES.map((file) => [size, vp, file]));
   await pool(loads, (l) => measure("normal", ...l));
   await pool(loads, (l) => measure("late", ...l));
+  for (const [size, vp] of Object.entries(SIZES)) await measure("normal", size, vp, "index.html", true); // the measuring itself must not go blind
 }
 
 if (want("theme")) await themeGate({ open, check, SCHEMES }); // site/theme.html: the printed :root block reproduces the live preview

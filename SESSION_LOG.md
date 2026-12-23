@@ -433,3 +433,9 @@ What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, la
 - Another load-only failure, fixed in the kit: a picked carousel dot jumped to the last one when the scroll took longer than 600 ms, in Firefox even without load (`states-firefox`); it now follows the scroll itself, no timer. Repro: `scripts/gate-browser.sh slow`.
 - #503: `scripts/site-rules.py` (run by `scripts/site-conventions.sh`): app-conventions + kit-audit at 0 on site/, one token-only `doc.css`, no `<style>`/inline script; its self-test plants one violation of each kind.
 - Open: apps still see the font swap itself (`font-display: swap`); a title that sits at the wrap edge can shift there too.
+
+## 2026-12-23 · One branch for both (#570, #503)
+- What: the checker commit from the unpushed `site-rules` branch joined this one. New tests: every tab of the detail template opens by click and arrow key (`gate-browser.sh slow`, also in `behaviour`, 3 engines; it fails on the kit from before the fix), and the perf step plants a late 100 px box on index.html and must see it, phone and desktop.
+- Correction: the Firefox failure of 12-22 (`carousel dot moves to slide 3`) was the 600 ms carousel timer, fixed under #503, not the inert box of bce58df.
+- Pictures main vs branch, 49 pages at 390 and 1440: 92 of 98 identical. The rest: the printed build id (index, install) and the three shortened titles (charts, components/seg).
+- Open: whether those three titles stay shortened, or the kit gets a fallback font with Fredoka's widths, which would also stop the shift in apps.

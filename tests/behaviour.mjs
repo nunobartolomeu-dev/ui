@@ -392,6 +392,14 @@ async function slowMachine() {
     await sleep(100);
     const inert = await page.evaluate(() => document.querySelectorAll("#record [inert]").length);
     check(inert === 0, `slow machine: a box filled before DOMContentLoaded is not left inert (${inert} inert parts)`);
+    // and its tabs work for real: a mouse click (Playwright refuses to click something inert or covered) and the arrow keys, each showing its own panel only
+    const shown = () => page.evaluate(() => [...document.querySelectorAll("#record [role=tab]")].map((t) => { const p = document.getElementById(t.getAttribute("aria-controls")); return `${t.getAttribute("aria-selected") === "true" ? 1 : 0}${p.checkVisibility() && p.textContent.trim() ? 1 : 0}`; }).join(" "));
+    const tabs = page.locator("#record [role=tab]"); const count = await tabs.count();
+    const only = (n) => Array.from({ length: count }, (_, i) => (i === n ? "11" : "00")).join(" ");
+    const wrong = [];
+    for (const n of [...Array(count).keys()].reverse()) { await tabs.nth(n).click({ timeout: 3000 }).catch(() => wrong.push(`tab ${n + 1} cannot be clicked`)); const got = await shown(); if (got !== only(n)) wrong.push(`click ${n + 1}: ${got}`); }
+    await page.keyboard.press("ArrowRight"); const byKey = await shown(); if (byKey !== only(1)) wrong.push(`arrow key: ${byKey}`);
+    check(count > 1 && wrong.length === 0, `detail template: all ${count} tabs open their panel by click and arrow key ${wrong.join("; ")}`);
     await ctx.close();
   }
 }
