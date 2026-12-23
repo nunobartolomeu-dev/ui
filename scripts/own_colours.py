@@ -38,6 +38,26 @@ Resolves var() (app :root over the kit's tokens), light-dark(), color-mix() in s
 'cannot check .a: @scope (.x) is not read by the audit'
 >>> check(".a { --bv-btn-bg: #000; --bv-btn-fg: #fff", t)[0][1]
 'cannot check .a { --bv-btn-bg: #000; --bv-btn-fg: #fff: the audit cannot parse this rule'
+>>> check(".a,\\n.b { --bv-btn-bg: #000 }", t)[0][1]
+'only one of --bv-btn-bg / --bv-btn-fg is set: the button keeps its normal colours'
+>>> check(".a,\\n.b { --bv-btn-bg: #777; --bv-btn-fg: #888 }", t)[0][1]
+'text contrast 1.3 to 1 (light), needs 4.5'
+>>> check(".a,\\n.b { --bv-btn-bg: #000; --bv-btn-fg: #fff } .a:hover { --bv-btn-bg: #eee }", t)[0][1]
+'text contrast 1.2 to 1 (light), needs 4.5'
+>>> check(pair + '} [data-theme="dark"] .a { --bv-btn-bg: #222 }', t)
+[]
+>>> check(pair + '} :root[data-theme="dark"] .a { --bv-btn-bg: #eee }', t)[0][1]
+'text contrast 1.2 to 1 (dark), needs 4.5'
+>>> check(pair + '} .bar .a.on { --bv-btn-bg: #eee }', t)[0][1]
+'text contrast 1.2 to 1 (light), needs 4.5'
+>>> check(pair + '} .a.on .icon, .b.a-x { --bv-btn-bg: #eee }', t)[0][1]
+'only one of --bv-btn-bg / --bv-btn-fg is set: the button keeps its normal colours'
+>>> check(".bar .a { --bv-btn-bg: #000; --bv-btn-fg: #fff } .a.on { --bv-btn-bg: #eee }", t)[0][1]
+'cannot check .a.on: it sets one of the pair and the other may come from .bar .a'
+>>> check(".a { --bv-btn-bg: color-mix(in srgb, #000 0%, #fff 0%); --bv-btn-fg: #fff }", t)[0][1]
+'cannot check .a: set the pair to colours or tokens the audit can read (light)'
+>>> check(":root { --bv-btn-bg: initial; --bv-btn-fg: initial }", t)
+[]
 """
 
 import math
@@ -47,7 +67,8 @@ TOKEN = re.compile(r""""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#\{[^{}]*\}|[(){}
 SCHEME = re.compile(r"@media (?:(?:screen|all) and )?\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
 ROOTS = {"html": 0, ":root": 1, "html:root": 1, ":host": 1}  # cascade rank of the selectors that mean "everywhere"
 SCHEMES = ("light", "dark")
-STATE = re.compile(r":(?:hover|active|focus-visible|focus|enabled)\b|:(?:not|where|is)\([^()]*\)")
+STATE = re.compile(r":(?:hover|active|focus-visible|focus|enabled)\b|:not\((?:[^()]|\([^()]*\))*\)|:(?:where|is)\(\s*:(?:[^()]|\([^()]*\))*\)")
+THEME = re.compile(r"""\[data-[\w-]*theme[^\]]*=\s*["']?(dark|light)\b|(?:^|[\s>+~])(?:html|body|:root)?\.(dark|light)(?=[\s>+~])""")
 PAIR = ("--bv-btn-bg", "--bv-btn-fg")
 
 
@@ -100,6 +121,18 @@ def _scope(preludes):
         else:
             sels = [x.replace("&", up) if "&" in x else f"{up} {x}".strip() for up in sels for x in _split(p)]
     return at, sels
+
+
+def _parts(selector):
+    """[simple selectors] of each compound, the outermost first."""
+    compounds = re.split(r"\s*[>+~]\s*(?![^\[(]*[\])])|\s+(?![^\[(]*[\])])", selector.strip())
+    return [re.findall(r"::?[\w-]+(?:\([^()]*\))?|\[[^\]]*\]|[.#]?[\w-]+|\*|&", c) for c in compounds]
+
+
+def _covers(k, s):
+    """Does a rule for `k` also apply to every element `s` picks?"""
+    a, b = _parts(k), _parts(s)
+    return 0 < len(a) <= len(b) and set(a[-1]) <= set(b[-1]) and a[:-1] == b[len(b) - len(a) : -1]
 
 
 def _schemes(at):
@@ -272,19 +305,32 @@ def _judge(s, at, own, base, local, env, other):
     if not s or "#{" in s:
         return f"cannot check {name}: not a plain selector"
     key, ctx = STATE.sub("", s), tuple(at)
-    pair = {**base.get(((), key), {}), **base.get((ctx, key), {}), **own}
+    if len(own) == 2 and all(v == "initial" for v in own.values()):
+        return None  # a reset: no own colours here
+    # the other half comes from the rules that also match this element, the most specific last
+    under = sorted((k for k in base if k[0] in ((), ctx) and _covers(k[1], key)), key=lambda k: sum(map(len, _parts(k[1]))))
+    pair = {}
+    for k in under:
+        pair.update(base[k])
+    pair.update(own)
+    schemes = _schemes(at)
+    if len(own) < 2 and (theme := {a or b for a, b in THEME.findall(s)}) and len(theme) == 1:
+        schemes = tuple(x for x in schemes if x in theme)  # a half changed under a dark (or light) parent shows only there
     if len(pair) < 2:
+        mine_names = {p for p in _parts(key)[-1] if p[:1] in ".#"}
+        if near := [k for _, k in base if mine_names & set(_parts(k)[-1]) and len(base[(_, k)]) == 2]:
+            return f"cannot check {name}: it sets one of the pair and the other may come from {near[0]}"
         return "only one of --bv-btn-bg / --bv-btn-fg is set: the button keeps its normal colours"
     over = local.get((ctx, s), {})  # this very rule's names beat the ones of the rule it builds on
     mine = {**local.get(((), key), {}), **local.get((ctx, key), {}), **local.get(((), s), {}), **over}
-    for scheme in _schemes(at):
+    for scheme in schemes:
         tokens = {**env[scheme], **mine}
         bg, fg = (colour(pair[k], tokens, scheme) for k in PAIR)
         if bg is None or fg is None:
             return f"cannot check {name}: set the pair to colours or tokens the audit can read ({scheme})"
         if contrast(bg, fg) < 4.5:
             return f"text contrast {contrast(bg, fg):.1f} to 1 ({scheme}), needs 4.5"
-    for scheme in _schemes(at):
+    for scheme in schemes:
         tokens = {**env[scheme], **mine}
         for dep in _deps(pair.values(), tokens):
             for sel, value, where in other.get(dep, []):
