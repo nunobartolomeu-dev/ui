@@ -79,6 +79,12 @@
 .bv-group > .bv-btn:focus-visible { z-index: 2; outline-offset: calc(-5 * var(--bv-u)); }
 /* in a group or stepper the fill moves on hover and press: AWAY from the text (white under dark text, black under light; 0.179 is the
  * luminance where both contrast the same), so it never reads worse than the pair itself. Without relative colours the fill stays. */
+/* next to black or white that fill barely moves, so a mouse also gets an inset line in the text colour. On a normal button
+ * --_own-fg is unset, which leaves box-shadow none, as a grouped button already has. The doubled class beats the stepper's hover. */
+@media (hover: hover) {
+  :is(.bv-group, .bv-stepper) > .bv-btn.bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { box-shadow: inset 0 0 0 var(--bv-u) var(--_own-fg); }
+  :is(.bv-group, .bv-stepper) > .bv-btn.bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { box-shadow: inset 0 0 0 calc(3 * var(--bv-u)) var(--_own-fg); }
+}
 @supports (color: color(from red xyz-d65 x y z)) {
   :is(.bv-group, .bv-stepper) > .bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 92%, var(--_own-away)); }
   :is(.bv-group, .bv-stepper) > .bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 86%, var(--_own-away)); }

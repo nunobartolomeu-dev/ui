@@ -43,10 +43,27 @@ async function ownColours({ newPage, check }) {
     check(same(half.bg, plain.bg) && same(half.fg, plain.fg) && !same(dis.bg, seen[0]), `own colours ${scheme}: one of the two alone = the normal button`);
     check(same(self.bg, seen[0]), `own colours ${scheme}: set on the button itself, wins over --primary`);
     check(g0.bg === g1.bg && g0.fg === g1.fg && q0.bg === q1.bg && q0.fg === q1.fg, `own colours ${scheme}: ghost and quiet buttons ignore a parent's pair`);
-    // blue has room to move; ink is next to black (white in dark), so away from its text the fill barely shows
+    // blue has room to move; ink is next to black (white in dark), where the inset line in the text colour is what shows
     await page.locator("#grouped").hover(); const gh = await get("grouped");
     check(!same(gh.bg, grouped.bg) && ratio(gh.bg, gh.fg) >= 4.5, `own colours ${scheme}: in a group hover moves the fill (contrast ${ratio(gh.bg, gh.fg).toFixed(1)})`);
     await page.mouse.move(0, 0);
+    for (const box of ["group", "stepper"]) {
+      await page.evaluate((box) => document.querySelector("#probe").insertAdjacentHTML("beforeend", ["doc-own--ink", ""].map((own, i) => `<div class="${own}"><div class="bv-${box}"><button class="bv-btn" id="in${i}">a</button><button class="bv-btn" id="in${i}off" disabled>b</button></div></div>`).join("")), box);
+      const states = async (id) => {
+        const rest = await get(id);
+        await page.locator(`#${id}`).hover({ force: true }); const over = await get(id);
+        await page.mouse.down(); const held = await get(id); await page.mouse.up();
+        await page.mouse.move(0, 0);
+        return [rest, over, held];
+      };
+      const [rest, over, held] = await states("in0");
+      check(rest.shadow === "none" && over.shadow.includes("inset") && held.shadow.includes("inset") && over.shadow !== held.shadow, `own colours ${scheme} ink in a ${box}: hover changes something, press more (${over.shadow} / ${held.shadow})`);
+      for (const [id, what] of [["in0off", "disabled"], ["in1", "normal"], ["in1off", "normal disabled"]]) {
+        const s = (await states(id)).map((x) => x.shadow);
+        check(s.every((x) => x === "none"), `own colours ${scheme} ${what} button in a ${box}: no line (${s.join(" / ")})`);
+      }
+      await page.evaluate(() => document.querySelectorAll("#probe > div:has(> .bv-group, > .bv-stepper) [id^=in]").forEach((el) => el.closest("#probe > div")?.remove()));
+    }
     // pairs barely over 4.5: hover and press in a group or stepper never take contrast below the pair's own
     for (const [name, bg, fg] of [["light text", "#757575", "#fff"], ["dark text", "#7a7a7a", "#000"]]) {
       await page.evaluate(([bg, fg]) => document.querySelector("#probe").insertAdjacentHTML("beforeend", `<div class="bv-group" style="--bv-btn-bg: ${bg}; --bv-btn-fg: ${fg}"><button class="bv-btn" id="tight">a</button><button class="bv-btn">b</button></div>`), [bg, fg]);
