@@ -10,8 +10,10 @@
 .bv-chart [data-c="progress"] { --c: var(--bv-chart-progress); --cl: var(--bv-chart-progress-line); --cm: var(--bv-chart-progress-mark); }
 .bv-chart [data-c="bad"] { --c: var(--bv-chart-bad); --cl: var(--bv-chart-bad-line); --cm: var(--bv-chart-bad-mark); }
 .bv-chart [data-c="neutral"] { --c: var(--bv-chart-neutral); --cl: var(--bv-chart-neutral-line); --cm: var(--bv-chart-neutral-mark); }
-.bv-chart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--bv-space-2); flex-wrap: wrap; }
-.bv-chart figcaption { font-family: var(--bv-font-display); font-weight: 600; }
+.bv-chart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--bv-space-2); }
+/* the caption wraps in its own space and the button never drops to a new line: a caption that gets wider when its font arrives must not move the chart */
+.bv-chart figcaption { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere; font-family: var(--bv-font-display); font-weight: 600; }
+.bv-chart__toggle { flex: none; align-self: start; }
 .bv-chart__plot { min-inline-size: 0; }
 .bv-chart__svg { display: block; max-inline-size: 100%; block-size: auto; font-size: var(--bv-text-sm); overflow: visible; }
 .bv-chart__legend { display: flex; flex-wrap: wrap; gap: var(--bv-space-1) var(--bv-space-3); margin: 0; padding: 0; list-style: none; font-size: var(--bv-text-sm); color: var(--bv-muted); }
