@@ -138,11 +138,10 @@ def audit(root: Path):
     kit_private = set(re.findall(r"(?<![\w-])(--_[\w-]+)", (KIT / "bv.css").read_text())) if (KIT / "bv.css").exists() else set()
     tokens = own_colours.root_tokens((Path(__file__).resolve().parent.parent / "src" / "tokens.css").read_text())
     sheets = [(p, css, off) for p in files(root) if p.suffix != ".kt" for css, off in styles_of(p, p.read_text(errors="ignore"))]
-    for _, css, _off in sheets:
-        tokens.update(own_colours.root_tokens(css))
+    app_css = "\n".join(css for _, css, _off in sheets)
     for p, css, off in sheets:
         rel = p.relative_to(root)
-        r["own"] += [f"{rel}:{line_of(css, i, off)} {msg}" for i, msg in own_colours.check(css, tokens)]
+        r["own"] += [f"{rel}:{line_of(css, i, off)} {msg}" for i, msg in own_colours.check(css, tokens, app_css)]
         for m in re.finditer(r"(?<![\w-])(--_[\w-]+)\s*:", css):
             if m[1] in kit_private:
                 r["private"].append(f"{rel}:{line_of(css, m.start(), off)} `{m[1]}` is private to the kit; use a public token")
