@@ -10,7 +10,7 @@
   /* big text: a long label wraps (balanced) inside the screen instead of running past it */
   max-inline-size: 100%; padding-block: .3em; text-wrap: balance; overflow-wrap: anywhere;
   text-decoration: none; user-select: none; -webkit-tap-highlight-color: transparent;
-  color: var(--_fg); background: var(--_bg);
+  color: var(--_own-fg, var(--_fg)); background: var(--_own-bg, var(--_bg));
   border: var(--bv-border); border-radius: var(--bv-radius);
   box-shadow: var(--bv-shadow);
   transition: transform var(--bv-fast) var(--bv-ease), box-shadow var(--bv-fast) var(--bv-ease),
@@ -50,10 +50,21 @@
 .bv-btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
 .bv-btn[aria-busy="true"]::after {
   content: ""; position: absolute; inset: 0; margin: auto; inline-size: 1.1em; block-size: 1.1em;
-  border: calc(2.5 * var(--bv-u)) solid var(--_fg); border-inline-end-color: transparent; border-radius: 50%;
+  border: calc(2.5 * var(--bv-u)) solid var(--_own-fg, var(--_fg)); border-inline-end-color: transparent; border-radius: 50%;
   animation: bv-spin .7s linear infinite;
 }
 @keyframes bv-spin { to { rotate: 1turn; } }
+/* own colours: --bv-btn-bg + --bv-btn-fg on the button or a parent. Each private colour mixes in 0% of the other, so with one of
+   the two missing both are invalid and the button keeps its normal colours. Ghost, quiet and disabled buttons never take them. */
+.bv-btn:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"])) {
+  --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 100%, var(--bv-btn-fg) 0%);
+  --_own-fg: color-mix(in srgb, var(--bv-btn-fg) 100%, var(--bv-btn-bg) 0%);
+}
+/* toggled on = the pair swapped (same contrast) */
+.bv-btn:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"])):is([aria-pressed="true"], [aria-checked="true"], .is-active) {
+  --_own-bg: color-mix(in srgb, var(--bv-btn-fg) 100%, var(--bv-btn-bg) 0%);
+  --_own-fg: color-mix(in srgb, var(--bv-btn-bg) 100%, var(--bv-btn-fg) 0%);
+}
 
 /* ---------- button group / segmented ---------- */
 /* Toggle groups: aria-pressed (or aria-checked, .is-active) = solid orange and sunk. Hover on the others = clearly lighter fill. */
@@ -67,6 +78,18 @@
 .bv-group > .bv-btn:active:not(:disabled, [aria-disabled="true"]) { --_bg: var(--bv-hover-strong); }
 .bv-group > .bv-btn:is([aria-pressed="true"], [aria-checked="true"], .is-active) { transform: none; box-shadow: inset 0 calc(3 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 28%, transparent), inset 0 calc(-1 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 12%, transparent) }
 .bv-group > .bv-btn:focus-visible { z-index: 2; outline-offset: calc(-5 * var(--bv-u)); }
+/* in a group or stepper the fill moves on hover and press: AWAY from the text (white under dark text, black under light; 0.179 is the
+ * luminance where both contrast the same), so it never reads worse than the pair itself. Without relative colours the fill stays. */
+/* next to black or white that fill barely moves, so a mouse also gets an inset line in the text colour. On a normal button
+ * --_own-fg is unset, which leaves box-shadow none, as a grouped button already has. The doubled class beats the stepper's hover. */
+@media (hover: hover) {
+  :is(.bv-group, .bv-stepper) > .bv-btn.bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { box-shadow: inset 0 0 0 var(--bv-u) var(--_own-fg); }
+  :is(.bv-group, .bv-stepper) > .bv-btn.bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { box-shadow: inset 0 0 0 calc(3 * var(--bv-u)) var(--_own-fg); }
+}
+@supports (color: color(from red xyz-d65 x y z)) {
+  :is(.bv-group, .bv-stepper) > .bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 92%, var(--_own-away)); }
+  :is(.bv-group, .bv-stepper) > .bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 86%, var(--_own-away)); }
+}
 
 /* ---------- text fields ---------- */
 .bv-input,
@@ -121,6 +144,9 @@
   :where(select)::checkmark { display: none; }
 }
 .bv-field { display: grid; gap: .35rem; align-content: start; }
+/* a small group hugs its buttons (grid would stretch its outline across the field); --fill still fills. Too many buttons scroll inside the field (tooltip groups wrap, so the tooltip is not clipped) */
+.bv-field > .bv-group:not(.bv-group--fill) { justify-self: start; max-inline-size: 100%; overflow-x: auto; }
+.bv-field > .bv-group:not(.bv-group--fill):has([data-bv-tip]) { overflow-x: visible; flex-wrap: wrap; }
 .bv-label, :where(label) { font-weight: 700; font-size: var(--bv-text-sm); }
 /* loading / checking: aria-busy="true" on the field turns a spinner beside its label (the control stays usable; disable it yourself when it must wait) */
 .bv-field[aria-busy="true"] > :is(label, .bv-label):first-child::after {

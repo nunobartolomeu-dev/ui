@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-23 · A button's own colours, group in a field, commit in bv.version (#907, #717, #884)
+- **What:** `--bv-btn-bg`/`--bv-btn-fg` with a contrast warning in kit-audit; a button group in a field ends at its last button; `bv.version` names the kit commit. Also fixed `vendor.sh` without `--only` copying nothing.
+- **Why:** apps (Sumo Duel first) set the kit's private names; two builds of one version could not be told apart.
+- **Open:** Sumo Duel moves its black button in its own PR after this merges (re-vendor, `.btn-ink` sets the public pair). Full check.sh not yet run.
+
 ## 2026-12-22 · Kit completeness: 0 gaps (#605, #567, #564, #566)
 - **What:** every gap of `completeness-check.mjs --gaps` is now a test, mostly in the new `tests/component-states.mjs` (gate mode `states`): disabled combobox / segment / tab / `bv-seg` option / menu item / chip / tick / property row, invalid combobox, loading for charts, data table, fields and chat, focus rings, disclosure open/closed, hover per component. All 24 component pages are in `responsive.conf`.
 - **Kit fixes the tests forced:** `aria-disabled` tabs, segments and menu items could be clicked and reached with the arrows; disabled tabs, menu items, chips had no look and still hovered; a chart in `data-bv-state="loading"` kept its marks and a live "View as table" (same for the data table's sort and filter); the carousel marked the last dot on load in WebKit. New: `aria-busy` on `bv-field` and `bv-msg`, `bv-msg--typing`.
@@ -433,3 +438,17 @@ What: quiet row buttons, form-row/actions/list-actions + stacked-surface gap, la
 - What: every site page except `v1/`, `csp/`, `templates/` is generated from `docs/site.mjs` + fragments in `docs/pages/` (kit parts only, `<div data-demo>` = live example + generated code/copy); the 6 hand-written pages are gone, old sections moved into the component pages (`docs/pages/components/`) and Forms/Data/States/Charts/Layouts/Templates/Theming/Tokens pages; shell demo is `templates/shell.html`; short home; Install/Adopt/Versioning/Requests/Upgrade written from README/docs.
 - Decided: `doc.css` keeps only size knobs, preview frames, swatches, home showcase and the theme builder colour inputs (tokens only); phone tab labels stay short (Theme, Templates) with longer page titles; a gate scenario runs on the page that holds its component; component pages are now in the a11y/keyboard/motion gates.
 - Open: visual baselines are stale (report only); the Guides pages are condensed copies of the md docs (can drift: render the md in the generator if that bites).
+
+## 2026-12-22 · Perf gate flake and demo-site guardrail (#570, #503)
+- What: the CLS flake had two causes, both races with the first paint. (1) templates.html: pages with their own script loaded `bv-data.js` without `defer`, so the kit wired only at DOMContentLoaded; under load a frame was painted between the last deferred script and that event (0.2416 when forced). `wire()` now also places the phone tabs and applies `data-min`, and every page and template loads `bv-data.js` and its page script with `defer blocking="render"`. The kit's MutationObserver starts with that first wiring too: started at DOMContentLoaded it missed a page script dropping `data-bv-state="loading"` just before, and the box stayed inert (detail template tabs). (2) charts.html and components/seg.html: Fredoka arriving after the first paint re-wrapped a title (0.0609 and 0.0232 when forced); three titles shortened so they take the same lines in both fonts.
+- The perf mode has a second pass, `late`, that always delays the font and DOMContentLoaded, so a page passes or fails the same way on every run; the `fonts.html`/`layouts.html` skips are gone.
+- Another load-only failure, fixed in the kit: a picked carousel dot jumped to the last one when the scroll took longer than 600 ms, in Firefox even without load (`states-firefox`); it now follows the scroll itself, no timer. Repro: `scripts/gate-browser.sh slow`.
+- #503: `scripts/site-rules.py` (run by `scripts/site-conventions.sh`): app-conventions + kit-audit at 0 on site/, one token-only `doc.css`, no `<style>`/inline script; its self-test plants one violation of each kind.
+- Open: apps still see the font swap itself (`font-display: swap`); a title that sits at the wrap edge can shift there too. (Reduced on 2026-12-23 by the stand-in fonts, see that entry.)
+
+## 2026-12-23 · One branch for both (#570, #503)
+- What: the checker commit from the unpushed `site-rules` branch joined this one. New tests: every tab of the detail template opens by click and arrow key (`gate-browser.sh slow`, also in `behaviour`, 3 engines; it fails on the kit from before the fix), and the perf step plants a late 100 px box on index.html and must see it, phone and desktop.
+- Correction: the Firefox failure of 12-22 (`carousel dot moves to slide 3`) was the 600 ms carousel timer, fixed under #503, not the inert box of bce58df.
+- Pictures main vs branch, 49 pages at 390 and 1440: 92 of 98 identical. The rest: the printed build id (index, install) and the three shortened titles (charts, components/seg).
+- Later the same day (review of PR 54): the three titles are full again. Titles use local stand-in fonts at Fredoka's widths until it loads, and a chart's caption wraps beside its button, so late shift on charts.html went from 0.0609 to 0.0040 (limit 0.01). Fixed too: a carousel dot that could stick, the install snippets, a late pass that could go blind, a site-rules self-test that was too loose.
+- Open: devices without Arial, Roboto or Liberation Sans keep the unscaled fallback; no real device was tried.

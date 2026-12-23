@@ -390,6 +390,57 @@ async function wiring() {
 }
 
 // ---- #441 events + #442 strict CSP, one page ----
+// ---- slow machine: things that used to go wrong only when the browser was late, made to happen every time ----
+async function slowMachine() {
+  { // a carousel dot stays on the slide that was picked however long the smooth scroll takes (a 600 ms timer used to run out first, in Firefox even on a fast machine, and the scroll end then marked the last dot)
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}components/disclosure.html`, { waitUntil: "load" });
+    await page.locator(".bv-carousel").scrollIntoViewIfNeeded();
+    const pick = (n) => page.evaluate(async (i) => {
+      const t0 = performance.now(); document.querySelectorAll(".bv-carousel__dots > button")[i].click();
+      while (performance.now() - t0 < 2500) { const a = performance.now(); while (performance.now() - a < 250); await new Promise((ok) => setTimeout(ok, 5)); } // the page keeps freezing for a quarter of a second
+      return [...document.querySelectorAll(".bv-carousel__dots > button")].findIndex((b) => b.getAttribute("aria-current") === "true") + 1;
+    }, n - 1);
+    const got = [await pick(3), await pick(1)];
+    check(got.join() === "3,1", `slow machine: the carousel stays on the picked dot (picked 3 and 1, shows ${got.join(" and ")})`);
+    await page.locator(".bv-carousel__track").focus(); for (let i = 0; i < 12; i++) { await page.keyboard.press("ArrowRight"); await sleep(120); } // scrolling by hand moves the dot again
+    const last = await page.waitForFunction(() => document.querySelector(".bv-carousel__dots > button:last-child").getAttribute("aria-current") === "true", null, { timeout: 5000 }).then(() => true, () => false);
+    check(last, "carousel: after a pick, scrolling the track by hand moves the dot");
+    // moved by the page, with no touch, wheel or key on the track: a pick must not outlive its own scroll
+    const settles = (n) => page.waitForFunction((i) => [...document.querySelectorAll(".bv-carousel__dots > button")].findIndex((b) => b.getAttribute("aria-current") === "true") === i, n, { timeout: 3000 }).then(() => true, () => false);
+    const home = () => page.evaluate(async () => { const t = document.querySelector(".bv-carousel__track"); t.dispatchEvent(new Event("pointerdown")); t.scrollTo({ left: 0, behavior: "instant" }); await new Promise((ok) => setTimeout(ok, 200)); });
+    const end = await page.locator(".bv-carousel__dots > button").count() - 1;
+    await home();
+    await page.evaluate(async () => { document.querySelector(".bv-carousel__dots > button").click(); await new Promise((ok) => setTimeout(ok, 200)); const t = document.querySelector(".bv-carousel__track"); t.scrollTo({ left: t.scrollWidth, behavior: "instant" }); });
+    check(await settles(end), "carousel: clicking the dot already showing does not hold the dot when the track moves on");
+    await home();
+    const cut = await page.evaluate(async () => {
+      const t = document.querySelector(".bv-carousel__track"); document.querySelector(".bv-carousel__dots > button:last-child").click();
+      while (t.scrollLeft < 5) await new Promise((ok) => requestAnimationFrame(ok));
+      const at = t.scrollLeft; t.scrollTo({ left: 0, behavior: "instant" }); return at < t.scrollWidth - t.clientWidth - 5;
+    });
+    check(cut && await settles(0), `carousel: a pick whose scroll is cut short gives the dot back to the position${cut ? "" : " (the scroll was not caught on its way)"}`);
+    await ctx.close();
+  }
+  { // a page script that fills a box and drops data-bv-state="loading" before DOMContentLoaded: the box must not stay inert
+    const { page, ctx } = await newPage("templates/detail.html");
+    await page.waitForFunction(() => !document.querySelector("#record[data-bv-state]"));
+    await sleep(100);
+    const inert = await page.evaluate(() => document.querySelectorAll("#record [inert]").length);
+    check(inert === 0, `slow machine: a box filled before DOMContentLoaded is not left inert (${inert} inert parts)`);
+    // and its tabs work for real: a mouse click (Playwright refuses to click something inert or covered) and the arrow keys, each showing its own panel only
+    const shown = () => page.evaluate(() => [...document.querySelectorAll("#record [role=tab]")].map((t) => { const p = document.getElementById(t.getAttribute("aria-controls")); return `${t.getAttribute("aria-selected") === "true" ? 1 : 0}${p.checkVisibility() && p.textContent.trim() ? 1 : 0}`; }).join(" "));
+    const tabs = page.locator("#record [role=tab]"); const count = await tabs.count();
+    const only = (n) => Array.from({ length: count }, (_, i) => (i === n ? "11" : "00")).join(" ");
+    const wrong = [];
+    for (const n of [...Array(count).keys()].reverse()) { await tabs.nth(n).click({ timeout: 3000 }).catch(() => wrong.push(`tab ${n + 1} cannot be clicked`)); const got = await shown(); if (got !== only(n)) wrong.push(`click ${n + 1}: ${got}`); }
+    await page.keyboard.press("ArrowRight"); const byKey = await shown(); if (byKey !== only(1)) wrong.push(`arrow key: ${byKey}`);
+    check(count > 1 && wrong.length === 0, `detail template: all ${count} tabs open their panel by click and arrow key ${wrong.join("; ")}`);
+    await ctx.close();
+  }
+}
+
 async function eventsAndCsp() {
   const { ctx, page, errors } = await newPage("csp/");
   const src = await (await fetch(`${BASE}csp/index.html`)).text();
@@ -760,6 +811,7 @@ const b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span"
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 }); await sleep(150);
   r = await info();
+  for (let i = 0; i < 30 && !(r.bar.length === 0 && r.inGroups === r.all.length); i++) { await sleep(100); r = await info(); } // the media query change can land late
   check(r.bar.length === 0 && r.inGroups === r.all.length, "nav groups: back on desktop the tab items return to their groups");
   // a bv-badge inside the More button (unread count) must not sit on the label, on the phone bar or in the rail
   await page.evaluate(() => { const b = document.createElement("span"); b.className = "bv-badge"; b.textContent = "12"; document.querySelector(".bv-app__more-btn").append(b); });
@@ -982,9 +1034,11 @@ async function shotsFormsIdentity() {
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "slow") await slowMachine();
+  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
+  if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 . scripts/gate-lock.sh
 mkdir -p tests/visual  # created by us, not by Docker (it would be root-owned)
 MODE="${1:-all}"; PORT="${PORT:-8795}"
-ENTRY=gate.mjs; case "$MODE" in behaviour|states|confirm|examples|shots) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
+ENTRY=gate.mjs; case "$MODE" in behaviour|states|confirm|slow|examples|shots) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
 OUT="${OUT:-$HOME/.cache/review/ui-gate}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 [ -d node_modules/@axe-core ] || { echo "node_modules missing: run scripts/node.sh npm ci"; exit 1; }
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$PWD/tests/visual:/w/tests/visual" -v "$OUT:/out" -e HOME=/tmp \

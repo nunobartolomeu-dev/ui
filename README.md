@@ -8,11 +8,11 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```html
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
-<script src="https://ui.bonavulpes.com/v1/bv-data.js"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
+<script src="https://ui.bonavulpes.com/v1/bv-data.js" defer blocking="render"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh [--template <name>] [--mock] <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
-Every built kit file starts with `/* Bona Vulpes UI <version> <file> */`; `vendor.sh` also writes `bv.version` (version + sha256 per file) and `app-conventions.py` next to the copy; `kit-audit.py` reports how far behind a vendored copy is.
+Every built kit file starts with `/* Bona Vulpes UI <version> <file> */`; `vendor.sh` also writes `bv.version` (version, then `commit <short id>` of the kit, then sha256 per file; `unknown` outside git; uncommitted kit changes are refused, or stamped `-dirty` with `BV_ALLOW_DIRTY=1`) and `app-conventions.py` next to the copy; `kit-audit.py` reports how far behind a vendored copy is.
 
 **Conventions test (one line in an app's `scripts/check.sh`):** `python3 -I <vendor-dir>/app-conventions.py .` prints one `file:line: rule: message` per problem and exits 1 when: a vendored kit file was edited (hash vs `bv.version`), markup or app JS has `style=` / `on*=`, app CSS has a literal colour outside a `--custom-property` or restyles a `.bv-*` class, or an `<img>` has no `alt`. A deliberate exception: `bv-conventions-ok` in a comment on that line.
 - `bv.js` also does toggle groups (`data-bv-toggle` / `data-bv-single`), dismissible banners/alerts (`.bv-close`) and `bvToast(msg, {title, type, timeout})`.
@@ -120,7 +120,7 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 | `--bv-scale` | `1` | SIZE KNOB: --bv-scale (unitless, 1 = as designed) rescales every size. |
 | `--bv-u` | `calc(1px * var(--bv-scale))` | one scaled pixel; write px as calc(N * var(--bv-u)) |
 | `--bv-font-body` | `ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | type stacks: self-host the files, swap the two families to re-font the kit |
-| `--bv-font-display` | `"Fredoka", var(--bv-font-body)` | headings, titles, big numbers; self-hosted in fonts/ |
+| `--bv-font-display` | `"Fredoka", "Fredoka Fallback", "Fredoka Fallback Roboto", var(--bv-font-body)` | headings, titles, big numbers; self-hosted in fonts/, the fallbacks are local fonts at its widths |
 | `--bv-mono` | `ui-monospace, "SF Mono", Menlo, Consolas, monospace` | type stacks: self-host the files, swap the two families to re-font the kit |
 
 **Semantic tier: the theme contract (colours as light-dark(day, night)), shape, space, type sizes, motion**
@@ -243,6 +243,8 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 
 | Token | Default | Note |
 |---|---|---|
+| `--bv-btn-bg` | `initial` | a button's own colours. |
+| `--bv-btn-fg` | `initial` | a button's own colours. |
 | `--bv-control-sm` | `2rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
 | `--bv-control` | `2.5rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
 | `--bv-control-lg` | `3.125rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
@@ -265,6 +267,8 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 | `--bv-switch-knob-on` | `color-mix(in oklab, white 90%, var(--bv-raised))` | switch |
 
 <!-- tokens:end -->
+
+**One button's own colours:** set both `--bv-btn-bg` and `--bv-btn-fg` on a `.bv-btn` or on a parent, e.g. `.btn-ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }`. Shape, outline, shadow and behaviour stay the kit's; hover lifts as always (in a group or stepper the fill also moves a little away from the text colour, so contrast never drops; next to black or white it barely shows), toggled on swaps the two, disabled is the usual grey. One alone does nothing; `--ghost`, `--quiet` and forced colours ignore them; on `--primary`, `--success`, `--danger` and `--secondary` the pair wins. `kit-audit.py` warns under 4.5 to 1 in light or dark. Never set the private `--_bg` / `--_fg` (the audit lists them).
 
 **Swapping fonts = two tokens** (self-host the files, copy `@font-face` + the two lines; `scripts/vendor.sh` ships Fredoka as the example):
 ```css
@@ -307,6 +311,7 @@ Evergreen browsers only, tested on every check (a11y, keyboard, interactive stat
 ## Behaviour (bv.js)
 One source, `src/bv.js` (ES module, JSDoc-typed), built three ways: `v1/bv.js` (classic `<script>`, sets `window.bvToast` etc.), `v1/bv.mjs` (ES module: `import { bvToast, bvBanner, bvThemeSwitch, bvLangPicker, bvTheme, wire } from "./bv.mjs"`) and `v1/bv.d.ts` (types from the JSDoc; `tsc --checkJs` is part of the build). It touches `document` on import: in SSR frameworks import it on the client only (`onMount`, `useEffect`, `import()`).
 - **Auto-wiring:** everything is wired on load, and markup added later (SPA routes, Svelte/React re-renders) is wired by a `MutationObserver`. Each element is wired once, so `wire()` (also `window.bvWire`) is safe to call again; it returns how many elements were new (0 = nothing to do). Click/keyboard behaviour is delegated on `document`, so it never needs re-attaching.
+- **No layout shift on load:** the kit fills in and moves some markup when it wires a page (provider buttons, phone tabs, `data-min` columns, charts). On a static page load `bv-data.js` and the page's own scripts in `<head>` with `defer blocking="render"` (as every file in `site/templates/` does): they run once the markup is parsed and before the first paint. Without `bv-data.js`, call `bvWire()` in the page script.
 - **Copy:** `<button data-bv-copy="#room-code">` copies the text (or `.value` of an input) of the element with that id; `data-bv-copy="some text"` copies the literal text. Uses the Clipboard API (secure context only), shows a "Copied" toast and fires `bv:copy`; on failure an error toast shows and no event fires. Give icon-only buttons an `aria-label`.
 - **Popup template:** `templates.html#popup` shows an extension popup at 320 px (`bv-popup`) and 400 px (`bv-popup--wide`) with head, banner, tabs, progress, empty state, inline error and setting rows. Limits: browsers cap a popup at 800 x 600 px; `--bv-popup-width` (320), `--bv-popup-width-wide` (400) and `--bv-popup-height` (600) are the tokens, so Compose or a content script can read the same numbers.
 - **Colour swatch, identity colour and dot:** `<button class="bv-swatch" data-color="#e63946" aria-label="Red" aria-pressed="true">` inside `<div class="bv-swatches" data-bv-single role="group">`; `data-color` is applied by bv.js through the CSSOM (`--bv-swatch`; late markup and attribute changes too), so no `style=` is needed. `aria-pressed`/`aria-checked="true"` = selected (ring and check), `disabled` = locked (struck through). `--bv-identity` (default: the accent) is the per-player / seat / member colour: `<span class="bv-dot" data-color="...">`, `bv-avatar[data-color]` (ring) or any block (children inherit). Token `--bv-swatch-size`. Compose: `BvSwatch`, `BvDot`.

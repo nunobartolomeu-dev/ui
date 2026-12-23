@@ -15,3 +15,24 @@
     </div>
   </div>
 </section>
+<section class="bv-stack">
+  <h2 class="bv-section-title">Group in a form field</h2>
+  <p>In a <code>bv-field</code> a group is as wide as its buttons. Add <code>bv-group--fill</code> to span the field.</p>
+  <div data-demo>
+    <div class="bv-field" id="field-group">
+      <span class="bv-label" id="unit-label">Unit</span>
+      <div class="bv-group" role="group" aria-labelledby="unit-label" data-bv-single>
+        <button class="bv-btn" type="button" aria-pressed="true">g</button>
+        <button class="bv-btn" type="button" aria-pressed="false">kg</button>
+        <button class="bv-btn" type="button" aria-pressed="false">ml</button>
+      </div>
+    </div>
+    <div class="bv-field" id="field-group-fill">
+      <span class="bv-label" id="when-label">When</span>
+      <div class="bv-group bv-group--fill" role="group" aria-labelledby="when-label" data-bv-single>
+        <button class="bv-btn" type="button" aria-pressed="true">Today</button>
+        <button class="bv-btn" type="button" aria-pressed="false">Later</button>
+      </div>
+    </div>
+  </div>
+</section>

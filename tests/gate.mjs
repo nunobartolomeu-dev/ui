@@ -475,26 +475,67 @@ async function perfMode() {
     const size = zlib.gzipSync(fs.readFileSync(`/w/site/${file}`), { level: 9 }).length;
     check(size <= limit, `perf ${file}: ${size} bytes gzip (limit ${limit}, recorded ${recorded})`);
   }
-  // CLS: sum of layout-shift entries (no recent input) from load until the page has settled and been scrolled top to bottom.
+  // CLS: sum of layout-shift entries (no recent input). Two passes over every page, phone and desktop (layout does not depend on the scheme, #481):
+  //  - normal: from load until the page has settled and been scrolled top to bottom;
+  //  - late: the two things that only sometimes lose the race with the first paint always lose it here (#570): the display font arrives after it (text is laid out
+  //    in the fallback font first), and DOMContentLoaded is held back after the page's own scripts ran (anything the kit wires only then moves a painted page).
+  //    So a page either passes on every run or fails on every run, whatever the machine is doing.
   const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 900 } };
-  for (const scheme of ["light"]) for (const [size, vp] of Object.entries(SIZES)) for (const file of PAGES.filter((f) => !budget.cls.skip.includes(f))) { // layout does not depend on the scheme (#481)
-    const ctx = await browser.newContext({ colorScheme: scheme, viewport: vp, deviceScaleFactor: 1 });
+  const RECORD = () => {
+    window.__cls = 0; window.__src = [];
+    const box = (r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+    const name = (n) => (n ? `${n.nodeName.toLowerCase()}.${n.className?.baseVal ?? n.className ?? ""}` : "removed");
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.slice(0, 3).map((x) => `${name(x.node)} ${box(x.previousRect)} -> ${box(x.currentRect)}`).join(", ")}`); } }).observe({ type: "layout-shift", buffered: true });
+  };
+  const measure = async (pass, size, vp, file, plant = false) => {
+    const ctx = await browser.newContext({ colorScheme: "light", viewport: vp, deviceScaleFactor: 1 });
     await fixVersion(ctx);
+    const after = (ms, act) => async (r) => { await new Promise((done) => setTimeout(done, ms)); await act(r).catch(() => {}); }; // the page may be gone by then
+    const hits = { font: 0, dcl: 0 }; let seen; const painted = new Promise((ok) => { seen = ok; });
+    if (pass === "late") {
+      // held for a while and until the first paint was seen, so a busy machine cannot turn the order round (10 s at most: then the order check below fails)
+      const held = (what, ms, act) => { const late = after(ms, act); return async (r) => { hits[what]++; await Promise.race([painted, new Promise((done) => setTimeout(done, 10000))]); await late(r); }; };
+      await ctx.route("**/*.woff2", held("font", 900, (r) => r.continue()));
+      await ctx.route("**/late-dcl.js", held("dcl", 700, (r) => r.fulfill({ contentType: "text/javascript", body: "" })));
+      await ctx.route((u) => u.pathname.endsWith(`/${file}`), async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace("</head>", '<script defer src="/late-dcl.js"></script></head>') }); });
+    }
     const page = await ctx.newPage();
-    await page.addInitScript(() => {
-      window.__cls = 0; window.__src = [];
-      new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__src.push(`${e.value.toFixed(3)}@${Math.round(e.startTime)}ms ${e.sources.map((x) => `${x.node?.nodeName}.${x.node?.className || ""}`).slice(0, 2).join(",")}`); } } ).observe({ type: "layout-shift", buffered: true });
-    });
+    await page.addInitScript(RECORD);
+    if (pass === "late") {
+      await page.exposeBinding("__painted", ({ frame }) => { if (frame === page.mainFrame()) seen(); });
+      await page.addInitScript(() => new PerformanceObserver((list) => { if (list.getEntriesByName("first-contentful-paint").length) window.__painted(); }).observe({ type: "paint", buffered: true }));
+    }
     await page.goto(BASE + file, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
+    if (plant) await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => { const late = document.createElement("div"); late.append(Object.assign(document.createElement("canvas"), { height: 100 })); document.body.prepend(late); ok(); }, 100))));
     await page.waitForTimeout(500);
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
-    await page.waitForTimeout(500);
+    if (pass === "normal") {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += vp.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
+      await page.waitForTimeout(500);
+    }
+    if (pass === "late") { // the pass proves something only if both things really were late
+      const t = await page.evaluate(() => ({ paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null, dcl: performance.getEntriesByType("navigation")[0].domContentLoadedEventStart,
+        fonts: performance.getEntriesByType("resource").filter((e) => /\.woff2(\?|$)/.test(e.name)).map((e) => e.responseEnd) }));
+      const wrong = [];
+      if (!hits.font) wrong.push("no font request was delayed");
+      if (!hits.dcl) wrong.push("late-dcl.js was never asked for, so DOMContentLoaded was not delayed");
+      if (t.paint === null) wrong.push("no first paint was recorded");
+      else {
+        if (!t.fonts.length || Math.min(...t.fonts) <= t.paint) wrong.push(`the font did not arrive after the first paint (paint ${Math.round(t.paint)} ms, font ${t.fonts.map(Math.round).join(", ") || "never"})`);
+        if (t.dcl <= t.paint) wrong.push(`DOMContentLoaded came before the first paint (${Math.round(t.dcl)} ms, paint ${Math.round(t.paint)} ms)`);
+      }
+      if (wrong.length) check(false, `perf late ${size} ${file}: the late pass did not test what it should: ${wrong.join("; ")}`);
+    }
     const { cls, src } = await page.evaluate(() => ({ cls: window.__cls, src: window.__src }));
-    check(cls <= budget.cls.limit, `perf CLS ${scheme} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
+    if (plant) check(cls > budget.cls.limit, `perf self-test ${size} ${file}: a 100 px box added late on purpose is over the limit (${cls.toFixed(4)}, limit ${budget.cls.limit})`);
+    else check(cls <= budget.cls.limit, `perf CLS ${pass} ${size} ${file}: ${cls.toFixed(4)} (limit ${budget.cls.limit})${cls > budget.cls.limit ? ` ${src.join("; ")}` : ""}`);
     await ctx.close();
-  }
+  };
+  const loads = Object.entries(SIZES).flatMap(([size, vp]) => PAGES.map((file) => [size, vp, file]));
+  await pool(loads, (l) => measure("normal", ...l));
+  await pool(loads, (l) => measure("late", ...l));
+  for (const [size, vp] of Object.entries(SIZES)) await measure("normal", size, vp, "index.html", true); // the measuring itself must not go blind
 }
 
 if (want("theme")) await themeGate({ open, check, SCHEMES }); // site/theme.html: the printed :root block reproduces the live preview

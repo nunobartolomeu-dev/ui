@@ -37,6 +37,7 @@
   :is(.bv-btn, .bv-tab, .bv-input, input, select, textarea, button):is(:disabled, [aria-disabled="true"]) { color: GrayText; border-color: GrayText; }
   .bv-menu > :is(button, a):is(:disabled, [aria-disabled="true"]):is(:disabled, [aria-disabled="true"]) { background: Canvas; color: GrayText; outline-color: GrayText; }
   .bv-btn:is(:disabled, [aria-disabled="true"]) { background: ButtonFace; }
+  .bv-btn.bv-btn.bv-btn { --_own-bg: initial; --_own-fg: initial; } /* a button's own colours are ignored in high contrast */
   :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled, .bv-switch:disabled { border-color: GrayText; background: Field; }
   :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled:is(:checked, :indeterminate), .bv-switch:disabled:checked { background: GrayText; }
   :where(input[type="checkbox"], input[type="radio"]):not(.bv-switch):disabled::after, .bv-switch:disabled::after { background: Field; border-color: GrayText; }

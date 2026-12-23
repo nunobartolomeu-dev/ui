@@ -391,6 +391,8 @@
   "--bv-border-width": "semantic",
   "--bv-border-width-soft": "semantic",
   "--bv-bronze": "semantic",
+  "--bv-btn-bg": "component",
+  "--bv-btn-fg": "component",
   "--bv-card-pad": "component",
   "--bv-chart-1": "semantic",
   "--bv-chart-1-line": "semantic",
