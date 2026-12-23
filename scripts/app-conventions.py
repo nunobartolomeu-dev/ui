@@ -53,6 +53,8 @@ def main():
         lines = rec.read_text().splitlines()
         for line in lines[1:]:
             digest, name = line.split(None, 1)
+            if digest == "commit":  # which build it is (absent in copies vendored before this line existed)
+                continue
             f = rec.parent / name.strip()
             vendored.add(f)
             if not f.exists():

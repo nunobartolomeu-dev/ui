@@ -1014,6 +1014,7 @@ for (engine of BROWSERS) {
   if (MODE === "slow") await slowMachine();
   if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
+  if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
   if (MODE === "examples") { const { examples } = await import("./examples.mjs"); await examples({ browser, check, sleep }); }
   await browser.close();
 }

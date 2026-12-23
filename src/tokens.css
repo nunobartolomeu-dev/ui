@@ -180,6 +180,9 @@
 
   /* @tier component: sizes and colours of single parts, built from semantic tokens (the touch block below resizes the controls) */
 
+  /* a button's own colours. Set BOTH on a .bv-btn or a parent (one alone = the normal button); ghost, quiet and disabled buttons and forced colours ignore them */
+  --bv-btn-bg: initial;
+  --bv-btn-fg: initial;
   /* controls (buttons, inputs, selects, list rows, tabs, menu items) */
   --bv-control-sm: 2rem;
   --bv-control: 2.5rem;
