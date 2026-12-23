@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-23 · A button's own colours, group in a field, commit in bv.version (#907, #717, #884)
+- **What:** `--bv-btn-bg`/`--bv-btn-fg` with a contrast warning in kit-audit; a button group in a field ends at its last button; `bv.version` names the kit commit. Also fixed `vendor.sh` without `--only` copying nothing.
+- **Why:** apps (Sumo Duel first) set the kit's private names; two builds of one version could not be told apart.
+- **Open:** Sumo Duel moves its black button in its own PR after this merges (re-vendor, `.btn-ink` sets the public pair). Full check.sh not yet run.
+
 ## 2026-12-21 · Dense task parts for the TODO app
 - **What:** new kit parts `bv-rows`/`bv-row` (dense task row, tick + one link + one meta line), `bv-fold` (group head with count, collapsible), `bv-daystrip` + `bvDayStrip`/`bvSwipeDays` (week strip, swipe/arrow days, `bv:step`), `bv-chips` (one-line filter row), `bv-props`/`bv-prop` (property rows), `bv-page-head--plain` and `bv-app__top--phone-hidden` (no bar on phones). Demo: `templates/tasks.html` (Today / Agenda / Task).
 - **Why:** owner wants the TODO app Todoist/TickTick-dense with swipe + week strip between days, no row gestures, no top bar on the phone.
