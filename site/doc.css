@@ -10,7 +10,6 @@
 .doc-own--ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }
 .doc-own--blue { --bv-btn-bg: var(--bv-chart-1-mark); --bv-btn-fg: var(--bv-panel); }
 .doc-own--berry { --bv-btn-bg: var(--bv-chart-2-mark); --bv-btn-fg: var(--bv-panel); }
-.doc-own--half { --bv-btn-bg: var(--bv-chart-1-mark); }
 .doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--bv-space-2); }
 .doc-swatch { border: var(--bv-border-soft); border-radius: var(--bv-radius); overflow: clip; background: var(--bv-panel); font-size: var(--bv-text-sm); }
 .doc-swatch i { display: block; block-size: 3.2rem; border-block-end: var(--bv-border-soft); background: var(--c); }
