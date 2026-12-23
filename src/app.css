@@ -269,7 +269,7 @@ a.bv-setting, button.bv-setting { inline-size: 100%; text-align: start; cursor: 
 @media print {
   :root { color-scheme: light; }
   .bv-app { display: block; }
-  :is(.bv-app__nav, .bv-app__top, .bv-header, .bv-footer, .bv-toasts, .bv-banners, .bv-actionbar, .bv-chat__composer, .bv-no-print) { display: none; }
+  :is(.bv-app__nav, .bv-app__top, .bv-header, .bv-footer, .bv-toasts, .bv-banners, .bv-actionbar, .bv-fab, .bv-chat__composer, .bv-no-print) { display: none; }
   :is(.bv-card, .bv-stat, .bv-window, .bv-btn) { box-shadow: none; }
   :is(.bv-card, .bv-stat, .bv-list__item, .bv-rank > li, tr, img, figure) { break-inside: avoid; }
 }

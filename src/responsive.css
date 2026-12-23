@@ -13,6 +13,8 @@
   --bv-rail-w: 5.5rem; /* app sidebar width (tablet icon rail) */
   --bv-tabbar-h: 4rem; /* phone bottom bar, without the safe area */
   --bv-topbar-h: 4rem;
+  --bv-fab-inset: var(--bv-gutter); /* floating button: distance to the screen edges and to the phone bottom bar */
+  --bv-fab-room: calc(var(--bv-control-lg) + 2 * var(--bv-fab-inset)); /* room the page keeps under its content for it */
 }
 @media (max-width: 767px) { :root { --bv-topbar-h: 3.25rem; } }
 
@@ -177,6 +179,18 @@
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-app__body { padding-block-end: 0; }
   /* toasts clear the tab bar */
   body:has(.bv-app__nav) .bv-toasts { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom) + var(--bv-space-3)); }
+  body:has(.bv-app__nav) .bv-fab { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom) + var(--bv-fab-inset)); }
+}
+
+/* ---------- floating button: <div class="bv-fab"> = a round icon button + its bv-menu (one item = no menu, bv.js runs it) ---------- */
+.bv-fab { position: fixed; z-index: 20; inset-block-end: calc(var(--bv-fab-inset) + env(safe-area-inset-bottom)); inset-inline-end: max(var(--bv-fab-inset), env(safe-area-inset-right)); }
+.bv-fab > .bv-btn { border-radius: var(--bv-radius-pill); box-shadow: var(--bv-shadow); }
+/* the page keeps room under its content, so the button never covers the last row */
+body:has(.bv-fab) .bv-app__main { padding-block-end: var(--bv-fab-room); }
+body:has(.bv-fab):not(:has(.bv-app__main)) { padding-block-end: calc(var(--bv-fab-room) + env(safe-area-inset-bottom)); }
+/* typing on a phone or tablet: the on-screen keyboard is up, the button steps aside (same test as the bottom bar) */
+@media (max-width: 767px), (pointer: coarse) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-fab { display: none; }
 }
 
 /* sticky action bar at the bottom of a form (Save / Cancel); lifts above the home indicator, hides while typing on phones */
