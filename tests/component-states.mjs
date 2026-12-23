@@ -33,6 +33,7 @@ const hoverDiff = async (page, sel, probe = sel) => {
   const before = await look(page, probe);
   await hoverOn(page, sel);
   const after = await look(page, probe);
+  if (!changed(before, after).length && await page.locator(sel).first().isEnabled()) console.log(`     no change; under the mouse: ${await page.evaluate(() => [...document.querySelectorAll(":hover")].pop()?.outerHTML.slice(0, 120))}`); // the cause, for the failure below
   await away(page);
   return changed(before, after);
 };

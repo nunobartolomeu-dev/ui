@@ -85,7 +85,8 @@ async function joinCodeBox() {
       const rtl = { sw: document.documentElement.scrollWidth, iw: innerWidth, inside: r.left >= -1 && r.right <= innerWidth + 1 && tr.left >= r.left && tr.right <= r.right && t.scrollWidth - t.clientWidth <= 1 };
       c.parentElement.removeAttribute("dir"); return { indent, one, two, rtl };
     });
-    check(sp.one > 0 && Math.abs(sp.indent - 4 * sp.one) < 1 && Math.abs(sp.two - 2 * sp.one) < 1, `bv-code: indentation and double spaces are kept at ${width}px (${JSON.stringify([sp.indent, sp.one, sp.two])})`);
+    // WebKit rounds a range to whole pixels, so up to 3px off; a collapsed space is a whole character (13px or more) off
+    check(sp.one > 6 && Math.abs(sp.indent - 2 * sp.two) <= 3 && Math.abs(sp.two - 2 * sp.one) <= 3, `bv-code: indentation and double spaces are kept at ${width}px (${JSON.stringify([sp.indent, sp.one, sp.two])})`);
     check(sp.rtl.inside && sp.rtl.sw <= sp.rtl.iw, `bv-code: 300 right-to-left characters wrap inside the box at ${width}px (${JSON.stringify(sp.rtl)})`);
     if (width === 390) { // the copy is the exact text, however it wraps
       const long = Object.values(LONG).at(-1);
@@ -100,6 +101,8 @@ async function joinCodeBox() {
 async function utilities() {
   for (const [width, want] of [[390, "tablet,desktop"], [767, "tablet,desktop"], [768, "phone,desktop"], [1023, "phone,desktop"], [1024, "phone,tablet"], [1440, "phone,tablet"]]) {
     const { ctx, page } = await newPage("components/utilities.html", { width, height: 844 });
+    await page.addStyleTag({ content: "html { overflow: hidden; }" }); // WebKit here takes its 12px scrollbar off the width that media queries see
+    check(await page.evaluate((w) => matchMedia(`(width: ${w}px)`).matches, width), `utilities: the page is really ${width}px wide for its media queries`);
     const seen = await page.evaluate(() => {
       document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="bv-hide-phone" id="u-phone">a</p><p class="bv-hide-tablet" id="u-tablet">b</p><p class="bv-hide-desktop" id="u-desktop">c</p>');
       return ["phone", "tablet", "desktop"].filter((n) => document.getElementById(`u-${n}`).getClientRects().length).join();
