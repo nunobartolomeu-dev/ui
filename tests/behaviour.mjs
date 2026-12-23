@@ -737,6 +737,7 @@ const b = i.find((e) => !e.querySelector("svg")); return [a.querySelector("span"
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 }); await sleep(150);
   r = await info();
+  for (let i = 0; i < 30 && !(r.bar.length === 0 && r.inGroups === r.all.length); i++) { await sleep(100); r = await info(); } // the media query change can land late
   check(r.bar.length === 0 && r.inGroups === r.all.length, "nav groups: back on desktop the tab items return to their groups");
   // a bv-badge inside the More button (unread count) must not sit on the label, on the phone bar or in the rail
   await page.evaluate(() => { const b = document.createElement("span"); b.className = "bv-badge"; b.textContent = "12"; document.querySelector(".bv-app__more-btn").append(b); });
