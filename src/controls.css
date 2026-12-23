@@ -120,6 +120,9 @@
   :where(select)::checkmark { display: none; }
 }
 .bv-field { display: grid; gap: .35rem; align-content: start; }
+/* a small group hugs its buttons (grid would stretch its outline across the field); --fill still fills. Too many buttons scroll inside the field (tooltip groups wrap, so the tooltip is not clipped) */
+.bv-field > .bv-group:not(.bv-group--fill) { justify-self: start; max-inline-size: 100%; overflow-x: auto; }
+.bv-field > .bv-group:not(.bv-group--fill):has([data-bv-tip]) { overflow-x: visible; flex-wrap: wrap; }
 .bv-label, :where(label) { font-weight: 700; font-size: var(--bv-text-sm); }
 .bv-hint { font-size: var(--bv-text-sm); color: var(--bv-muted); }
 .bv-field--error .bv-hint { color: var(--bv-danger-ink); font-weight: 600; }
