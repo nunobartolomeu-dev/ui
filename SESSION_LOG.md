@@ -2,6 +2,10 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-23 · Kit completeness closed: stepper named, last gates (#564, #566, #567, #605)
+- **What:** the stepper is a `role="group"` named by its field's own label. `states` (Chromium), responsive, `perf` (bv.js 18729 of 19300 gzip) and completeness (24 ok, 0 gaps) passed.
+- **Open:** full check.sh not run on this commit. One unexplained Chromium hover miss on `.bv-lang__list` (once in 3 runs). `.bv-close`, `.bv-window__btn` and range inputs are skipped by the 44px probe.
+
 ## 2026-12-23 · A button's own colours, group in a field, commit in bv.version (#907, #717, #884)
 - **What:** `--bv-btn-bg`/`--bv-btn-fg` with a contrast warning in kit-audit; a button group in a field ends at its last button; `bv.version` names the kit commit. Also fixed `vendor.sh` without `--only` copying nothing.
 - **Why:** apps (Sumo Duel first) set the kit's private names; two builds of one version could not be told apart.
