@@ -606,14 +606,24 @@ const carousel = (c) => {
   const mark = (k) => [...dots.children].forEach((b, n) => b.setAttribute("aria-current", String(n === k)));
   slides.forEach((sl, n) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `${c.dataset.labelSlide || "Slide"} ${n + 1}`);
-    b.onclick = () => { track.scrollTo({ left: sl.offsetLeft - slides[0].offsetLeft }); mark(n); setTimeout(() => { lock = false; }, 600); lock = true; };
+    b.onclick = () => {
+      const to = sl.offsetLeft - slides[0].offsetLeft; // negative in RTL; the track may end before the slide reaches the start edge
+      pick = { left: Math.sign(to) * Math.min(Math.abs(to), track.scrollWidth - track.clientWidth), there: false };
+      track.scrollTo({ left: to }); mark(n);
+    };
     dots.append(b);
   });
   c.append(dots);
   // current = the slide nearest the start edge; the last one once scrolled to the end (several may be visible)
-  let lock = false;
+  // A picked dot stays current while its scroll travels and as long as the track rests where it led (no timer: a slow scroll outlived one and ended on the wrong dot); touching the track or scrolling on gives it back to the position.
+  /** @type {{ left: number, there: boolean } | null} */
+  let pick = null;
+  for (const t of ["pointerdown", "wheel", "keydown"]) track.addEventListener(t, () => { pick = null; }, { passive: true });
   const sync = () => {
-    if (lock) return;
+    if (pick) {
+      if (Math.abs(track.scrollLeft - pick.left) < 4) pick.there = true; else if (pick.there) pick = null;
+      if (pick) return;
+    }
     const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     const x = track.scrollLeft + slides[0].offsetLeft;
     mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
