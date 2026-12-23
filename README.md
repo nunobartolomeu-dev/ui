@@ -8,7 +8,7 @@ cream (day) / neutral dark grey with black outlines (night), orange primary, Fre
 ```html
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
 <script src="https://ui.bonavulpes.com/v1/bv.js"></script>  <!-- optional: theme toggle, put in <head> -->
-<script src="https://ui.bonavulpes.com/v1/bv-data.js"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
+<script src="https://ui.bonavulpes.com/v1/bv-data.js" defer blocking="render"></script>  <!-- only for data parts (see "Data module"), after bv.js -->
 ```
 Apps that keep their own components and only want the palette/type: `v1/bv-tokens.css` (tokens + Fredoka, no reset/base/components; the bonavulpes.com fox OS uses it).
 Extensions (MV3 can't load remote CSS) and offline apps: `scripts/vendor.sh [--template <name>] [--mock] <dest-dir>` copies `bv.css`, `bv.js`, `bv.mjs`, `bv.d.ts` and `fonts/` (Fredoka, SIL OFL; keep `fonts/` next to `bv.css`).
