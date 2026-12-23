@@ -418,8 +418,19 @@ document.addEventListener("click", (e) => {
 });
 
 // ---- stepper ----
+// a group named by its field's own label, so the focus it keeps at a limit is announced; the page's own role or name wins
+const stepName = (wrap, i) => {
+  if (!wrap.hasAttribute("role")) wrap.setAttribute("role", "group");
+  if (wrap.matches("[aria-label], [aria-labelledby]")) return;
+  const label = i.labels?.[0];
+  const ids = i.getAttribute("aria-labelledby") || label?.id;
+  const text = i.getAttribute("aria-label") || label?.textContent.trim();
+  if (ids) wrap.setAttribute("aria-labelledby", ids);
+  else if (text) wrap.setAttribute("aria-label", text);
+};
 const stepSync = (wrap) => {
   const i = wrap.querySelector("input"); if (!i) return;
+  stepName(wrap, i);
   const hand = keepFocus(wrap);
   for (const b of wrap.querySelectorAll("[data-bv-step]")) {
     const up = Number(b.dataset.bvStep) > 0; const v = Number(i.value);

@@ -346,6 +346,7 @@ async function focusStays() {
   const val = async (want, what) => { const v = await page.inputValue("#num"); check(v === want, `focus stays: ${what} (${v}, want ${want})`); };
   await page.focus("#more"); await watch(page); await page.keyboard.press("Enter");
   await ring(page, "#st", true, "stepper at its maximum: the stepper itself, visibly");
+  await page.getByRole("group", { name: "N", exact: true }).and(page.locator("#st")).waitFor({ timeout: 2000 });
   await page.keyboard.press("Enter"); await val("2", "a second Enter does not undo the step up");
   await page.keyboard.press("Tab"); await is(page, "less", "Tab goes on from the stepper to its first working part");
   await page.keyboard.press("Enter"); await is(page, "less", "stepper between its limits: the same button");
