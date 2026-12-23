@@ -608,7 +608,8 @@ const carousel = (c) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `${c.dataset.labelSlide || "Slide"} ${n + 1}`);
     b.onclick = () => {
       const to = sl.offsetLeft - slides[0].offsetLeft; // negative in RTL; the track may end before the slide reaches the start edge
-      pick = { left: Math.sign(to) * Math.min(Math.abs(to), track.scrollWidth - track.clientWidth), there: false };
+      const left = Math.sign(to) * Math.min(Math.abs(to), track.scrollWidth - track.clientWidth);
+      pick = { left, there: Math.abs(track.scrollLeft - left) < 4 }; // already there: no scroll event will come to say so
       track.scrollTo({ left: to }); mark(n);
     };
     dots.append(b);
@@ -629,6 +630,7 @@ const carousel = (c) => {
     mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
   };
   track.addEventListener("scroll", sync, { passive: true }); sync();
+  track.addEventListener("scrollend", () => { if (pick && !pick.there) pick = null; sync(); }); // the scroll was cut short: it will never arrive
 };
 // ---- chat: start at the newest message, stay pinned while at the bottom ----
 const chat = (l) => {

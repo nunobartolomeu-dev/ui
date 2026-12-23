@@ -384,6 +384,20 @@ async function slowMachine() {
     await page.locator(".bv-carousel__track").focus(); for (let i = 0; i < 12; i++) { await page.keyboard.press("ArrowRight"); await sleep(120); } // scrolling by hand moves the dot again
     const last = await page.waitForFunction(() => document.querySelector(".bv-carousel__dots > button:last-child").getAttribute("aria-current") === "true", null, { timeout: 5000 }).then(() => true, () => false);
     check(last, "carousel: after a pick, scrolling the track by hand moves the dot");
+    // moved by the page, with no touch, wheel or key on the track: a pick must not outlive its own scroll
+    const settles = (n) => page.waitForFunction((i) => [...document.querySelectorAll(".bv-carousel__dots > button")].findIndex((b) => b.getAttribute("aria-current") === "true") === i, n, { timeout: 3000 }).then(() => true, () => false);
+    const home = () => page.evaluate(async () => { const t = document.querySelector(".bv-carousel__track"); t.dispatchEvent(new Event("pointerdown")); t.scrollTo({ left: 0, behavior: "instant" }); await new Promise((ok) => setTimeout(ok, 200)); });
+    const end = await page.locator(".bv-carousel__dots > button").count() - 1;
+    await home();
+    await page.evaluate(async () => { document.querySelector(".bv-carousel__dots > button").click(); await new Promise((ok) => setTimeout(ok, 200)); const t = document.querySelector(".bv-carousel__track"); t.scrollTo({ left: t.scrollWidth, behavior: "instant" }); });
+    check(await settles(end), "carousel: clicking the dot already showing does not hold the dot when the track moves on");
+    await home();
+    const cut = await page.evaluate(async () => {
+      const t = document.querySelector(".bv-carousel__track"); document.querySelector(".bv-carousel__dots > button:last-child").click();
+      while (t.scrollLeft < 5) await new Promise((ok) => requestAnimationFrame(ok));
+      const at = t.scrollLeft; t.scrollTo({ left: 0, behavior: "instant" }); return at < t.scrollWidth - t.clientWidth - 5;
+    });
+    check(cut && await settles(0), `carousel: a pick whose scroll is cut short gives the dot back to the position${cut ? "" : " (the scroll was not caught on its way)"}`);
     await ctx.close();
   }
   { // a page script that fills a box and drops data-bv-state="loading" before DOMContentLoaded: the box must not stay inert
