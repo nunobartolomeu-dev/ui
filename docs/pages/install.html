@@ -3,8 +3,10 @@
   <p>For a site or web app: two tags. The script is optional (theme toggle, toggle groups, toasts, dialogs and the other behaviour). The data script adds charts, formats, the four states, stat cards and the data table; load it after <code>bv.js</code>.</p>
   <div class="bv-stack">
     <pre><code id="install-link">&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css"&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv.js"&gt;&lt;/script&gt;      &lt;!-- optional, in the head --&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv-data.js"&gt;&lt;/script&gt; &lt;!-- only for data parts, after bv.js --&gt;</code></pre>
+&lt;!-- optional, in the head --&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js"&gt;&lt;/script&gt;
+&lt;!-- only for data parts, after bv.js --&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv-data.js" defer blocking="render"&gt;&lt;/script&gt;</code></pre>
     <div><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#install-link">Copy</button></div>
   </div>
   <p>Classes are <code>bv-*</code>, tokens <code>--bv-*</code>. The theme follows the system (<code>light-dark()</code>); force one with <code>data-theme="light|dark"</code> on <code>&lt;html&gt;</code>. Everything sits in cascade layers (<code>reset, tokens, base, components, utilities</code>), so your own unlayered CSS always wins.</p>

@@ -75,7 +75,7 @@ const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON}">
   <script src="${root}v1/bv.js"></script>
-  <script src="${root}v1/bv-data.js"${scripts.length ? "" : " defer blocking=\"render\""}></script>
+  <script src="${root}v1/bv-data.js" defer blocking="render"></script>
 ${scripts.map((f) => `  <script src="${root}${f}" defer blocking="render"></script>`).join("\n")}
   <link rel="preload" href="${root}v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}v1/bv.css">
@@ -159,7 +159,7 @@ for (const e of entries) {
     completeness(e.complete),
     `      <div class="bv-grid">${card(`<h2 class="bv-section-title">Do</h2>${list(e.dos, "")}`)}${card(`<h2 class="bv-section-title">Don't</h2>${list(e.donts, "")}`)}</div>`,
   ].filter(Boolean).join("\n");
-  writeFileSync(`site/components/${e.id}.html`, page({ title: e.name, group: "Components", sub: first(e.what), current: `components/${e.id}.html`, body, scripts: componentScripts[e.id] ?? [] }));
+  writeFileSync(`site/components/${e.id}.html`, page({ title: e.title ?? e.name, group: "Components", sub: first(e.what), current: `components/${e.id}.html`, body, scripts: componentScripts[e.id] ?? [] }));
 }
 const idx = `      <ul class="bv-list">${entries.map((e) => `<li class="bv-list__item"><a class="bv-list__main" href="${e.id}.html">${esc(e.name)}<small class="bv-list__sub">${esc(e.classes.join(" "))}</small></a></li>`).join("")}</ul>
       <p class="bv-muted">Generated from <code>docs/components.mjs</code> and <code>src/*.css</code>; the build fails when a <code>.bv-*</code> class has no entry.</p>`;
