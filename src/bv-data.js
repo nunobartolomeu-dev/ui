@@ -172,7 +172,7 @@ const dataTable = (/** @type {HTMLElement} */ root) => {
     if (size) {
       const from = vis.length ? (page - 1) * size + 1 : 0; const n = (/** @type {number} */ v) => format("number", v, { locale: d.locale });
       info.textContent = `${n(from)}–${n(Math.min(vis.length, page * size))} ${d.ofLabel || "of"} ${n(vis.length)}`;
-      const hand = keepFocus(pager); prev.disabled = page <= 1; next.disabled = page >= pages; hand([next, prev]);
+      const hand = keepFocus(pager); prev.disabled = page <= 1; next.disabled = page >= pages; hand([]); // the pager itself: the opposite button would undo the step on a second Enter
     }
     sync();
     return vis.length;

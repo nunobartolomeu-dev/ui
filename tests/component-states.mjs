@@ -326,30 +326,58 @@ async function focusStays() {
   const at = (page) => page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? "body" : a.id || a.getAttribute("aria-label") || a.textContent.trim().slice(0, 30) || a.className; });
   const is = async (page, want, what) => { const f = await at(page); check(f === want, `focus stays: ${what} (${f}, want ${want})`); };
   let { ctx, page } = await newPage("components/combo.html");
-  await add(page, `<div class="bv-stepper" id="st"><button class="bv-btn" type="button" data-bv-step="-1" id="less">-</button><input class="bv-input" type="number" id="num" value="1" min="0" max="2" aria-label="N"><button class="bv-btn" type="button" data-bv-step="1" id="more">+</button></div>`);
-  await page.focus("#more"); await page.keyboard.press("Enter");
-  await is(page, "less", "stepper at its maximum: the minus button");
-  await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
-  await is(page, "more", "stepper at its minimum: the plus button");
-  for (let i = 0; i < 4; i++) await page.keyboard.down("Enter");
-  await page.keyboard.up("Enter");
-  check(await page.inputValue("#num") === "2", `focus stays: Enter held on the stepper stops at the maximum (${await page.inputValue("#num")})`);
+  /** The group has the focus, and shows it (keyboard) or not (mouse). */
+  const ring = async (page, sel, want, what) => {
+    const r = await page.evaluate((q) => { const e = document.querySelector(q); return { has: document.activeElement === e, ring: e.matches(":focus-visible") && getComputedStyle(e).outlineStyle !== "none" }; }, sel);
+    check((r.has || !want) && r.ring === want, `focus stays: ${what} (has it: ${r.has}, visible: ${r.ring}, want ${want})`);
+  };
+  /** Counts form submits, and every frame in which <body> has the focus. */
+  const watch = (page) => page.evaluate(() => {
+    const w = /** @type {any} */ (window); w.sent = 0; w.lost = 0; w.watching = true;
+    document.addEventListener("submit", (e) => { e.preventDefault(); w.sent++; });
+    const look = () => { if (w.watching && document.activeElement === document.body) w.lost++; requestAnimationFrame(look); }; look();
+  });
+  const quiet = async (page, what) => {
+    const r = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => { const w = /** @type {any} */ (window); w.watching = false; done([w.sent, w.lost]); }))));
+    check(r[0] === 0 && r[1] === 0, `focus stays: ${what}: no form sent, never on <body> (sent ${r[0]}, frames on body ${r[1]})`);
+  };
+  await add(page, `<form id="fm"><div class="bv-stepper" id="st"><button class="bv-btn" type="button" data-bv-step="-1" id="less">-</button><input class="bv-input" type="number" id="num" value="1" min="0" max="2" aria-label="N"><button class="bv-btn" type="button" data-bv-step="1" id="more">+</button></div><button id="send">Send</button></form>`);
+  const val = async (want, what) => { const v = await page.inputValue("#num"); check(v === want, `focus stays: ${what} (${v}, want ${want})`); };
+  await page.focus("#more"); await watch(page); await page.keyboard.press("Enter");
+  await ring(page, "#st", true, "stepper at its maximum: the stepper itself, visibly");
+  await page.keyboard.press("Enter"); await val("2", "a second Enter does not undo the step up");
+  await page.keyboard.press("Tab"); await is(page, "less", "Tab goes on from the stepper to its first working part");
+  await page.keyboard.press("Enter"); await is(page, "less", "stepper between its limits: the same button");
+  await page.keyboard.press("Enter"); await ring(page, "#st", true, "stepper at its minimum: the stepper itself, visibly");
+  await page.keyboard.press("Enter"); await val("0", "a second Enter does not undo the step down");
+  await page.keyboard.press("Tab"); await is(page, "num", "Tab goes on from the stepper to its field");
+  await page.focus("#more"); for (let i = 0; i < 4; i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter"); await val("2", "Enter held on the stepper stops at the maximum");
+  await quiet(page, "stepper by keyboard");
+  await page.click("#less"); await page.click("#less"); await val("0", "stepper by mouse reaches its minimum");
+  await ring(page, "#st", false, "stepper at its limit by mouse: no focus ring");
   const set = (k, v) => page.evaluate(([key, val]) => { const i = document.getElementById("num"); i[key] = val; i.dispatchEvent(new Event("input", { bubbles: true })); }, [k, v]);
   await page.focus("#less"); await set("min", "2");
-  await is(page, "num", "stepper with one possible value: its field");
+  await is(page, "st", "stepper with one possible value: the stepper itself");
   await set("min", "0"); await page.focus("#less"); await set("disabled", true);
   await is(page, "st", "stepper switched off: the stepper itself");
   await ctx.close();
 
   ({ ctx, page } = await newPage("data.html"));
   const [prev, next] = [page.locator("#paged .bv-pager button").first(), page.locator("#paged .bv-pager button").last()];
-  await next.focus();
+  await next.focus(); await watch(page);
   for (let i = 0; i < 12; i++) await page.keyboard.down("Enter");
   await page.keyboard.up("Enter");
   check(await next.isDisabled(), "focus stays: Enter held on Next stops at the last page");
-  await is(page, "Previous", "pager on its last page: Previous");
+  await ring(page, "#paged .bv-pager", true, "pager on its last page: the pager itself, visibly");
+  await page.keyboard.press("Enter"); check(await next.isDisabled(), "focus stays: a second Enter on the last page does not go back");
+  await page.keyboard.press("Tab"); check(await prev.evaluate((b) => b === document.activeElement), `focus stays: Tab goes on from the pager to Previous (${await at(page)})`);
   for (let i = 0; i < 12 && !(await prev.isDisabled()); i++) await page.keyboard.press("Enter");
-  await is(page, "Next", "pager on its first page: Next");
+  await ring(page, "#paged .bv-pager", true, "pager on its first page: the pager itself, visibly");
+  await page.keyboard.press("Enter"); check(await prev.isDisabled(), "focus stays: a second Enter on the first page does not go forward");
+  await quiet(page, "pager by keyboard");
+  for (let i = 0; i < 12 && !(await next.isDisabled()); i++) await next.click();
+  await ring(page, "#paged .bv-pager", false, "pager on its last page by mouse: no focus ring");
 
   await add(page, `<div id="box" data-bv-state=""><button type="button" class="bv-btn" id="edit" data-bv-edit>Edit</button><button type="button" class="bv-btn" id="view">View</button></div>`);
   const state = async (s, focus) => { if (focus) await page.focus(focus); await page.evaluate((v) => { document.getElementById("box").dataset.bvState = v; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))); }, s); };

@@ -69,7 +69,7 @@ const keepFocus = (/** @type {HTMLElement} */ box) => {
     next.focus({ preventScroll: true }); handed = next;
   };
 };
-// a key still held down from the old part must not press the new one (Enter held on Next would go straight back on Previous)
+// a key still held down from the old part must not press the new one (Enter held on "Edit" would press the button after it)
 document.addEventListener("keydown", (e) => { if (!e.repeat) handed = null; else if (handed && e.target === handed) e.preventDefault(); }, true);
 const KEY = "bv-theme";
 const root = document.documentElement;
@@ -420,12 +420,12 @@ document.addEventListener("click", (e) => {
 // ---- stepper ----
 const stepSync = (wrap) => {
   const i = wrap.querySelector("input"); if (!i) return;
-  const hand = keepFocus(wrap); const steps = [...wrap.querySelectorAll("[data-bv-step]")];
-  for (const b of steps) {
+  const hand = keepFocus(wrap);
+  for (const b of wrap.querySelectorAll("[data-bv-step]")) {
     const up = Number(b.dataset.bvStep) > 0; const v = Number(i.value);
     b.disabled = i.disabled || (up ? i.max !== "" && v >= Number(i.max) : i.min !== "" && v <= Number(i.min));
   }
-  hand([...steps, i]);
+  hand([]); // the stepper itself: the opposite button would undo the step on a second Enter, the field would open the phone keyboard or submit a form
 };
 document.addEventListener("click", (e) => {
   const b = up(e, ".bv-stepper [data-bv-step]"); if (!b) return;
