@@ -8,6 +8,14 @@
 #   --mock             also copy bv-mock.js (deterministic demo data), without a template
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"; kit="$here"
+# Which build this is: the kit's commit, `-dirty` when anything handed out (or its sources) is not committed, `unknown` outside git.
+# A dirty copy is refused; BV_ALLOW_DIRTY=1 hands it out anyway (to try a change in an app), stamped -dirty.
+commit=unknown
+if [ "$(git -C "$kit" rev-parse --show-toplevel 2>/dev/null || true)" = "$(cd "$kit" && pwd -P)" ] && commit=$(git -C "$kit" rev-parse --short=8 HEAD 2>/dev/null); then
+  [ -z "$(git -C "$kit" status --porcelain -- VERSION src site/v1 site/templates scripts/app-conventions.py)" ] || commit="$commit-dirty"
+else
+  commit=unknown
+fi
 tpl=""; mock=0; only=""
 while [ $# -gt 1 ]; do
   case "$1" in
@@ -26,6 +34,9 @@ if [ -n "$tpl" ]; then
   fi
 fi
 want() { [ -z "$only" ] || case ",$only," in *",$1,"*) return 0 ;; esac; return 1; }
+case "$commit" in
+  *-dirty) [ "${BV_ALLOW_DIRTY:-}" = 1 ] || { echo "vendor: the kit has uncommitted changes ($commit); commit them first, or BV_ALLOW_DIRTY=1 to try them out"; exit 1; } ;;
+esac
 mkdir -p "$1"
 copied=""
 for f in bv.css bv-tokens.css bv-scoped.css bv.js bv.mjs bv.d.ts bv-data.js bv-data.mjs bv-data.d.ts format.d.ts charts.d.ts; do
@@ -34,9 +45,9 @@ done
 if want app-conventions.py; then cp "$kit/scripts/app-conventions.py" "$1/"; fi
 if want fonts; then mkdir -p "$1/fonts"; cp "$src"/fonts/* "$1/fonts/"; fi
 if want flags; then mkdir -p "$1/flags"; cp "$src"/flags/* "$1/flags/"; fi
-# bv.version: kit version + sha256 of every vendored kit file; scripts/app-conventions.py checks the files against it, kit-audit shows how far behind the app is.
+# bv.version: kit version + commit + sha256 of every vendored kit file; scripts/app-conventions.py checks the files against it, kit-audit shows how far behind the app is.
 # shellcheck disable=SC2086  # $copied is a word list on purpose
-( cd "$1" && { echo "version $(cat "$kit/VERSION")"; [ -z "$copied" ] || sha256sum $copied; } > bv.version )
+( cd "$1" && { echo "version $(cat "$kit/VERSION")"; echo "commit $commit"; [ -z "$copied" ] || sha256sum $copied; } > bv.version )
 [ "$mock" -eq 0 ] || cp "$src/bv-mock.js" "$1/"
 if [ -n "$tpl" ]; then
   cp "$here/site/templates/$tpl.js" "$1/"
