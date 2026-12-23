@@ -14,7 +14,7 @@ async function ownColours({ newPage, check }) {
     const { ctx, page } = await newPage("components/button.html");
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     const off = await page.locator("#own-colours button[disabled]").first().evaluate(STYLE);
-    await page.evaluate(() => document.querySelector("main").insertAdjacentHTML("beforeend", '<div id="probe"><button class="bv-btn" id="plain">Plain</button><button class="bv-btn" id="off" disabled>Off</button><button class="bv-btn bv-btn--ghost" id="ghost0">g</button><button class="bv-btn bv-btn--quiet" id="quiet0">q</button><div class="doc-own--ink"><button class="bv-btn bv-btn--ghost" id="ghost1">g</button><button class="bv-btn bv-btn--quiet" id="quiet1">q</button><div class="bv-group"><button class="bv-btn" id="grouped">a</button><button class="bv-btn">b</button></div></div><button class="bv-btn doc-own--half" id="half">Half</button><button class="bv-btn bv-btn--primary doc-own--ink" id="self">Self</button></div>'));
+    await page.evaluate(() => document.querySelector("main").insertAdjacentHTML("beforeend", '<div id="probe"><button class="bv-btn" id="plain">Plain</button><button class="bv-btn" id="off" disabled>Off</button><button class="bv-btn bv-btn--ghost" id="ghost0">g</button><button class="bv-btn bv-btn--quiet" id="quiet0">q</button><div class="doc-own--ink"><button class="bv-btn bv-btn--ghost" id="ghost1">g</button><button class="bv-btn bv-btn--quiet" id="quiet1">q</button></div><div class="doc-own--blue"><div class="bv-group"><button class="bv-btn" id="grouped">a</button><button class="bv-btn">b</button></div></div><button class="bv-btn doc-own--half" id="half">Half</button><button class="bv-btn bv-btn--primary doc-own--ink" id="self">Self</button></div>'));
     const get = (id) => page.locator(`#${id}`).evaluate(STYLE);
     const plain = await get("plain");
     const seen = [];
@@ -43,9 +43,21 @@ async function ownColours({ newPage, check }) {
     check(same(half.bg, plain.bg) && same(half.fg, plain.fg) && !same(dis.bg, seen[0]), `own colours ${scheme}: one of the two alone = the normal button`);
     check(same(self.bg, seen[0]), `own colours ${scheme}: set on the button itself, wins over --primary`);
     check(g0.bg === g1.bg && g0.fg === g1.fg && q0.bg === q1.bg && q0.fg === q1.fg, `own colours ${scheme}: ghost and quiet buttons ignore a parent's pair`);
+    // blue has room to move; ink is next to black (white in dark), so away from its text the fill barely shows
     await page.locator("#grouped").hover(); const gh = await get("grouped");
     check(!same(gh.bg, grouped.bg) && ratio(gh.bg, gh.fg) >= 4.5, `own colours ${scheme}: in a group hover moves the fill (contrast ${ratio(gh.bg, gh.fg).toFixed(1)})`);
     await page.mouse.move(0, 0);
+    // pairs barely over 4.5: hover and press in a group or stepper never take contrast below the pair's own
+    for (const [name, bg, fg] of [["light text", "#757575", "#fff"], ["dark text", "#7a7a7a", "#000"]]) {
+      await page.evaluate(([bg, fg]) => document.querySelector("#probe").insertAdjacentHTML("beforeend", `<div class="bv-group" style="--bv-btn-bg: ${bg}; --bv-btn-fg: ${fg}"><button class="bv-btn" id="tight">a</button><button class="bv-btn">b</button></div>`), [bg, fg]);
+      const rest = await get("tight");
+      await page.locator("#tight").hover(); const over = await get("tight");
+      await page.mouse.down(); const held = await get("tight"); await page.mouse.up();
+      await page.mouse.move(0, 0);
+      const r = [rest, over, held].map((s) => ratio(s.bg, s.fg));
+      check(!same(over.bg, rest.bg) && !same(held.bg, over.bg) && r[1] >= r[0] - 0.01 && r[2] >= r[1] - 0.01, `own colours ${scheme} ${name} in a group: rest, hover, press contrast ${r.map((x) => x.toFixed(2)).join(" ")}`);
+      await page.locator("#tight").evaluate((el) => el.parentElement.remove());
+    }
     if ((await page.evaluate(() => navigator.userAgent)).includes("Chrome")) {
       await page.emulateMedia({ colorScheme: scheme, forcedColors: "active" });
       const [a, z] = [await get("plain"), await get("self")];

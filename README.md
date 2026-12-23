@@ -268,7 +268,7 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 
 <!-- tokens:end -->
 
-**One button's own colours:** set both `--bv-btn-bg` and `--bv-btn-fg` on a `.bv-btn` or on a parent, e.g. `.btn-ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }`. Shape, outline, shadow and behaviour stay the kit's; hover lifts as always (in a group or stepper the fill also mixes in a little of the text colour), toggled on swaps the two, disabled is the usual grey. One alone does nothing; `--ghost`, `--quiet` and forced colours ignore them; on `--primary`, `--success`, `--danger` and `--secondary` the pair wins. `kit-audit.py` warns under 4.5 to 1 in light or dark. Never set the private `--_bg` / `--_fg` (the audit lists them).
+**One button's own colours:** set both `--bv-btn-bg` and `--bv-btn-fg` on a `.bv-btn` or on a parent, e.g. `.btn-ink { --bv-btn-bg: var(--bv-ink); --bv-btn-fg: var(--bv-bg); }`. Shape, outline, shadow and behaviour stay the kit's; hover lifts as always (in a group or stepper the fill also moves a little away from the text colour, so contrast never drops; next to black or white it barely shows), toggled on swaps the two, disabled is the usual grey. One alone does nothing; `--ghost`, `--quiet` and forced colours ignore them; on `--primary`, `--success`, `--danger` and `--secondary` the pair wins. `kit-audit.py` warns under 4.5 to 1 in light or dark. Never set the private `--_bg` / `--_fg` (the audit lists them).
 
 **Swapping fonts = two tokens** (self-host the files, copy `@font-face` + the two lines; `scripts/vendor.sh` ships Fredoka as the example):
 ```css

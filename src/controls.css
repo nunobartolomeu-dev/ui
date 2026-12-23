@@ -77,8 +77,12 @@
 .bv-group > .bv-btn:active { transform: none; --_bg: var(--bv-hover-strong); }
 .bv-group > .bv-btn:is([aria-pressed="true"], [aria-checked="true"], .is-active) { transform: none; box-shadow: inset 0 calc(3 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 28%, transparent), inset 0 calc(-1 * var(--bv-u)) 0 color-mix(in srgb, var(--bv-line) 12%, transparent) }
 .bv-group > .bv-btn:focus-visible { z-index: 2; outline-offset: calc(-5 * var(--bv-u)); }
-:is(.bv-group, .bv-stepper) > .bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 92%, var(--bv-btn-fg)); }
-:is(.bv-group, .bv-stepper) > .bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 86%, var(--bv-btn-fg)); }
+/* in a group or stepper the fill moves on hover and press: AWAY from the text (white under dark text, black under light; 0.179 is the
+ * luminance where both contrast the same), so it never reads worse than the pair itself. Without relative colours the fill stays. */
+@supports (color: color(from red xyz-d65 x y z)) {
+  :is(.bv-group, .bv-stepper) > .bv-btn:hover:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 92%, var(--_own-away)); }
+  :is(.bv-group, .bv-stepper) > .bv-btn:active:where(:not(.bv-btn--ghost, .bv-btn--quiet, .bv-btn--quiet-danger, :disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"], .is-active)) { --_own-away: color(from var(--bv-btn-fg) xyz-d65 clamp(0, (0.179 - y) * 1000, 0.9505) clamp(0, (0.179 - y) * 1000, 1) clamp(0, (0.179 - y) * 1000, 1.089)); --_own-bg: color-mix(in srgb, var(--bv-btn-bg) 86%, var(--_own-away)); }
+}
 
 /* ---------- text fields ---------- */
 .bv-input,
