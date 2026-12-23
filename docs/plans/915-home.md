@@ -23,7 +23,7 @@ Kit parts are named in brackets. "Press" is what the visitor can do in that step
 | 4c | A card to hold it together | A card keeps things that belong together in one place. | Card and title join | Type, Add |
 | 4d | A list that remembers | Everything you add gets its own line, and you tick it when it is in the basket. | List joins | Add, tick |
 | 4e | A message that answers | The app tells you what just happened, in plain words. | Message joins; finished | Add, tick |
-| 5 | Make it yours | Change one colour and every part follows. | The list and the line that changed | Three apps' looks, then any colour |
+| 5 | Make it yours | Change one colour and every part follows. | The list and what changed in the code | Three apps' looks, then any colour |
 | 6 | Any screen, day or night | The same list fits a phone and a computer, in light and in dark. | Both, side by side | Swap day and night |
 | 7 | Made for everyone | It works without a mouse, with bigger text, and it keeps still if your device asks for less movement. | The list and the keys to use | Tab and Space, "Bigger text" |
 | 8 | Real apps use it | These are three you can open now. | Three real pictures | Each opens the app |
@@ -55,7 +55,9 @@ Header, button, field, card, list, alert, badge, toggle group, colour swatches, 
 2. Page opening with a large title (`.s-hero`, `.s-title`); the kit's section title is a small label.
 3. Empty place: a dashed box where a part will go (`.s-slot`).
 4. Device frame: phone and computer (`.s-phone`, `.s-computer`).
-5. Picture card: a pressable card with a picture on top (`.s-shot`).
+5. Picture card: a pressable card with a picture on top (`.s-shot`), and door cards in a row (`.s-door`).
+6. Day or night on one part of a page (`[data-dev]`): the built `bv.css` fixes light or dark on the page root, so the sketch repeats the tokens.
+7. Colour field for "Any colour" (`.s-any`): the browser's own one is used; the house rule says nothing may look native.
 
 ## How it behaves
 - Plain page: every step is written in the HTML with its own copy of the list at that stage. No JavaScript = the steps, stacked, in order.
