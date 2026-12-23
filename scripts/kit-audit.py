@@ -17,12 +17,20 @@ Exit code 0 always; this is a report, not a gate.
 
 import hashlib
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-import own_colours  # noqa: E402  (beside this script; -I drops it from sys.path)
+try:
+    import own_colours  # noqa: E402  (beside this script; -I drops it from sys.path)
+except ModuleNotFoundError as e:
+    if e.name != "own_colours":
+        raise
+    own_colours = None
+NO_OWN = "own colours NOT CHECKED: own_colours.py is not next to kit-audit.py"
 
 KIT = Path(__file__).resolve().parent.parent / "site" / "v1"
 SKIP = re.compile(r"(/bv(-scoped|-tokens)?\.(css|js)$|/installed/|/\.output/|/android/|/ios/|/prototype/|/_app/|node_modules|/build/|/dist/|\.svelte-kit|/\.git/|/\.claude/|/coverage/|/\.tools/|/target/|/\.gradle/|/public/bv/|/static/bv/|/vendor/|playwright-report|/out/)")
@@ -136,12 +144,13 @@ def audit(root: Path):
             state = "OUT OF DATE vs ui/site/v1/bv.css (no version stamp: pre-0.8 copy)"
         r["vendored"].append(f"{p.relative_to(root)}: {state}" + (f", commit {commit}" if commit else ""))
     kit_private = set(re.findall(r"(?<![\w-])(--_[\w-]+)", (KIT / "bv.css").read_text())) if (KIT / "bv.css").exists() else set()
-    tokens = own_colours.root_tokens((Path(__file__).resolve().parent.parent / "src" / "tokens.css").read_text())
+    tokens = own_colours.root_tokens((Path(__file__).resolve().parent.parent / "src" / "tokens.css").read_text()) if own_colours else {}
     sheets = [(p, css, off) for p in files(root) if p.suffix != ".kt" for css, off in styles_of(p, p.read_text(errors="ignore"))]
     app_css = "\n".join(css for _, css, _off in sheets)
     for p, css, off in sheets:
         rel = p.relative_to(root)
-        r["own"] += [f"{rel}:{line_of(css, i, off)} {msg}" for i, msg in own_colours.check(css, tokens, app_css)]
+        if own_colours:
+            r["own"] += [f"{rel}:{line_of(css, i, off)} {msg}" for i, msg in own_colours.check(css, tokens, app_css)]
         for m in re.finditer(r"(?<![\w-])(--_[\w-]+)\s*:", css):
             if m[1] in kit_private:
                 r["private"].append(f"{rel}:{line_of(css, m.start(), off)} `{m[1]}` is private to the kit; use a public token")
@@ -195,8 +204,10 @@ def main():
     print(f"## Kit audit: {root.name}\n")
     print("| Check | Count |\n|---|---|")
     for k in ("overrides", "important", "inline", "colours", "own", "private", "handbuilt", "compose"):
-        print(f"| {k} | {len(r[k])} |")
+        print(f"| {k} | {'not checked' if k == 'own' and not own_colours else len(r[k])} |")
     print(f"| vendored copies | {len(r['vendored'])} |\n")
+    if not own_colours:
+        print(NO_OWN + "\n")
     for k, title in (("vendored", "Vendored kit"), ("overrides", "Kit classes restyled by the app"), ("important", "!important"),
                      ("inline", "Inline styles on kit elements"), ("colours", "Literal colours outside the theme block"), ("own", "Own button colours"), ("private", "Private kit names set by the app"), ("theme", "Theme blocks without a light/dark pair"), ("compose", "Compose")):
         if r[k]:
@@ -207,8 +218,23 @@ def main():
             print(f"- **{kind}** ({len(xs)}): " + ", ".join(xs[:8]) + (" ..." if len(xs) > 8 else ""))
 
 
+def runs_alone() -> bool:
+    """A copy without own_colours.py still reports, and says what it skipped."""
+    with tempfile.TemporaryDirectory() as d:
+        copy = Path(d, "scripts", "kit-audit.py")
+        copy.parent.mkdir()
+        copy.write_text(Path(__file__).read_text())
+        Path(d, "VERSION").write_text("0.0.0")
+        run = subprocess.run([sys.executable, "-I", str(copy), d], capture_output=True, text=True)
+    ok = run.returncode == 0 and NO_OWN in run.stdout
+    if not ok:
+        print(f"copy without own_colours.py failed:\n{run.stderr}")
+    return ok
+
+
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         import doctest
-        sys.exit(1 if doctest.testmod().failed + doctest.testmod(own_colours).failed else 0)
+        failed = doctest.testmod().failed + (not runs_alone())
+        sys.exit(1 if failed + (doctest.testmod(own_colours).failed if own_colours else 0) else 0)
     main()
