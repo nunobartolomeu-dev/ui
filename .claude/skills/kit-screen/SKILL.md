@@ -18,7 +18,7 @@ Open `~/personal/ui/site/templates.html` (screen sections) and `site/templates/`
 - App look = tokens on `:root` (colours as `light-dark(day, night)`, fonts, radius). Nothing else.
 - Every view that loads data has all four states: `data-bv-state="loading|empty|error|noaccess"` (+ `readonly`) with the `data-empty-*` / `data-error-*` text. Say why it is empty, show an error reference, offer a retry.
 - Honest data: label demo and generated content (`bv-tag--demo`, `bv-tag--ai`), show source and age (`bv-source`).
-- Behaviour comes from bv.js (auto-wired, `bv:*` events); load `bv-data.js` after `bv.js` only on pages with data parts. Dialogs are `<dialog>` opened with `commandfor`/`command`.
+- Behaviour comes from bv.js (auto-wired, `bv:*` events); load `bv-data.js` after `bv.js`, in `<head>` with `defer blocking="render"` (no layout jump), only on pages with data parts. Dialogs are `<dialog>` opened with `commandfor`/`command`.
 - Text: one `<h1>` per page, labelled controls, icon-only buttons have `aria-label`; PT is European Portuguese, strings go in the app's translation file, not the markup.
 
 ## 4. Run the checks

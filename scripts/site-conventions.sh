@@ -1,6 +1,8 @@
 #!/bin/sh
-# The demo site (site/) must pass the same conventions test apps do (no style=, on*=, literal colours, .bv-* restyles); the vendored kit copy site/v1/ is the kit itself and is skipped.
-cd "$(dirname "$0")/.." || exit 1
-out=$(python3 -I scripts/app-conventions.py site 2>&1 | grep -v '^v1/' | grep -v '^app-conventions:')
-[ -z "$out" ] && { echo "site conventions: ok"; exit 0; }
-echo "$out"; exit 1
+# The demo site (site/) follows the same rules as the apps, at zero findings, plus a few stricter ones (scripts/site-rules.py says which).
+# The self-test plants one violation of each kind in a copy and fails if any goes unnoticed, so the check itself cannot rot.
+set -eu
+cd "$(dirname "$0")/.."
+python3 -I scripts/site-rules.py
+out=$(python3 -I scripts/site-rules.py --self-test) || { echo "$out"; exit 1; }
+echo "$out" | tail -1

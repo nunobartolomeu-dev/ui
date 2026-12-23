@@ -247,14 +247,12 @@ const placeTabs = () => {
     }
   }
 };
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", placeTabs); else placeTabs();
 tabsMQ.addEventListener("change", placeTabs);
 
 // data-min="12rem" on bv-grid / bv-switcher / bv-split--aside: the smallest column size (the part's --bv-grid-min / --bv-switch-at / --bv-aside), no style= needed.
 const minVar = (el) => (el.classList.contains("bv-grid") ? "--bv-grid-min" : el.classList.contains("bv-switcher") ? "--bv-switch-at" : "--bv-aside");
 const applyMin = (/** @type {HTMLElement} */ el) => { const v = el.dataset.min; if (v) el.style.setProperty(minVar(el), v); else el.style.removeProperty(minVar(el)); };
 const allMin = () => { for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-min]"))) applyMin(el); };
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allMin); else allMin();
 new MutationObserver((ms) => { for (const m of ms) if (m.target instanceof HTMLElement) applyMin(m.target); }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-min"] });
 
 // App shell sidebar -> icon rail (desktop): <button class="bv-app__collapse" data-bv-nav-toggle aria-label="Collapse menu"> flips
@@ -608,19 +606,31 @@ const carousel = (c) => {
   const mark = (k) => [...dots.children].forEach((b, n) => b.setAttribute("aria-current", String(n === k)));
   slides.forEach((sl, n) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `${c.dataset.labelSlide || "Slide"} ${n + 1}`);
-    b.onclick = () => { track.scrollTo({ left: sl.offsetLeft - slides[0].offsetLeft }); mark(n); setTimeout(() => { lock = false; }, 600); lock = true; };
+    b.onclick = () => {
+      const to = sl.offsetLeft - slides[0].offsetLeft; // negative in RTL; the track may end before the slide reaches the start edge
+      const left = Math.sign(to) * Math.min(Math.abs(to), track.scrollWidth - track.clientWidth);
+      pick = { left, there: Math.abs(track.scrollLeft - left) < 4 }; // already there: no scroll event will come to say so
+      track.scrollTo({ left: to }); mark(n);
+    };
     dots.append(b);
   });
   c.append(dots);
   // current = the slide nearest the start edge; the last one once scrolled to the end (several may be visible)
-  let lock = false;
+  // A picked dot stays current while its scroll travels and as long as the track rests where it led (no timer: a slow scroll outlived one and ended on the wrong dot); touching the track or scrolling on gives it back to the position.
+  /** @type {{ left: number, there: boolean } | null} */
+  let pick = null;
+  for (const t of ["pointerdown", "wheel", "keydown"]) track.addEventListener(t, () => { pick = null; }, { passive: true });
   const sync = () => {
-    if (lock) return;
+    if (pick) {
+      if (Math.abs(track.scrollLeft - pick.left) < 4) pick.there = true; else if (pick.there) pick = null;
+      if (pick) return;
+    }
     const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     const x = track.scrollLeft + slides[0].offsetLeft;
     mark(end ? slides.length - 1 : slides.reduce((best, sl, n) => (Math.abs(sl.offsetLeft - x) < Math.abs(slides[best].offsetLeft - x) ? n : best), 0));
   };
   track.addEventListener("scroll", sync, { passive: true }); sync();
+  track.addEventListener("scrollend", () => { if (pick && !pick.there) pick = null; sync(); }); // the scroll was cut short: it will never arrive
 };
 // ---- chat: start at the newest message, stay pinned while at the bottom ----
 const chat = (l) => {
@@ -970,6 +980,7 @@ g.bvKit = { emit, text, icon, up, mk, ext };
  */
 export function wire(/** @type {ParentNode} */ scope = document) {
   let n = 0;
+  if (scope === document) { placeTabs(); allMin(); } // they move and size boxes: part of wiring, so a page that wires before its first paint has no shift from them later
   const each = (/** @type {string} */ kind, /** @type {string} */ sel, /** @type {(el: HTMLElement) => void} */ fn) => {
     const all = /** @type {HTMLElement[]} */ ([...(/** @type {Element} */ (scope).matches?.(sel) ? [scope] : []), ...scope.querySelectorAll(sel)]);
     for (const el of all) if (once(kind, el)) { fn(el); n++; }
@@ -1001,12 +1012,16 @@ export function wire(/** @type {ParentNode} */ scope = document) {
   each("version", '[data-bv-slot="version"]', versionSlot);
   each("identity", "[data-bv-identity]", identityLoad);
   if (n) { apply(get()); navSet(navGet()); }
+  if (scope === document && document.readyState !== "loading") watch();
   return n;
 }
 g.bvWire = wire;
 
-const kickoff = () => {
-  wire();
+let watching = false;
+/** Follow later changes. Starts with the first whole-page wiring, not at DOMContentLoaded: a page script that runs in between (it fills a box and drops its data-bv-state) must be seen, or the box stays inert. */
+const watch = () => {
+  if (watching) return;
+  watching = true;
   new MutationObserver((records) => {
     for (const r of records) {
       const t = /** @type {HTMLElement} */ (r.target);
@@ -1019,4 +1034,4 @@ const kickoff = () => {
     }
   }).observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-value", "data-color", "open", "lang", "data-bv-state", "data-values", "data-currency", "data-bv-format", "data-state", "data-time"] });
 };
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kickoff, { once: true }); else kickoff();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wire(), { once: true }); else wire();
