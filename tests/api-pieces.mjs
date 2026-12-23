@@ -62,7 +62,7 @@ async function ownColours({ newPage, check }) {
         const s = (await states(id)).map((x) => x.shadow);
         check(s.every((x) => x === "none"), `own colours ${scheme} ${what} button in a ${box}: no line (${s.join(" / ")})`);
       }
-      await page.evaluate(() => document.querySelectorAll("#probe > div:has(> .bv-group, > .bv-stepper) [id^=in]").forEach((el) => el.closest("#probe > div")?.remove()));
+      await page.evaluate(() => { for (const el of document.querySelectorAll("#probe > div:has(> .bv-group, > .bv-stepper) [id^=in]")) el.closest("#probe > div")?.remove(); });
     }
     // pairs barely over 4.5: hover and press in a group or stepper never take contrast below the pair's own
     for (const [name, bg, fg] of [["light text", "#757575", "#fff"], ["dark text", "#7a7a7a", "#000"]]) {
