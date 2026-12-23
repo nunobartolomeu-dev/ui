@@ -245,9 +245,9 @@ The table is generated from `src/tokens.css` by `scripts/gen-token-docs.mjs` (ru
 |---|---|---|
 | `--bv-btn-bg` | `initial` | a button's own colours. |
 | `--bv-btn-fg` | `initial` | a button's own colours. |
-| `--bv-control-sm` | `2rem` | a button's own colours. |
-| `--bv-control` | `2.5rem` | a button's own colours. |
-| `--bv-control-lg` | `3.125rem` | a button's own colours. |
+| `--bv-control-sm` | `2rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-control` | `2.5rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
+| `--bv-control-lg` | `3.125rem` | controls (buttons, inputs, selects, list rows, tabs, menu items) |
 | `--bv-card-pad` | `var(--bv-space-4)` | .bv-card / .bv-stat inner padding (smaller on phones) |
 | `--bv-list-lead` | `2.5rem` | .bv-list--dense: leading icon / chip / thumbnail box |
 | `--bv-identity` | `var(--bv-accent)` | one player / seat / member colour: .bv-dot, .bv-avatar[data-color], inherited; set by data-color (bv.js, CSSOM) or on any element |
