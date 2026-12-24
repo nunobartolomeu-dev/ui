@@ -68,7 +68,7 @@ export function format(d) {
   return blocks.join("\n\n") || "No API changes";
 }
 
-const compare = (a, b) => {
+const compareVersions = (a, b) => {
   const from = load(a);
   const to = load(b);
   const d = diff(from, to);
@@ -76,24 +76,38 @@ const compare = (a, b) => {
   return format(d);
 };
 
-/** The notes, newest first: what is not released yet, then one section per release since FIRST. */
-function notes() {
+function releases() {
   const tags = git("tag", "--list", "v*", "--sort=creatordate").split("\n").filter(Boolean);
   const start = tags.indexOf(FIRST);
   if (start < 0) throw new Problem(`tag ${FIRST} is not here: fetch the tags (git fetch --tags)`);
-  const released = tags.slice(start);
+  return tags.slice(start);
+}
+
+/** The notes, newest first: what is not released yet, then one section per release since FIRST. */
+function notes(released = releases(), compare = compareVersions) {
   const last = released.at(-1);
   const sections = [`## Changes since ${last}\n\n${compare(last, "working")}`];
   for (let i = released.length - 1; i > 0; i--) sections.push(`## ${released[i]}, since ${released[i - 1]}\n\n${compare(released[i - 1], released[i])}`);
   return `# API changes\n\nMade by \`scripts/api-diff.sh --write\`; do not edit by hand.\n\n${sections.join("\n\n")}\n`;
 }
 
+/**
+ * The notes that are right now. A release turns "since the last one" into a section of its own, but nobody can rewrite the notes
+ * in the moment of the tag: as long as the API is the released one, the notes as they were released stay right too.
+ */
+export function goodNotes(released, compare = compareVersions) {
+  const good = [notes(released, compare)];
+  if (released.length > 1 && compare(released.at(-1), "working") === format({})) good.push(notes(released.slice(0, -1), compare));
+  return good;
+}
+
 const stale = (why) => new Problem(`${why}\nrun: scripts/api-diff.sh --write && scripts/build.sh, then commit ${NOTES} and ${PAGE}`);
 
 function check() {
-  const want = notes();
+  const good = goodNotes(releases());
   let have = "";
   try { have = readFileSync(NOTES, "utf8"); } catch { /* reported below */ }
+  const want = good.find((x) => x === have) ?? good[0];
   if (have !== want) {
     const got = new Set(have.match(/`[^`]+`/g));
     const missing = [...new Set(want.slice(want.indexOf("\n## ")).match(/`[^`]+`/g))].filter((x) => !got.has(x));
@@ -111,7 +125,7 @@ if (process.argv[1]?.endsWith("api-diff.mjs")) {
   try {
     if (a === "--write") { writeFileSync(NOTES, notes()); console.log(`${NOTES} written`); }
     else if (a === "--check") check();
-    else if (a) console.log(compare(a, b));
+    else if (a) console.log(compareVersions(a, b));
     else throw new Problem("usage: scripts/api-diff.sh <from> [<to>] | --write | --check");
   } catch (e) {
     if (!(e instanceof Problem)) throw e;
