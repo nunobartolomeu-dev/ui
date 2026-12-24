@@ -63,7 +63,7 @@ export async function homePage({ browser, engine, BASE, check }) {
     check((await page.locator("#home-line").textContent()).includes("--bv-accent: #c8102e"), "home: the code says what changed");
     await page.evaluate(() => document.fonts.ready);
     check(Math.abs((await y()) - y0) <= 2, `home: the pressed look stays where it is (${((await y()) - y0).toFixed(1)}px)`);
-    for (const look of ["receitas", "sumo"]) {
+    for (const look of ["todo", "receitas", "sumo"]) {
       await page.locator(`[data-home-look=${look}]`).click();
       if (engine === "chromium") for (const scheme of ["light", "dark"]) {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
@@ -84,6 +84,9 @@ export async function homePage({ browser, engine, BASE, check }) {
     const cards = [await bg(page, ".home-computer .home-app"), await bg(page, ".home-phone .home-app")];
     check(night !== day && cards[0] !== cards[1], `home: computer at night, phone by day (${night} / ${day})`);
     check(day === (await bg(page, "body")) || day === (await bg(page, "html")), "home: the day screen has the page's own light colours");
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    check((await until(() => bg(page, "body"), (v) => v !== day)) !== day && (await bg(page, ".home-rule")) === day, "home: on a dark page the rule's example stands on a light patch, so its dark outline shows");
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     await page.locator("#home-swap").click();
     check((await until(() => bg(page, ".home-computer"), (v) => v === day)) === day && (await bg(page, ".home-phone")) === night, "home: swap changes day and night over");
 
@@ -96,14 +99,30 @@ export async function homePage({ browser, engine, BASE, check }) {
     check((await size()) === before, "home: and back");
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     const toggle = page.locator(".home-top [data-bv-theme-toggle]");
+    const paper = await bg(page, "html") === "rgba(0, 0, 0, 0)" ? "body" : "html", was = await bg(page, paper);
+    await toggle.click();
+    check((await theme()) === "dark" && (await until(() => bg(page, paper), (v) => v !== was)) !== was, "home: the first press on the top bar's button changes light to dark");
+    await toggle.click();
+    check((await theme()) === undefined && (await until(() => bg(page, paper), (v) => v === was)) === was, "home: the second goes back to the device's own light");
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    const night0 = await until(() => bg(page, paper), (v) => v !== was);
+    await toggle.click();
+    check((await theme()) === "light" && (await until(() => bg(page, paper), (v) => v === was)) === was && night0 !== was, "home: on a dark device the first press gives light");
     await toggle.click(); await toggle.click();
-    check((await theme()) === "dark", "home: the top bar's button reaches dark");
+    check((await theme()) === undefined, "home: and the device's own setting comes round again");
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     if (engine === "chromium") {
       await page.locator("[data-bv-copy]").click();
       await page.locator(".bv-toast").first().waitFor();
       check((await page.evaluate(() => navigator.clipboard.readText())) === '<link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">\n<script src="https://ui.bonavulpes.com/v1/bv.js"></script>', "home: copy gives the two lines");
     }
     await ctx.close();
+  }
+
+  // ---- the guides: the lines to copy carry no build number ----
+  for (const f of ["install.html", "index.html"]) {
+    const html = await (await fetch(BASE + f)).text();
+    check(html.includes("ui.bonavulpes.com/v1/bv.css") && !/bonavulpes\.com\/v1\/[\w.-]+\?v=/.test(html), `${f}: the lines to copy have no build number`);
   }
 
   // ---- phone: "Make it yours" on one screen, no keyboard hints, nothing wider than the screen ----
@@ -120,6 +139,39 @@ export async function homePage({ browser, engine, BASE, check }) {
     await ctx.close();
   }
   { const { ctx, page } = await open(); if (await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) check(await page.locator(".home-keys").isVisible(), "home on a computer: the keys are named"); await ctx.close(); }
+
+  // ---- every width: the cards of the real apps are wide with their pictures, the small ones line up, and no letters leave their box ----
+  for (const viewport of [DESK, { width: 1440, height: 900 }, PHONE]) for (const big of [false, true]) {
+    const { ctx, page } = await open({ viewport });
+    const at = `${viewport.width}${big ? ", bigger text" : ""}`;
+    if (big) await page.locator("#home-big").click();
+    const shots = page.locator(".home-shot");
+    for (const s of await shots.all()) await s.scrollIntoViewIfNeeded();
+    const cards = await until(() => shots.evaluateAll((all) => all.map((c) => { const i = c.querySelector("img"), r = i.getBoundingClientRect(); return { w: Math.round(c.getBoundingClientRect().width), pic: i.complete && i.naturalWidth > 0 && r.width > 150 && r.height > 150 }; })), (v) => v.every((c) => c.pic));
+    check(cards.length === 3 && cards.every((c) => c.w >= 220 && c.pic), `home at ${at}: three wide cards with their pictures (${cards.map((c) => `${c.w}px${c.pic ? "" : " no picture"}`).join(", ")})`);
+    const minis = await page.locator(".home-mini").evaluateAll((all) => all.map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.height]; }));
+    check(minis.length === 4 && [0, 2].every((i) => Math.abs(minis[i][0] - minis[i + 1][0]) < 1) && minis.every((m) => Math.abs(m[1] - minis[0][1]) < 1), `home at ${at}: the four small cards line up in two rows (${minis.map((m) => m.map(Math.round).join("+")).join(", ")})`);
+    // A box = whatever draws an edge, paints a surface or cuts off what sticks out. What scrolls inside its box is not outside it.
+    const { read, out } = await page.evaluate(() => {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = [];
+      let read = 0;
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        if (!t.data.trim() || !t.parentElement.checkVisibility({ visibilityProperty: true }) || t.parentElement.closest(".bv-sr-only, svg, script")) continue;
+        const range = document.createRange(); range.selectNodeContents(t);
+        const rects = [...range.getClientRects()].filter((r) => r.width);
+        if (rects.length) read++;
+        for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) {
+          const c = getComputedStyle(e), b = e.getBoundingClientRect();
+          if (c.clipPath !== "none" || /auto|scroll/.test(c.overflowX + c.overflowY)) break;
+          if (c.display === "inline" || (c.borderTopWidth === "0px" && c.backgroundColor === "rgba(0, 0, 0, 0)" && !/hidden|clip/.test(c.overflowX + c.overflowY))) continue;
+          if (rects.some((r) => r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) { out.push(`"${t.data.trim().slice(0, 24)}" in .${e.className}`); break; }
+        }
+      }
+      return { read, out };
+    });
+    check(read > 60 && out.length === 0, `home at ${at}: no text outside its box (${read} read; ${out.slice(0, 4).join("; ") || "none"})`);
+    await ctx.close();
+  }
 
   // ---- movement allowed: the new part arrives, and nothing changes its height ----
   {

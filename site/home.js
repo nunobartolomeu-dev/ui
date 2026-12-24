@@ -59,12 +59,12 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const li of all("[data-home-tint]")) li.style.setProperty("--home-tint", li.dataset.homeTint);
 
   // ---- day and night side by side: bv.css works its colours out once, on the page root; each screen gets those tokens again and so follows its own light ----
-  const screens = all("[data-home-screen]");
+  const screens = all("[data-home-screen], [data-home-light]"); // the two devices, and the rule's example, which stays light
   const tokens = (rules) => [...rules].flatMap((r) => (r.selectorText === ":root" ? [...r.style].filter((p) => p.startsWith("--bv-") && r.style.getPropertyValue(p).includes("var(")).map((p) => [p, r.style.getPropertyValue(p)]) : r.cssRules && !r.selectorText && !r.media ? tokens(r.cssRules) : []));
   const sheet = [...document.styleSheets].find((s) => /\/v1\/bv\.css/.test(s.href || ""));
   const own = sheet ? tokens(sheet.cssRules) : [];
   for (const s of screens) for (const [p, v] of own) s.style.setProperty(p, v);
-  id("home-swap").addEventListener("click", () => { for (const s of screens) { s.classList.toggle("home-day"); s.classList.toggle("home-night"); } });
+  id("home-swap").addEventListener("click", () => { for (const s of all("[data-home-screen]")) { s.classList.toggle("home-day"); s.classList.toggle("home-night"); } });
 
   // ---- looks and colours: tokens on the page root (and on the two screens), as an app would set them ----
   const both = (day, night) => `var(--lightningcss-light, ${day}) var(--lightningcss-dark, ${night})`; // how bv.css itself writes light-dark()
@@ -108,6 +108,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   for (const b of swatches) b.addEventListener("click", () => still(b, () => { paint(b.dataset.color, b); any.value = b.dataset.color; }));
   any.addEventListener("input", () => still(any, () => paint(any.value)));
+
+  // ---- the theme button goes system, light, dark; on a light device the step to light would change nothing, so it is skipped here ----
+  document.querySelector("[data-bv-theme-toggle]").addEventListener("click", () => {
+    if (bvTheme.get() === "system" && matchMedia("(prefers-color-scheme: light)").matches) bvTheme.set("light"); // the kit's own listener, on the document, then takes the next step
+  });
 
   // ---- bigger text ----
   const big = id("home-big");

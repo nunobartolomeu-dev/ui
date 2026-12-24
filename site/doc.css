@@ -132,15 +132,15 @@
 .home-slot.home-app__title { inline-size: 55%; }
 .home-note { min-block-size: 1.6em; text-align: center; margin-block: .6rem 0; }
 /* why */
-.home-minis { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-inline-size: 30rem; margin: 0 auto; padding: 0; }
-.home-mini { display: grid; gap: .4rem; padding: 1rem; background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); }
+.home-minis { list-style: none; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 1rem; max-inline-size: 30rem; margin: 0 auto; padding: 0; }
+.home-mini { display: grid; gap: .4rem; margin: 0; padding: 1rem; background: var(--bv-panel); border: var(--bv-border-soft); border-radius: var(--bv-radius-lg); }
 .home-mini__name { font-weight: 700; font-family: var(--bv-font-display); }
 .home-mini__what { color: var(--bv-muted); font-size: var(--bv-text-sm); }
 .home-mini__tint { block-size: 1.3rem; inline-size: 55%; background: var(--home-tint, var(--bv-orange)); border-radius: var(--bv-radius-sm); margin-block: .3rem; }
 .home-mini__line { block-size: .5rem; border-radius: 1rem; background: var(--bv-sunken); }
 .home-mini__line:last-child { inline-size: 70%; }
 /* the rule */
-.home-rule { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-inline-size: 32rem; margin-inline: auto; }
+.home-rule { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-inline-size: 34rem; margin-inline: auto; padding: 1rem; background: var(--bv-bg); color: var(--bv-ink); border-radius: var(--bv-radius-lg); } /* always in light: a dark outline shows on a light patch only */
 .home-rule__side { display: grid; grid-template-rows: 7rem auto; justify-items: center; text-align: center; gap: .5rem; }
 .home-rule__side > :first-child { display: grid; place-content: center; align-self: center; inline-size: 100%; max-inline-size: 13rem; block-size: 5.5rem; padding: 0; font-size: 1.35rem; font-weight: 700; }
 /* make it yours */
@@ -171,7 +171,7 @@
 .home-keys { display: none; list-style: none; margin: 0; padding: 0; gap: .5rem; }
 @media (hover: hover) and (pointer: fine) { .home-keys { display: grid; } }
 /* real apps, doors */
-.home-shots { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr); }
+.home-shots { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr); inline-size: 100%; }
 .home-shot, .home-door { margin: 0; display: grid; gap: .25rem; align-content: start; }
 .home-shot img { inline-size: 100%; block-size: auto; border-radius: var(--bv-radius-sm); margin-block-end: .5rem; }
 .home-doors { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); inline-size: 100%; margin-block-start: 1rem; }

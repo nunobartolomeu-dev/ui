@@ -22,9 +22,10 @@ done
 # Site pages (nav + component reference in the kit app shell): docs/components.mjs + src/*.css -> site/components/*.html (fails when a .bv-* class has no entry)
 scripts/node.sh node scripts/gen-site.mjs
 # Cache-bust the demo pages: stamp a content hash on bv.css/bv.js links (Cloudflare tells browsers to cache /v1/* for hours).
+# Only the pages' own links (="v1/ or ="../v1/): the full addresses in the lines shown for copying stay clean (#915).
 for f in bv.css bv.js bv-data.js; do
   h=$(sha256sum "site/v1/$f" | cut -c1-8)
-  sed -i -E "s#v1/$f(\?v=[0-9a-f]+)?\"#v1/$f?v=$h\"#g" site/*.html site/components/*.html site/templates/*.html
+  sed -i -E "s#(=\"(\.\./)*)v1/$f(\?v=[0-9a-f]+)?\"#\1v1/$f?v=$h\"#g" site/*.html site/components/*.html site/templates/*.html
 done
 # Compose twin: tokens.css -> compose/src/com/bonavulpes/ui/BvTokens.kt (commit the output)
 scripts/node.sh node scripts/gen-compose-tokens.mjs
