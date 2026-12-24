@@ -1,6 +1,20 @@
 # Home page as a story (#915): the plan and the words
 
-Step 1 of the task: words and one clickable sketch. The site is not changed yet. Sketch: `~/.cache/915/home-sketch.html`.
+Built as drawn (branch `home-real`). The words are in `docs/pages/index.html`, the small app in `docs/home-app.mjs`, the behaviour in
+`site/home.js`, the layout in `site/doc.css` (`.home-*`), pictures and fonts in `site/home/`. Checks: `scripts/gate-browser.sh home`.
+
+## UNDECIDED: licence
+The page says "Paste these at the top of your web page" but nowhere under which licence other people may use the kit. Owner decides; until then
+the page says nothing about it. (The licence of the two borrowed fonts is settled: `site/home/OFL.txt`.)
+
+## Decided while building
+- **The rule in the dark:** the sentence speaks of a dark outline, which hardly shows on the dark page. Its example (flat box and "Press me")
+  always stands on a patch in the light look. In light the patch has the page's own colour, so it can't be seen. Without JavaScript the patch
+  follows the page.
+- **Theme button:** on a device set to light, the first press goes straight to dark, because "light" would look the same. On this page that
+  leaves out fixing the light look on a light device; every other page still has it.
+- **Weight:** 88 KB at first (compressed), 72 KB of pictures when scrolling to the real apps, 22 KB (Sumo Duel) and 38 KB (Receitas) of letters
+  only when that look is pressed. Zen Maru Gothic was cut down to the Latin letters (255 to 22 KB).
 
 ## The small app: a shopping list
 - Everyone has written one, so nobody has to learn the example first.
@@ -44,20 +58,20 @@ Top bar: name, Components, Templates, Guides, light/dark button. No side menu.
 ## The looks of the three apps, as they are in their code
 - **TODO** sets no colours of its own: it is the kit's own look. Pressing TODO brings the page back to orange.
 - **Receitas**: olive (gold at night), white cards, Playfair Display headings (`cookbook/src/app.css`).
-- **Sumo Duel** uses the kit's orange for its buttons; only its letters differ. The sketch uses the red of the game's signal
+- **Sumo Duel** uses the kit's orange for its buttons; only its letters differ. The page uses the red of the game's signal
   (`--red`, `sumoduel/public/theme.css`), because otherwise pressing it changes almost nothing. **Owner decides.**
 
 ## Kit parts used
 Header, button, field, card, list, alert, badge, toggle group, colour swatches, code with copy button, light/dark button, grid, stack, cluster.
 
-## Needs a kit part (the sketch has its own layout-only styles for these)
-1. Story step: words on one side, the example on the other; stacked on a phone (`.s-step`).
-2. Page opening with a large title (`.s-hero`, `.s-title`); the kit's section title is a small label.
-3. Empty place: a dashed box where a part will go (`.s-slot`).
-4. Device frame: phone and computer (`.s-phone`, `.s-computer`).
-5. Picture card: a pressable card with a picture on top (`.s-shot`), and door cards in a row (`.s-door`).
-6. Day or night on one part of a page (`[data-dev]`): the built `bv.css` fixes light or dark on the page root, so the sketch repeats the tokens.
-7. Colour field for "Any colour" (`.s-any`): the browser's own one is used; the house rule says nothing may look native.
+## Parts that deserve a kit part (the page has its own layout-only styles for these)
+1. Story step: words on one side, the example on the other; stacked on a phone (`.home-step`).
+2. Page opening with a large title (`.home-hero`, `.home-title`); the kit's section title is a small label.
+3. Empty place: a dashed box where a part will go (`.home-slot`).
+4. Device frame: phone and computer (`.home-phone`, `.home-computer`).
+5. Picture card: a pressable card with a picture on top (`.home-shot`), and door cards in a row (`.home-door`).
+6. Day or night on one part of a page (`.home-day`, `.home-night`): the built `bv.css` fixes light or dark on the page root, so `home.js` repeats the tokens.
+7. Colour field for "Any colour" (`.home-any`): the browser's own one is used; the house rule says nothing may look native.
 
 ## How it behaves
 - Plain page: every step is written in the HTML with its own copy of the list at that stage. No JavaScript = the steps, stacked, in order.

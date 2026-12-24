@@ -21,7 +21,10 @@ document.addEventListener("DOMContentLoaded", () => {
     m.parentElement.querySelector("use").setAttribute("href", good ? "#i-check" : "#i-info");
   };
   const row = (item, ul) => {
-    const li = document.createElement("li"), label = document.createElement("label"), box = document.createElement("input"), name = document.createElement("span");
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    const name = document.createElement("span");
     label.className = "bv-list__item"; box.type = "checkbox"; box.checked = item[1]; name.className = "bv-list__main"; name.textContent = item[0];
     box.addEventListener("change", () => { item[1] = box.checked; draw(box.checked ? `${item[0]}: in the basket. ${left()}` : `${item[0]}: back on the list.`, ul); });
     label.append(box, name); li.append(label);
@@ -94,7 +97,10 @@ document.addEventListener("DOMContentLoaded", () => {
     change(); fix(); document.fonts.ready.then(fix);
   };
   const press = (buttons, on) => { for (const b of buttons) b.setAttribute("aria-pressed", String(b === on)); };
-  const looks = all("[data-home-look]"), swatches = all("#home-own [data-color]"), any = id("home-any"), line = id("home-line");
+  const looks = all("[data-home-look]");
+  const swatches = all("#home-own [data-color]");
+  const any = id("home-any");
+  const line = id("home-line");
   for (const b of looks) b.addEventListener("click", () => still(b, () => {
     const look = LOOKS[b.dataset.homeLook];
     dress(look.set); line.textContent = look.code; press(looks, b); press(swatches);
@@ -111,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- the theme button goes system, light, dark; on a light device the step to light would change nothing, so it is skipped here ----
   document.querySelector("[data-bv-theme-toggle]").addEventListener("click", () => {
-    if (bvTheme.get() === "system" && matchMedia("(prefers-color-scheme: light)").matches) bvTheme.set("light"); // the kit's own listener, on the document, then takes the next step
+    if (window.bvTheme.get() === "system" && matchMedia("(prefers-color-scheme: light)").matches) window.bvTheme.set("light"); // the kit's own listener, on the document, then takes the next step
   });
 
   // ---- bigger text ----

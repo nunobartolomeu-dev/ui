@@ -49,7 +49,8 @@ export async function homePage({ browser, engine, BASE, check }) {
   // ---- looks, colours, day and night, bigger text, copy ----
   {
     const { ctx, page } = await open(engine === "chromium" ? { permissions: ["clipboard-read", "clipboard-write"] } : {});
-    const add = "#yours [data-home-add]", logo = ".home-top svg";
+    const add = "#yours [data-home-add]";
+    const logo = ".home-top svg";
     const accent = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).getPropertyValue("--bv-accent").trim());
     const y = () => page.locator("#home-looks").evaluate((e) => e.getBoundingClientRect().top);
     await page.locator("#home-looks").scrollIntoViewIfNeeded();
@@ -99,7 +100,8 @@ export async function homePage({ browser, engine, BASE, check }) {
     check((await size()) === before, "home: and back");
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     const toggle = page.locator(".home-top [data-bv-theme-toggle]");
-    const paper = await bg(page, "html") === "rgba(0, 0, 0, 0)" ? "body" : "html", was = await bg(page, paper);
+    const paper = await bg(page, "html") === "rgba(0, 0, 0, 0)" ? "body" : "html";
+    const was = await bg(page, paper);
     await toggle.click();
     check((await theme()) === "dark" && (await until(() => bg(page, paper), (v) => v !== was)) !== was, "home: the first press on the top bar's button changes light to dark");
     await toggle.click();
@@ -147,13 +149,15 @@ export async function homePage({ browser, engine, BASE, check }) {
     if (big) await page.locator("#home-big").click();
     const shots = page.locator(".home-shot");
     for (const s of await shots.all()) await s.scrollIntoViewIfNeeded();
-    const cards = await until(() => shots.evaluateAll((all) => all.map((c) => { const i = c.querySelector("img"), r = i.getBoundingClientRect(); return { w: Math.round(c.getBoundingClientRect().width), pic: i.complete && i.naturalWidth > 0 && r.width > 150 && r.height > 150 }; })), (v) => v.every((c) => c.pic));
+    const cards = await until(() => shots.evaluateAll((all) => all.map((c) => { const i = c.querySelector("img");
+const r = i.getBoundingClientRect(); return { w: Math.round(c.getBoundingClientRect().width), pic: i.complete && i.naturalWidth > 0 && r.width > 150 && r.height > 150 }; })), (v) => v.every((c) => c.pic));
     check(cards.length === 3 && cards.every((c) => c.w >= 220 && c.pic), `home at ${at}: three wide cards with their pictures (${cards.map((c) => `${c.w}px${c.pic ? "" : " no picture"}`).join(", ")})`);
     const minis = await page.locator(".home-mini").evaluateAll((all) => all.map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.height]; }));
     check(minis.length === 4 && [0, 2].every((i) => Math.abs(minis[i][0] - minis[i + 1][0]) < 1) && minis.every((m) => Math.abs(m[1] - minis[0][1]) < 1), `home at ${at}: the four small cards line up in two rows (${minis.map((m) => m.map(Math.round).join("+")).join(", ")})`);
     // A box = whatever draws an edge, paints a surface or cuts off what sticks out. What scrolls inside its box is not outside it.
     const { read, out } = await page.evaluate(() => {
-      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = [];
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const out = [];
       let read = 0;
       for (let t = walk.nextNode(); t; t = walk.nextNode()) {
         if (!t.data.trim() || !t.parentElement.checkVisibility({ visibilityProperty: true }) || t.parentElement.closest(".bv-sr-only, svg, script")) continue;
@@ -161,7 +165,8 @@ export async function homePage({ browser, engine, BASE, check }) {
         const rects = [...range.getClientRects()].filter((r) => r.width);
         if (rects.length) read++;
         for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) {
-          const c = getComputedStyle(e), b = e.getBoundingClientRect();
+          const c = getComputedStyle(e);
+          const b = e.getBoundingClientRect();
           if (c.clipPath !== "none" || /auto|scroll/.test(c.overflowX + c.overflowY)) break;
           if (c.display === "inline" || (c.borderTopWidth === "0px" && c.backgroundColor === "rgba(0, 0, 0, 0)" && !/hidden|clip/.test(c.overflowX + c.overflowY))) continue;
           if (rects.some((r) => r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) { out.push(`"${t.data.trim().slice(0, 24)}" in .${e.className}`); break; }
