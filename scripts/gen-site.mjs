@@ -182,7 +182,7 @@ writeFileSync("site/components/index.html", page({ title: "Components", group: "
 let pages = 0;
 for (const g of groups) for (const it of g.items) {
   if (!it.page && !it.md) continue;
-  let html = it.md ? mdToHtml(readFileSync(`docs/${it.md}`, "utf8")) : fragment(it.page);
+  let html = it.md ? [it.md, it.also].filter(Boolean).map((f) => mdToHtml(readFileSync(`docs/${f}`, "utf8"))).join("\n") : fragment(it.page);
   const actions = html.match(/^<!--actions:([\s\S]*?)-->\n?/);
   if (actions) html = html.slice(actions[0].length);
   writeFileSync(`site/${it.href}`, page({ title: it.title ?? it.name, group: g.name, sub: it.sub, actions: actions?.[1].trim(), current: it.href, body: html, scripts: it.scripts ?? [], root: "", story: it.story }));

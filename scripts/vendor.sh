@@ -3,7 +3,7 @@
 # Usage: scripts/vendor.sh [--template <name>] [--mock] <dest-dir>
 #   --template <name>  also copy one page template (dashboard|table|board|form|detail|states): <name>.html + <name>.js + bv-mock.js, with the kit files
 #                      beside them; the page loads ./bv.css ./bv.js ./bv-mock.js, and keeps only its own entry in the nav (edit the nav for your app).
-#   --only <a,b,...>   copy only these kit files (names as in bv.version, plus the directories fonts and flags and app-conventions.py); bv.version then lists only what was copied.
+#   --only <a,b,...>   copy only these kit files (names as in bv.version, plus the directories fonts, flags and logos, and app-conventions.py); bv.version then lists only what was copied.
 #                      For apps whose sync script trims the copy (no bv.js, no tokens...): vendor what you keep instead of deleting afterwards.
 #   --mock             also copy bv-mock.js (deterministic demo data), without a template
 set -eu
@@ -45,6 +45,7 @@ done
 if want app-conventions.py; then cp "$kit/scripts/app-conventions.py" "$1/"; fi
 if want fonts; then mkdir -p "$1/fonts"; cp "$src"/fonts/* "$1/fonts/"; fi
 if want flags; then mkdir -p "$1/flags"; cp "$src"/flags/* "$1/flags/"; fi
+if want logos; then mkdir -p "$1/logos"; cp "$src"/logos/* "$1/logos/"; fi
 # bv.version: kit version + commit + sha256 of every vendored kit file; scripts/app-conventions.py checks the files against it, kit-audit shows how far behind the app is.
 # shellcheck disable=SC2086  # $copied is a word list on purpose
 ( cd "$1" && { echo "version $(cat "$kit/VERSION")"; echo "commit $commit"; [ -z "$copied" ] || sha256sum $copied; } > bv.version )

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -43,7 +44,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
@@ -51,6 +56,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -299,16 +305,21 @@ private val GoogleG =
     "M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z" to Color(0xFFEA4335),
   )
 
+/** Whose account a [BvProviderButton] signs in with (CSS `data-bv-provider`). */
+enum class BvProvider { Google, BonaVulpes }
+
 /**
- * "Sign in with Google" button (CSS `.bv-provider`, Google's branding rules): the G keeps its four colours; fill, stroke and
- * text come from the provider tokens (light in a light page, dark in a dark one); 1dp stroke, small radius, 40dp tall.
- * [text] is the full label ("Sign in with Google", "Continue with Google"...), translate it yourself.
+ * Provider sign-in button (CSS `.bv-provider`): fill, stroke and text come from the provider tokens (light in a light page,
+ * dark in a dark one); 1dp stroke, small radius, 40dp tall, taller when a long [text] wraps. Google's mark is the G in its
+ * four colours (Google's branding rules); Bona Vulpes' is the brand logo. The mark is decorative: the label names the button.
+ * [text] is the full label ("Sign in with Google", "Iniciar sessão com a Bona Vulpes"...), translate it yourself.
  */
 @Composable
-fun BvGoogleButton(
+fun BvProviderButton(
+  provider: BvProvider,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  text: String = "Sign in with Google",
+  text: String = if (provider == BvProvider.Google) "Sign in with Google" else "Sign in with Bona Vulpes",
   enabled: Boolean = true,
 ) {
   val c = Bv.colors
@@ -326,24 +337,62 @@ fun BvGoogleButton(
     }
   Row(
     modifier
-      .height(40.dp)
+      .heightIn(min = 40.dp)
       .background(fill, shape)
       .border(BorderStroke(1.dp, c.providerStroke), shape)
       .then(if (focused) Modifier.border(BorderStroke(3.dp, c.focus), shape) else Modifier)
       .hoverable(source, enabled)
       .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-      .padding(horizontal = 12.dp),
+      .padding(horizontal = 12.dp, vertical = 9.dp),
     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Canvas(Modifier.size(20.dp)) {
-      scale(size.width / 24f, pivot = Offset.Zero) {
-        GoogleG.forEach { (d, col) -> drawPath(PathParser().parsePathString(d).toPath(), col) }
+      when (provider) {
+        BvProvider.Google -> drawGoogleG()
+        BvProvider.BonaVulpes -> drawFox()
       }
     }
-    Text(text, color = c.providerInk, style = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp), maxLines = 1)
+    Text(
+      text,
+      color = c.providerInk,
+      style = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center),
+    )
   }
 }
+
+/** [BvProviderButton] for Google. */
+@Composable
+fun BvGoogleButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  text: String = "Sign in with Google",
+  enabled: Boolean = true,
+) = BvProviderButton(BvProvider.Google, onClick, modifier, text, enabled)
+
+private fun DrawScope.drawGoogleG() =
+  scale(size.width / 24f, pivot = Offset.Zero) {
+    GoogleG.forEach { (d, col) -> drawPath(PathParser().parsePathString(d).toPath(), col) }
+  }
+
+private fun DrawScope.drawFox() =
+  scale(size.width / BV_FOX_SIZE, pivot = Offset.Zero) {
+    val clip = PathParser().parsePathString(BV_FOX_CLIP).toPath()
+    BvFoxShapes.forEach { shape ->
+      val path = PathParser().parsePathString(shape.d).toPath()
+      val style =
+        Stroke(
+          shape.width,
+          cap = if (shape.round) StrokeCap.Round else StrokeCap.Butt,
+          join = if (shape.round) StrokeJoin.Round else StrokeJoin.Miter,
+        )
+      val paint: DrawScope.() -> Unit = {
+        shape.fill?.let { drawPath(path, it) }
+        shape.stroke?.let { drawPath(path, it, style = style) }
+      }
+      if (shape.clipped) clipPath(clip) { paint() } else paint()
+    }
+  }
 
 private fun blend(
   top: Color,

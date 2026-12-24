@@ -106,7 +106,7 @@ await pool(["light", "dark"], async (scheme) => {
   await page.locator("#banners").evaluate((el) => el.scrollIntoView());
   /* the kit auto-dismisses each toast after 4s (setTimeout): freeze the clock while the toasts are counted, so a slow runner cannot lose one; resumed below */
   await page.clock.install();
-  await page.clock.pauseAt(Date.now() + 1000);
+  await page.clock.pauseAt(Date.now() + 60_000); /* well ahead: on a busy computer one second had passed before the pause, and it cannot go back */
   for (const t of ["success", "danger", "info"]) await page.locator(`[data-toast=${t}]`).click();
   await page.clock.runFor(100); /* advance a frame, dismisses nothing */
   const n = await page.locator(".bv-toast").count();

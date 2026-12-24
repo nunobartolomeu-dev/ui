@@ -267,6 +267,7 @@
   "bv-prop__value",
   "bv-prose__meta",
   "bv-prose__toc",
+  "bv-provider__mark",
   "bv-rank__name",
   "bv-rank__pos",
   "bv-rank__score",

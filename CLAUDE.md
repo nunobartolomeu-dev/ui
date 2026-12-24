@@ -18,6 +18,7 @@ hover-gate.mjs, prune-props, compose-*, vendor*...), plus `scripts/check-local.s
 - CI logic lives in the kit (`nunobartolomeu-dev/kit`, tag `v0`); `.github/workflows/*.yml` here are thin callers.
 - Before finishing a task, write What/Why/Open in today's entry of `SESSION_LOG.md` and commit it with the work
   (a hook appends the commit list at session end).
+- Skill for building a screen in an app with the kit: `docs/skills/build-a-kit-screen/SKILL.md` (keep it true when templates, states or checks change).
 - Decisions worth remembering: `docs/decisions/NNNN-title.md`, a few lines each.
 - Keep this file short: pointers, not histories.
 

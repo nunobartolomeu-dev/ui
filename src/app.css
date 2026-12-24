@@ -78,6 +78,7 @@
 .bv-provider:focus-visible { outline: calc(3 * var(--bv-u)) solid var(--bv-focus); outline-offset: calc(2 * var(--bv-u)); }
 .bv-provider:disabled { opacity: .55; cursor: not-allowed; }
 .bv-provider > svg { flex: none; inline-size: calc(20 * var(--bv-u)); block-size: calc(20 * var(--bv-u)); }
+.bv-provider__mark { flex: none; inline-size: calc(20 * var(--bv-u)); block-size: calc(20 * var(--bv-u)); background: url("logos/bona-vulpes.svg") center / contain no-repeat; }
 
 /* ======================= page-template pieces (site/templates.html) ======================= */
 

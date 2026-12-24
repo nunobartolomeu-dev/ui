@@ -711,7 +711,7 @@ async function formsIdentity() {
   check(await page.locator(sum).isHidden() && /^Saved\.$/.test(await page.locator("#demo-form-out").textContent()), "form: a valid submit hides the summary and goes through");
   { const real = errors.filter((e) => !/Viewport argument key/.test(e)); check(real.length === 0, `templates page: no console errors${real[0] ? ` (${real[0]})` : ""}`); }
   // provider button (#224)
-  const pv = await page.evaluate(() => { const b = document.querySelector("[data-bv-provider=google]"); const cs = getComputedStyle(b); return { text: b.textContent.trim(), svg: b.querySelectorAll("svg path").length, fills: [...b.querySelectorAll("path")].map((p) => p.getAttribute("fill")).join(), bg: cs.backgroundColor, border: cs.borderTopWidth, h: b.getBoundingClientRect().height, sign: document.querySelectorAll("[data-bv-provider]")[1].textContent.trim() }; });
+  const pv = await page.evaluate(() => { const b = document.querySelector("[data-bv-provider=google]"); const cs = getComputedStyle(b); return { text: b.textContent.trim(), svg: b.querySelectorAll("svg path").length, fills: [...b.querySelectorAll("path")].map((p) => p.getAttribute("fill")).join(), bg: cs.backgroundColor, border: cs.borderTopWidth, h: b.getBoundingClientRect().height, sign: document.querySelector("[data-bv-provider=google][data-intent=signup]").textContent.trim() }; });
   check(pv.text === "Sign in with Google" && pv.sign === "Sign up with Google" && pv.svg === 4 && pv.fills === "#4285f4,#34a853,#fbbc05,#ea4335", `provider button: official wording and the four-colour G (${pv.text} / ${pv.sign})`);
   check(pv.bg === "rgb(255, 255, 255)" && pv.border === "1px" && pv.h >= 40, `provider button: light theme fill #fff, 1px stroke, >= 40px tall (${pv.bg} ${pv.border} ${Math.round(pv.h)}px)`);
   await ctx.close();
@@ -1156,6 +1156,7 @@ for (engine of BROWSERS) {
   if (MODE === "shell") { await sidebarScroll(); await fixedBars(); }  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
   if (MODE === "home") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); }  // only the home page: scripts/gate-browser.sh home
   if (MODE === "behaviour") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); await sidebarScroll(); await fixedBars(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour" || MODE === "provider") { const { providerButtons } = await import("./provider.mjs"); await providerButtons({ browser, engine, BASE, check }); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }

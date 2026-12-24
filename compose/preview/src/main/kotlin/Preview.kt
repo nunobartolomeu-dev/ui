@@ -44,6 +44,8 @@ import com.bonavulpes.ui.BvPageHead
 import com.bonavulpes.ui.BvPodium
 import com.bonavulpes.ui.BvPodiumEntry
 import com.bonavulpes.ui.BvProgress
+import com.bonavulpes.ui.BvProvider
+import com.bonavulpes.ui.BvProviderButton
 import com.bonavulpes.ui.BvRankRow
 import com.bonavulpes.ui.BvReadOnlyNote
 import com.bonavulpes.ui.BvSeg
@@ -240,6 +242,9 @@ private fun FormParts(
           BvGoogleButton({})
           BvGoogleButton({}, text = "Continue with Google", modifier = Modifier.fillMaxWidth())
           BvGoogleButton({}, enabled = false)
+          BvProviderButton(BvProvider.BonaVulpes, {})
+          BvProviderButton(BvProvider.BonaVulpes, {}, text = "Iniciar sessão com a Bona Vulpes", modifier = Modifier.fillMaxWidth())
+          BvProviderButton(BvProvider.BonaVulpes, {}, enabled = false)
           Text("Progress", style = MaterialTheme.typography.titleMedium)
           BvProgress(0.62f)
           BvProgress(0.3f, small = true)

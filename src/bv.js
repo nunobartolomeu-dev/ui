@@ -918,7 +918,7 @@ const sourcePill = (/** @type {HTMLElement} */ el) => {
   }
 };
 
-// ---- provider sign-in button: <button class="bv-provider" data-bv-provider="google" [data-intent="signup|continue"]> ----
+// ---- provider sign-in button: <button class="bv-provider" data-bv-provider="google|bonavulpes" [data-intent="signup|continue"]> ----
 // Google's branding rules (developers.google.com/identity/branding-guidelines): the standard-colour G unchanged, text "Sign in with / Sign up with / Continue with Google" (translate by writing your own text inside), light/dark fills from tokens.
 const GOOGLE_G = [
   ["path", { d: "M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z", fill: "#4285f4" }],
@@ -927,11 +927,20 @@ const GOOGLE_G = [
   ["path", { d: "M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z", fill: "#ea4335" }],
 ];
 const GOOGLE_TEXT = { signin: "Sign in with Google", signup: "Sign up with Google", continue: "Continue with Google" };
+// Bona Vulpes: the brand logo as it is (logos/bona-vulpes.svg, set by CSS), Portuguese text when the page (or an ancestor) says lang="pt".
+const BV_TEXT = {
+  en: { signin: "Sign in with Bona Vulpes", signup: "Sign up with Bona Vulpes", continue: "Continue with Bona Vulpes" },
+  pt: { signin: "Iniciar sessão com a Bona Vulpes", signup: "Registar com a Bona Vulpes", continue: "Continuar com a Bona Vulpes" },
+};
+const bvMark = () => { const m = mk("span", "bv-provider__mark"); m.setAttribute("aria-hidden", "true"); return m; };
+const googleMark = () => { const g = icon(GOOGLE_G); g.removeAttribute("fill"); g.removeAttribute("stroke"); return g; };
 const provider = (/** @type {HTMLElement} */ b) => {
-  if (b.dataset.bvProvider !== "google") return;
-  const g = icon(GOOGLE_G); g.removeAttribute("fill"); g.removeAttribute("stroke");
-  const label = text(b) || GOOGLE_TEXT[b.dataset.intent] || GOOGLE_TEXT.signin;
-  b.replaceChildren(g, mk("span", "bv-provider__text", label));
+  const name = b.dataset.bvProvider;
+  if (name !== "google" && name !== "bonavulpes") return;
+  const lang = b.closest("[lang]")?.getAttribute("lang")?.toLowerCase().startsWith("pt") ? "pt" : "en";
+  const texts = /** @type {Record<string, string>} */ (name === "google" ? GOOGLE_TEXT : BV_TEXT[lang]);
+  const label = text(b) || texts[b.dataset.intent || ""] || texts.signin;
+  b.replaceChildren(name === "google" ? googleMark() : bvMark(), mk("span", "bv-provider__text", label));
   b.classList.add("bv-provider");
 };
 
