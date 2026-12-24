@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules/**", "compose/**", "site/v1/flags/**", "site/v1/bv.js", "site/v1/bv.mjs", "site/v1/bv.d.ts", "site/v1/bv-data.js", "site/v1/bv-data.mjs", "site/v1/bv-data.d.ts", "tests/visual/**", "examples/*/dist/**", "examples/*/build/**", "examples/*/.svelte-kit/**"] },
+  { ignores: ["node_modules/**", ".claude/**", "compose/**", "site/v1/flags/**", "site/v1/bv.js", "site/v1/bv.mjs", "site/v1/bv.d.ts", "site/v1/bv-data.js", "site/v1/bv-data.mjs", "site/v1/bv-data.d.ts", "tests/visual/**", "examples/*/dist/**", "examples/*/build/**", "examples/*/.svelte-kit/**"] },
   js.configs.recommended,
   { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } }, // best-effort localStorage etc.
   { files: ["site/*.js", "site/v1/bv-mock.js", "site/templates/*.js"], languageOptions: { sourceType: "script", globals: { ...globals.browser, bvLangPicker: "readonly", bvConfirm: "readonly", bvToast: "readonly", bvBanner: "readonly" } } },

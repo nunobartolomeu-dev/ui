@@ -2,6 +2,40 @@
 
 Written by release-please from conventional commits; do not edit by hand.
 
+## [1.0.0-alpha.3](https://github.com/nunobartolomeu-dev/ui/compare/v1.0.0-alpha.2...v1.0.0-alpha.3) (2026-12-24)
+
+
+### Features
+
+* Sign in with Bona Vulpes button, web and Compose (#894) (#61) ([688ed1e](https://github.com/nunobartolomeu-dev/ui/commit/688ed1e))
+* the site's home page as a story, one shopping list built part by part (#915) (#59) ([2946172](https://github.com/nunobartolomeu-dev/ui/commit/2946172))
+* floating button (bv-fab) (#57) ([7d662aa](https://github.com/nunobartolomeu-dev/ui/commit/7d662aa))
+* close the kit completeness gaps (#564, #566, #567, #605) (#56) ([45596bb](https://github.com/nunobartolomeu-dev/ui/commit/45596bb))
+* a button's own colours, button groups that hug in a field, and the kit commit in bv.version (#55) ([a0dd9c8](https://github.com/nunobartolomeu-dev/ui/commit/a0dd9c8))
+* dense gaps (tickless rows, borderless field, prop hint, block action bar, reading width, weekday/late dates, 44px touch chips) (#52) ([1530945](https://github.com/nunobartolomeu-dev/ui/commit/1530945))
+* dense task parts (rows, fold, day strip + swipe, chips, property rows, plain page head) (#51) ([e52461e](https://github.com/nunobartolomeu-dev/ui/commit/e52461e))
+* completeness matrix on every component page (#46) ([d2b895e](https://github.com/nunobartolomeu-dev/ui/commit/d2b895e))
+* demo site rebuilt from the generator, short home (#44) ([cc77864](https://github.com/nunobartolomeu-dev/ui/commit/cc77864))
+* grouped app nav (#43) ([3e8043b](https://github.com/nunobartolomeu-dev/ui/commit/3e8043b))
+* site generator and kit app shell for the component pages (#42) ([a4ad4fd](https://github.com/nunobartolomeu-dev/ui/commit/a4ad4fd))
+* frozen public API manifest and check (#39) ([455b79b](https://github.com/nunobartolomeu-dev/ui/commit/455b79b))
+
+
+### Bug Fixes
+
+* tall sidebar scrolls by itself; shell examples keep their tab bar in the card (#968, #969) (#58) ([73085c1](https://github.com/nunobartolomeu-dev/ui/commit/73085c1))
+* steady layout-shift check, working tabs in the detail template, demo site held to the app rules (#570, #503) (#54) ([5f79737](https://github.com/nunobartolomeu-dev/ui/commit/5f79737))
+* repair main after CI outage (lint, phone bar CLS, ratchet, rounding) (#49) ([7fa5941](https://github.com/nunobartolomeu-dev/ui/commit/7fa5941))
+* site polish, More badge, rail footer, min-size attribute (#45) ([a5cf0ae](https://github.com/nunobartolomeu-dev/ui/commit/a5cf0ae))
+* kit-audit prereleases, loading hides mixed text (#41) ([086f4f2](https://github.com/nunobartolomeu-dev/ui/commit/086f4f2))
+* stat rows two-up on phones; demo-site a11y leftovers + CSP header (#37) ([8678362](https://github.com/nunobartolomeu-dev/ui/commit/8678362))
+* demo site follows the kit rules (no style=, handlers, inline scripts; one demo stylesheet) (#35) ([59194af](https://github.com/nunobartolomeu-dev/ui/commit/59194af))
+
+
+### Performance
+
+* ui full check faster (pages in parallel inside each browser run, visual joins the wave, 5 jobs, wall time in the table) (#50) ([99389c5](https://github.com/nunobartolomeu-dev/ui/commit/99389c5))
+
 ## [1.0.0-alpha.2](https://github.com/nunobartolomeu-dev/ui/compare/v1.0.0-alpha...v1.0.0-alpha.2) (2026-12-12)
 
 
