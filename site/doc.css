@@ -87,3 +87,8 @@
   .tb-knob output { font-variant-numeric: tabular-nums; color: var(--bv-muted); font-size: var(--bv-text-sm); }
   .tb-probe { position: absolute; visibility: hidden; pointer-events: none; }
 }
+
+/* an example of the app shell keeps its phone tab bar and More sheet inside its own card: fixed to the window they cover this site's bar (#969) */
+@media (max-width: 767px) {
+  :is([data-example], [data-live]):has(> nav[aria-label="Main"]) { contain: layout; padding-block-end: calc(var(--bv-tabbar-h) + var(--bv-space-4)); }
+}
