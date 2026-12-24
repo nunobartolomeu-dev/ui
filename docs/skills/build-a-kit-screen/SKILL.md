@@ -18,7 +18,7 @@ Find `bv.version` (`git ls-files | grep bv.version`).
 ## 2. Pick the closest template
 Look in `$UI/site/templates/` (each is `<name>.html` + `<name>.js`; live: ui.bonavulpes.com/page-templates.html).
 - records with search or sort: `table` · one record: `detail` · input: `form` · overview numbers: `dashboard`
-- settings: `form`, grouped as in `$UI/site/components/settings.html` · columns of cards: `board` · dense to-do style: `tasks` · navigation only: `shell` · every state side by side: `states`
+- settings: `form`, grouped as in the Settings section of `$UI/site/templates.html` (title before the group, not in it) · columns of cards: `board` · dense to-do style: `tasks` · navigation only: `shell` · every state side by side: `states`
 - other screens (sign in, settings, chat, 404...): sections of `$UI/site/templates.html`
 - nothing fits: compose layout parts (`$UI/site/layouts.html`) and file a kit request (`$UI/docs/KIT-REQUESTS.md`).
 
@@ -53,6 +53,8 @@ Put `data-bv-state="loading|empty|error|noaccess|readonly"` on the area's contai
 - list with search: `.bv-datatable` with `data-filter data-filter-label data-none-label` around the table (`$UI/site/data.html`);
   a search with no match is `data-none-label`; the empty state is for no records at all
 - forms: `data-bv-validate novalidate` on `<form>` gives field errors; see `$UI/site/forms.html` and `templates/form.js`
+  (your submit handler returns at once when `e.defaultPrevented`: the kit stopped it). A form that loads its values has
+  `data-bv-state` on the box around it, and is filled before the attribute is removed
 - save that failed: keep what was typed, show `bv-alert bv-alert--danger` (`role="alert"`) or `bvToast(text, {type: "danger"})`
   (`$UI/site/components/alert.html`)
 

@@ -9,6 +9,8 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
     const tag = `${s.page.replace(/\.html$/, "")}-${name}-${scheme}`;
     const open = async () => {
       await page.goto(BASE + s.page, { waitUntil: "networkidle" });
+      await page.evaluate(() => localStorage.clear()); // an earlier click on the theme button must not leak in
+      await page.reload({ waitUntil: "networkidle" });
       await page.waitForTimeout(250);
     };
     const shot = (state) => page.screenshot({ path: `${OUT}/${tag}-${state}.png`, fullPage: true });
@@ -16,7 +18,6 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
     const onError = (e) => errors.push(e.message);
     const onConsole = (m) => m.type() === "error" && errors.push(m.text());
     page.on("pageerror", onError);
-
     page.on("console", onConsole);
     await open();
     page.off("console", onConsole); // the forced failure below logs on purpose
@@ -32,7 +33,9 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
       }
       await open();
     }
-    page.on("console", onConsole);
+    // no server behind the static copy: a click that saves or loads fails, and that alone is not an error
+    const onClickConsole = (m) => m.text().startsWith("Failed to load resource") || onConsole(m);
+    page.on("console", onClickConsole);
     const buttons = page.locator("button:visible:enabled");
     for (let i = 0; i < (await buttons.count()); i++) {
       await buttons
@@ -44,6 +47,6 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
     await shot("clicked");
     for (const e of errors) fail(`${tag}: console: ${e}`);
     page.off("pageerror", onError);
-    page.off("console", onConsole);
+    page.off("console", onClickConsole);
   }
 };
