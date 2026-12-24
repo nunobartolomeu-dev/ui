@@ -198,7 +198,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .home-new { transition: opacity .35s, transform .45s cubic-bezier(.3, 1.5, .5, 1); }
   .home-new.home-app__add { transition-property: opacity, transform, box-shadow, background-color; }
-  .home-wait { opacity: 0; transform: scale(.92); }
+  .home-wait { opacity: 0; transform: translateY(.75rem); } /* no scale: a waiting button keeps its real size */
 }
 }
 /* the letters of two real apps, fetched only when the visitor picks that look (licence: home/OFL.txt) */
