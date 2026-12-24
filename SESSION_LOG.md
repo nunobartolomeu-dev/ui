@@ -7,6 +7,11 @@ Newest first. Written automatically at the end of each Claude Code session (see 
 - **Why a file and not inline:** bv.js and bv.css had under 500 bytes of size budget left.
 - **Open:** the owner looks at the picture before any app uses it: which fox (brand logo at 20px is small) and the Portuguese sign-up/continue words ("Registar com a Bona Vulpes", "Continuar com a Bona Vulpes"; the task gave only sign-in). Apps that vendor with `--only` or their own sync script need `logos/` added.
 
+## 2026-12-24 · Skill: build a screen with the kit (#468)
+- **What:** `docs/skills/build-a-kit-screen/` (SKILL.md and `responsive-extra.mjs`: state pictures, console errors, every button clicked). The owner copies the folder into `.claude/skills`.
+- **Why:** tried on a new kit static app (books list, then settings form): audit 0, check green. A new kit app's `style.css` placeholder has literal colours that fail app-conventions.
+- **Open:** not tried by a fresh helper (the lead's step); not tried on a web/worker app with i18n.
+
 ## 2026-12-24 · The home page as a story (#915)
 - **What:** the site's first page builds one shopping list part by part, then changes its look, its light and its size, and ends with the two lines to copy. Plan, words and what was decided while building: `docs/plans/915-home.md`. Tests: `tests/home.mjs`, alone with `scripts/gate-browser.sh home`.
 - **Fixed on the way:** `build.sh` stamped a build number into the addresses shown for copying (install.html had it live); it now stamps only the pages' own links.
