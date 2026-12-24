@@ -18,6 +18,7 @@ nice -n 10 scripts/node.sh npx stylelint "src/*.css" --max-warnings 0
 nice -n 10 scripts/node.sh npx eslint . --max-warnings 0
 echo "== biome lint"
 git ls-files -z '*.js' '*.mjs' '*.ts' '*.tsx' '*.jsx' ':!:*.d.ts' | xargs -0 nice -n 10 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w node:22.23.3-bookworm npx -y @biomejs/biome@1.9.4 lint
+nice -n 10 scripts/api-diff.sh --check
 nice -n 10 scripts/build.sh >/dev/null
 scripts/site-conventions.sh
 scripts/node.sh node scripts/completeness-check.mjs
