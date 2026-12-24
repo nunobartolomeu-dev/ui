@@ -987,7 +987,7 @@ async function shotsPartsA() {
     await page.route("**/version.json", (r) => r.fulfill({ json: { version: "1.2.3" } }));
     const open = async (url) => { await page.goto(BASE + url, { waitUntil: "load" }); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" }); };
     const shot = async (name, sel) => { const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `/out/${name}-${scheme}-${size}.png` }); };
-    await open("index.html");
+    await open("install.html");
     await shot("version-slot", ".bv-app__nav-footer");
     await open("components/list.html");
     await shot("dense-rows", "#dense-demo");
@@ -1154,7 +1154,8 @@ for (engine of BROWSERS) {
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "slow") await slowMachine();
   if (MODE === "shell") { await sidebarScroll(); await fixedBars(); }  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
-  if (MODE === "behaviour") { await sidebarScroll(); await fixedBars(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "home") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); }  // only the home page: scripts/gate-browser.sh home
+  if (MODE === "behaviour") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); await sidebarScroll(); await fixedBars(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }

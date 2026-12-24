@@ -1,13 +1,13 @@
 // The site's navigation and pages as data. scripts/gen-site.mjs wraps every page in the kit app shell from it.
 // Item: name (nav label; also the page title unless `title` is set: phone tab-bar labels must stay short), href (relative to site/), page (fragment docs/pages/<page>.html) or md (a docs/*.md file turned into the body at build time, scripts/md.mjs), sub (the one-line page-head sub),
-// scripts (page JS files in site/, loaded at the end of the body), short (the label on the phone tab bar, when the name is too long), tab: icon (a phone bottom-bar tab, data-bv-tab, shows its icon).
+// story: true = the light top bar and no page head (the home page), scripts (page JS files in site/, loaded at the end of the body), short (the label on the phone tab bar, when the name is too long), tab: icon (a phone bottom-bar tab, data-bv-tab, shows its icon).
 // Fragments hold the body markup only (kit parts). `<div data-demo>` = a live example: the generator turns it into a bv-card plus
 // its code (taken from the markup itself, so the snippet cannot drift) in a bv-disclosure with a copy button; `data-demo="bleed"` = the card without padding (a template shown as a screen).
 import components from "./components.mjs";
 
 export const groups = [
   { name: "Start", items: [
-    { name: "Home", href: "index.html", tab: "home", page: "index", title: "Friendly, chunky, tidy.", sub: "One small stylesheet for every Bona Vulpes app, site and extension: plain CSS, no framework, cream by day and dark grey by night." },
+    { name: "Home", href: "index.html", tab: "home", page: "index", title: "Bona Vulpes UI Kit", story: true },
     { name: "Install", href: "install.html", page: "install", sub: "Link the stylesheet, or vendor a copy for extensions and offline apps." },
     { name: "Adopt an app", href: "adopt.html", page: "adopt", sub: "Move an app onto the kit by burning each screen and rebuilding it from a template." },
   ] },

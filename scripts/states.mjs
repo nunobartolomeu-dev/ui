@@ -38,7 +38,7 @@ await pool(["light", "dark"], async (scheme) => {
   check(await page.evaluate(() => document.fonts.check('16px Fredoka')), `${scheme}: Fredoka loaded`);
 
   // hero
-  await snap(page.locator(".bv-page-head"), "01-hero");
+  await snap(page.locator(".home-hero"), "01-hero");
 
   // button group: before, hover, after click, toggle
   await go("components/seg.html");
@@ -58,7 +58,7 @@ await pool(["light", "dark"], async (scheme) => {
   await bold.click(); await away(); await settle(page);
   check((await pressed(bold)) === "false", `${scheme}: toggle Bold again -> unpressed`);
   await go("index.html");
-  await snap(page.locator(".bv-group[aria-label=View]").first(), "02e-segmented-showcase");
+  await snap(page.locator("#home-looks"), "02e-segmented-showcase");
 
   // forms
   await go("forms.html");

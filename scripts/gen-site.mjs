@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 
 import { mdToHtml } from "./md.mjs";
 import entries from "../docs/components.mjs";
 import { groups, componentScripts } from "../docs/site.mjs";
+import { homeApps } from "../docs/home-app.mjs";
 
 const css = readdirSync("src").filter((f) => f.endsWith(".css")).map((f) => readFileSync(`src/${f}`, "utf8")).join("\n");
 const used = new Set(css.match(/\.bv-[a-z0-9]+(?:-[a-z0-9]+)*/g)?.map((c) => c.slice(1)));
@@ -57,9 +58,20 @@ const FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 const SPRITE = readFileSync("docs/sprite.svg", "utf8").trim().split("\n"); // the icons the live examples use (#i-plus, #i-trash...)
 const ico = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
+// The home page is a story: a light top bar instead of the side menu, and its own headings. Its script runs in the head (it marks the page as scripted before the first paint), after the stylesheets: a script waits for those before it, and home.js reads bv.css's tokens.
+const storyShell = (body) => `<header class="bv-header home-top">
+  <a class="bv-header__logo" href="#top">${ico("fox")}<span>UI Kit</span></a>
+  <nav class="home-nav" aria-label="Main"><a href="components/index.html">Components</a><a href="templates.html">Templates</a><a href="install.html">Guides</a></nav>
+  <button class="bv-btn bv-btn--ghost bv-btn--icon home-js" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+</header>
+<main class="home-main">
+${homeApps(body)}
+</main>
+<footer class="home-foot bv-muted">Bona Vulpes UI Kit</footer>`;
+
 // Every page lives in site/<dir>/; `root` is the way back to site/ ("" or "../").
 // current = the href (as in docs/site.mjs) of the entry that gets aria-current="page".
-const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }) => {
+const page = ({ title, sub, actions, current, body, scripts = [], root = "../", story = false }) => {
   const link = (href) => root + href;
   const item = (i) => `<a class="bv-app__nav-item" href="${link(i.href)}"${i.tab ? " data-bv-tab" : ""}${i.href === current ? ' aria-current="page"' : ""}>${i.tab ? ico(i.tab) : ""}${i.short ? `<span class="bv-hide-phone">${esc(i.name)}</span><span class="bv-hide-tablet bv-hide-desktop">${esc(i.short)}</span>` : `<span>${esc(i.name)}</span>`}</a>`;
   const moreHtml = groups.map((g, n) => `<div class="bv-app__nav-group" role="group" aria-labelledby="nav-g${n}">
@@ -71,21 +83,21 @@ const page = ({ title, sub, actions, current, body, scripts = [], root = "../" }
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>${esc(title)}, Bona Vulpes UI</title>
+  <title>${story ? esc(title) : `${esc(title)}, Bona Vulpes UI`}</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON}">
   <script src="${root}v1/bv.js"></script>
-  <script src="${root}v1/bv-data.js" defer blocking="render"></script>
+${story ? "" : `  <script src="${root}v1/bv-data.js" defer blocking="render"></script>`}
 ${scripts.map((f) => `  <script src="${root}${f}" defer blocking="render"></script>`).join("\n")}
   <link rel="preload" href="${root}v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${root}v1/bv.css">
-  <link rel="stylesheet" href="${root}doc.css">
+  <link rel="stylesheet" href="${root}doc.css">${story ? `\n  <script src="${root}home.js"></script>` : ""}
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
   ${[...Object.values(ICONS), ...SPRITE].join("\n  ")}
 </svg>
-<div class="bv-app">
+${story ? storyShell(body) : `<div class="bv-app">
   <nav class="bv-app__nav" aria-label="Main">
     <a class="bv-app__brand" href="${root}index.html">${ico("fox")}<span>Bona Vulpes UI</span></a>
     <div class="bv-app__nav-more">
@@ -107,7 +119,7 @@ ${scripts.map((f) => `  <script src="${root}${f}" defer blocking="render"></scri
 ${body}
     </main>
   </div>
-</div>
+</div>`}
 </body>
 </html>
 `;
@@ -173,7 +185,7 @@ for (const g of groups) for (const it of g.items) {
   let html = it.md ? mdToHtml(readFileSync(`docs/${it.md}`, "utf8")) : fragment(it.page);
   const actions = html.match(/^<!--actions:([\s\S]*?)-->\n?/);
   if (actions) html = html.slice(actions[0].length);
-  writeFileSync(`site/${it.href}`, page({ title: it.title ?? it.name, group: g.name, sub: it.sub, actions: actions?.[1].trim(), current: it.href, body: html, scripts: it.scripts ?? [], root: "" }));
+  writeFileSync(`site/${it.href}`, page({ title: it.title ?? it.name, group: g.name, sub: it.sub, actions: actions?.[1].trim(), current: it.href, body: html, scripts: it.scripts ?? [], root: "", story: it.story }));
   pages++;
 }
 console.log(`site: ${entries.length + 1 + pages} pages, ${used.size} classes covered`);
