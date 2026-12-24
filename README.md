@@ -4,6 +4,8 @@ Shared CSS design system for every Bona Vulpes app, site and extension: chunky 2
 cream (day) / neutral dark grey with black outlines (night), orange primary, Fredoka display font. Plain CSS, no framework, no runtime dependencies. Live docs and demo:
 `ui.bonavulpes.com` (`site/index.html`, generated: see `docs/site.mjs`).
 
+Made for the Bona Vulpes apps. If you use the code, it is at your own risk: there is no guarantee and no support, and changes can break your page without notice. Tell the owner first and they can explain how it works.
+
 ## Use
 ```html
 <link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css">
