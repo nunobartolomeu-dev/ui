@@ -2,6 +2,12 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-24 · The home page as a story (#915)
+- **What:** the site's first page builds one shopping list part by part, then changes its look, its light and its size, and ends with the two lines to copy. Plan, words and what was decided while building: `docs/plans/915-home.md`. Tests: `tests/home.mjs`, alone with `scripts/gate-browser.sh home`.
+- **Fixed on the way:** `build.sh` stamped a build number into the addresses shown for copying (install.html had it live); it now stamps only the pages' own links.
+- **Learned:** the kit gives every `li + li` a top margin (`src/base.css`), so a grid of `li` needs `margin: 0`. A width check that skips narrow boxes is blind to exactly the collapsed ones.
+- **Open:** UNDECIDED: licence of the kit for other people; Sumo Duel's red against the kit's orange its buttons really use; the parts that deserve a kit part (list in the plan). The visual baselines are not updated (#976).
+
 ## 2026-12-24 · Two shell faults: tall sidebar (#968), two tab bars on the demo (#969)
 - **What:** from 768px the sidebar's items (`bv-app__nav-more`) scroll on their own; logo row, collapse button and footer stay. On phones the shell examples of the docs site keep their tab bar inside their card (`site/doc.css`). Tests `sidebarScroll`, `fixedBars` in `tests/behaviour.mjs`; `gate-browser.sh shell` runs only them.
 - **Why:** 463e262 set `overflow: visible` on the desktop sidebar for the collapse button, so the tall list ran out of the window (and of the side menu's background, #406). The scroller is nav-more so the button is not clipped.

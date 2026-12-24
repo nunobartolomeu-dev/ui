@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Friendly, chunky, tidy., Bona Vulpes UI</title>
+  <title>Bona Vulpes UI Kit</title>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4l8 5h8l8-5v14c0 6-6 10-12 10S4 24 4 18z' fill='%23ffa649' stroke='%231d1a16' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script src="v1/bv.js?v=61ee6100"></script>
-  <script src="v1/bv-data.js?v=c03ed573" defer blocking="render"></script>
+
 
   <link rel="preload" href="v1/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="v1/bv.css?v=a59baa7a">
   <link rel="stylesheet" href="doc.css">
+  <script src="home.js"></script>
 </head>
 <body>
 <svg width="0" height="0" class="bv-sr-only" aria-hidden="true">
@@ -42,145 +43,258 @@
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
 </svg>
-<div class="bv-app">
-  <nav class="bv-app__nav" aria-label="Main">
-    <a class="bv-app__brand" href="index.html"><svg><use href="#i-fox"/></svg><span>Bona Vulpes UI</span></a>
-    <div class="bv-app__nav-more">
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g0">
-        <div class="bv-app__nav-heading" id="nav-g0">Start</div>
-        <a class="bv-app__nav-item" href="index.html" data-bv-tab aria-current="page"><svg><use href="#i-home"/></svg><span>Home</span></a>
-        <a class="bv-app__nav-item" href="install.html"><span>Install</span></a>
-        <a class="bv-app__nav-item" href="adopt.html"><span>Adopt an app</span></a>
-      </div>
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g1">
-        <div class="bv-app__nav-heading" id="nav-g1">Foundations</div>
-        <a class="bv-app__nav-item" href="tokens.html"><span>Tokens</span></a>
-        <a class="bv-app__nav-item" href="theming.html"><span>Theming</span></a>
-        <a class="bv-app__nav-item" href="theme.html" data-bv-tab><svg><use href="#i-brush"/></svg><span class="bv-hide-phone">Theme builder</span><span class="bv-hide-tablet bv-hide-desktop">Theme</span></a>
-      </div>
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g2">
-        <div class="bv-app__nav-heading" id="nav-g2">Components</div>
-        <a class="bv-app__nav-item" href="components/index.html" data-bv-tab><svg><use href="#i-cube"/></svg><span class="bv-hide-phone">All components</span><span class="bv-hide-tablet bv-hide-desktop">Parts</span></a>
-        <a class="bv-app__nav-item" href="components/button.html"><span>Button</span></a>
-        <a class="bv-app__nav-item" href="components/card.html"><span>Card and surface</span></a>
-        <a class="bv-app__nav-item" href="components/badge.html"><span>Badge and tag</span></a>
-        <a class="bv-app__nav-item" href="components/alert.html"><span>Alert, banner and toast</span></a>
-        <a class="bv-app__nav-item" href="components/form.html"><span>Form field</span></a>
-        <a class="bv-app__nav-item" href="components/combo.html"><span>Combobox</span></a>
-        <a class="bv-app__nav-item" href="components/seg.html"><span>Segmented control, group and tabs</span></a>
-        <a class="bv-app__nav-item" href="components/dialog.html"><span>Dialog and sheet</span></a>
-        <a class="bv-app__nav-item" href="components/menu.html"><span>Menu and popup</span></a>
-        <a class="bv-app__nav-item" href="components/fab.html"><span>Floating button</span></a>
-        <a class="bv-app__nav-item" href="components/disclosure.html"><span>Disclosure and carousel</span></a>
-        <a class="bv-app__nav-item" href="components/list.html"><span>List, table and data table</span></a>
-        <a class="bv-app__nav-item" href="components/stat.html"><span>Stat card, spark and source</span></a>
-        <a class="bv-app__nav-item" href="components/state.html"><span>Four states</span></a>
-        <a class="bv-app__nav-item" href="components/chart.html"><span>Charts</span></a>
-        <a class="bv-app__nav-item" href="components/avatar.html"><span>Avatar, profile and rank</span></a>
-        <a class="bv-app__nav-item" href="components/swatch.html"><span>Colour swatch and identity dot</span></a>
-        <a class="bv-app__nav-item" href="components/chat.html"><span>Chat</span></a>
-        <a class="bv-app__nav-item" href="components/settings.html"><span>Settings</span></a>
-        <a class="bv-app__nav-item" href="components/shell.html"><span>App shell and page header</span></a>
-        <a class="bv-app__nav-item" href="components/dense.html"><span>Dense rows, fold, chips and property rows</span></a>
-        <a class="bv-app__nav-item" href="components/daystrip.html"><span>Day strip and swipe days</span></a>
-        <a class="bv-app__nav-item" href="components/layout.html"><span>Layout helpers</span></a>
-        <a class="bv-app__nav-item" href="components/text.html"><span>Text helpers and prose</span></a>
-        <a class="bv-app__nav-item" href="components/utilities.html"><span>Visibility utilities</span></a>
-      </div>
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g3">
-        <div class="bv-app__nav-heading" id="nav-g3">Patterns</div>
-        <a class="bv-app__nav-item" href="layouts.html"><span>Layouts</span></a>
-        <a class="bv-app__nav-item" href="forms.html"><span>Forms</span></a>
-        <a class="bv-app__nav-item" href="data.html"><span>Data</span></a>
-        <a class="bv-app__nav-item" href="charts.html"><span>Charts</span></a>
-        <a class="bv-app__nav-item" href="states.html"><span>States</span></a>
-      </div>
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g4">
-        <div class="bv-app__nav-heading" id="nav-g4">Templates</div>
-        <a class="bv-app__nav-item" href="templates.html" data-bv-tab><svg><use href="#i-doc"/></svg><span>Templates</span></a>
-        <a class="bv-app__nav-item" href="page-templates.html"><span>Page templates</span></a>
-      </div>
-      <div class="bv-app__nav-group" role="group" aria-labelledby="nav-g5">
-        <div class="bv-app__nav-heading" id="nav-g5">Guides</div>
-        <a class="bv-app__nav-item" href="versioning.html"><span>Versioning</span></a>
-        <a class="bv-app__nav-item" href="requests.html"><span>Requests</span></a>
-        <a class="bv-app__nav-item" href="upgrade.html"><span>Upgrade</span></a>
-      </div>
-    </div>
-    <button class="bv-app__more-btn" type="button" data-bv-more aria-expanded="false" aria-label="More"><svg><use href="#i-dots"/></svg><span>More</span></button>
-    <button class="bv-app__collapse" type="button" data-bv-nav-toggle aria-expanded="true" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="bv-app__nav-footer"><span class="bv-list__main">Bona Vulpes UI<small class="bv-list__sub" data-bv-slot="version" data-src="version.json"></small></span></div>
-  </nav>
-  <div class="bv-app__body">
-    <header class="bv-app__top">
-      <p class="bv-app__title">Friendly, chunky, tidy.</p>
-      <div class="bv-app__actions">
-        <button class="bv-btn bv-btn--ghost bv-btn--icon" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
-      </div>
-    </header>
-    <main class="bv-app__main bv-app__main--contained bv-stack">
-      <header class="bv-page-head"><div class="bv-page-head__text"><h1 class="bv-page-head__title">Friendly, chunky, tidy.</h1><p class="bv-page-head__sub">One small stylesheet for every Bona Vulpes app, site and extension: plain CSS, no framework, cream by day and dark grey by night.</p></div><div class="bv-page-head__actions"><a class="bv-btn bv-btn--primary bv-btn--lg" href="install.html">Get started</a><a class="bv-btn bv-btn--lg" href="components/index.html">Components</a></div></header>
-<section class="bv-stack">
-  <h2 class="bv-section-title">What is in the kit</h2>
-  <div class="bv-grid" data-min="18rem">
-    <a class="bv-card bv-stack" href="install.html"><h3 class="bv-card__title">Start</h3><p class="bv-muted">Install the stylesheet, or adopt the kit in an app screen by screen.</p></a>
-    <a class="bv-card bv-stack" href="tokens.html"><h3 class="bv-card__title">Foundations</h3><p class="bv-muted">Tokens, theming and the theme builder.</p></a>
-    <a class="bv-card bv-stack" href="components/index.html"><h3 class="bv-card__title">Components</h3><p class="bv-muted">One reference page per component, with live examples.</p></a>
-    <a class="bv-card bv-stack" href="layouts.html"><h3 class="bv-card__title">Patterns</h3><p class="bv-muted">Layouts, forms, data, charts and states.</p></a>
-    <a class="bv-card bv-stack" href="templates.html"><h3 class="bv-card__title">Templates</h3><p class="bv-muted">Screens and full pages to copy and adapt.</p></a>
-    <a class="bv-card bv-stack" href="versioning.html"><h3 class="bv-card__title">Guides</h3><p class="bv-muted">Versioning, kit requests and upgrading.</p></a>
+<header class="bv-header home-top">
+  <a class="bv-header__logo" href="#top"><svg><use href="#i-fox"/></svg><span>UI Kit</span></a>
+  <nav class="home-nav" aria-label="Main"><a href="components/index.html">Components</a><a href="templates.html">Templates</a><a href="install.html">Guides</a></nav>
+  <button class="bv-btn bv-btn--ghost bv-btn--icon home-js" type="button" data-bv-theme-toggle aria-label="Theme"><svg width="20" height="20"><use href="#i-sun"/></svg></button>
+</header>
+<main class="home-main">
+<!-- The home page as a story (docs/plans/915-home.md). `<div data-home-app="N">` = the shopping list with its first N parts: docs/home-app.mjs writes the markup. -->
+<section class="home-step home-hero" id="top">
+  <div class="home-words">
+    <h1 class="home-title">Ready-made parts for small apps.</h1>
+    <p class="home-say">The Bona Vulpes UI Kit gives you buttons, fields, cards and lists that already match, so you can put together an app like this one.</p>
+    <a class="bv-btn bv-btn--primary bv-btn--lg" href="#why">Show me how</a>
+    <p class="bv-muted home-js">Go on, use the list. It works.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-1">What do you need?</label><input class="bv-input" id="home-need-1" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div>
   </div>
 </section>
 
-<section class="bv-stack" aria-label="Example screen">
-  <h2 class="bv-section-title">Made of kit parts only</h2>
-  <div class="bv-window">
-    <div class="bv-window__bar">
-      <span class="bv-window__title"><svg width="20" height="20"><use href="#i-fox"/></svg> Image Compare</span>
-      <span class="bv-window__controls">
-        <button type="button" class="bv-window__btn" aria-label="Minimise"><svg><use href="#i-min"/></svg></button>
-        <button type="button" class="bv-window__btn" aria-label="Maximise"><svg><use href="#i-box"/></svg></button>
-        <button type="button" class="bv-window__btn" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-      </span>
+<section class="home-step" id="why">
+  <div class="home-words">
+    <h2 class="home-title">Why it exists</h2>
+    <p class="home-say">One person makes all the Bona Vulpes apps, and each new one used to start from nothing; now they all start from the same parts.</p>
+  </div>
+  <div class="home-show">
+    <ul class="home-minis">
+      <li class="home-mini" data-home-tint="#c8102e"><span class="home-mini__name">Sumo Duel</span><span class="home-mini__what">a game</span><span class="home-mini__tint"></span><span class="home-mini__line"></span><span class="home-mini__line"></span></li>
+      <li class="home-mini" data-home-tint="#8f9a5a"><span class="home-mini__name">Receitas</span><span class="home-mini__what">a cookbook</span><span class="home-mini__tint"></span><span class="home-mini__line"></span><span class="home-mini__line"></span></li>
+      <li class="home-mini" data-home-tint="#f5c33b"><span class="home-mini__name">Tricky Snatchers</span><span class="home-mini__what">a party game</span><span class="home-mini__tint"></span><span class="home-mini__line"></span><span class="home-mini__line"></span></li>
+      <li class="home-mini"><span class="home-mini__name">TODO</span><span class="home-mini__what">a notebook</span><span class="home-mini__tint"></span><span class="home-mini__line"></span><span class="home-mini__line"></span></li>
+    </ul>
+    <p class="home-note bv-muted">Four different apps, made from one set of parts.</p>
+  </div>
+</section>
+
+<section class="home-step" id="rule">
+  <div class="home-words">
+    <h2 class="home-title">One rule to remember</h2>
+    <p class="home-say">If it has a dark outline and a hard shadow, you can press it.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-rule home-day" data-home-light>
+      <div class="home-rule__side"><div class="bv-card home-flat"><span>Just a box</span></div><p class="bv-muted">Soft edge, no shadow. It only shows something.</p></div>
+      <div class="home-rule__side"><button type="button" class="bv-btn bv-btn--primary bv-btn--lg" id="pressme">Press me</button><p class="bv-muted" role="status" id="pressed">Outline and shadow. Try it.</p></div>
     </div>
-    <div class="bv-window__body ic-body">
-      <div class="bv-toolbar" role="toolbar" aria-label="Compare tools">
-        <div class="bv-toolbar__group"><button type="button" class="bv-btn bv-btn--sm"><svg><use href="#i-plus"/></svg> Open images</button></div>
-        <div class="bv-toolbar__group"><button type="button" class="bv-btn bv-btn--sm bv-btn--ghost">Swap</button><button type="button" class="bv-btn bv-btn--sm bv-btn--ghost">Zoom to fit</button></div>
-        <span class="bv-toolbar__spacer"></span>
-        <div class="bv-group" role="group" aria-label="View" data-bv-single>
-          <button type="button" class="bv-btn bv-btn--sm" aria-pressed="true">Side by side</button>
-          <button type="button" class="bv-btn bv-btn--sm" aria-pressed="false">Slider</button>
-          <button type="button" class="bv-btn bv-btn--sm" aria-pressed="false">Difference</button>
+  </div>
+</section>
+
+<section class="home-chapter" id="build">
+  <h2 class="home-title">Now build the list</h2>
+  <p class="home-say">Five parts, one at a time.</p>
+</section>
+
+<section class="home-step home-part" id="button">
+  <div class="home-words">
+    <p class="home-eyebrow">Part 1 of 5</p>
+    <h3 class="home-title">First, a button</h3>
+    <p class="home-say">It goes down when you press it, so you know it worked.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app home-app--loose" data-stage="1"><div class="home-app__in">
+      <div class="home-slot home-app__title" aria-hidden="true">title</div>
+      <div class="home-slot home-app__field" aria-hidden="true">field</div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add home-new" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <div class="home-slot home-app__items" aria-hidden="true">list</div>
+      <div class="home-slot home-app__msg" aria-hidden="true">message</div>
+    </div></div><p class="home-note bv-muted" data-home-note></p>
+  </div>
+</section>
+
+<section class="home-step home-part" id="field">
+  <div class="home-words">
+    <p class="home-eyebrow">Part 2 of 5</p>
+    <h3 class="home-title">A field to type in</h3>
+    <p class="home-say">Now you can say what to add.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app home-app--loose" data-stage="2"><div class="home-app__in">
+      <div class="home-slot home-app__title" aria-hidden="true">title</div>
+      <div class="bv-field home-app__field home-new"><label for="home-need-3">What do you need?</label><input class="bv-input" id="home-need-3" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <div class="home-slot home-app__items" aria-hidden="true">list</div>
+      <div class="home-slot home-app__msg" aria-hidden="true">message</div>
+    </div></div><p class="home-note bv-muted" data-home-note></p>
+  </div>
+</section>
+
+<section class="home-step home-part" id="card">
+  <div class="home-words">
+    <p class="home-eyebrow">Part 3 of 5</p>
+    <h3 class="home-title">A card to hold it together</h3>
+    <p class="home-say">A card keeps things that belong together in one place.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app bv-card home-new" data-stage="3"><div class="home-app__in">
+      <p class="bv-card__title home-app__title home-new">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-4">What do you need?</label><input class="bv-input" id="home-need-4" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <div class="home-slot home-app__items" aria-hidden="true">list</div>
+      <div class="home-slot home-app__msg" aria-hidden="true">message</div>
+    </div></div><p class="home-note bv-muted" data-home-note></p>
+  </div>
+</section>
+
+<section class="home-step home-part" id="list">
+  <div class="home-words">
+    <p class="home-eyebrow">Part 4 of 5</p>
+    <h3 class="home-title">A list that remembers</h3>
+    <p class="home-say">Everything you add gets its own line, and you tick it when it is in the basket.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app bv-card" data-stage="4"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-5">What do you need?</label><input class="bv-input" id="home-need-5" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items home-new" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="home-slot home-app__msg" aria-hidden="true">message</div>
+    </div></div>
+  </div>
+</section>
+
+<section class="home-step home-part" id="message">
+  <div class="home-words">
+    <p class="home-eyebrow">Part 5 of 5</p>
+    <h3 class="home-title">A message that answers</h3>
+    <p class="home-say">The app tells you what just happened, in plain words.</p>
+  </div>
+  <div class="home-show">
+    <div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-6">What do you need?</label><input class="bv-input" id="home-need-6" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg home-new"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="home-step" id="yours">
+  <div class="home-words">
+    <h2 class="home-title">Make it yours</h2>
+    <p class="home-say">Change one colour and every part follows.</p>
+    <div class="home-pick home-js">
+      <p class="home-label" id="home-l1">Dress it like a real app</p>
+      <div class="bv-group" role="group" aria-labelledby="home-l1" id="home-looks">
+        <button type="button" class="bv-btn" data-home-look="sumo" aria-pressed="false">Sumo Duel</button>
+        <button type="button" class="bv-btn" data-home-look="receitas" aria-pressed="false">Receitas</button>
+        <button type="button" class="bv-btn" data-home-look="todo" aria-pressed="true">TODO</button>
+      </div>
+      <p class="home-label" id="home-l2">Or pick your own colour</p>
+      <div class="home-own">
+        <div class="bv-swatches" role="group" aria-labelledby="home-l2" id="home-own">
+          <button type="button" class="bv-swatch" data-color="#ffa649" aria-label="Orange" aria-pressed="false"></button>
+          <button type="button" class="bv-swatch" data-color="#3fb8a5" aria-label="Teal" aria-pressed="false"></button>
+          <button type="button" class="bv-swatch" data-color="#7db7ff" aria-label="Sky" aria-pressed="false"></button>
+          <button type="button" class="bv-swatch" data-color="#ff8fab" aria-label="Pink" aria-pressed="false"></button>
+          <button type="button" class="bv-swatch" data-color="#b9a1ff" aria-label="Lilac" aria-pressed="false"></button>
         </div>
-      </div>
-      <div class="ic-views">
-        <div class="ic-img ic-img--a"><span class="bv-badge bv-badge--blue">original.png</span></div>
-        <div class="ic-img ic-img--b"><span class="bv-badge bv-badge--orange">compressed.jpg</span></div>
-      </div>
-      <div class="ic-stats">
-        <div class="bv-stat"><span class="bv-stat__label">Similarity</span><span class="bv-stat__value">98.4%</span><span class="bv-stat__delta">Looks the same</span></div>
-        <div class="bv-stat"><span class="bv-stat__label">Size saved</span><span class="bv-stat__value">412 KB</span><span class="bv-stat__delta">-63% smaller</span></div>
-        <div class="bv-stat"><span class="bv-stat__label">Changed pixels</span><span class="bv-stat__value">1,204</span><span class="bv-stat__delta bv-stat__delta--down">3 hot spots</span></div>
-      </div>
-      <div class="ic-bar">
-        <label class="bv-check"><input type="checkbox" checked> Highlight differences</label>
-        <div class="bv-cluster"><button type="button" class="bv-btn">Export report</button><button type="button" class="bv-btn bv-btn--primary">Keep compressed</button></div>
+        <label class="home-any"><span>Any colour</span> <input class="tb-swatch" type="color" value="#ffa649" id="home-any"></label>
       </div>
     </div>
   </div>
-  <p class="bv-muted">Above: only kit components. Every outlined, shadowed thing is pressable; everything calm is just content.</p>
-</section>
-
-<section class="bv-stack" id="install-snippet">
-  <h2 class="bv-section-title">Install</h2>
-  <pre><code id="home-install">&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css?v=a59baa7a"&gt;
-&lt;script src="https://ui.bonavulpes.com/v1/bv.js?v=61ee6100"&gt;&lt;/script&gt; &lt;!-- optional: theme toggle, range fill --&gt;</code></pre>
-  <div class="bv-cluster"><button class="bv-btn bv-btn--sm" type="button" data-bv-copy="#home-install">Copy</button><a class="bv-btn bv-btn--sm" href="install.html">More ways to install</a></div>
-</section>
-
-    </main>
+  <div class="home-show">
+    <div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-7">What do you need?</label><input class="bv-input" id="home-need-7" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div>
+    <div class="home-code">
+      <p class="home-label">What changed</p>
+      <pre tabindex="0" aria-label="What changed"><code id="home-line">:root { --bv-accent: #ffa649; }</code></pre>
+      <p class="bv-muted">Put this in your own CSS file.</p>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="home-step home-wide" id="screens">
+  <div class="home-words">
+    <h2 class="home-title">Any screen, day or night</h2>
+    <p class="home-say">The same list fits a phone and a computer, in light and in dark.</p>
+    <button type="button" class="bv-btn home-js" id="home-swap">Swap day and night</button>
+  </div>
+  <div class="home-show">
+    <div class="home-devices">
+      <div class="home-computer home-night" data-home-screen role="img" aria-label="The shopping list on a computer"><div class="home-screen" inert><div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-8">What do you need?</label><input class="bv-input" id="home-need-8" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div></div></div>
+      <div class="home-phone home-day" data-home-screen role="img" aria-label="The shopping list on a phone"><div class="home-screen" inert><div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-9">What do you need?</label><input class="bv-input" id="home-need-9" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="home-step" id="everyone">
+  <div class="home-words">
+    <h2 class="home-title">Made for everyone</h2>
+    <p class="home-say">It works without a mouse, with bigger text, and it keeps still if your device asks for less movement.</p>
+    <ul class="home-keys"><li><kbd>Tab</kbd> goes to the next thing</li><li><kbd>Space</kbd> ticks it or presses it</li></ul>
+    <button type="button" class="bv-btn home-js" id="home-big" aria-pressed="false">Bigger text</button>
+  </div>
+  <div class="home-show">
+    <div class="home-app bv-card" data-stage="5"><div class="home-app__in">
+      <p class="bv-card__title home-app__title">Shopping list</p>
+      <div class="bv-field home-app__field"><label for="home-need-10">What do you need?</label><input class="bv-input" id="home-need-10" value="Eggs" autocomplete="off" maxlength="24"></div>
+      <button type="button" class="bv-btn bv-btn--primary home-app__add" data-home-add><svg aria-hidden="true"><use href="#i-plus"/></svg> Add</button>
+      <ul class="bv-list home-app__items" aria-label="Shopping list" data-home-list><li><label class="bv-list__item"><input type="checkbox" checked><span class="bv-list__main">Bread</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Milk</span></label></li><li><label class="bv-list__item"><input type="checkbox"><span class="bv-list__main">Apples</span></label></li></ul>
+      <div class="bv-alert bv-alert--success home-app__msg"><svg aria-hidden="true"><use href="#i-check"/></svg><div class="bv-alert__body" data-home-msg>2 things left to buy.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="home-full" id="apps">
+  <h2 class="home-title">Real apps use it</h2>
+  <p class="home-say">These are three you can open now.</p>
+  <div class="home-shots">
+    <a class="bv-card home-shot" href="https://sumoduel.bonavulpes.com"><img src="home/sumo-duel.webp" width="576" height="800" alt="Sumo Duel on a phone" loading="lazy"><span class="bv-card__title">Sumo Duel</span><span class="bv-muted">A quick game for two</span></a>
+    <a class="bv-card home-shot" href="https://receitas.bonavulpes.com"><img src="home/receitas.webp" width="576" height="800" alt="Receitas Oliveira on a phone" loading="lazy"><span class="bv-card__title">Receitas Oliveira</span><span class="bv-muted">A family cookbook</span></a>
+    <a class="bv-card home-shot" href="https://tricky.bonavulpes.com"><img src="home/tricky-snatchers.webp" width="576" height="800" alt="Tricky Snatchers on a phone" loading="lazy"><span class="bv-card__title">Tricky Snatchers</span><span class="bv-muted">A party game with a thief</span></a>
+  </div>
+</section>
+
+<section class="home-full" id="start">
+  <h2 class="home-title">Start with two lines</h2>
+  <p class="home-say">Paste these at the top of your web page, and every part is ready to use.</p>
+  <div class="home-code"><pre tabindex="0" aria-label="The two lines"><code id="home-two">&lt;link rel="stylesheet" href="https://ui.bonavulpes.com/v1/bv.css"&gt;
+&lt;script src="https://ui.bonavulpes.com/v1/bv.js"&gt;&lt;/script&gt;</code></pre></div>
+  <button type="button" class="bv-btn bv-btn--primary bv-btn--lg home-js" data-bv-copy="#home-two">Copy the two lines</button>
+  <div class="home-doors">
+    <a class="bv-card home-door" href="components/index.html"><span class="bv-card__title">Components</span><span class="bv-muted">Every part, ready to copy</span></a>
+    <a class="bv-card home-door" href="templates.html"><span class="bv-card__title">Templates</span><span class="bv-muted">Whole screens to begin from</span></a>
+    <a class="bv-card home-door" href="install.html"><span class="bv-card__title">Guides</span><span class="bv-muted">Setting up, step by step</span></a>
+  </div>
+</section>
+
+</main>
+<footer class="home-foot bv-muted">Bona Vulpes UI Kit</footer>
 </body>
 </html>

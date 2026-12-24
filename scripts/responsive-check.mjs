@@ -37,7 +37,7 @@ const touch = () => {
   for (const el of document.querySelectorAll("button, a.bv-btn, input:not([type=hidden]), select, textarea, [role=tab], .bv-app__nav-item")) {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    if (cs.display === "none" || cs.visibility === "hidden" || r.width === 0 || el.closest("[hidden]") || el.closest(".bv-app__nav-more") || el.matches(".bv-window__btn, .bv-close, [type=range]")) continue; // these get a bigger invisible hit area (::after) or a big thumb
+    if (cs.display === "none" || cs.visibility === "hidden" || r.width === 0 || el.closest("[hidden], [inert]") || el.closest(".bv-app__nav-more") || el.matches(".bv-window__btn, .bv-close, [type=range]")) continue; // these get a bigger invisible hit area (::after) or a big thumb
     const box = el.matches("input[type=checkbox],input[type=radio]") ? 0 : 1;
     if (box && r.height < 43.5) bad.push(`${el.tagName.toLowerCase()}.${(el.className || "").toString().split(" ")[0]} h=${Math.round(r.height)}`);
     if (el.matches("input:not([type=checkbox],[type=radio],[type=range],[type=color]), select, textarea") && Number.parseFloat(cs.fontSize) < 16) bad.push(`font ${cs.fontSize} on ${el.tagName.toLowerCase()}`);
