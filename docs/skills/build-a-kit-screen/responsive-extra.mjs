@@ -2,7 +2,7 @@
 // for every size and theme: console errors on load, one picture per state, and every button clicked once.
 // Per screen: page (as in responsive.conf), data (URL glob the page loads; leave out if it loads nothing),
 // empty (the JSON body that means "nothing"; leave out if there is no empty state).
-/* global localStorage -- runs in the page, not here */
+/* global document, localStorage -- run in the page, not here */
 const SCREENS = [{ page: "books.html", data: "**/books.json", empty: "[]" }];
 
 export default async ({ page, scheme, name, BASE, OUT, fail }) => {
