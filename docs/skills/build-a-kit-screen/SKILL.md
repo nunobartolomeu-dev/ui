@@ -28,14 +28,18 @@ App without this page's kit files yet (`<dir>` = the folder the app serves, `sit
 It writes the kit, fonts, `<name>.html`, `<name>.js` and `bv-mock.js` (demo data). App with the kit: copy the markup from
 `$UI/site/templates/<name>.html` by hand, pointing `../v1/` at the app's copy and dropping `?v=...`.
 Then make it yours:
+- a new static app must have `<dir>/index.html`: make your page that file and delete the placeholder's `app.js`
 - rename to your page (file names, `<script src>`), set `<title>` and a new `<meta name="description">`
 - nav: keep only entries that lead to real pages of this app; drop the demo brand, user, "Demo" tag and buttons that do nothing
+  (theme and menu buttons work: keep them). Brand = the app's name from its README; pick a nav icon that fits, from the template's symbols
 - drop `bv-mock.js`, every `window.bvMock` call and every `data-i18n*` attribute; texts come from the app's i18n if it has one
   (`i18n/strings.csv`, see its CLAUDE.md), else write them in the page. Delete `bv-mock.js`.
-- keep the `<symbol>` icons you use, delete the rest; the favicon is the demo fox: use the app's own if it has one
+- the data then comes from the app's own API; with none yet, a JSON file in `<dir>` read with `fetch`, so that empty and error are real
+- keep the `<symbol>` icons you use, delete the rest; the favicon is the demo fox: use the app's own if it has one, else keep it and say so
 - keep only the features the task asks for (row selection, bulk bar, pager, sort, header buttons are attributes or
   elements you delete)
 - a new kit app's placeholder `style.css` has literal colours: delete those two declarations
+  (nothing left in it: delete the file and its link)
 - the kit's `bv.js` stays in `<head>`, not deferred; `bv-data.js` is needed for tables, states and formats
 
 ## 4. Rules (the audit enforces most)
@@ -44,11 +48,12 @@ Then make it yours:
 - No CSS on `.bv-*`, no `style=`, no `on...=`, no `!important`, no literal colours. App CSS uses tokens (`$UI/site/tokens.html`) and its own class names.
 - Never edit the vendored files. No hand-made modal, toast, empty state, tabs, menu or spinner: the kit has them.
 - App colours: only theme tokens (`$UI/site/theming.html`). Light and dark come free; do not add your own.
-- Build DOM with `textContent`, or escape every value put in `innerHTML`.
+- Build DOM with `textContent` (the template's `m.esc` goes away with the demo data; the kit has no replacement).
 
 ## 5. States (every area that loads data; details `$UI/site/components/state.html`, `$UI/site/states.html`)
 Put `data-bv-state="loading|empty|error|noaccess|readonly"` on the area's container; remove it when content is in.
-- texts: `data-empty-title|text|action`, `data-error-title|text`; events: `bv:action` (empty button), `bv:retry` (error)
+- texts: `data-empty-title|text|action`, `data-error-title|text`; events: `bv:action` (empty button), `bv:retry` (error; your handler
+  sets `data-bv-state="loading"` again before it loads). The error state adds a "Reference" code by itself
 - markup inserted by script: call `window.bvWire()` after it
 - list with search: `.bv-datatable` with `data-filter data-filter-label data-none-label` around the table (`$UI/site/data.html`);
   a search with no match is `data-none-label`; the empty state is for no records at all
@@ -59,16 +64,17 @@ Put `data-bv-state="loading|empty|error|noaccess|readonly"` on the area's contai
   (`$UI/site/components/alert.html`)
 
 ## 6. Done list (all from the app's folder; fix causes, never silence a check)
-1. `python3 -I $UI/scripts/kit-audit.py .` shows 0 findings (read its counts: it always exits 0).
+1. `python3 -I $UI/scripts/kit-audit.py .` shows 0 in every count but "vendored copies" (it always exits 0).
 2. `python3 -I <dir>/app-conventions.py .` if that file is there.
 3. Copy `responsive-extra.mjs` (beside this file) to `scripts/` and edit `SCREENS`. In `responsive.conf` in the app root
    (create it or add your page), then `~/personal/scripts/heavy.sh scripts/responsive-check.sh`:
 
        dir site
        page books.html
-4. Open the pictures it names (phone, desktop, light and dark; the empty, error and clicked ones too) and look:
+4. Open the pictures in the folder it names (phone, desktop, light and dark; the empty, error, retried and clicked ones too) and look:
    layout, both themes, nothing cut off.
-5. The script clicks buttons only: add to it any typing (search, a failed save) the screen needs.
+5. The script clicks every button and presses "Try again", but types nothing: add the typing the screen needs (search, a failed
+   save) where its last comment says so.
 6. `scripts/check.sh` ends with exit 0 (`~/personal/scripts/heavy.sh scripts/check.sh`).
 
 Report: template used, what each check printed, picture paths, and what you did not try.

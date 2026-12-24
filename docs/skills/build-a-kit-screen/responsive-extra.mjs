@@ -31,6 +31,14 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
         if (!(await page.locator(`[data-bv-state="${state}"]`).count())) fail(`${tag}: no ${state} state`);
         await shot(state);
         await page.unroute(s.data);
+        if (state === "error") {
+          // the data is back: the error state's own button must bring the content
+          await page.locator('[data-bv-state="error"] button').first().click({ timeout: 2000 }).catch(() => fail(`${tag}: no retry button`));
+          await page
+            .waitForFunction(() => !document.querySelector("[data-bv-state]"), null, { timeout: 3000 })
+            .catch(() => fail(`${tag}: the retry button did not bring the content`));
+          await shot("retried");
+        }
       }
       await open();
     }
@@ -46,6 +54,7 @@ export default async ({ page, scheme, name, BASE, OUT, fail }) => {
       await page.keyboard.press("Escape");
     }
     await shot("clicked");
+    await open(); // the clicks changed the theme and the menu; add typing (search, a failed save) below this line
     for (const e of errors) fail(`${tag}: console: ${e}`);
     page.off("pageerror", onError);
     page.off("console", onClickConsole);
