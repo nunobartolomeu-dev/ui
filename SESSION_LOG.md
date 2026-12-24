@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-24 · Two shell faults: tall sidebar (#968), two tab bars on the demo (#969)
+- **What:** from 768px the sidebar's items (`bv-app__nav-more`) scroll on their own; logo row, collapse button and footer stay. On phones the shell examples of the docs site keep their tab bar inside their card (`site/doc.css`). Tests `sidebarScroll`, `fixedBars` in `tests/behaviour.mjs`; `gate-browser.sh shell` runs only them.
+- **Why:** 463e262 set `overflow: visible` on the desktop sidebar for the collapse button, so the tall list ran out of the window (and of the side menu's background, #406). The scroller is nav-more so the button is not clipped.
+- **Open:** a sidebar with items directly in the nav (no `bv-app__nav-more`) and a collapse button still does not scroll on desktop.
+
 ## 2026-12-23 · Floating button `bv-fab` (#707, kit part)
 - **What:** a round icon button and its `bv-menu` in the bottom corner, from TODO's quick-add bubble. Placement, room under the page and hiding are CSS only; bv.js adds one thing: with a single menu item the button takes its name and runs it.
 - **Decided:** "on-screen keyboard open" = a text field has the focus on a phone width or a touch screen, the same test that hides the bottom bar (no visualViewport). The number of items is read once, when the markup is wired.

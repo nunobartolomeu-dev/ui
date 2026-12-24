@@ -1,5 +1,6 @@
 // Behaviour gate (scripts/gate-browser.sh behaviour|examples): bv.js wiring (#440), the bv:* event API (#441), strict CSP (#442),
 // SvelteKit + React examples (#443), per-component states (tests/component-states.mjs; alone: scripts/gate-browser.sh states). Separate from tests/gate.mjs so the two can change independently.
+import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit } from "playwright";
 import { componentStates } from "./component-states.mjs";
@@ -1107,12 +1108,53 @@ async function sidebarScroll() {
   await ctx.close();
 }
 
+// ---- #969: on a phone no page has two bars fixed on top of each other, and every item of the site's own tab bar can be pressed ----
+async function fixedBars() {
+  const pages = ["", "components/", "templates/"].flatMap((d) => readdirSync(`site/${d}`).filter((f) => f.endsWith(".html")).map((f) => d + f));
+  check(pages.includes("components/shell.html") && pages.length > 30, `bars: the pages were read (${pages.length})`);
+  const { ctx, page } = await newPage("components/shell.html", { width: 390, height: 844 });
+  const bad = [];
+  for (const url of pages) {
+    await page.goto(BASE + url, { waitUntil: "load" });
+    const found = await page.evaluate(() => {
+      const out = [];
+      // fixed to the window: no ancestor that would hold it inside its own box
+      const toWindow = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.transform !== "none" || /layout|paint|strict|content/.test(c.contain)) return false; } return true; };
+      const bars = [...document.querySelectorAll("body *")].filter((e) => {
+        const c = getComputedStyle(e); const r = e.getBoundingClientRect();
+        return c.position === "fixed" && c.visibility === "visible" && +c.opacity > 0 && r.width >= innerWidth * .9 && r.height > 0 && r.height < innerHeight * .3 && toWindow(e);
+      });
+      bars.forEach((a, i) => { for (const b of bars.slice(i + 1)) { const x = a.getBoundingClientRect(); const y = b.getBoundingClientRect(); if (!a.contains(b) && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push("two fixed bars overlap"); } });
+      // the site's own bar: at the top of the page, at the end, and with each example of a bar scrolled to where the site's bar is
+      const own = document.querySelector("body > .bv-app > .bv-app__nav");
+      if (!own) return out;
+      const spots = [() => scrollTo(0, 0), () => scrollTo(0, document.documentElement.scrollHeight), ...[...document.querySelectorAll("nav[aria-label]")].filter((n) => n !== own).map((n) => () => n.scrollIntoView({ block: "end", behavior: "instant" }))];
+      for (const go of spots) {
+        go();
+        for (const e of own.querySelectorAll(":scope > a, :scope > button")) {
+          const r = e.getBoundingClientRect(); if (!r.width) continue;
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          if (e !== hit && !e.contains(hit)) out.push(`cannot press ${e.textContent.trim()}`);
+        }
+      }
+      return out;
+    });
+    if (found.length) bad.push(`${url}: ${[...new Set(found)].join(", ")}`);
+  }
+  check(bad.length === 0, `bars: nothing covers a fixed bar at 390x844${bad.length ? ` (${bad.join("; ")})` : ""}`);
+  // the example's bar is inside its card, and its More sheet opens there too
+  await page.goto(`${BASE}components/shell.html`, { waitUntil: "load" });
+  const inside = await page.$eval("[data-example] > nav", (n) => { const c = n.parentElement.getBoundingClientRect(); const r = n.getBoundingClientRect(); return r.width > 0 && r.top >= c.top && r.bottom <= c.bottom && r.left >= c.left && r.right <= c.right; });
+  check(inside, "bars: the example's tab bar is inside its card");
+  await ctx.close();
+}
+
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "slow") await slowMachine();
-  if (MODE === "shell") await sidebarScroll();  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
-  if (MODE === "behaviour") { await sidebarScroll(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "shell") { await sidebarScroll(); await fixedBars(); }  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
+  if (MODE === "behaviour") { await sidebarScroll(); await fixedBars(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
