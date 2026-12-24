@@ -67,7 +67,7 @@ const storyShell = (body) => `<header class="bv-header home-top">
 <main class="home-main">
 ${homeApps(body)}
 </main>
-<footer class="home-foot bv-muted">Bona Vulpes UI Kit</footer>`;
+<footer class="home-foot bv-muted">Bona Vulpes UI Kit. Please ask before using it.</footer>`;
 
 // Every page lives in site/<dir>/; `root` is the way back to site/ ("" or "../").
 // current = the href (as in docs/site.mjs) of the entry that gets aria-current="page".
