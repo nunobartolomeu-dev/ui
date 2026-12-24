@@ -1,6 +1,6 @@
 #!/bin/sh
 # Browser gate in the Playwright image (Docker only): axe a11y, AA contrast over the token pairs, visual regression.
-# Usage: scripts/gate-browser.sh [a11y|keyboard|contrast|scale|theme|visual|perf|behaviour|states|shots|all]   (default all); UPDATE=1 rewrites the visual baselines
+# Usage: scripts/gate-browser.sh [a11y|keyboard|contrast|scale|theme|visual|perf|behaviour|states|shots|provider|all]   (default all); UPDATE=1 rewrites the visual baselines
 # (use scripts/update-baselines.sh). Needs node_modules (npm ci). Diff images land in ~/.cache/review/ui-gate (OUT=...).
 # Baselines (tests/visual/manifest.json: pixel hashes per 256px strip, ~13KB) are only valid from this image (same Chromium + fonts + rasteriser): never generate them anywhere else.
 set -eu
@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 . scripts/gate-lock.sh
 mkdir -p tests/visual  # created by us, not by Docker (it would be root-owned)
 MODE="${1:-all}"; PORT="${PORT:-8795}"
-ENTRY=gate.mjs; case "$MODE" in behaviour|home|states|confirm|slow|examples|shots|shell) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
+ENTRY=gate.mjs; case "$MODE" in behaviour|home|states|confirm|slow|examples|shots|shell|provider) ENTRY=behaviour.mjs;; esac  # tests/behaviour.mjs: bv.js wiring, events, CSP, framework examples
 OUT="${OUT:-$HOME/.cache/review/ui-gate}"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 [ -d node_modules/@axe-core ] || { echo "node_modules missing: run scripts/node.sh npm ci"; exit 1; }
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$PWD/tests/visual:/w/tests/visual" -v "$OUT:/out" -e HOME=/tmp \

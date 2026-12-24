@@ -1156,6 +1156,7 @@ for (engine of BROWSERS) {
   if (MODE === "shell") { await sidebarScroll(); await fixedBars(); }  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
   if (MODE === "home") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); }  // only the home page: scripts/gate-browser.sh home
   if (MODE === "behaviour") { const { homePage } = await import("./home.mjs"); await homePage({ browser, engine, BASE, check }); await sidebarScroll(); await fixedBars(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "behaviour" || MODE === "provider") { const { providerButtons } = await import("./provider.mjs"); await providerButtons({ browser, engine, BASE, check }); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
