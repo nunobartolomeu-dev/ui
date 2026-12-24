@@ -18,3 +18,6 @@ A deprecated class logs once per page in the console: `bv: .bv-old is deprecated
 ```
 node scripts/api-check.mjs --accept
 ```
+
+## What changed, per release
+`scripts/api-diff.sh <from> [<to>]` lists what was added, deprecated and removed between two versions (`<to>` defaults to the working tree). `scripts/api-diff.sh --write` puts the list in `docs/API-CHANGES.md`, which the Upgrade page shows; then run `scripts/build.sh` and commit both. The check fails, and so nothing is released, while the list is missing or out of date: after an API change, and on the first change after a release.

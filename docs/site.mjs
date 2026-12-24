@@ -1,5 +1,5 @@
 // The site's navigation and pages as data. scripts/gen-site.mjs wraps every page in the kit app shell from it.
-// Item: name (nav label; also the page title unless `title` is set: phone tab-bar labels must stay short), href (relative to site/), page (fragment docs/pages/<page>.html) or md (a docs/*.md file turned into the body at build time, scripts/md.mjs), sub (the one-line page-head sub),
+// Item: name (nav label; also the page title unless `title` is set: phone tab-bar labels must stay short), href (relative to site/), page (fragment docs/pages/<page>.html) or md (a docs/*.md file turned into the body at build time, scripts/md.mjs; `also` = a second one below it), sub (the one-line page-head sub),
 // story: true = the light top bar and no page head (the home page), scripts (page JS files in site/, loaded at the end of the body), short (the label on the phone tab bar, when the name is too long), tab: icon (a phone bottom-bar tab, data-bv-tab, shows its icon).
 // Fragments hold the body markup only (kit parts). `<div data-demo>` = a live example: the generator turns it into a bv-card plus
 // its code (taken from the markup itself, so the snippet cannot drift) in a bv-disclosure with a copy button; `data-demo="bleed"` = the card without padding (a template shown as a screen).
@@ -31,7 +31,7 @@ export const groups = [
   { name: "Guides", items: [
     { name: "Versioning", href: "versioning.html", md: "VERSIONING.md", sub: "What a version number promises, and how deprecations work." },
     { name: "Requests", href: "requests.html", md: "KIT-REQUESTS.md", sub: "How an app asks the kit for something it does not have." },
-    { name: "Upgrade", href: "upgrade.html", md: "MIGRATION.md", sub: "Moving an app from 0.x to 1.0." },
+    { name: "Upgrade", href: "upgrade.html", md: "MIGRATION.md", also: "API-CHANGES.md", sub: "Moving an app from 0.x to 1.0, and what each release changed in the API." },
   ] },
 ];
 

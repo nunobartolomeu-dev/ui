@@ -96,12 +96,12 @@ function check() {
   try { have = readFileSync(NOTES, "utf8"); } catch { /* reported below */ }
   if (have !== want) {
     const got = new Set(have.match(/`[^`]+`/g));
-    const missing = [...new Set(want.match(/`[^`]+`/g))].filter((x) => !got.has(x));
+    const missing = [...new Set(want.slice(want.indexOf("\n## ")).match(/`[^`]+`/g))].filter((x) => !got.has(x));
     throw stale(`${NOTES} lacks the list of API changes${missing.length ? `; missing: ${missing.slice(0, 10).join(", ")}` : " (out of date)"}`);
   }
   const page = readFileSync(PAGE, "utf8");
   const titles = [...want.matchAll(/^## (.*)$/gm)].map((m) => m[1]);
-  const absent = [...titles, ...[...want.matchAll(/`([^`]+)`/g)].map((m) => m[1])].filter((x) => !page.includes(x));
+  const absent = [...titles, ...[...want.slice(want.indexOf("\n## ")).matchAll(/`([^`]+)`/g)].map((m) => m[1])].filter((x) => !page.includes(x));
   if (!titles.length || absent.length) throw stale(`${PAGE} does not show the list; missing: ${absent.slice(0, 10).join(", ")}`);
   console.log(`release notes and Upgrade page hold the list (${titles.join("; ")})`);
 }

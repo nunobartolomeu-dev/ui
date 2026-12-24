@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-24 · List of API changes per release (#890)
+- **What:** `scripts/api-diff.sh <from> [<to>]` lists added, deprecated and removed names; `--write` puts it in `docs/API-CHANGES.md`, shown on the Upgrade page; `--check` (in check-local and check-quick) fails while the list is missing or old, so the release job, which needs the check, does not run.
+- **Why:** bar 7 of the 1.0 promise.
+- **Open:** releases up to alpha.2 store no API list, so they are read from their sources. Deprecations are classes only (the one registry). The GitHub release text (release-please) does not carry the list. The first change after a release must run `--write`.
+
 ## 2026-12-24 · The home page as a story (#915)
 - **What:** the site's first page builds one shopping list part by part, then changes its look, its light and its size, and ends with the two lines to copy. Plan, words and what was decided while building: `docs/plans/915-home.md`. Tests: `tests/home.mjs`, alone with `scripts/gate-browser.sh home`.
 - **Fixed on the way:** `build.sh` stamped a build number into the addresses shown for copying (install.html had it live); it now stamps only the pages' own links.

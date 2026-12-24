@@ -135,6 +135,10 @@
 <p><code>api/baseline.json</code> lists every class, part, modifier, token, <code>data-bv-*</code> attribute, <code>bv:*</code> event and global function. The quick check fails when anything in it is gone or renamed, which needs a Massive bump. New public API also fails until it is accepted on purpose.</p>
 <pre tabindex="0"><code>node scripts/api-check.mjs --accept</code></pre>
 </section>
+<section class="bv-stack" id="what-changed-per-release">
+<h2 class="bv-section-title">What changed, per release</h2>
+<p><code>scripts/api-diff.sh &lt;from&gt; [&lt;to&gt;]</code> lists what was added, deprecated and removed between two versions (<code>&lt;to&gt;</code> defaults to the working tree). <code>scripts/api-diff.sh --write</code> puts the list in <code>docs/API-CHANGES.md</code>, which the Upgrade page shows; then run <code>scripts/build.sh</code> and commit both. The check fails, and so nothing is released, while the list is missing or out of date: after an API change, and on the first change after a release.</p>
+</section>
     </main>
   </div>
 </div>
