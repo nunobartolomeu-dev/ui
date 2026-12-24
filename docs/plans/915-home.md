@@ -77,3 +77,8 @@ Header, button, field, card, list, alert, badge, toggle group, colour swatches, 
 - Plain page: every step is written in the HTML with its own copy of the list at that stage. No JavaScript = the steps, stacked, in order.
 - With JavaScript the copies share one list. Empty places keep their size, so nothing below moves.
 - Jumping to the middle works: each step shows the whole app so far.
+
+## Kit-use count of this page (lead, 2026-12-24)
+The adoption gate counts three things here that an app must not have: 3 fonts of its own, 7 theme settings, 1 look at the device's light or dark. They are
+the subject of the page (the visitor dresses the list like Sumo Duel or Receitas, picks a colour, enlarges the text) and the first press of the theme button.
+The baseline of the docs site was raised for exactly these (4: 3, 5: 7, 7: 1). Anything above them still fails; the apps' own limit stays 0.

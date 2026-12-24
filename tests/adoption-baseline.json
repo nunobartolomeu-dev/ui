@@ -2,10 +2,10 @@
  "kit_version": "1.0.0-alpha.2",
  "counts": {
   "1 Kit copy": 0,
-  "4 App's own CSS": 0,
-  "5 Theme": 0,
+  "4 App's own CSS": 3,
+  "5 Theme": 7,
   "6 Conventions": 0,
-  "7 Behaviour": 0,
+  "7 Behaviour": 1,
   "8 States and data": 14,
   "9 Shell": 0,
   "10 Accessibility smells": 1,
