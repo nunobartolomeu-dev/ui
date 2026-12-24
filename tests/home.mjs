@@ -58,10 +58,14 @@ export async function homePage({ browser, engine, BASE, check }) {
     const logo0 = await accent(logo);
     check((await until(() => bg(page, add), (v) => v === ORANGE)) === ORANGE, "home: starts in the kit's orange");
     await page.locator("[data-home-look=sumo]").click();
-    const RED = "rgb(200, 16, 46)";
-    for (const s of [add, "#top [data-home-add]", ".home-phone [data-home-add]"]) check((await until(() => bg(page, s), (v) => v === RED)) === RED, `home: Sumo Duel's look turns ${s} red`);
+    await page.waitForTimeout(400); // colours fade: a wrong one would show by now
+    check((await bg(page, add)) === ORANGE, "home: Sumo Duel's look keeps the kit's orange, like the game");
+    check((await page.locator("#home-line").textContent()).includes("Zen Maru Gothic"), "home: Sumo Duel's code names its letters");
+    await page.locator("[data-home-look=receitas]").click();
+    const GREEN = "rgb(99, 107, 47)";
+    for (const s of [add, "#top [data-home-add]", ".home-phone [data-home-add]"]) check((await until(() => bg(page, s), (v) => v === GREEN)) === GREEN, `home: Receitas' look turns ${s} green`);
     check((await accent(logo)) === logo0, "home: the logo keeps its colour");
-    check((await page.locator("#home-line").textContent()).includes("--bv-accent: #c8102e"), "home: the code says what changed");
+    check((await page.locator("#home-line").textContent()).includes("--bv-accent: #636b2f"), "home: the code says what changed");
     await page.evaluate(() => document.fonts.ready);
     check(Math.abs((await y()) - y0) <= 2, `home: the pressed look stays where it is (${((await y()) - y0).toFixed(1)}px)`);
     for (const look of ["todo", "receitas", "sumo"]) {

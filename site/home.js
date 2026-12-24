@@ -74,8 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const LOOKS = {
     todo: { set: {}, code: ":root { --bv-accent: #ffa649; }" },
     sumo: {
-      set: { "--bv-accent": "#c8102e", "--bv-on-accent": "#fff", "--bv-font-body": '"Zen Maru Home", ui-rounded, system-ui, sans-serif' },
-      code: ':root { --bv-accent: #c8102e;\n  --bv-on-accent: #fff;\n  --bv-font-body: "Zen Maru Gothic"; }',
+      set: { "--bv-font-body": '"Zen Maru Home", ui-rounded, system-ui, sans-serif' },
+      code: ':root { --bv-accent: #ffa649;\n  --bv-font-body: "Zen Maru Gothic"; }',
     },
     receitas: {
       set: { "--bv-accent": both("#636b2f", "#d1a649"), "--bv-on-accent": both("#faf8f2", "#14150f"), "--bv-bg": both("#faf8f2", "#0e0f0b"), "--bv-panel": both("#fff", "#181a13"), "--bv-font-display": '"Playfair Home", Georgia, serif' },
