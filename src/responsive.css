@@ -93,6 +93,11 @@
   .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item:not(:has(> svg)) { padding-inline-start: calc(.85rem + 1.4rem + .75rem); }
   .bv-app__nav[data-open]:has([data-bv-tab]) .bv-app__nav-item > .bv-badge { position: static; margin-inline-start: auto; }
 }
+/* a sidebar taller than the window: the items scroll, the logo row, collapse button and footer stay. The scroller is nav-more, not the nav,
+   because the desktop nav must not clip the collapse button on its edge. :not([data-open]) leaves the rail's More flyout alone. */
+@media (min-width: 768px) {
+  .bv-app__nav:not([data-open]) > .bv-app__nav-more { display: flex; flex-direction: column; gap: .25rem; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -.3rem; padding: .2rem .3rem; }
+}
 /* desktop: the same rail when the user collapsed the sidebar (button[data-bv-nav-toggle], bv.js) */
 @media (min-width: 1024px) {
   /* a small round button on the sidebar's inner edge near the top (like Moni), not a bar at the bottom; the sidebar must not clip it */

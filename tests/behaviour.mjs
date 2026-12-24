@@ -1051,11 +1051,68 @@ async function shotsFormsIdentity() {
   }
 }
 
+// ---- #968: a sidebar taller than the window scrolls by itself; logo row, collapse button and page stay put ----
+async function sidebarScroll() {
+  for (const [w, h, rail] of [[1440, 900, false], [1440, 900, true], [900, 320, false]]) {
+    const { ctx, page } = await newPage("components/shell.html", { width: w, height: h });
+    const at = `sidebar ${w}x${h}${rail ? " collapsed" : ""}`;
+    if (rail) await page.click(".bv-app > .bv-app__nav > .bv-app__collapse");
+    const box = ".bv-app > .bv-app__nav > .bv-app__nav-more";
+    // the last item the sidebar shows (the icon rail hides the ones without an icon), and whether a press on it would land
+    const last = () => page.evaluate((box) => {
+      const a = [...document.querySelectorAll(`${box} .bv-app__nav-item`)].filter((e) => e.getClientRects().length).pop();
+      const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return { hit: a === hit || a.contains(hit), y: scrollY };
+    }, box);
+    const scrolls = await page.$eval(box, (e) => e.scrollHeight > e.clientHeight);
+    check(scrolls || rail, `${at}: the items are taller than their box`);
+    if (scrolls) {
+      await page.mouse.move(40, h / 2);
+      // one turn of the wheel at a time: Firefox moves at most a box height per event
+      for (let i = 0; i < 40; i++) {
+        const top = await page.$eval(box, (e) => e.scrollTop + e.clientHeight >= e.scrollHeight - 1 ? -1 : e.scrollTop);
+        if (top < 0) break;
+        await page.mouse.wheel(0, 400);
+        await page.waitForFunction(([box, top]) => document.querySelector(box).scrollTop > top, [box, top], { timeout: 5000 }).catch(() => {});
+      }
+    }
+    let l = await last();
+    check(l.hit && l.y === 0, `${at}: the wheel reaches the last item and the page stays (${JSON.stringify(l)})`);
+    const fixed = await page.evaluate(() => [".bv-app__brand", ".bv-app__collapse"].map((s) => {
+      const e = document.querySelector(`.bv-app > .bv-app__nav > ${s}`);
+      if (!e.getClientRects().length) return true; // no collapse button below desktop width
+      const r = e.getBoundingClientRect(); return [r.left + 3, r.left + r.width / 2, r.right - 3].every((x) => e.contains(document.elementFromPoint(x, r.top + r.height / 2)));
+    }));
+    check(fixed.every(Boolean), `${at}: logo row and collapse button still pressable (${fixed})`);
+    // keyboard, from the top again: Tab to the last item (WebKit needs Alt+Tab for links)
+    await page.$eval(box, (e) => { e.scrollTop = 0; e.querySelector(".bv-app__nav-item").focus(); });
+    const items = await page.$$eval(`${box} .bv-app__nav-item`, (els) => els.filter((e) => e.getClientRects().length).length);
+    for (let i = 1; i < items; i++) await page.keyboard.press(engine === "webkit" ? "Alt+Tab" : "Tab");
+    l = await last();
+    const focused = await page.evaluate((box) => document.activeElement === [...document.querySelectorAll(`${box} .bv-app__nav-item`)].filter((e) => e.getClientRects().length).pop(), box);
+    check(focused && l.hit && l.y === 0, `${at}: the keyboard brings the focused entry into view (focused ${focused}, ${JSON.stringify(l)})`);
+    // #406: on a long page the side menu's background still covers the window after scrolling to the end
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const nav = await page.$eval(".bv-app > .bv-app__nav", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+    check(nav[0] <= 0 && nav[1] >= h, `${at}: the sidebar covers the window at the end of the page (${nav})`);
+    await ctx.close();
+  }
+  // the More flyout of the collapsed rail is a menu that sticks out of the sidebar: not clipped by the new scroller
+  const { ctx, page } = await newPage("components/shell.html", { width: 1440, height: 900 });
+  await page.click(".bv-app > .bv-app__nav > .bv-app__collapse");
+  await page.click(".bv-app > .bv-app__nav > .bv-app__more-btn");
+  const fly = await page.$eval(".bv-app > .bv-app__nav > .bv-app__nav-more", (e) => { const r = e.getBoundingClientRect(); return { pos: getComputedStyle(e).position, w: r.width, h: r.height, hit: e.contains(document.elementFromPoint(r.right - 20, r.height / 2)) }; });
+  check(fly.pos === "fixed" && fly.h === 900 && fly.w > 200 && fly.hit, `sidebar: the collapsed rail's More flyout is fully visible (${JSON.stringify(fly)})`);
+  await ctx.close();
+}
+
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "slow") await slowMachine();
-  if (MODE === "behaviour") { await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
+  if (MODE === "shell") await sidebarScroll();  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
+  if (MODE === "behaviour") { await sidebarScroll(); await wiring(); await copyButton(); await joinCodeBox(); await utilities(); await confirmPart(); await toastExtras(); await denseRows(); await denseTaskParts(); await swatchPart(); await popupTemplate(); await slowMachine(); await eventsAndCsp(); await dataParts(); await formsIdentity(); await navGroups(); await charts(); await templates(); }
   if (MODE === "behaviour" || MODE === "states") await componentStates({ newPage, check });
   if (MODE === "shots") { await shots(); await shotsFormsIdentity(); await shotsTemplates(); await shotsPartsA(); }
   if (MODE === "behaviour") { const { apiPieces } = await import("./api-pieces.mjs"); await apiPieces({ newPage, check }); }
