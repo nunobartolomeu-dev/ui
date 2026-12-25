@@ -179,8 +179,16 @@
   .bv-app__back { display: inline-flex; }
   .bv-app__title { font-size: 1.15rem; }
   .bv-app__main { padding-block: var(--bv-space-3) var(--bv-space-4); }
-  /* keyboard: with interactive-widget=resizes-content the fixed bar would sit on top of the keyboard, so hide it while typing */
-  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-app__nav { display: none; }
+  /* keyboard: with interactive-widget=resizes-content the fixed bar would sit on top of the keyboard, so hide it while typing.
+     A press takes the focus away before the pointer is up, and a bar that takes presses by then catches it (#1018), so it
+     comes back twice guarded; the floating button below too. Longhands on purpose: a browser without allow-discrete
+     must still drop "visibility" from the list on release, or the bar would stay away:
+     - mouse, long touch: while body:active the change of visibility is held by a transition that never starts; on release
+       the property leaves the list ("none"; the default "all" would keep it running) and the bar is there at once;
+     - a tap with no :active (Firefox): the bar is seen at once but lets presses through for a moment. */
+  .bv-app__nav { transition-property: pointer-events; transition-delay: .15s; transition-behavior: allow-discrete; }
+  body:active .bv-app__nav { transition: visibility 0s 100000s; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) :is(.bv-app__nav, .bv-app__nav-more) { visibility: hidden; pointer-events: none; }
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-app__body { padding-block-end: 0; }
   /* toasts clear the tab bar */
   body:has(.bv-app__nav) .bv-toasts { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom) + var(--bv-space-3)); }
@@ -195,7 +203,10 @@ body:has(.bv-fab) .bv-app__main { padding-block-end: var(--bv-fab-room); }
 body:has(.bv-fab):not(:has(.bv-app__main)) { padding-block-end: calc(var(--bv-fab-room) + env(safe-area-inset-bottom)); }
 /* typing on a phone or tablet: the on-screen keyboard is up, the button steps aside (same test as the bottom bar) */
 @media (max-width: 767px), (pointer: coarse) {
-  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-fab { display: none; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-fab { visibility: hidden; }
+  .bv-fab { transition-property: pointer-events; transition-delay: .15s; transition-behavior: allow-discrete; }
+  body:active .bv-fab { transition: visibility 0s 100000s; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="color"], [type="file"]), textarea, [contenteditable]):focus) .bv-fab { visibility: hidden; pointer-events: none; }
 }
 
 /* sticky action bar at the bottom of a form (Save / Cancel); lifts above the home indicator, hides while typing on phones */
@@ -205,7 +216,10 @@ body:has(.bv-fab):not(:has(.bv-app__main)) { padding-block-end: calc(var(--bv-fa
   margin-inline: calc(var(--bv-gutter) * -1); background: var(--bv-panel); border-block-start: var(--bv-border-soft);
 }
 @media (max-width: 767px) {
-  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea):focus) .bv-actionbar { position: static; }
+  /* held in place through a press the same way as the bottom bar (#1018): position by body:active, the offset for a tap without it */
+  .bv-actionbar { transition-property: inset-block-end; transition-delay: .15s; transition-behavior: allow-discrete; }
+  body:active .bv-actionbar { transition: position 0s 100000s allow-discrete; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea):focus) .bv-actionbar { position: static; inset-block-end: auto; }
   .bv-app .bv-actionbar { inset-block-end: calc(var(--bv-tabbar-h) + env(safe-area-inset-bottom)); padding-block-end: var(--bv-space-3); }
 }
 

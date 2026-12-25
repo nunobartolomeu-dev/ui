@@ -1151,6 +1151,7 @@ async function fixedBars() {
 
 for (engine of BROWSERS) {
   browser = await ENGINES[engine].launch();
+  if (MODE === "press" || MODE === "behaviour") { const { barPress } = await import("./bar-press.mjs"); await barPress({ browser, engine, BASE, check }); }  // only the presses: scripts/gate-browser.sh press
   if (MODE === "confirm") for (let i = 0; i < +(process.env.REPS || 1); i++) await confirmPart();  // repro loop for #568: REPS=30 scripts/gate-browser.sh confirm
   if (MODE === "slow") await slowMachine();
   if (MODE === "shell") { await sidebarScroll(); await fixedBars(); }  // only these blocks: scripts/gate-browser.sh behaviour runs them with the rest
