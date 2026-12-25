@@ -172,6 +172,18 @@ async function toastExtras() {
   check((await page.evaluate(() => window.__ev)).includes("bv:dismiss:toast:action"), "toast action: runs onClick and dismisses with reason action");
   const w = await page.evaluate(() => { const t = document.querySelector(".bv-toast"); return t.scrollWidth <= t.clientWidth; });
   check(w, "toast: no horizontal overflow");
+  // #1019: the action runs once per toast, although its button stays up while the toast leaves
+  await page.evaluate(() => {
+    window.__runs = {};
+    window.__undo = (name) => { for (const t of document.querySelectorAll(".bv-toast")) t.remove(); window.bvToast(name, { key: "once", timeout: 0, action: { label: "Undo", onClick: () => { window.__runs[name] = (window.__runs[name] || 0) + 1; } } }); };
+    window.__undo("tap");
+  });
+  await page.locator(".bv-toast__action").dblclick();
+  await page.evaluate(() => window.__undo("keyboard"));
+  await page.locator(".bv-toast__action").focus(); await page.keyboard.press("Enter"); await page.keyboard.press("Enter"); await page.keyboard.press("Space");
+  await page.evaluate(() => { window.__undo("first"); const a = document.querySelector(".bv-toast__action"); a.click(); a.click(); window.__undo("second"); const b = document.querySelector(".bv-toast__action"); b.click(); b.click(); });
+  const runs = await page.evaluate(() => JSON.stringify(window.__runs));
+  check(runs === '{"tap":1,"keyboard":1,"first":1,"second":1}', `toast action: runs once per toast, by pointer and keyboard (${runs})`);
   await ctx.close();
   const m = await newPage("components/alert.html", { width: 390, height: 800 });
   await m.page.locator("#toast-undo").scrollIntoViewIfNeeded(); await m.page.locator("#toast-undo").click();
