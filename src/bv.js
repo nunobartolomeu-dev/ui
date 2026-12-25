@@ -691,7 +691,7 @@ function dismissToast(/** @type {HTMLElement} */ t, /** @type {string} */ reason
 }
 const ICONS = { info: "M12 11v6M12 7.5v.1", success: "M5 12.5l5 5L19.5 7", warning: "M12 8v5M12 16.5v.1", danger: "M7 7l10 10M17 7L7 17" };
 /** Show a toast; returns its element. timeout 0 = stays until closed (default 4 s, 8 s with an action).
- * `action: { label, onClick }` adds a button (Undo): it runs onClick, then dismisses the toast. `key`: a toast with the same key is replaced in place instead of stacking. */
+ * `action: { label, onClick }` adds a button (Undo): it runs onClick (once per toast), then dismisses the toast. `key`: a toast with the same key is replaced in place instead of stacking. */
 /** @type {WeakMap<Element, ReturnType<typeof setTimeout>>} */
 const toastTimers = new WeakMap();
 export const bvToast = (/** @type {string} */ message, /** @type {{ title?: string, type?: "info" | "success" | "warning" | "danger", timeout?: number, action?: { label: string, onClick: (e: MouseEvent) => void }, key?: string }} */ { title = "", type = "info", action, key, timeout = action ? 8000 : 4000 } = {}) => {
@@ -713,7 +713,7 @@ export const bvToast = (/** @type {string} */ message, /** @type {{ title?: stri
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   if (action) {
     const a = mk("button", "bv-btn bv-btn--sm bv-toast__action", action.label); a.type = "button";
-    a.addEventListener("click", (e) => { action.onClick(e); dismissToast(t, "action"); });
+    a.addEventListener("click", (e) => { try { action.onClick(e); } finally { dismissToast(t, "action"); } }, { once: true }); // the button stays up while the toast leaves
     t.append(ico, body, a, x);
   } else t.append(ico, body, x);
   const old = key ? [...box.querySelectorAll(".bv-toast[data-key]")].find((o) => /** @type {HTMLElement} */ (o).dataset.key === key && !(/** @type {HTMLElement} */ (o).dataset.leaving)) : null;
