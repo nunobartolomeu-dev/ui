@@ -290,6 +290,7 @@ async function denseTaskParts() {
   check(hint.below && hint.color, `hint: sits under the label in a muted colour (${hint.lines} lines)`);
   check(await page.evaluate(() => [...document.querySelectorAll(".bv-prop__hint")].every((h) => h.scrollWidth <= h.clientWidth + 1)), "hint: long text wraps, no overflow");
   await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => document.activeElement.blur());
+  await sleep(300); // with no press either, the action bar takes its place again a moment after the blur (#1018)
   const bar = await page.evaluate(() => { const a = document.querySelector(".bv-actionbar").getBoundingClientRect(); const n = document.querySelector(".bv-app__nav").getBoundingClientRect(); const save = document.getElementById("save").getBoundingClientRect(); return { gap: n.top - a.bottom, w: a.width, sw: save.width, h: save.height }; });
   check(Math.abs(bar.gap) <= 1 && bar.sw > 100 && bar.h >= 43.5, `sticky footer: Save sits right above the tab bar at the top of a long page (gap ${bar.gap}px, Save ${Math.round(bar.sw)}x${Math.round(bar.h)})`);
   await page.locator("#save").click();
