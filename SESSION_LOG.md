@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-25 · A press is no longer lost when the bottom bar comes back (#1018)
+- **What:** CSS only (`src/responsive.css`): after a text field, the tab bar, the + button and the sticky action bar come back only once the press is over. Test: `tests/bar-press.mjs` (`scripts/gate-browser.sh press`).
+- **Why:** they returned at mousedown, under the pointer or moving the button, so the click went elsewhere.
+- **Open:** real phones and Safari not tried. Then remove the `blur()` lines in todo-v2 `scripts/ui-check*.mjs` (needs this released and vendored).
+
 ## 2026-12-24 · Sign in with Bona Vulpes button (#894)
 - **What:** `data-bv-provider="bonavulpes"` on the kit's provider button (web) and `BvProviderButton(BvProvider.BonaVulpes)` (Compose), shown under Google's on the demo's sign-in and register cards. The mark is the brand logo itself (`v1/logos/bona-vulpes.svg`, a copy of FoxLogo V2); Compose draws it from the same file (`scripts/gen-compose-logo.mjs`). Tests: `scripts/gate-browser.sh provider`.
 - **Why a file and not inline:** bv.js and bv.css had under 500 bytes of size budget left.
