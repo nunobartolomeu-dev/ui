@@ -596,6 +596,11 @@ DOM = re.compile(r"\bdocument\.|\bwindow\.|innerHTML|textContent|querySelector|g
 FORMAT = re.compile(r"toLocale(?:Date|Time)?String\(|Intl\.(?:NumberFormat|DateTimeFormat|RelativeTimeFormat)|\.toFixed\(")
 
 
+def only_sends(code):
+    """Its one request is a message to our own server (keepalive, nobody reads the answer): no view, so no states to show."""
+    return len(FETCH.findall(code)) == 1 and re.search(r"\bkeepalive:\s*true\b", code) and not re.search(r"\.(?:json|text|blob)\(\)|\bawait\s+fetch\(|=\s*fetch\(|\breturn\s+fetch\(", code)
+
+
 def sec_states(S):
     fetchers, nostate, spinners, fmt, ago = [], [], [], [], []
     state_files = {p for p in S.files if "data-bv-state" in S.text(p)}
@@ -606,8 +611,9 @@ def sec_states(S):
         t = S.text(p)
         if SERVER_FILE.search(t) or re.search(r"(^|/)(functions|server|api|worker)s?(/|$)|\+server\.", S.rel(p)):
             continue
-        m = FETCH.search(blank(t, r"/\*.*?\*/|//[^\n]*") if p.suffix in SCRIPT_EXT else t)
-        if m and p.suffix in MARKUP_EXT | SCRIPT_EXT:
+        code = blank(t, r"/\*.*?\*/|//[^\n]*") if p.suffix in SCRIPT_EXT else t
+        m = FETCH.search(code)
+        if m and p.suffix in MARKUP_EXT | SCRIPT_EXT and not only_sends(code):
             fetchers.append(ev(S, p, m.start(), m.group(0).strip()))
             if p not in state_files and p.parent not in state_dirs:
                 nostate.append(ev(S, p, m.start(), "fetches data, no data-bv-state in this file or its folder"))
