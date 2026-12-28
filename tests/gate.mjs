@@ -7,6 +7,7 @@ import pixelmatch from "pixelmatch";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
+import { colourRoles } from "./colour-roles.mjs";
 import { themeGate } from "./theme-gate.mjs";
 
 const BASE = process.env.BASE;
@@ -374,6 +375,7 @@ if (want("contrast")) {
       const ratio = wcagContrast(f, b);
       check(ratio >= min, `contrast ${scheme}/${preset || "default"} --bv-${fg} on --bv-${bg}: ${ratio.toFixed(2)} (needs ${min})`);
     }
+    await colourRoles({ page, check, scheme, preset });
     await ctx.close();
   }
 }

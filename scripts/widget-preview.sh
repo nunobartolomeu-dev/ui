@@ -1,6 +1,7 @@
 #!/bin/sh
 # Compile the Glance widget module (compose/widget) and render light + dark PNGs: Glance -> RemoteViews -> Android views
 # under Robolectric (Docker, bicharada's android image + Gradle cache volume). Usage: scripts/widget-preview.sh [out-dir]
+# Rounded corners are not drawn in the PNGs; they show on a device (Android 12+).
 set -eu
 cd "$(dirname "$0")/.."
 out=${1:-$HOME/.cache/ui-widget-shots}

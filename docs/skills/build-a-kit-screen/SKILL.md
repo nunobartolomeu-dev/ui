@@ -48,6 +48,9 @@ Then make it yours:
 - No CSS on `.bv-*`, no `style=`, no `on...=`, no `!important`, no literal colours. App CSS uses tokens (`$UI/site/tokens.html`) and its own class names.
 - Never edit the vendored files. No hand-made modal, toast, empty state, tabs, menu or spinner: the kit has them.
 - App colours: only theme tokens (`$UI/site/theming.html`). Light and dark come free; do not add your own.
+- Layout: `bv-stack`, `bv-cluster`, `bv-grid`, `bv-split`. Dialogs are `<dialog>` opened with `commandfor` and `command`.
+- One `<h1>` per page, `alt` on every image, `aria-label` on icon-only buttons. PT is European Portuguese.
+- Label demo and generated content (`bv-tag--demo`, `bv-tag--ai`) and show where data comes from and how old it is (`bv-source`).
 - Build DOM with `textContent` (the template's `m.esc` goes away with the demo data; the kit has no replacement).
 
 ## 5. States (every area that loads data; details `$UI/site/components/state.html`, `$UI/site/states.html`)

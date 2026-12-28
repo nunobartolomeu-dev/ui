@@ -35,12 +35,22 @@ step npm-ci "scripts/node.sh npm ci" scripts/node.sh npm ci --no-audit --no-fund
 # Lint (stylelint standard + no literal colours outside src/tokens.css; eslint for bv.js, scripts and tests), 0 warnings.
 step stylelint 'scripts/node.sh npx stylelint "src/*.css"' scripts/node.sh npx stylelint "src/*.css" --max-warnings 0 &
 step eslint "scripts/node.sh npx eslint ." scripts/node.sh npx eslint . --max-warnings 0 &
-step unit "scripts/node.sh node --test tests/*.test.mjs" scripts/node.sh node --test tests/format.test.mjs tests/token-docs.test.mjs tests/api-diff.test.mjs &  # bv.format per locale + README token descriptions (node, no browser)
+step unit "scripts/node.sh node --test tests/*.test.mjs" scripts/node.sh node --test tests/format.test.mjs tests/token-docs.test.mjs tests/api-diff.test.mjs tests/kit-rules.test.mjs &  # bv.format per locale + README token descriptions + screen skill names (node, no browser)
 step audit-self-test "python3 -I scripts/kit-audit.py --self-test (versions + own-colour contrast)" python3 -I scripts/kit-audit.py --self-test &
 # the release notes and the Upgrade page hold the list of API changes; before build, so the committed page is what is read. A failure
 # here fails CI's check job, which the release job needs: no release without the list.
 step release-notes "scripts/api-diff.sh --check" scripts/api-diff.sh --check
+# generated files (site/v1, component pages, BvTokens.kt, BvFoxLogo.kt, README token table, api/current.json) are committed: what the build changes was stale.
+# Left out of the comparison: the version line and the ?v= stamps, which a release pull request changes without a build.
+SNAP=$(git -c user.name=check -c user.email=check@localhost stash create); SNAP=${SNAP:-HEAD}; NEW=$(git ls-files -o --exclude-standard)
+# shellcheck disable=SC2329  # called through step "$@"
+generated() {
+  [ "$(git ls-files -o --exclude-standard)" = "$NEW" ] || { echo "the build made new files: add them to the commit"; git ls-files -o --exclude-standard; return 1; }
+  git --no-pager diff --exit-code -I'x-release-please-version' -I'[?]v=[0-9a-f]*"' "$SNAP" -- > "$LOGS/generated.diff" && return 0
+  cut -c1-200 "$LOGS/generated.diff" | head -n 20; echo "generated files were older than their source (the build has now updated them): commit these"; git diff --name-only "$SNAP" --; return 1
+}
 step build "scripts/build.sh" scripts/build.sh
+step generated "scripts/build.sh, then commit what it changed" generated
 # frozen public API: nothing in api/baseline.json may disappear; additions need --accept
 step api-freeze "scripts/node.sh node scripts/api-check.mjs" scripts/node.sh node scripts/api-check.mjs
 # every proof in docs/components.mjs exists, and responsive.conf holds every component page

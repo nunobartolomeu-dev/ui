@@ -4,6 +4,9 @@ const colourProps = [
   "/color$/", "fill", "stroke", // whole-value colour properties; shorthands (border, box-shadow...) are covered by the literal-colour rule below
 ];
 
+// a gradient or stripe that holds both the accent and the warning yellow, in either order
+const ACCENT_WITH_YELLOW = "/gradient\\((?=[^]*--bv-accent\\b)(?=[^]*--bv-warning\\b)/";
+
 export default {
   extends: ["stylelint-config-standard"],
   plugins: ["stylelint-declaration-strict-value"],
@@ -15,7 +18,9 @@ export default {
       message: "Colours are tokens: use var(--bv-*) (literals live in src/tokens.css only)",
     }],
     // literal colours anywhere in a value (also inside color-mix() etc.): the old grep, now a rule; relative colours from a token, oklch(from var(...)), are not literals
-    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\((?!from var\\()/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/", "/var\\(--bv-(orange|yellow|green|red|blue)\\b/"], "/^(text-align|float|clear)$/": ["/^(left|right)$/"] }, { message: "Literal colour or px size (use a token; px = calc(N * var(--bv-u)); literals live in src/tokens.css only), raw palette token (tier 1: use the semantic token, e.g. --bv-accent / --bv-success), or text-align/float/clear left|right (use start|end)" }],
+    "declaration-property-value-disallowed-list": [{ "/.*/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\\((?!from var\\()/", "/(^|[^\\w.-])-?(\\d*\\.)?\\d*[1-9]\\d*px\\b/", "/var\\(--bv-(orange|yellow|green|red|blue)\\b/", ACCENT_WITH_YELLOW], "/^(text-align|float|clear)$/": ["/^(left|right)$/"] }, { message: "Literal colour or px size (use a token; px = calc(N * var(--bv-u)); literals live in src/tokens.css only), raw palette token (tier 1: use the semantic token, e.g. --bv-accent / --bv-success), the accent beside yellow in one gradient (owner, 2026-11-24: pair it with --bv-cream), or text-align/float/clear left|right (use start|end)" }],
+    // fonts and pictures are self-hosted: an app or extension copies the kit and must not depend on another server
+    "function-url-scheme-disallowed-list": [["/^https?$/"], { message: "Self-host the file (site/v1/), the kit loads nothing from another server" }],
     // RTL: logical properties only (inset-inline-*, margin-inline-*, border-start-start-radius...), no physical left/right
     "property-disallowed-list": [["/^(margin|padding|scroll-margin|scroll-padding)-(left|right)$/", "/^border-(left|right)(-|$)/", "/^border-(top|bottom)-(left|right)-radius$/", "left", "right"], { message: "Physical left/right property: use the logical one (margin-inline-start, inset-inline-end, border-start-start-radius...) so RTL mirrors" }],
     // compact one-line rules and flat blocks are the kit style

@@ -235,6 +235,12 @@ const HOVER = [
   ["hover dense", "components/dense.html", "summary.bv-fold__head"],
   ["hover daystrip", "components/daystrip.html", ".bv-daystrip__day[aria-pressed=false]"],
 ];
+// These answer the mouse and show their selected state, but do not change again while the button is held down (found 2026-12-28, open task for the kit).
+// The list may only get shorter: a new part needs a pressed look, and a part that got one has to leave the list.
+const NO_PRESS = new Set(["#f3", ".bv-switch:not(:checked)", ".bv-choice:not(:has(:checked))", ".bv-group > .bv-btn:not([aria-pressed=true])", ".bv-tab:not([aria-selected=true])", ".bv-seg > button:not([aria-checked=true])",
+  ".bv-disclosure > summary", ".bv-carousel__dots > button:not([aria-current=true])", "a.bv-list__item:not([aria-current])", "a.bv-list__main", ".bv-table tbody tr", "#paged .bv-th-sort", "figure[data-select] .bv-chart__pt",
+  ".bv-lang__btn", ".bv-lang__list > [role=option][aria-selected=false]", "a.bv-setting, button.bv-setting", ".bv-app__nav-item:not([aria-current])", ".bv-app__collapse", "#day .bv-row__tick[aria-pressed=false]", "#day .bv-row__main",
+  "#filters .bv-chip[aria-pressed=false]", "button.bv-prop", "summary.bv-fold__head", ".bv-daystrip__day[aria-pressed=false]"]);
 /** Where the element, its parent and its next sibling sit, transforms left out: hover may lift a part, never move the layout. */
 const place = (page) => page.evaluate(() => { const e = document.querySelector("[data-hv]"); return [e, e.parentElement, e.nextElementSibling].map((x) => (x instanceof HTMLElement ? [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight].join(",") : "-")).join(" "); });
 async function hover(scheme) {
@@ -258,7 +264,12 @@ async function hover(scheme) {
       const at = await place(page);
       await hoverOn(page, "[data-hv]");
       const over = await place(page);
-      await away(page);
+      const hovered = await look(page, probe ?? "[data-hv]");
+      await page.mouse.down();
+      const press = changed(hovered, await look(page, probe ?? "[data-hv]"));
+      await away(page); await page.mouse.up(); // let go elsewhere: no click
+      await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); }); // Firefox shows no :active on a checkbox pressed while a text field still has the focus
+      check(press.length > 0 !== NO_PRESS.has(sel), `${comp}: ${sel} ${NO_PRESS.has(sel) ? "is in NO_PRESS because it does not change" : "changes again"} while pressed, ${scheme} (${show(press)})`);
       check(at === over, `${comp}: ${sel} stays in place under the mouse, ${scheme} (${at} -> ${over})`);
     } catch (e) { check(false, `${comp}: ${sel}, ${scheme}: ${e.message.split("\n")[0]}`); }
   }
