@@ -153,6 +153,7 @@ fun BvTile(
 /**
  * Pill to pick one of a few things (CSS `.bv-chip`), solid accent when [selected]. [faded] = still works, but used up.
  * [quiet] = no outline until selected, and then only a soft fill, for a row that shouldn't draw attention (languages).
+ * [leading] = a picture before the text, closer to the round edge than text would be.
  */
 @Composable
 fun BvChip(
@@ -163,6 +164,7 @@ fun BvChip(
   quiet: Boolean = false,
   enabled: Boolean = true,
   role: Role = Role.RadioButton,
+  leading: (@Composable () -> Unit)? = null,
   content: @Composable RowScope.() -> Unit,
 ) {
   val c = Bv.colors
@@ -191,11 +193,14 @@ fun BvChip(
         role = role,
         onClick = onClick,
       ).defaultMinSize(minHeight = 44.dp)
-      .padding(horizontal = 10.dp, vertical = 3.dp),
+      .padding(start = if (leading != null) 6.dp else 10.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(if (leading != null) 4.dp else 6.dp),
   ) {
-    CompositionLocalProvider(LocalContentColor provides ink) { content() }
+    CompositionLocalProvider(LocalContentColor provides ink) {
+      leading?.invoke()
+      content()
+    }
   }
 }
 
