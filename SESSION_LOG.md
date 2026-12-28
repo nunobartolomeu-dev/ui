@@ -2,6 +2,11 @@
 
 Newest first. Written automatically at the end of each Claude Code session (see ~/personal/scripts/session-log.sh): decisions, commitments, disagreements, open points.
 
+## 2026-12-28 · Design rules as checks, short CLAUDE.md (#1071)
+- **What:** new checks: colour roles (`tests/colour-roles.mjs`, in the `contrast` step), a pressed look per component (`tests/component-states.mjs`), stale generated files (`generated` step), accent beside yellow and files from other servers (stylelint), names in the screen skills and Fredoka's files (`tests/kit-rules.test.mjs`). The owner's rules moved word for word to `docs/decisions/0003-design-rules.md`; the second screen skill is now a pointer to the first.
+- **Why:** agents had to remember the rules from prose; a machine holds them now.
+- **Open:** 24 parts do not change while held down (`NO_PRESS`), and the olive and mono demo presets differ from the dark rules in three tokens (`KNOWN`): listed, not changed.
+
 ## 2026-12-25 · A press is no longer lost when the bottom bar comes back (#1018)
 - **What:** CSS only (`src/responsive.css`): after a text field, the tab bar, the + button and the sticky action bar come back only once the press is over. Test: `tests/bar-press.mjs` (`scripts/gate-browser.sh press`).
 - **Why:** they returned at mousedown, under the pointer or moving the button, so the click went elsewhere.

@@ -40,7 +40,8 @@ Then make it yours:
   elements you delete)
 - a new kit app's placeholder `style.css` has literal colours: delete those two declarations
   (nothing left in it: delete the file and its link)
-- the kit's `bv.js` stays in `<head>`, not deferred; `bv-data.js` is needed for tables, states and formats
+- the kit's `bv.js` stays in `<head>`, not deferred; `bv-data.js` is needed for tables, states and formats,
+  right after it with `defer blocking="render"` (the page does not jump)
 
 ## 4. Rules (the audit enforces most)
 - A table gets `bv-table--stack` and a `data-label` on every cell, or it scrolls sideways on phones.
@@ -48,6 +49,9 @@ Then make it yours:
 - No CSS on `.bv-*`, no `style=`, no `on...=`, no `!important`, no literal colours. App CSS uses tokens (`$UI/site/tokens.html`) and its own class names.
 - Never edit the vendored files. No hand-made modal, toast, empty state, tabs, menu or spinner: the kit has them.
 - App colours: only theme tokens (`$UI/site/theming.html`). Light and dark come free; do not add your own.
+- Layout: `bv-stack`, `bv-cluster`, `bv-grid`, `bv-split`. Dialogs are `<dialog>` opened with `commandfor` and `command`.
+- One `<h1>` per page, `alt` on every image, `aria-label` on icon-only buttons. PT is European Portuguese.
+- Label demo and generated content (`bv-tag--demo`, `bv-tag--ai`) and show where data comes from and how old it is (`bv-source`).
 - Build DOM with `textContent` (the template's `m.esc` goes away with the demo data; the kit has no replacement).
 
 ## 5. States (every area that loads data; details `$UI/site/components/state.html`, `$UI/site/states.html`)
