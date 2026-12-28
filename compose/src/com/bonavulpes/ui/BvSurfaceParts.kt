@@ -145,7 +145,9 @@ fun BvTile(
     contentAlignment = Alignment.Center,
   ) {
     CompositionLocalProvider(LocalContentColor provides contentColor) {
-      ProvideTextStyle(TextStyle(fontFamily = Bv.fonts.display, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp)) { content() }
+      ProvideTextStyle(
+        TextStyle(fontFamily = Bv.fonts.display, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp),
+      ) { content() }
     }
   }
 }
