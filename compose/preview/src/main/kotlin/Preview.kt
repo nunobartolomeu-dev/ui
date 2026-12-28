@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +28,9 @@ import com.bonavulpes.ui.BvBadgeColor
 import com.bonavulpes.ui.BvButton
 import com.bonavulpes.ui.BvButtonStyle
 import com.bonavulpes.ui.BvCard
+import com.bonavulpes.ui.BvChip
 import com.bonavulpes.ui.BvChoice
+import com.bonavulpes.ui.BvDialogContent
 import com.bonavulpes.ui.BvDivider
 import com.bonavulpes.ui.BvDot
 import com.bonavulpes.ui.BvEmpty
@@ -41,11 +44,13 @@ import com.bonavulpes.ui.BvLanguagePicker
 import com.bonavulpes.ui.BvLoadingState
 import com.bonavulpes.ui.BvNoAccessState
 import com.bonavulpes.ui.BvPageHead
+import com.bonavulpes.ui.BvPanel
 import com.bonavulpes.ui.BvPodium
 import com.bonavulpes.ui.BvPodiumEntry
 import com.bonavulpes.ui.BvProgress
 import com.bonavulpes.ui.BvProvider
 import com.bonavulpes.ui.BvProviderButton
+import com.bonavulpes.ui.BvRadioDot
 import com.bonavulpes.ui.BvRankRow
 import com.bonavulpes.ui.BvReadOnlyNote
 import com.bonavulpes.ui.BvSeg
@@ -63,6 +68,8 @@ import com.bonavulpes.ui.BvTag
 import com.bonavulpes.ui.BvTagKind
 import com.bonavulpes.ui.BvTextField
 import com.bonavulpes.ui.BvTheme
+import com.bonavulpes.ui.BvTile
+import com.bonavulpes.ui.BvToolButton
 import com.bonavulpes.ui.BvTrend
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
@@ -292,6 +299,56 @@ private fun Games(
 }
 
 @Composable
+private fun Surfaces(
+  dark: Boolean,
+  fredoka: FontFamily,
+) {
+  BvTheme(dark = dark, fonts = BvFonts(display = fredoka)) {
+    val c = Bv.colors
+    Row(Modifier.fillMaxSize().background(c.bg).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+      Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        BvPanel(Modifier.fillMaxWidth(), color = c.accent, contentColor = c.onAccent, onClick = {}) { Text("Continue") }
+        BvPanel(Modifier.fillMaxWidth(), color = c.accentSoft) {
+          Text("Raised, soft")
+          BvPanel(Modifier.fillMaxWidth(), raised = false, small = true) { Text("Flat and small, inside") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          BvTile({}, Modifier.size(60.dp)) { Text("1") }
+          BvTile({}, Modifier.size(60.dp), color = c.successSoft, contentColor = c.successInk) { Text("2") }
+          BvTile({}, Modifier.size(60.dp), color = c.sunken, contentColor = c.muted) { Text("3") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          BvToolButton("Notes", {}, on = true) { Text("N") }
+          BvToolButton("Hint", {}) { Text("H") }
+          BvToolButton("Clear", {}, enabled = false) { Text("C") }
+        }
+      }
+      Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          BvChip(true, {}) { Text("Cow") }
+          BvChip(false, {}) { Text("Pig") }
+          BvChip(false, {}, faded = true) { Text("Duck") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          BvChip(true, {}, quiet = true) { Text("English") }
+          BvChip(false, {}, quiet = true) { Text("Portugu\u00eas") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          BvRadioDot(true)
+          BvRadioDot(false)
+        }
+        BvSeg(listOf(BvSegOption("Como o telem\u00f3vel"), BvSegOption("Claro"), BvSegOption("Escuro")), 0, {}, Modifier.width(240.dp))
+        BvSeg(listOf(BvSegOption("Drawings", leading = { BvDot(c.info) }), BvSegOption("Emojis", leading = { BvDot(c.success) })), 1, {})
+      }
+      BvDialogContent(Modifier.width(320.dp), title = "New animal!", actions = {
+        BvButton(onClick = {}) { Text("Not now") }
+        BvButton(onClick = {}, style = BvButtonStyle.Primary) { Text("Got it") }
+      }) { Text("It has to stand on the edge of the board.") }
+    }
+  }
+}
+
+@Composable
 private fun DataParts(
   dark: Boolean,
   fredoka: FontFamily,
@@ -393,6 +450,12 @@ fun main(args: Array<String>) {
     val scene5 = ImageComposeScene(width = 1240, height = 1150, density = Density(1.5f)) { FormParts(dark, fredoka) }
     File(out, if (dark) "form-dark.png" else "form-light.png").writeBytes(scene5.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
     scene5.close()
+    val scene6 = ImageComposeScene(width = 1700, height = 640, density = Density(1.5f)) { Surfaces(dark, fredoka) }
+    File(
+      out,
+      if (dark) "surfaces-dark.png" else "surfaces-light.png",
+    ).writeBytes(scene6.render().encodeToData(EncodedImageFormat.PNG)!!.bytes)
+    scene6.close()
   }
   println("rendered to $out")
 }
