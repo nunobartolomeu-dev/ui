@@ -19,6 +19,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -61,17 +62,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** One segment of a [BvSeg]: a label and an optional second line (e.g. a count under a difficulty name). */
+/** One segment of a [BvSeg]: a label, an optional second line (e.g. a count under a difficulty name) and an optional picture before it. */
 class BvSegOption(
   val label: String,
   val sub: String? = null,
   val enabled: Boolean = true,
+  val leading: (@Composable () -> Unit)? = null,
 )
 
 /**
  * Segmented control (CSS `.bv-seg`): sunken track, the selected segment is solid accent with a small shadow.
  * [radio] false = tabs (`Role.Tab`, switches a panel); true = a single choice (`Role.RadioButton`, e.g. theme, difficulty).
- * Segments share the width equally.
+ * Segments share the width equally; a long label wraps and the others grow with it.
  */
 @Composable
 fun BvSeg(
@@ -87,13 +89,14 @@ fun BvSeg(
   val track = RoundedCornerShape(s.radiusBase + 3.dp)
   Row(
     modifier
+      .height(IntrinsicSize.Min)
       .background(c.sunken, track)
       .border(BorderStroke(s.borderWidthSoft, c.softLine), track)
       .padding(3.dp),
     horizontalArrangement = Arrangement.spacedBy(2.dp),
   ) {
     options.forEachIndexed { i, o ->
-      BvSegItem(o, i == selected, enabled && o.enabled, radio, { onSelect(i) }, Modifier.weight(1f))
+      BvSegItem(o, i == selected, enabled && o.enabled, radio, { onSelect(i) }, Modifier.weight(1f).fillMaxHeight())
     }
   }
 }
@@ -134,16 +137,26 @@ private fun BvSegItem(
       .then(if (focused) Modifier.border(BorderStroke(s.borderWidth + 1.dp, c.focus), shape) else Modifier)
       .hoverable(source, enabled)
       .selectable(on, source, indication = null, enabled = enabled, role = if (radio) Role.RadioButton else Role.Tab, onClick = onClick)
-      .padding(horizontal = 10.dp, vertical = 4.dp),
+      .padding(horizontal = 6.dp, vertical = 4.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
-    Text(
-      o.label,
-      color = fg,
-      style = TextStyle(fontFamily = Bv.fonts.display, fontWeight = FontWeight.Bold, fontSize = 14.sp),
-      maxLines = 1,
-    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+      o.leading?.invoke()
+      Text(
+        o.label,
+        color = fg,
+        style =
+          TextStyle(
+            fontFamily = Bv.fonts.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            lineHeight = 17.sp,
+            textAlign = TextAlign.Center,
+          ),
+        maxLines = 3,
+      )
+    }
     if (o.sub != null) Text(o.sub, color = fg, style = TextStyle(fontSize = 11.sp), maxLines = 1)
   }
 }

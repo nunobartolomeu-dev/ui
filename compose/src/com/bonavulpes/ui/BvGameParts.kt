@@ -58,15 +58,7 @@ fun BvChoice(
       .padding(horizontal = 16.dp, vertical = 12.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Box(
-      Modifier
-        .padding(top = 2.dp)
-        .size(20.dp)
-        .border(BorderStroke(s.borderWidth, c.edge), CircleShape)
-        .padding(4.dp),
-    ) {
-      if (selected) Box(Modifier.size(12.dp).background(c.accent, CircleShape))
-    }
+    BvRadioDot(selected, Modifier.padding(top = 2.dp))
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(title, color = if (enabled) c.ink else c.muted, fontWeight = FontWeight.Bold, fontSize = 16.sp)
       if (hint != null) Text(hint, color = c.muted, fontSize = 14.sp)
