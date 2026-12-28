@@ -268,6 +268,7 @@ async function hover(scheme) {
       await page.mouse.down();
       const press = changed(hovered, await look(page, probe ?? "[data-hv]"));
       await away(page); await page.mouse.up(); // let go elsewhere: no click
+      await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); }); // Firefox shows no :active on a checkbox pressed while a text field still has the focus
       check(press.length > 0 !== NO_PRESS.has(sel), `${comp}: ${sel} ${NO_PRESS.has(sel) ? "is in NO_PRESS because it does not change" : "changes again"} while pressed, ${scheme} (${show(press)})`);
       check(at === over, `${comp}: ${sel} stays in place under the mouse, ${scheme} (${at} -> ${over})`);
     } catch (e) { check(false, `${comp}: ${sel}, ${scheme}: ${e.message.split("\n")[0]}`); }

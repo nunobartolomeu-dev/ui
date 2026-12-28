@@ -40,8 +40,7 @@ Then make it yours:
   elements you delete)
 - a new kit app's placeholder `style.css` has literal colours: delete those two declarations
   (nothing left in it: delete the file and its link)
-- the kit's `bv.js` stays in `<head>`, not deferred; `bv-data.js` is needed for tables, states and formats,
-  right after it with `defer blocking="render"` (the page does not jump)
+- the kit's `bv.js` stays in `<head>`, not deferred; `bv-data.js` is needed for tables, states and formats
 
 ## 4. Rules (the audit enforces most)
 - A table gets `bv-table--stack` and a `data-label` on every cell, or it scrolls sideways on phones.
